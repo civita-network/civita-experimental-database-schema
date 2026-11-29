@@ -35,10 +35,6 @@
     {
       "term": "stainless_steel",
       "definition": "Reinforcement made from a stainless steel alloy whose chromium content promotes the formation of a corrosion-resistant passive layer."
-    },
-    {
-      "term": "other",
-      "definition": "A reinforcement material outside the listed classifications."
     }
   ]
 }
