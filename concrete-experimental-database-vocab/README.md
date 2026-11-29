@@ -327,6 +327,12 @@ when the relevant information is not reported, not identifiable, or cannot be de
 
 When `other` is used, contributors should provide an explanatory note whenever possible.
 
+### Reinforcement material classifications
+
+[Reinforcement material types](reinforcement_material_types.json) follow CV-01. Identify each material explicitly using an approved term. Validation rejects unrecognized terms, including `other`. Contributors requesting a new category must supply a scientific definition and justification. Each new category requires approval before use. Record approved additions in a new vocabulary version and link the approval in the change history.
+
+For black, galvanized, and stainless steel, report yield strength as engineering stress under the convention used by the source. For discontinuous yielding, use the reported conventional yield strength, such as upper or lower yield strength. If the source uses proof strength, carry over the stress at its specified extension. For example, $R_{p0.2}$ is the proof strength at 0.2% plastic extension. The applicable convention and offset depend on the test or product standard used by the source. Record those details in `notes` when available. [ISO 6892-1:2019, §§ 3.10.2–3.10.4](https://www.iso.org/standard/78322.html)
+
 ## Editing guidelines
 
 When editing JSON files in this folder:
