@@ -15,7 +15,7 @@
 //
 // Runtime dependencies:
 //   - ajv 8 (Draft 2020-12), resolved from this repository's module path;
-//   - a local civita-schema checkout, located explicitly through the
+//   - a local civita-schema checkout with its validation dependencies, located explicitly through the
 //     commonSchemaDir option or the CIVITA_COMMON_SCHEMA_DIR environment
 //     variable. During development this may be any local checkout. For a
 //     formally published dataset, use a checkout at the immutable Git revision
@@ -43,7 +43,7 @@ const ajv = new Ajv2020({
 });
 const validateSchema = ajv.compile(geometrySchema);
 
-const REQUIRED_EXPORTS = ["validateGeometryRecordSemantics", "validateStandardGeometryLibrarySemantics", "VALIDATION_CONTEXTS", "IDENTIFIER_RANGES"];
+const REQUIRED_EXPORTS = ["validateGeometryRecordSemantics", "VALIDATION_CONTEXTS", "IDENTIFIER_RANGES", "validateGeometryLibraries"];
 
 /**
  * A missing, outdated, or incompatible civita-schema dependency.
@@ -90,9 +90,8 @@ function readLibrary(file, label) {
  *                    true only for a synthetic test library, whose identifiers
  *                    must use GLOB-SGEO9000 to GLOB-SGEO9999; otherwise the
  *                    production range GLOB-SGEO0001 to GLOB-SGEO8999 applies
- * The Standardized Geometry Library is checked against the Generic Geometry
- * Library before use; an inconsistent library is an error, not a reason to
- * skip checks. Throws GeometryDependencyError for a missing, outdated, or
+ * The common validator checks the structure and semantics of both libraries
+ * before use. Throws GeometryDependencyError for a missing, outdated, or
  * incompatible dependency.
  * Returns { validateGeometryRecord(record, { context }), VALIDATION_CONTEXTS, commonSchemaDir }.
  * Immutability of released definitions is verified by the civita-schema
@@ -139,12 +138,14 @@ export async function createGeometryValidator({
 
   const genericLibrary = library ?? readLibrary(genericPath, "Generic Geometry Library");
   const standard = standardLibrary ?? readLibrary(standardPath, "Standardized Geometry Library");
-  if (standard?.field_name !== "standard_geometry") {
-    throw new GeometryDependencyError("dependency_incompatible", `the Standardized Geometry Library declares field_name ${JSON.stringify(standard?.field_name)}; geometries.schema.json uses standard_geometry`);
+  let libraryCheck;
+  try {
+    libraryCheck = await common.validateGeometryLibraries(genericLibrary, standard, { identifierRange: syntheticTestFixture ? "synthetic_test" : "production" });
+  } catch (error) {
+    throw new GeometryDependencyError("dependency_incompatible", `Could not validate the common geometry libraries: ${error.message}`);
   }
-  const libraryCheck = common.validateStandardGeometryLibrarySemantics(standard, genericLibrary, { identifierRange: syntheticTestFixture ? "synthetic_test" : "production" });
   if (!libraryCheck.valid) {
-    throw new GeometryDependencyError("dependency_incompatible", `the Standardized Geometry Library is inconsistent with the Generic Geometry Library:\n${libraryCheck.errors.map((e) => `  ${e.message}`).join("\n")}`);
+    throw new GeometryDependencyError("dependency_incompatible", `the common geometry libraries failed structural or semantic validation:\n${libraryCheck.errors.map((e) => `  ${e.message}`).join("\n")}`);
   }
 
   /**

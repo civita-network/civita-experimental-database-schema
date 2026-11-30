@@ -53,12 +53,12 @@ The worksheet is maintained manually. Proposed column changes are reported for r
 
 ### Validation
 
-The [geometry record validator](tools/validation/geometries.mjs) validates the record structurally with Ajv in strict Draft 2020-12 mode. It then calls `validateGeometryRecordSemantics`, the single authoritative geometry implementation in civita-schema, which resolves the Generic and Standardized Geometry Libraries. No geometry rule is duplicated in this repository.
+The [geometry record validator](tools/validation/geometries.mjs) first loads and validates both libraries through civita-schema's `validateGeometryLibraries` interface. The same shared structural and semantic checks apply to library objects passed directly to the validator. Records that use those libraries are checked with Draft 2020-12 and the shared `validateGeometryRecordSemantics` validator.
 
 It has two runtime dependencies:
 
 - Ajv 8;
-- a local civita-schema checkout named by `CIVITA_COMMON_SCHEMA_DIR` (or the `commonSchemaDir` option) that contains `geometry_library.json`, `standard_geometry_library.json`, and the lifecycle-aware `scripts/geometry_library_validation.mjs`.
+- a local civita-schema checkout named by `CIVITA_COMMON_SCHEMA_DIR` (or the `commonSchemaDir` option) that contains the two libraries, their schemas, and `scripts/geometry_library_validation.mjs`. Run `npm ci` in that checkout to make its pinned validation dependencies available.
 
 During development any local checkout may be used. For a formally published dataset, use the immutable Git revision or released version that the dataset identifies.
 
@@ -66,7 +66,7 @@ During development any local checkout may be used. For a formally published data
 
 - `dependency_missing`: the location is unset, or the checkout or a library file is absent.
 - `dependency_outdated`: the checkout predates the Standardized Geometry Library or lacks the required exports, including the `draft_preview` context.
-- `dependency_incompatible`: a library cannot be read, or the two libraries are inconsistent. This includes a production library that uses the synthetic test identifier range `GLOB-SGEO9000` to `GLOB-SGEO9999`.
+- `dependency_incompatible`: a library cannot be read or fails the common structural or semantic checks. This includes missing source citations or numeric dimensional provenance and production libraries that use synthetic identifiers.
 
 Pass `syntheticTestFixture: true` only with an injected synthetic test library. Immutability of released library definitions is enforced by the civita-schema validation command against its Git release baseline.
 

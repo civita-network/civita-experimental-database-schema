@@ -66,6 +66,11 @@
         "dogbone_thickness": 24,
         "transition_type": "curved_transition"
       },
+      "original_dimensions": [
+        { "parameter": "width", "original_value": "112", "original_unit": "mm" },
+        { "parameter": "dogbone_central_width", "original_value": "52", "original_unit": "mm" },
+        { "parameter": "dogbone_thickness", "original_value": "24", "original_unit": "mm" }
+      ],
       "authoritative_reference": {
         "citation": "SYNTHETIC TEST REFERENCE. Not a real publication."
       },

@@ -16,6 +16,7 @@ import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync, copyFileSy
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { pathToFileURL } from "node:url";
 import { describe, test } from "node:test";
 import {
   geometrySchema,
@@ -212,7 +213,7 @@ describe("geometry records: semantic validation through civita-schema", { skip: 
   });
   test("an inconsistent Standardized Geometry Library is refused as incompatible", async () => {
     const bad = structuredClone(SYNTHETIC); bad.entries[0].nominal_parameters.diameter = -1;
-    await assert.rejects(createGeometryValidator({ standardLibrary: bad, syntheticTestFixture: true }), (e) => e instanceof GeometryDependencyError && e.code === "dependency_incompatible" && /inconsistent with the Generic Geometry Library/.test(e.message));
+    await assert.rejects(createGeometryValidator({ standardLibrary: bad, syntheticTestFixture: true }), (e) => e instanceof GeometryDependencyError && e.code === "dependency_incompatible" && /nominal_parameters\/diameter/.test(e.message));
   });
   test("synthetic test identifiers are refused as a production library", async () => {
     await assert.rejects(createGeometryValidator({ standardLibrary: SYNTHETIC }), (e) => e.code === "dependency_incompatible" && /outside the production range/.test(e.message));
@@ -255,12 +256,62 @@ describe("dependency errors", () => {
     mkdirSync(path.join(dir, "scripts"));
     writeFileSync(path.join(dir, "scripts", "geometry_library_validation.mjs"), [
       "export function validateGeometryRecordSemantics() {}",
-      "export function validateStandardGeometryLibrarySemantics() { return { valid: true, errors: [] }; }",
+      "export function validateGeometryLibraries() { return { valid: true, errors: [] }; }",
       "export const VALIDATION_CONTEXTS = { NEW_SUBMISSION: 'new_submission', HISTORICAL_DATASET: 'historical_dataset' };",
       "export const IDENTIFIER_RANGES = {};",
     ].join("\n"));
     copyFileSync(path.join(COMMON, "geometry_library.json"), path.join(dir, "geometry_library.json"));
     copyFileSync(path.join(COMMON, "standard_geometry_library.json"), path.join(dir, "standard_geometry_library.json"));
     await assert.rejects(createGeometryValidator({ commonSchemaDir: dir }), (e) => e.code === "dependency_outdated" && /DRAFT_PREVIEW/.test(e.message));
+  });
+});
+
+describe("shared library audit regressions", { skip: skipSemantic }, () => {
+  for (const [name, citation] of [["missing", undefined], ["null", null], ["empty object", {}], ["empty string", { citation: "" }], ["whitespace", { citation: "   " }]]) {
+    test(`rejects an injected standardized entry when its citation is ${name}`, async () => {
+      const positive = await createGeometryValidator({ standardLibrary: SYNTHETIC, syntheticTestFixture: true });
+      assert.equal(positive.validateGeometryRecord(standardCylinder, NEW).valid, true);
+
+      const malformed = structuredClone(SYNTHETIC);
+      const entry = malformed.entries.find(({ standard_geometry_id }) => standard_geometry_id === standardCylinder.standard_geometry);
+      if (citation === undefined) delete entry.authoritative_reference;
+      else entry.authoritative_reference = citation;
+      await assert.rejects(createGeometryValidator({ standardLibrary: malformed, syntheticTestFixture: true }),
+        (e) => e.code === "dependency_incompatible" && /authoritative_reference/.test(e.message));
+    });
+  }
+
+  test("a numeric nominal parameter missing its original value and unit is rejected", async () => {
+    const malformed = structuredClone(SYNTHETIC);
+    delete malformed.entries[0].original_dimensions;
+    await assert.rejects(createGeometryValidator({ standardLibrary: malformed, syntheticTestFixture: true }),
+      (e) => e.code === "dependency_incompatible" && /requires its original value and unit/.test(e.message));
+  });
+
+  test("an injected generic library must pass the common structural checks", async () => {
+    const library = JSON.parse(readFileSync(path.join(COMMON, "geometry_library.json"), "utf8"));
+    delete library.metadata;
+    await assert.rejects(createGeometryValidator({ library }),
+      (e) => e.code === "dependency_incompatible" && /metadata/.test(e.message));
+  });
+
+  test("the default on-disk dependency path also checks citations", async (t) => {
+    const dir = mkdtempSync(path.join(tmpdir(), "civita-geometry-provenance-"));
+    t.after(() => rmSync(dir, { recursive: true, force: true }));
+    mkdirSync(path.join(dir, "scripts"));
+    const sharedModule = pathToFileURL(path.join(COMMON, "scripts", "geometry_library_validation.mjs"));
+    writeFileSync(path.join(dir, "scripts", "geometry_library_validation.mjs"), `export * from ${JSON.stringify(sharedModule.href)};\n`);
+    copyFileSync(path.join(COMMON, "geometry_library.json"), path.join(dir, "geometry_library.json"));
+    const catalog = JSON.parse(readFileSync(path.join(COMMON, "standard_geometry_library.json"), "utf8"));
+    const entry = { ...structuredClone(SYNTHETIC.entries[0]), standard_geometry_id: "GLOB-SGEO0001" };
+    catalog.entries.push(entry);
+    const file = path.join(dir, "standard_geometry_library.json");
+    writeFileSync(file, JSON.stringify(catalog));
+    const validate = await createGeometryValidator({ commonSchemaDir: dir });
+    assert.equal(validate.validateGeometryRecord(change(standardCylinder, { standard_geometry: "GLOB-SGEO0001" }), NEW).valid, true);
+    delete entry.authoritative_reference;
+    writeFileSync(file, JSON.stringify(catalog));
+    await assert.rejects(createGeometryValidator({ commonSchemaDir: dir }),
+      (e) => e.code === "dependency_incompatible" && /authoritative_reference/.test(e.message));
   });
 });
