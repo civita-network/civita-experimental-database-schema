@@ -6,4 +6,5 @@ The common workspace is the primary local CIVITA workspace, normally `%USERPROFI
 - Consult the accepted CIVITA scientific decisions for the task. Preserve staged, unstaged, and untracked work.
 - Use separate branches and worktrees for concurrent development in this repository.
 - Apply the central policy's standing authorization for eligible commits, pushes, and integrations. Obtain explicit authorization for protected operations.
+- Apply Section 9 of the central policy to `concrete_data_collection_template.xlsx`. Routine Git synchronization of the owner's stable saved revisions is authorized. Scientific edits require the applicable approval. Never restore, overwrite, regenerate, or discard workbook content to synchronize Git or clean a checkout. Leave Excel temporary files in place and excluded from Git.
 - Run the relevant tests and provide the development report required by the shared policy.
