@@ -10,20 +10,33 @@ The `source_type` vocabulary is shared with the Computational Database and maint
 
 The [common geometry library](https://github.com/civita-network/civita-schema/blob/main/geometry_library.json) is the authoritative registry for geometry types, parameter units and constraints, and local coordinate systems. The [experimental geometries schema](../geometries.schema.json) describes individual instances. Each instance embeds its independent `parameters` in the literature source's dataset. Parameter values are numerical dimensions or, where the resolved common geometry definition declares them, categorical (string) values such as the dogbone `transition_type`.
 
+A record may also identify a standardized geometry, such as a designated section of a published standard or catalog, through the optional `standard_geometry` property. Its value is an identifier from the common [Standardized Geometry Library](https://github.com/civita-network/civita-schema/blob/main/standard_geometry_library.json), which complements the Generic Geometry Library. Each library entry names the issuing organization, standard, edition, and designation, references exactly one generic geometry type and version, and fixes the nominal values of some of its independent parameters. The record still contains the complete generic `parameters` object, including the values fixed by the standard and the values supplied by the contributor. Omit `standard_geometry` when no released entry exists, and provide the complete generic parameters. The library has no entries yet, because none has been scientifically approved. See the [Standardized Geometry Library rules](https://github.com/civita-network/civita-schema/blob/main/README.md#standardized-geometry-library).
+
+Every dataset is a single JSON file. CSV uploads, the Excel template, web-form entry, and AI-assisted extraction are alternative acquisition methods that must produce the same canonical geometry record. CSV filenames and other acquisition-specific fields are not part of the record.
+
 ### Validate a geometry instance
 
-1. Validate the record against the experimental schema, which checks field names, types, identifier formats, and version syntax. Structurally, each parameter value must be a number or a string; the schema does not check geometry-specific names, values, or constraints.
-2. Resolve the exact `geometry_type_id` and `geometry_type_version` in the common library. Reject unresolved identifiers and versions. Preserve published definitions and their coordinate conventions for existing records.
-3. Require each parameter marked as required by the resolved definition. Reject unknown parameters unless the definition explicitly allows them. Check each value against its declared type. Require finite numbers in the definition's canonical units for numerical parameters and apply their declared numerical bounds. Require categorical values to match the parameter's `enum`. When an optional parameter is omitted, use its declared `default` as the effective value.
-4. Preserve signed offsets and permit zero where an inclusive minimum allows it. Apply geometry-specific compatibility rules when the resolved definition formalizes them.
+Validate every record in an explicit context. Use `new_submission` for a dataset being submitted and `historical_dataset` for an existing dataset. Use `draft_preview` only to review draft library entries; it is never a formal submission or publication.
 
-The submission application's dataset validator needs to perform steps 2 through 4. The schema's `x-civita-geometry-library` annotation identifies the registry for that workflow.
+1. Validate the record against the experimental schema, which checks field names, types, identifier formats, and version syntax. Unknown record properties are rejected. Structurally, each parameter value must be a number or a string; the schema does not check geometry-specific names, values, or constraints.
+2. Resolve the exact `geometry_type_id` and `geometry_type_version` in the Generic Geometry Library. Reject unresolved identifiers and versions. Preserve published definitions and their coordinate conventions for existing records.
+3. If `standard_geometry` is present, require an exact match to a Standardized Geometry Library entry. Apply its lifecycle status:
+   - Reject `draft` entries for new submissions and historical datasets, because they are not eligible for published datasets. Accept them only in `draft_preview`.
+   - Accept `released` entries in every context.
+   - Reject `deprecated` entries for new submissions. Accept them for historical datasets and in `draft_preview`, with a nonblocking warning that reports the deprecation date, reason, and any replacement.
+
+   The same geometric checks apply in every context. Require the entry's `geometry_type_id` and `geometry_type_version` to equal those of the record. Require every nominal parameter fixed by the entry to appear in `parameters` with exactly the standard value, even where the generic definition declares a default. Reject modified, rounded, or string-encoded values.
+4. Require each parameter marked as required by the resolved definition, including the parameters that the standard does not fix. Reject unknown parameters unless the definition explicitly allows them, and reject derived parameters. Check each value against its declared type. Require finite numbers in the definition's canonical units for numerical parameters and apply their declared numerical bounds. Require categorical values to match the parameter's `enum`. When an optional parameter is omitted, use its declared `default` as the effective value.
+5. Preserve signed offsets and permit zero where an inclusive minimum allows it. Apply geometry-specific compatibility rules to the complete parameter set when the resolved definition formalizes them.
+
+Validation never modifies a submitted value. The [geometry record validator](../tools/validation/geometries.mjs) performs step 1 and delegates steps 2 through 5 to `validateGeometryRecordSemantics`, the single authoritative implementation in civita-schema. The schema's `x-civita-geometry-library` and `x-civita-standard-geometry-library` annotations identify the two common libraries. During development, validation may use the current local civita-schema checkout. A formally published dataset must identify both libraries through immutable Git revisions or formally released versions.
 
 ### Migrate legacy records
 
 - Replace `specimen_geometry_type` with the matching global type identifier and version after checking the old record's shape and coordinate conventions. Legacy categories such as `beam`, `notched_beam`, `panel`, `wall`, and `plate` have no same-name entry in the common library. Review each mapping before conversion.
 - Replace the `geometry_file_name` reference, or the submission application's `specimen_geometry_file_name` field, with embedded parameter values. For legacy CSV, read the names, units, and values rows together. For legacy JSON, extract the values and units from the parameter objects. Confirm parameter meaning, units, and reference coordinates before converting. Keep any record with missing or ambiguous values for review.
 - Map `Notes` to `notes` where applicable.
+- Legacy `specimen_geometry_type` terms that name designations of external standards, such as `aashto_girder_type_IV` or `pci_double_tee_10ft`, have no approved standardized geometry entry and no compatible generic geometry type. Keep these records for review. Do not map them to another generic type or to a placeholder.
 
 ### Library reconciliation
 

@@ -2,18 +2,19 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://civita.network/schemas/experimental/geometries.schema.json",
   "title": "CIVITA Experimental Geometries Schema",
-  "description": "Defines experimental geometry instances using versioned parametrizations from the common CIVITA geometry library.",
+  "description": "Defines experimental geometry instances using versioned generic parametrizations from the common CIVITA Generic Geometry Library, optionally identified as a standardized geometry from the common CIVITA Standardized Geometry Library.",
   "metadata": {
     "id": "civita.experimental.geometries",
     "title": "CIVITA Experimental Geometries Schema",
-    "description": "Defines experimental geometry instances using versioned parametrizations from the common CIVITA geometry library.",
+    "description": "Defines experimental geometry instances using versioned generic parametrizations from the common CIVITA Generic Geometry Library, optionally identified as a standardized geometry from the common CIVITA Standardized Geometry Library.",
     "type": "record_schema",
     "version": "1.0.0",
     "status": "draft",
     "repository": "https://github.com/civita-network/civita-experimental-database-schema"
   },
-  "$comment": "This schema performs structural validation only: field names, identifier formats, version syntax, and parameter values restricted to numbers or strings. It does not enforce geometry-specific rules. Use x-civita-geometry-library to resolve the exact geometry_type_id and geometry_type_version, then validate the parameters against that version: recognized parameter names, declared types, required parameters, admissible categorical values, defaults for omitted optional parameters, numerical bounds, and geometric compatibility constraints, as described in concrete-experimental-database-vocab/README.md#geometry-instances.",
+  "$comment": "This schema performs structural validation only: field names, identifier formats, version syntax, and parameter values restricted to numbers or strings. Geometry-specific rules are semantic. Use x-civita-geometry-library to resolve the exact geometry_type_id and geometry_type_version in the Generic Geometry Library, then validate the complete parameters object against that version: recognized parameter names, declared types, required parameters, admissible categorical values, defaults for omitted optional parameters, numerical bounds, and geometric compatibility constraints. When standard_geometry is present, resolve it with exact membership in the Standardized Geometry Library identified by x-civita-standard-geometry-library, apply the entry lifecycle for the validation context (new_submission accepts released entries only; historical_dataset also accepts deprecated entries with a warning; draft_preview, which is never a formal submission or publication, also accepts draft entries), require the entry's geometry_type_id and geometry_type_version to equal those of the record, and require every nominal parameter fixed by the entry to appear in parameters with exactly the standard value. The annotation URLs identify the specifications during development; a formally published dataset must identify both libraries through immutable Git revisions or formally released versions. See concrete-experimental-database-vocab/README.md#geometry-instances and tools/validation/geometries.mjs.",
   "x-civita-geometry-library": "https://raw.githubusercontent.com/civita-network/civita-schema/main/geometry_library.json",
+  "x-civita-standard-geometry-library": "https://raw.githubusercontent.com/civita-network/civita-schema/main/standard_geometry_library.json",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -40,9 +41,14 @@
         "SRC0001"
       ]
     },
+    "standard_geometry": {
+      "type": "string",
+      "description": "Optional identifier of a standardized geometry in the common CIVITA Standardized Geometry Library (standard_geometry_library.json in civita-schema). When present, the record claims that the geometry is the identified designation and edition of an external standard or catalog. For a new submission the referenced entry must be released; an existing historical dataset may also reference a deprecated entry, and draft entries are accepted only in draft_preview validation, which is never a formal submission or publication. The entry must use the same geometry_type_id and geometry_type_version as this record. parameters must contain the nominal values fixed by the standard exactly, together with every other independent parameter required by the generic geometry. Omit this property for a geometry without a released entry.",
+      "pattern": "^GLOB-SGEO[0-9]{4}$"
+    },
     "geometry_type_id": {
       "type": "string",
-      "description": "Global identifier of the geometry type in the common CIVITA geometry library.",
+      "description": "Global identifier of the generic geometry type in the common CIVITA Generic Geometry Library.",
       "pattern": "^GLOB-GEO[0-9]{4}$"
     },
     "geometry_type_version": {
@@ -52,7 +58,7 @@
     },
     "parameters": {
       "type": "object",
-      "description": "Independent geometry parameter values, including numerical dimensions and categorical characteristics, as defined by the referenced geometry type and version in the common CIVITA Geometry Library. Numerical values use the canonical units of that definition. Whether each name, type, value, and omission is admissible is determined by the resolved library definition, not by this schema.",
+      "description": "Complete set of independent geometry parameter values, including numerical dimensions and categorical characteristics, as defined by the referenced generic geometry type and version in the common CIVITA Generic Geometry Library. Numerical values use the canonical units of that definition. For a standardized geometry, the object also contains the nominal values fixed by the standard; standard-defined and contributor-defined values are not separated. Whether each name, type, value, and omission is admissible is determined by the resolved library definition and, where applicable, the Standardized Geometry Library entry, not by this schema.",
       "additionalProperties": {
         "type": [
           "number",

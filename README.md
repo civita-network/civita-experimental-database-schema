@@ -32,6 +32,58 @@ npm install --no-save --no-package-lock ajv@8.20.0
 node --test tests/reinforcement_materials.test.mjs
 ```
 
+## Geometries
+
+Use the [geometries schema](geometries.schema.json) for geometry records. Each record references a generic geometry type and version in the common [Generic Geometry Library](https://github.com/civita-network/civita-schema/blob/main/geometry_library.json) and embeds the complete generic `parameters` object. The optional `standard_geometry` property identifies an entry of the common [Standardized Geometry Library](https://github.com/civita-network/civita-schema/blob/main/standard_geometry_library.json). The values fixed by that standard stay in the same `parameters` object as the contributor's values. The [geometry instance guidance](concrete-experimental-database-vocab/README.md#geometry-instances) describes the validation rules and legacy migration.
+
+The schema is a draft specification. Under the CIVITA pre-release policy, it keeps version `1.0.0` until its first formal release.
+
+### Excel-to-JSON mapping
+
+The `geometries` worksheet is the human-readable collection form. Its columns map to the record as follows.
+
+| Excel column | JSON property and conversion |
+| --- | --- |
+| `geometry_id`, `source_id` | Copy the identifiers in the `GEO0001` and `SRC0001` formats. |
+| `specimen_geometry_type` | Replace with `geometry_type_id` and `geometry_type_version` of the matching generic geometry. Where the term names a designation of an external standard, also set `standard_geometry` to its released Standardized Geometry Library identifier. Terms without a released entry are kept for review. |
+| `specimen_geometry_file_name` | Not carried into the record. Read the referenced CSV parameter file and embed its values in `parameters`. For a standardized geometry, the file lists only the parameters that the standard does not fix. The collection tool adds the fixed values from the Standardized Geometry Library. |
+| `notes` | Copy to `notes`. |
+
+The worksheet is maintained manually. Proposed column changes are reported for review and are not applied here.
+
+### Validation
+
+The [geometry record validator](tools/validation/geometries.mjs) validates the record structurally with Ajv in strict Draft 2020-12 mode. It then calls `validateGeometryRecordSemantics`, the single authoritative geometry implementation in civita-schema, which resolves the Generic and Standardized Geometry Libraries. No geometry rule is duplicated in this repository.
+
+It has two runtime dependencies:
+
+- Ajv 8;
+- a local civita-schema checkout named by `CIVITA_COMMON_SCHEMA_DIR` (or the `commonSchemaDir` option) that contains `geometry_library.json`, `standard_geometry_library.json`, and the lifecycle-aware `scripts/geometry_library_validation.mjs`.
+
+During development any local checkout may be used. For a formally published dataset, use the immutable Git revision or released version that the dataset identifies.
+
+`createGeometryValidator()` throws a `GeometryDependencyError` whose `code` is one of these values:
+
+- `dependency_missing`: the location is unset, or the checkout or a library file is absent.
+- `dependency_outdated`: the checkout predates the Standardized Geometry Library or lacks the required exports, including the `draft_preview` context.
+- `dependency_incompatible`: a library cannot be read, or the two libraries are inconsistent. This includes a production library that uses the synthetic test identifier range `GLOB-SGEO9000` to `GLOB-SGEO9999`.
+
+Pass `syntheticTestFixture: true` only with an injected synthetic test library. Immutability of released library definitions is enforced by the civita-schema validation command against its Git release baseline.
+
+`validateGeometryRecord(record, { context })` requires `context` to be one of three values:
+
+- `"new_submission"`: only released entries are accepted.
+- `"historical_dataset"`: released entries, and deprecated entries with a warning.
+- `"draft_preview"`: draft, released, and deprecated entries, the last with a warning. Use it only to review draft library entries. It is never a formal submission or publication. It reports `valid`, blocking `errors`, nonblocking `warnings`, and the standard-defined and contributor-defined parameter names. The validator leaves every value untouched.
+
+```powershell
+npm install --no-save --no-package-lock ajv@8.20.0
+$env:CIVITA_COMMON_SCHEMA_DIR = "<path to civita-schema>"
+node --test tests/geometries.test.mjs
+```
+
+Without `CIVITA_COMMON_SCHEMA_DIR`, only the structural and dependency-error tests run, and the semantic suite is reported as skipped.
+
 ## License and Copyright
 
 Original record schemas and technical interfaces are licensed under [MIT](LICENSE). Eligible public metadata and controlled vocabularies use [CC0 1.0](LICENSE-CC0). The [local license scope](LICENSING.md) identifies the terms for mixed libraries and exceptions, including the collection workbook. Copyright in original software contributions remains with the respective contributors or other applicable rights holders.
