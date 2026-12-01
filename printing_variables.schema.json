@@ -18,6 +18,36 @@
     "printing_id",
     "source_id"
   ],
+  "x-civita-field-groups": [
+    {
+      "title": "Identification",
+      "fields": ["printing_id", "source_id"]
+    },
+    {
+      "title": "Processing/Printing Parameters",
+      "fields": [
+        "printing_speed_mm_sec",
+        "volumetric_flow_rate_m3_h",
+        "nozzle_orientation_angle_deg",
+        "nozzle_shape",
+        "nozzle_size_mm"
+      ]
+    },
+    {
+      "title": "Pumping Parameters",
+      "fields": [
+        "extrusion_pressure_pa",
+        "hose_length_m",
+        "hose_diameter_mm",
+        "pump_type",
+        "pump_model"
+      ]
+    },
+    {
+      "title": "Arm Parameters",
+      "fields": ["arm_type", "number_of_dofs", "arm_model"]
+    }
+  ],
   "properties": {
     "printing_id": {
       "type": "string",

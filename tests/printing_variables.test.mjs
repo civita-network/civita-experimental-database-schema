@@ -8,7 +8,7 @@ const Ajv2020 = require("ajv/dist/2020").default;
 const schema = JSON.parse(readFileSync(
   new URL("../printing_variables.schema.json", import.meta.url), "utf8",
 ));
-const ajv = new Ajv2020({ strict: true, keywords: ["metadata"] });
+const ajv = new Ajv2020({ strict: true, keywords: ["metadata", "x-civita-field-groups"] });
 const validate = ajv.compile(schema);
 
 // All identifiers, equipment labels, and values below are synthetic.
@@ -48,6 +48,28 @@ test("the field names match the worksheet and only identifiers are required", ()
   ];
   assert.deepEqual(Object.keys(schema.properties), expected);
   assert.deepEqual(schema.required, ["printing_id", "source_id"]);
+});
+
+test("groups reference existing fields exactly once and leave deliver_method standalone", () => {
+  const groups = schema["x-civita-field-groups"];
+  assert.deepEqual(groups, [
+    { title: "Identification", fields: ["printing_id", "source_id"] },
+    { title: "Processing/Printing Parameters", fields: [
+      "printing_speed_mm_sec", "volumetric_flow_rate_m3_h", "nozzle_orientation_angle_deg",
+      "nozzle_shape", "nozzle_size_mm",
+    ] },
+    { title: "Pumping Parameters", fields: [
+      "extrusion_pressure_pa", "hose_length_m", "hose_diameter_mm", "pump_type", "pump_model",
+    ] },
+    { title: "Arm Parameters", fields: ["arm_type", "number_of_dofs", "arm_model"] },
+  ]);
+  const grouped = new Set();
+  for (const field of groups.flatMap(({ fields }) => fields)) {
+    assert.ok(Object.hasOwn(schema.properties, field), field + " is defined");
+    assert.ok(!grouped.has(field), field + " is unique");
+    grouped.add(field);
+  }
+  assert.deepEqual(Object.keys(schema.properties).filter((field) => !grouped.has(field)), ["deliver_method"]);
 });
 
 test("valid identifiers alone are sufficient", () => {
