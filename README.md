@@ -84,6 +84,18 @@ node --test tests/geometries.test.mjs
 
 Without `CIVITA_COMMON_SCHEMA_DIR`, only the structural and dependency-error tests run, and the semantic suite is reported as skipped.
 
+## Printing variables
+
+Use the [printing variables schema](printing_variables.schema.json) to record a reusable printing configuration. The required `printing_id` (`PRI0001`) is unique within the literature source identified by `source_id` (`SRC0001`). Under the [database hierarchy](database_hierarchy.json), multiple specimens may reference the same configuration through the optional `specimens.printing_id` field. Specimens manufactured without additive manufacturing omit this reference. The `specimens` worksheet already has `printing_id`. The current [specimen schema](specimens_schema.json) has `printed_specimen` and still needs the optional reference in a separate update.
+
+The `printing_variables` worksheet columns map directly to JSON using the same names and units. Omit unreported processing and equipment parameters. All equipment classifications, model names, and `deliver_method` are free text in the draft. The 3D Concrete Printing Development Group will develop controlled vocabularies, equipment libraries, printed geometry types, and any additional parameters. Filament geometry, deposition paths, and printing histories are deferred.
+
+With Node.js 24 and Ajv 8 installed as above, run the printing variables tests.
+
+```sh
+node --test tests/printing_variables.test.mjs
+```
+
 ## License and Copyright
 
 Original record schemas and technical interfaces are licensed under [MIT](LICENSE). Eligible public metadata and controlled vocabularies use [CC0 1.0](LICENSE-CC0). The [local license scope](LICENSING.md) identifies the terms for mixed libraries and exceptions, including the collection workbook. Copyright in original software contributions remains with the respective contributors or other applicable rights holders.

@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://civita.network/schemas/experimental/printing_variables.schema.json",
+  "title": "CIVITA Experimental Printing Variables Schema",
+  "description": "Defines reusable printing configurations for the CIVITA Experimental Database.",
+  "metadata": {
+    "id": "civita.experimental.printing_variables",
+    "title": "CIVITA Experimental Printing Variables Schema",
+    "description": "Defines reusable printing configurations for the CIVITA Experimental Database.",
+    "type": "record_schema",
+    "version": "1.0.0",
+    "status": "draft",
+    "repository": "https://github.com/civita-network/civita-experimental-database-schema"
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "printing_id",
+    "source_id"
+  ],
+  "properties": {
+    "printing_id": {
+      "type": "string",
+      "description": "Identifier of the printing configuration within its literature source.",
+      "pattern": "^PRI[0-9]{4}$",
+      "examples": ["PRI0001"]
+    },
+    "source_id": {
+      "type": "string",
+      "description": "Identifier of the literature source associated with the printing configuration.",
+      "pattern": "^SRC[0-9]{4}$",
+      "examples": ["SRC0001"]
+    },
+    "printing_speed_mm_sec": {
+      "type": "number",
+      "description": "Reported printing speed in millimetres per second."
+    },
+    "volumetric_flow_rate_m3_h": {
+      "type": "number",
+      "description": "Reported volumetric flow rate in cubic metres per hour."
+    },
+    "nozzle_orientation_angle_deg": {
+      "type": "number",
+      "description": "Reported nozzle orientation angle in degrees."
+    },
+    "nozzle_shape": {
+      "type": "string",
+      "description": "Reported nozzle shape."
+    },
+    "nozzle_size_mm": {
+      "type": "number",
+      "description": "Reported nozzle size in millimetres."
+    },
+    "extrusion_pressure_pa": {
+      "type": "number",
+      "description": "Reported extrusion pressure in pascals."
+    },
+    "hose_length_m": {
+      "type": "number",
+      "description": "Reported hose length in metres."
+    },
+    "hose_diameter_mm": {
+      "type": "number",
+      "description": "Reported hose diameter in millimetres."
+    },
+    "pump_type": {
+      "type": "string",
+      "description": "Reported pump type."
+    },
+    "pump_model": {
+      "type": "string",
+      "description": "Reported pump model."
+    },
+    "arm_type": {
+      "type": "string",
+      "description": "Reported printing arm type."
+    },
+    "number_of_dofs": {
+      "type": "integer",
+      "description": "Reported number of degrees of freedom of the printing arm."
+    },
+    "arm_model": {
+      "type": "string",
+      "description": "Reported printing arm model."
+    },
+    "deliver_method": {
+      "type": "string",
+      "description": "Reported material delivery method."
+    }
+  }
+}
