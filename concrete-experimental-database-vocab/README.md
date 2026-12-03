@@ -4,7 +4,7 @@ This folder contains the JSON files used by the Concrete Grand Challenge Experim
 
 The JSON files in this folder are the authoritative source for permitted terms used across the Excel data collection template, JSON validation schemas, LaTeX documentation, example submissions, and contributor-facing webform. Some files only define controlled vocabulary terms, whereas others also include parametrization schemas for selected terms.
 
-The `source_type` vocabulary is shared with the Computational Database and maintained in [the common CIVITA specifications](https://github.com/civita-network/civita-schema/blob/main/source_types.json).
+The [Literature Source Types vocabulary](source_types.json) defines the admissible `source_type` values for Experimental Database literature sources.
 
 ## Geometry instances
 
@@ -184,7 +184,7 @@ validation_schemas/
 
 should enforce the controlled terms defined in this folder whenever a field is restricted to a prescribed set of values.
 
-For `source_type`, follow the [shared literature source validation instructions](https://github.com/civita-network/civita-schema#validate-literature-source-records).
+For `source_type`, follow the [literature source validation instructions](../README.md#validate-literature-source-records).
 
 For registry files that include parametrization schemas, validation should proceed in two stages:
 
