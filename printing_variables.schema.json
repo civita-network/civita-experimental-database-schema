@@ -116,6 +116,10 @@
     "deliver_method": {
       "type": "string",
       "description": "Reported material delivery method."
+    },
+    "notes": {
+      "type": "string",
+      "description": "Additional notes about the printing configuration."
     }
   }
 }
