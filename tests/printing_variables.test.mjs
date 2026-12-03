@@ -39,18 +39,18 @@ test("the printing schema conforms to Draft 2020-12 and is draft 1.0.0", () => {
   assert.equal(schema.metadata.status, "draft");
 });
 
-test("the field names match the worksheet and only identifiers are required", () => {
+test("the approved fields are in order and only identifiers are required", () => {
   const expected = [
     "printing_id", "source_id", "printing_speed_mm_sec", "volumetric_flow_rate_m3_h",
     "nozzle_orientation_angle_deg", "nozzle_shape", "nozzle_size_mm", "extrusion_pressure_pa",
     "hose_length_m", "hose_diameter_mm", "pump_type", "pump_model", "arm_type",
-    "number_of_dofs", "arm_model", "deliver_method",
+    "number_of_dofs", "arm_model", "deliver_method", "notes",
   ];
   assert.deepEqual(Object.keys(schema.properties), expected);
   assert.deepEqual(schema.required, ["printing_id", "source_id"]);
 });
 
-test("groups reference existing fields exactly once and leave deliver_method standalone", () => {
+test("groups reference existing fields exactly once and leave deliver_method and notes standalone", () => {
   const groups = schema["x-civita-field-groups"];
   assert.deepEqual(groups, [
     { title: "Identification", fields: ["printing_id", "source_id"] },
@@ -69,11 +69,27 @@ test("groups reference existing fields exactly once and leave deliver_method sta
     assert.ok(!grouped.has(field), field + " is unique");
     grouped.add(field);
   }
-  assert.deepEqual(Object.keys(schema.properties).filter((field) => !grouped.has(field)), ["deliver_method"]);
+  assert.deepEqual(
+    Object.keys(schema.properties).filter((field) => !grouped.has(field)),
+    ["deliver_method", "notes"],
+  );
 });
 
 test("valid identifiers alone are sufficient", () => {
   assert.equal(validate(identifiers), true, JSON.stringify(validate.errors));
+});
+
+test("notes accepts strings", () => {
+  for (const notes of ["Synthetic printing configuration note.", ""]) {
+    assert.equal(validate({ ...identifiers, notes }), true, JSON.stringify(validate.errors));
+  }
+});
+
+test("notes rejects non-string values", () => {
+  for (const notes of [42, true, null, [], {}]) {
+    assert.equal(validate({ ...identifiers, notes }), false, JSON.stringify(notes));
+    assert.ok(validate.errors.some(({ instancePath, keyword }) => instancePath === "/notes" && keyword === "type"));
+  }
 });
 
 test("a complete record accepts all worksheet fields and arbitrary equipment labels", () => {
