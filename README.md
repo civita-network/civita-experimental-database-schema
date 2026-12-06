@@ -41,6 +41,12 @@ foreach ($source in $dataset.literature_sources) {
 }
 ```
 
+## Reinforcement components and layouts
+
+Each reinforcement component references its geometry and material. The geometry supplies the placement frame. A layout stores its own `geometry_id` and lists reusable components in `reinforcement_component_ids`. Each identifier must resolve once within the source and occur at most once per layout. Every selected component must share the layout’s geometry ID. A specimen that references a layout must share that same ID.
+
+The legacy worksheet stores layout membership on component rows. For migration, group those references by layout and resolve each component’s geometry from the associated layout. Flag missing or conflicting associations for review. See the [database hierarchy](database_hierarchy.json).
+
 ## Reinforcement materials
 
 Use the [reinforcement materials schema](reinforcement_materials.schema.json) and the [approved material vocabulary](concrete-experimental-database-vocab/reinforcement_material_types.json). Report at least one engineering strength. Black, galvanized, and stainless steel require yield strength. The optional modulus is the initial elastic modulus. Rupture strain is engineering strain at fracture.

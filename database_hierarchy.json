@@ -63,6 +63,8 @@
       "relationship": "many_to_one",
       "description": "Reusable specimen geometry definition based on the geometry parametrization library.",
       "children": [
+        "reinforcement_components",
+        "reinforcement_layouts",
         "specimens"
       ]
     },
@@ -91,12 +93,20 @@
       "format": "RFL0001",
       "parents": [
         "source",
-        "geometries"
+        "geometries",
+        "reinforcement_components"
       ],
-      "relationship": "many_to_one",
-      "description": "Reusable definition of a reinforcement layout associated with a specimen geometry. Combines multiple reinforcement components into a complete reinforcement configuration defined with respect to the coordinate system and geometric parametrization of the associated specimen geometry.",
+      "relationship": {
+        "source": "many_to_one",
+        "geometries": "many_to_one",
+        "reinforcement_components": "many_to_many"
+      },
+      "description": "Assembly for one geometry_id. reinforcement_component_ids lists distinct reinforcement_component_id values. Each component may participate in multiple layouts.",
       "children": [
         "specimens"
+      ],
+      "validation_rules": [
+        "Resolve each reinforcement_component_ids entry within the source and require its geometry_id to match the layout geometry_id. Reject duplicate references."
       ]
     },
     "reinforcement_components": {
@@ -104,15 +114,18 @@
       "format": "REF0001",
       "parents": [
         "source",
-        "reinforcement_materials",
-        "reinforcement_layouts"
+        "geometries",
+        "reinforcement_materials"
       ],
       "relationship": {
         "source": "many_to_one",
-        "reinforcement_materials": "many_to_one",
-        "reinforcement_layouts": "many_to_one"
+        "geometries": "many_to_one",
+        "reinforcement_materials": "many_to_one"
       },
-      "description": "Reusable definition of reinforcement components. Represents one reinforcement component, e.g., rebar layer, stirrup set, tie set, or external reinforcement system, associated with a reinforcement layout. Combines reinforcement geometrical information and material properties to define one component of a reinforcement layout."
+      "description": "Reusable reinforcement component. geometry_id identifies the geometry whose coordinate system defines placement. reinforcement_material_id identifies the material. Layouts select components by identifier.",
+      "children": [
+        "reinforcement_layouts"
+      ]
     },
     "specimens": {
       "identifier": "specimen_id",
@@ -134,6 +147,9 @@
       "description": "Intermediate entity representing a physical specimen or specimen family defined by the combination of material batch, geometry, optional reinforcement, and optional printing variables.",
       "children": [
         "tests"
+      ],
+      "validation_rules": [
+        "When reinforcement_layout_id is present, resolve it within the source and require the layout geometry_id to match the specimen geometry_id."
       ]
     },
     "tests": {
