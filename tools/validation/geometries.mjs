@@ -83,9 +83,9 @@ function readLibrary(file, label) {
  * Options:
  *   commonSchemaDir  civita-schema checkout (default: CIVITA_COMMON_SCHEMA_DIR)
  *   library          parsed Generic Geometry Library
- *                    (default: <commonSchemaDir>/geometry_library.json)
+ *                    (default: <commonSchemaDir>/libraries/geometry/geometry_library.json)
  *   standardLibrary  parsed Standardized Geometry Library
- *                    (default: <commonSchemaDir>/standard_geometry_library.json)
+ *                    (default: <commonSchemaDir>/libraries/geometry/standard_geometry_library.json)
  *   syntheticTestFixture
  *                    true only for a synthetic test library, whose identifiers
  *                    must use GLOB-SGEO9000 to GLOB-SGEO9999; otherwise the
@@ -114,14 +114,16 @@ export async function createGeometryValidator({
   if (!existsSync(modulePath)) {
     throw new GeometryDependencyError("dependency_missing", `${modulePath} does not exist; CIVITA_COMMON_SCHEMA_DIR must name a civita-schema checkout`);
   }
-  const genericPath = path.join(root, "geometry_library.json");
-  const standardPath = path.join(root, "standard_geometry_library.json");
+  const geometryDir = path.join(root, "libraries", "geometry");
+  const libraryDir = existsSync(geometryDir) ? geometryDir : root;
+  const genericPath = path.join(libraryDir, "geometry_library.json");
+  const standardPath = path.join(libraryDir, "standard_geometry_library.json");
   if (!library && !existsSync(genericPath)) {
     throw new GeometryDependencyError("dependency_missing", `${genericPath} does not exist; the civita-schema checkout has no Generic Geometry Library`);
   }
   if (!standardLibrary && !existsSync(standardPath)) {
     const legacy = existsSync(path.join(root, "standard_geometry_types.json")) ? " It contains the former standard_geometry_types.json; update the checkout." : "";
-    throw new GeometryDependencyError("dependency_outdated", `${standardPath} does not exist; the civita-schema checkout predates the Standardized Geometry Library.${legacy}`);
+    throw new GeometryDependencyError("dependency_outdated", `${standardPath} does not exist; the civita-schema checkout has no Standardized Geometry Library.${legacy}`);
   }
 
   let common;

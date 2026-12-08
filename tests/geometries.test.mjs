@@ -12,7 +12,7 @@
 // and describe no real standard.
 
 import assert from "node:assert/strict";
-import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync, copyFileSync } from "node:fs";
+import { existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync, copyFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -29,6 +29,8 @@ const require = createRequire(import.meta.url);
 const Ajv2020 = require("ajv/dist/2020").default;
 const SYNTHETIC = JSON.parse(readFileSync(new URL("./fixtures/synthetic_standard_geometry_library.json", import.meta.url), "utf8"));
 const COMMON = process.env.CIVITA_COMMON_SCHEMA_DIR;
+const COMMON_GEOMETRY = COMMON && path.join(COMMON, "libraries", "geometry");
+const COMMON_LIBRARY_DIR = COMMON_GEOMETRY && existsSync(COMMON_GEOMETRY) ? COMMON_GEOMETRY : COMMON;
 const skipSemantic = COMMON ? false : "CIVITA_COMMON_SCHEMA_DIR is not set; semantic geometry tests need the civita-schema checkout";
 const NEW = { context: "new_submission" };
 const HISTORICAL = { context: "historical_dataset" };
@@ -231,7 +233,7 @@ describe("dependency errors", () => {
   test("a nonexistent civita-schema location", async () => {
     await assert.rejects(createGeometryValidator({ commonSchemaDir: path.join(tmpdir(), "civita-no-such-checkout-7f3a") }), (e) => e.code === "dependency_missing");
   });
-  test("a checkout that predates the Standardized Geometry Library", async (t) => {
+  test("a checkout that has no Standardized Geometry Library", async (t) => {
     // Simulates an outdated checkout that still has the former standard_geometry_types.json.
     const dir = mkdtempSync(path.join(tmpdir(), "civita-outdated-schema-"));
     t.after(() => rmSync(dir, { recursive: true, force: true }));
@@ -246,8 +248,8 @@ describe("dependency errors", () => {
     t.after(() => rmSync(dir, { recursive: true, force: true }));
     mkdirSync(path.join(dir, "scripts"));
     writeFileSync(path.join(dir, "scripts", "geometry_library_validation.mjs"), "export function validateGeometryRecordSemantics() {}\n");
-    copyFileSync(path.join(COMMON, "geometry_library.json"), path.join(dir, "geometry_library.json"));
-    copyFileSync(path.join(COMMON, "standard_geometry_library.json"), path.join(dir, "standard_geometry_library.json"));
+    copyFileSync(path.join(COMMON_LIBRARY_DIR, "geometry_library.json"), path.join(dir, "geometry_library.json"));
+    copyFileSync(path.join(COMMON_LIBRARY_DIR, "standard_geometry_library.json"), path.join(dir, "standard_geometry_library.json"));
     await assert.rejects(createGeometryValidator({ commonSchemaDir: dir }), (e) => e.code === "dependency_outdated" && /VALIDATION_CONTEXTS/.test(e.message));
   });
   test("a checkout without the draft_preview context is outdated", { skip: skipSemantic }, async (t) => {
@@ -260,8 +262,8 @@ describe("dependency errors", () => {
       "export const VALIDATION_CONTEXTS = { NEW_SUBMISSION: 'new_submission', HISTORICAL_DATASET: 'historical_dataset' };",
       "export const IDENTIFIER_RANGES = {};",
     ].join("\n"));
-    copyFileSync(path.join(COMMON, "geometry_library.json"), path.join(dir, "geometry_library.json"));
-    copyFileSync(path.join(COMMON, "standard_geometry_library.json"), path.join(dir, "standard_geometry_library.json"));
+    copyFileSync(path.join(COMMON_LIBRARY_DIR, "geometry_library.json"), path.join(dir, "geometry_library.json"));
+    copyFileSync(path.join(COMMON_LIBRARY_DIR, "standard_geometry_library.json"), path.join(dir, "standard_geometry_library.json"));
     await assert.rejects(createGeometryValidator({ commonSchemaDir: dir }), (e) => e.code === "dependency_outdated" && /DRAFT_PREVIEW/.test(e.message));
   });
 });
@@ -289,7 +291,7 @@ describe("shared library audit regressions", { skip: skipSemantic }, () => {
   });
 
   test("an injected generic library must pass the common structural checks", async () => {
-    const library = JSON.parse(readFileSync(path.join(COMMON, "geometry_library.json"), "utf8"));
+    const library = JSON.parse(readFileSync(path.join(COMMON_LIBRARY_DIR, "geometry_library.json"), "utf8"));
     delete library.metadata;
     await assert.rejects(createGeometryValidator({ library }),
       (e) => e.code === "dependency_incompatible" && /metadata/.test(e.message));
@@ -299,13 +301,15 @@ describe("shared library audit regressions", { skip: skipSemantic }, () => {
     const dir = mkdtempSync(path.join(tmpdir(), "civita-geometry-provenance-"));
     t.after(() => rmSync(dir, { recursive: true, force: true }));
     mkdirSync(path.join(dir, "scripts"));
+    const libraryDir = path.join(dir, "libraries", "geometry");
+    mkdirSync(libraryDir, { recursive: true });
     const sharedModule = pathToFileURL(path.join(COMMON, "scripts", "geometry_library_validation.mjs"));
     writeFileSync(path.join(dir, "scripts", "geometry_library_validation.mjs"), `export * from ${JSON.stringify(sharedModule.href)};\n`);
-    copyFileSync(path.join(COMMON, "geometry_library.json"), path.join(dir, "geometry_library.json"));
-    const catalog = JSON.parse(readFileSync(path.join(COMMON, "standard_geometry_library.json"), "utf8"));
+    copyFileSync(path.join(COMMON_LIBRARY_DIR, "geometry_library.json"), path.join(libraryDir, "geometry_library.json"));
+    const catalog = JSON.parse(readFileSync(path.join(COMMON_LIBRARY_DIR, "standard_geometry_library.json"), "utf8"));
     const entry = { ...structuredClone(SYNTHETIC.entries[0]), standard_geometry_id: "GLOB-SGEO0001" };
     catalog.entries.push(entry);
-    const file = path.join(dir, "standard_geometry_library.json");
+    const file = path.join(libraryDir, "standard_geometry_library.json");
     writeFileSync(file, JSON.stringify(catalog));
     const validate = await createGeometryValidator({ commonSchemaDir: dir });
     assert.equal(validate.validateGeometryRecord(change(standardCylinder, { standard_geometry: "GLOB-SGEO0001" }), NEW).valid, true);

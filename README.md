@@ -79,7 +79,7 @@ node --test tests/reinforcement_materials.test.mjs
 
 ## Geometries
 
-Use the [geometries schema](geometries.schema.json) for geometry records. Each record references a generic geometry type and version in the common [Generic Geometry Library](https://github.com/civita-network/civita-schema/blob/main/geometry_library.json) and embeds the complete generic `parameters` object. The optional `standard_geometry` property identifies an entry of the common [Standardized Geometry Library](https://github.com/civita-network/civita-schema/blob/main/standard_geometry_library.json). The values fixed by that standard stay in the same `parameters` object as the contributor's values. The [geometry instance guidance](concrete-experimental-database-vocab/README.md#geometry-instances) describes the validation rules and legacy migration.
+Use the [geometries schema](geometries.schema.json) for geometry records. Each record references a generic geometry type and version in the common [Generic Geometry Library](https://github.com/civita-network/civita-schema/blob/main/libraries/geometry/geometry_library.json) and embeds the complete generic `parameters` object. The optional `standard_geometry` property identifies an entry of the common [Standardized Geometry Library](https://github.com/civita-network/civita-schema/blob/main/libraries/geometry/standard_geometry_library.json). The values fixed by that standard stay in the same `parameters` object as the contributor's values. The [geometry instance guidance](concrete-experimental-database-vocab/README.md#geometry-instances) describes the validation rules and legacy migration.
 
 The schema is a draft specification. Under the CIVITA pre-release policy, it keeps version `1.0.0` until its first formal release.
 
