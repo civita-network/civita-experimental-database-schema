@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://civita.network/schemas/experimental/reinforcement_components.schema.json",
+  "title": "CIVITA Experimental Reinforcement Components Schema",
+  "description": "Defines reusable experimental reinforcement components as instances of versioned parametrizations from the common CIVITA Reinforcement Library, placed in the coordinate system of an experimental geometry and associated with a reinforcement material.",
+  "metadata": {
+    "id": "civita.experimental.reinforcement_components",
+    "title": "CIVITA Experimental Reinforcement Components Schema",
+    "description": "Defines reusable experimental reinforcement components as instances of versioned parametrizations from the common CIVITA Reinforcement Library, placed in the coordinate system of an experimental geometry and associated with a reinforcement material.",
+    "type": "record_schema",
+    "version": "1.0.0",
+    "status": "draft",
+    "repository": "https://github.com/civita-network/civita-experimental-database-schema"
+  },
+  "$comment": "This schema performs structural validation only: field names, identifier formats, version syntax, and the general structure of the embedded parameters object (CIVITA-ADR-EDB-0007, RC-01 to RC-03). Reinforcement-specific rules are semantic. Use x-civita-reinforcement-library to resolve the exact reinforcement_type_id and reinforcement_type_version in the common Reinforcement Library, then validate the complete parameters object against that version with the authoritative global validator: recognized parameter names, declared types including integers, nested objects and arrays, required and conditionally required parameters, controlled values, canonical units, numerical bounds, defaults, exactly one section input among bar_designation, bar_nominal_diameter and bar_nominal_area (CIVITA-ADR-EDB-0008), and intrinsic geometric admissibility. Validation is independent of the parametrization lifecycle status and needs neither the referenced geometry nor the referenced reinforcement material. Dataset referential integrity and specimen assembly checks are separate. Submitted parameters are never modified; resolved and derived parameters are computational outputs, not record properties. The annotation URL identifies the specification during development; the immutable global library revision applicable to a formally published dataset is recorded once at dataset or submission level. See README.md#reinforcement-components and tools/validation/reinforcement_components.mjs.",
+  "x-civita-reinforcement-library": "https://raw.githubusercontent.com/civita-network/civita-schema/main/libraries/reinforcements/reinforcement_library.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "reinforcement_component_id",
+    "source_id",
+    "geometry_id",
+    "reinforcement_material_id",
+    "reinforcement_type_id",
+    "reinforcement_type_version",
+    "parameters"
+  ],
+  "properties": {
+    "reinforcement_component_id": {
+      "type": "string",
+      "description": "Local identifier for this reinforcement component in the Experimental Database. Reinforcement layouts select components by this identifier.",
+      "pattern": "^REF[0-9]{4}$",
+      "examples": [
+        "REF0001"
+      ]
+    },
+    "source_id": {
+      "type": "string",
+      "description": "Identifier of the literature source associated with this reinforcement component.",
+      "pattern": "^SRC[0-9]{4}$",
+      "examples": [
+        "SRC0001"
+      ]
+    },
+    "geometry_id": {
+      "type": "string",
+      "description": "Identifier of the experimental geometry, within the same literature source, whose local reference coordinate system defines the placement of this component. Its existence and validity are checked at dataset level; host containment, cover, and void interference are checked at specimen level.",
+      "pattern": "^GEO[0-9]{4}$",
+      "examples": [
+        "GEO0001"
+      ]
+    },
+    "reinforcement_material_id": {
+      "type": "string",
+      "description": "Identifier of the reinforcement material, within the same literature source, of which this component is made. Its existence and validity are checked at dataset level through the Reinforcement Materials entity.",
+      "pattern": "^RMT[0-9]{4}$",
+      "examples": [
+        "RMT0001"
+      ]
+    },
+    "reinforcement_type_id": {
+      "type": "string",
+      "description": "Global identifier of the reinforcement parametrization in the common CIVITA Reinforcement Library.",
+      "pattern": "^GLOB-REINF[0-9]{4}$",
+      "examples": [
+        "GLOB-REINF0001"
+      ]
+    },
+    "reinforcement_type_version": {
+      "type": "string",
+      "description": "Version of the referenced reinforcement parametrization, expressed as MAJOR.MINOR.PATCH.",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$",
+      "examples": [
+        "1.0.0"
+      ]
+    },
+    "parameters": {
+      "type": "object",
+      "description": "Submitted independent parameter values of the referenced reinforcement parametrization and version in the common CIVITA Reinforcement Library, in the canonical units of that definition. Values may be numbers, strings, Booleans, arrays, or objects as the resolved definition declares. Exactly one of bar_designation, bar_nominal_diameter, and bar_nominal_area defines the nominal cross section. Whether each name, type, value, nested structure, and omission is admissible is determined by the resolved library definition, not by this schema. Resolved and derived parameters are not stored here.",
+      "additionalProperties": {
+        "type": [
+          "number",
+          "string",
+          "boolean",
+          "array",
+          "object"
+        ]
+      }
+    },
+    "notes": {
+      "type": "string",
+      "description": "Additional information about the reinforcement component."
+    }
+  }
+}

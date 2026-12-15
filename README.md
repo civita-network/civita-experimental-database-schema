@@ -41,11 +41,103 @@ foreach ($source in $dataset.literature_sources) {
 }
 ```
 
-## Reinforcement components and layouts
+## Reinforcement components
 
-Each reinforcement component references its geometry and material. The geometry supplies the placement frame. A layout stores its own `geometry_id` and lists reusable components in `reinforcement_component_ids`. Each identifier must resolve once within the source and occur at most once per layout. Every selected component must share the layout’s geometry ID. A specimen that references a layout must share that same ID.
+Use the [reinforcement components schema](reinforcement_components.schema.json) for reusable reinforcement components (CIVITA-ADR-EDB-0007 and CIVITA-ADR-EDB-0008). Each record is one instance of a versioned parametrization of the common [Reinforcement Library](https://github.com/civita-network/civita-schema/blob/main/libraries/reinforcements/reinforcement_library.json). The present scope is internal, non-prestressed reinforcement:
 
-The legacy worksheet stores layout membership on component rows. For migration, group those references by layout and resolve each component’s geometry from the associated layout. Flag missing or conflicting associations for review. See the [database hierarchy](database_hierarchy.json).
+| Parametrization | Identifier | Description |
+| --- | --- | --- |
+| `longitudinal_bar_layer` | `GLOB-REINF0001` | Straight or bent longitudinal bars, including unbonded segments. |
+| `stirrup_set` | `GLOB-REINF0002` | Closed rectangular and open U stirrups. |
+| `crosstie_set` | `GLOB-REINF0003` | Crossties with hooked ends. |
+
+The Reinforcement Library is the scientific authority for these geometries, their independent parameters, units, admissibility conditions, defaults, section resolution and derived quantities. The local schema neither lists the parametrizations nor repeats their definitions. Future approved parametrizations with executable global validation use the same record structure. The schema-level `x-civita-reinforcement-library` annotation identifies the library.
+
+### Record structure
+
+| Property | Requirement |
+| --- | --- |
+| `reinforcement_component_id` | Required. `REF0001` format. Layouts select components by this identifier. |
+| `source_id` | Required. `SRC0001` format. |
+| `geometry_id` | Required. `GEO0001` format. The geometry's local reference coordinate system defines the component's placement. |
+| `reinforcement_material_id` | Required. `RMT0001` format. The [reinforcement material](#reinforcement-materials) of which the component is made. |
+| `reinforcement_type_id` | Required. `GLOB-REINF0001` format. The parametrization in the Reinforcement Library. |
+| `reinforcement_type_version` | Required. `MAJOR.MINOR.PATCH`, as for geometries. The exact parametrization version. |
+| `parameters` | Required. The submitted independent parameters, as a JSON object. |
+| `notes` | Optional free text. |
+
+No other property is admitted. In particular, the record has no name, local category, mechanical function, layout identifier, top-level section properties, resolved or derived values, library revision or validation context. The schema only requires each parameter value to be a number, string, Boolean, array or object. The resolved library definition governs parameter names, exact types including integers, nested structures, required and conditional parameters, controlled values, canonical units, bounds and defaults.
+
+### Section input
+
+Exactly one of `bar_designation`, `bar_nominal_diameter` (mm) and `bar_nominal_area` (mm²) defines the nominal cross section in every parametrization.
+
+- A designation must be a key of the common [bar designation vocabulary](https://github.com/civita-network/civita-schema/blob/main/libraries/reinforcements/bar_designations.json). It resolves both nominal dimensions independently from the vocabulary. An explicit diameter or area alongside a designation is rejected, even when it matches.
+- Without a designation, submit one positive, finite nominal dimension. The other follows from the circular section. Both dimensions together are rejected, even when consistent.
+
+The submitted `parameters` are stored unchanged. Retrieved and calculated dimensions are returned in `resolved_parameters`, never inserted into the record. The derived `reinforcement_nominal_volume` uses the nominal area, while `reinforcement_geometric_volume` uses the circular section of the nominal diameter. For standardized bars they may differ. This repository does not duplicate the vocabulary.
+
+### Validation
+
+The [record validator](tools/validation/reinforcement_components.mjs) follows the geometry validator.
+
+1. `validateReinforcementComponentStructure(record)` checks the record with Ajv in strict Draft 2020-12 mode. It also rejects records and `parameters` that are not plain JSON objects, inherited properties, nonfinite JavaScript numbers and non-JSON nested values. It returns `{ valid, errors }`.
+2. `createReinforcementComponentValidator({ commonSchemaDir })` loads the authoritative library, vocabulary and `scripts/reinforcement_library_validation.mjs` from one civita-schema checkout. It validates the library through the global `validateReinforcementLibrary`, which also checks the library schema, metadata and figure assets. It then confirms that the library implements the exclusive section input of ADR-EDB-0008. The asynchronous call returns `{ validateReinforcementComponentRecord, commonSchemaDir, reinforcementLibraryVersion }`.
+3. `validateReinforcementComponentRecord(record)` runs the structural check and then passes the exact `reinforcement_type_id`, `reinforcement_type_version` and a private copy of `parameters` to the global `validateReinforcementInstance`. Section resolution, bar geometry, bends and hooks, intrinsic spacing, nominal longitudinal bar compatibility, self-interference, unbonded segments, developed lengths, volumes and idealization indicators all remain global.
+
+`validateReinforcementComponentRecord` returns the following.
+
+| Field | Content |
+| --- | --- |
+| `valid` | `true` only when the record is structurally and intrinsically valid. |
+| `errors` | Blocking errors `{ code, path, message }`. Paths are relative to the record, for example `/parameters/bar_spacing`. Global codes and messages are preserved. An unresolved type or version refers to `/reinforcement_type_id`. A nonfinite derived quantity refers to `/parameters` and names the quantity in `derived_parameter`. |
+| `warnings` | Nonblocking warnings. The current parametrizations produce none. |
+| `resolved_parameters` | Valid records only. Submitted parameters with defaults and both nominal dimensions. |
+| `derived_parameters` | Valid records only. The derived quantities of the parametrization. |
+| `idealized_derived_parameters` | Valid records only. Names of derived quantities calculated with idealized geometry, such as the mitered bends of a bent layer without `bend_radius`. |
+
+The exported `reinforcementComponentSchema` is the parsed schema. The validator modifies neither the record nor any nested value. Its outputs are independent copies.
+
+Validation is independent of the parametrization lifecycle status. Draft parametrizations are accepted, and there is no `new_submission`, `historical_dataset` or `draft_preview` context. A valid record does not establish formal publication eligibility.
+
+### Dependencies
+
+The validator needs Ajv 8 in this repository and a civita-schema checkout with its own dependencies installed using `npm ci`. Name the checkout with `CIVITA_COMMON_SCHEMA_DIR` or `commonSchemaDir`. The validator never retrieves the annotation URL over the network.
+
+`createReinforcementComponentValidator()` throws a `ReinforcementDependencyError` whose `code` is one of these values:
+
+- `dependency_missing`: the location is unset, the checkout, library or vocabulary is absent, or the checkout's dependencies are not installed.
+- `dependency_outdated`: the checkout predates the Reinforcement Library, lacks the required exports, or predates the exclusive section input of ADR-EDB-0008.
+- `dependency_incompatible`: the module cannot be loaded, or a resource cannot be read or fails the authoritative validation.
+
+`validateReinforcementComponentRecord` also throws `dependency_incompatible` in three cases: the authoritative implementation fails, for example on a malformed vocabulary entry; it returns an unexpected result; or the library defines a parametrization for which the validation code has no semantic validator. A dependency error is never reported as an invalid record. Node.js caches the loaded validation module, so keep the checkout unchanged while a process uses it.
+
+```powershell
+npm install --no-save --no-package-lock ajv@8.20.0
+$env:CIVITA_COMMON_SCHEMA_DIR = "<path to civita-schema>"   # run npm ci there first
+node --test tests/reinforcement_components.test.mjs
+```
+
+The tests build records from the seven synthetic reference fixtures in civita-schema `tests/fixtures/` and compare their outputs with the authoritative expectations. Without `CIVITA_COMMON_SCHEMA_DIR`, only the structural and configuration tests run, and the semantic and dependency suites are reported as skipped.
+
+### Validation boundaries and reproducibility
+
+Component validation is intrinsic. It needs neither the referenced geometry nor the referenced material.
+
+- **Dataset validation** checks identifier uniqueness, the existence of the referenced source, geometry and reinforcement material, the validity of those records, and same-source consistency. It is not implemented here.
+- **Specimen validation** checks host geometry containment, concrete cover, interference with geometry voids, compatibility between longitudinal and transverse reinforcement, interference between components, layout consistency and physical compatibility with the material. It is not implemented here.
+
+A valid component is therefore not a valid assembly. During development any current civita-schema checkout may be used. A formally published dataset records the immutable global library revision once at dataset or submission level. That storage is not yet implemented.
+
+The schema is a draft specification at version `1.0.0` under the CIVITA pre-release policy. Formal release requires separate approval.
+
+### Legacy data
+
+The legacy workbook has no normative authority for this entity, and no automated migration or backward compatibility is provided. Adapt the few existing datasets manually: choose the matching parametrization and version, enter the independent parameters from the original source, and use the vocabulary designation or a single nominal dimension. Recover missing information from the source rather than estimating it.
+
+## Reinforcement layouts
+
+A layout stores its own `geometry_id` and lists reusable components in `reinforcement_component_ids`. Each identifier must resolve once within the source and occur at most once per layout. Every selected component must share the layout’s geometry ID. A specimen that references a layout must share that same ID. See the [database hierarchy](database_hierarchy.json). The layout schema is not yet defined.
 
 ## Reinforcement materials
 

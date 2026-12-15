@@ -44,6 +44,14 @@ The common library is the authoritative definition for all experimental geometry
 
 For `ell_shape`, the origin O is the exterior corner of the L-shaped profile on the reference face y = 0, at x = 0, z = 0, as marked in the [reference figure](https://github.com/civita-network/civita-schema/blob/main/libraries/geometry/figures/generated/ell_shape.svg). The profile lies in the local x-z plane, and the reentrant corner is at x = `ell_length_2`, z = `ell_depth_1 - ell_depth_2`. O is not the reentrant corner. Review source records that explicitly used the reentrant corner as their reference point before migrating any geometry or associated coordinates.
 
+## Reinforcement components
+
+The common [Reinforcement Library](https://github.com/civita-network/civita-schema/blob/main/libraries/reinforcements/reinforcement_library.json) governs reinforcement component parametrizations. These are currently `longitudinal_bar_layer`, `stirrup_set` and `crosstie_set`. The library defines their parameters, units, constraints and derived quantities. The common [bar designation vocabulary](https://github.com/civita-network/civita-schema/blob/main/libraries/reinforcements/bar_designations.json) governs standardized bar designations and their nominal diameters and areas. Both are global resources in civita-schema. This folder holds no reinforcement component vocabulary, parametrization registry or bar designation table, and none may be added as a local copy.
+
+The [experimental reinforcement components schema](../reinforcement_components.schema.json) describes individual component instances. See the [reinforcement components documentation](../README.md#reinforcement-components) for section input, validation and legacy data.
+
+[Reinforcement material types](reinforcement_material_types.json) remain a local vocabulary of the Reinforcement Materials entity. The assessment of December 15, 2026 found no superseded standalone reinforcement component vocabulary file in this folder or in `OLD/`, so no file was archived.
+
 ## Purpose
 
 Controlled vocabularies provide standardized terms for database fields that would otherwise be difficult to interpret consistently across contributors, laboratories, publications, and experimental traditions.
