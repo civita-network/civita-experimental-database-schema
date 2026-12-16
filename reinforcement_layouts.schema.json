@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://civita.network/schemas/experimental/reinforcement_layouts.schema.json",
+  "title": "CIVITA Experimental Reinforcement Layouts Schema",
+  "description": "Defines an assembly of reusable reinforcement components for one host geometry within a single literature source.",
+  "metadata": {
+    "id": "civita.experimental.reinforcement_layouts",
+    "title": "CIVITA Experimental Reinforcement Layouts Schema",
+    "description": "Defines an assembly of reusable reinforcement components for one host geometry within a single literature source.",
+    "type": "record_schema",
+    "version": "1.0.0",
+    "status": "draft",
+    "repository": "https://github.com/civita-network/civita-experimental-database-schema"
+  },
+  "$comment": "Local validation checks record structure and identifier syntax only. Dataset validation must resolve all references within the source and verify exact geometry identifier agreement. Geometric checks on the resolved layout and specimen-dependent physical checks are separate. Preserve submitted values and order.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "reinforcement_layout_id",
+    "source_id",
+    "geometry_id",
+    "reinforcement_component_ids"
+  ],
+  "properties": {
+    "reinforcement_layout_id": {
+      "type": "string",
+      "description": "Identifier of this layout within its literature source.",
+      "pattern": "^RFL[0-9]{4}$"
+    },
+    "source_id": {
+      "type": "string",
+      "description": "Literature source shared by the layout, host geometry and all selected components.",
+      "pattern": "^SRC[0-9]{4}$"
+    },
+    "geometry_id": {
+      "type": "string",
+      "description": "Host geometry defining the assembly coordinate system. Every selected component and referencing specimen must use this exact identifier.",
+      "pattern": "^GEO[0-9]{4}$"
+    },
+    "reinforcement_component_ids": {
+      "type": "array",
+      "description": "Distinct component identifiers. A component may belong to multiple layouts. Preserve submitted order, which has no scientific significance.",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^REF[0-9]{4}$"
+      }
+    },
+    "notes": {
+      "type": "string",
+      "description": "Optional information about the reinforcement assembly."
+    }
+  }
+}

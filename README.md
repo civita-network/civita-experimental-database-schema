@@ -125,7 +125,7 @@ The tests build records from the seven synthetic reference fixtures in civita-sc
 Component validation is intrinsic. It needs neither the referenced geometry nor the referenced material.
 
 - **Dataset validation** checks identifier uniqueness, the existence of the referenced source, geometry and reinforcement material, the validity of those records, and same-source consistency. It is not implemented here.
-- **Specimen validation** checks host geometry containment, concrete cover, interference with geometry voids, compatibility between longitudinal and transverse reinforcement, interference between components, layout consistency and physical compatibility with the material. It is not implemented here.
+- **Resolved layout validation** checks geometric compatibility with the host and among components. **Specimen validation** adds checks that require specimen-specific information. Both stages are deferred.
 
 A valid component is therefore not a valid assembly. During development any current civita-schema checkout may be used. A formally published dataset records the immutable global library revision once at dataset or submission level. That storage is not yet implemented.
 
@@ -137,7 +137,28 @@ The legacy workbook has no normative authority for this entity, and no automated
 
 ## Reinforcement layouts
 
-A layout stores its own `geometry_id` and lists reusable components in `reinforcement_component_ids`. Each identifier must resolve once within the source and occur at most once per layout. Every selected component must share the layout’s geometry ID. A specimen that references a layout must share that same ID. See the [database hierarchy](database_hierarchy.json). The layout schema is not yet defined.
+The [Draft 2020-12 schema](reinforcement_layouts.schema.json) defines a reusable assembly for one host geometry (version `1.0.0`, draft). Under the [database hierarchy](database_hierarchy.json), four properties are required. Identifiers are strings with the indicated prefix and exactly four ASCII digits.
+
+| Property | Meaning |
+| --- | --- |
+| `reinforcement_layout_id` | Layout within its source (RFL) |
+| `source_id` | Literature source (SRC) |
+| `geometry_id` | Host geometry and its coordinate system (GEO) |
+| `reinforcement_component_ids` | Nonempty array of distinct component identifiers (REF), with no explicit upper bound |
+| `notes` | Optional string |
+
+Components may occur in multiple layouts. Preserve submitted values and array order. Order has no scientific significance. An unreinforced specimen will omit its layout reference. Additional fields, including calculated quantities, are prohibited.
+
+Local JSON Schema validation requires no external records, parametrization definitions or semantic validator. It establishes neither referential integrity nor physical admissibility. Component validation retains intrinsic checks. The following stages are deferred under ADR-EDB-0009, RL-05.
+
+1. Dataset validation checks identifier uniqueness and resolves every reference exactly once within the same source. Components and referencing specimens must match the layout’s exact geometry identifier, even for geometrically equivalent hosts.
+2. Resolved layout validation progressively adds simple checks for host containment, voids, cover, actual engaged bar positions, diameters and axial coverage, and interference among components.
+3. Ingestion automatically reconstructs and displays the assembly with its host for mandatory human inspection and acceptance. Require correction and re-review after failure. Acceptance cannot override mandatory checks. Keep review information outside the scientific record.
+4. Specimen validation reuses layout checks and adds physical checks requiring specimen information such as materials or fabrication.
+
+For a future manual workbook update, keep the first three identifiers, add the missing `reinforcement_component_ids`, normalize `Notes` to `notes` and remove `longitudinal_reinforcement`, `transverse_reinforcement`, `external_reinforcement` and `reinforcement_file_name`. Adapt legacy data manually.
+
+Run `node --test tests/reinforcement_layouts.test.mjs` with Ajv 8 installed as above. For the complete suite, configure `CIVITA_COMMON_SCHEMA_DIR` as above and run `node --test tests/*.test.mjs`.
 
 ## Reinforcement materials
 

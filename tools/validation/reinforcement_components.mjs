@@ -18,7 +18,7 @@
 // Validation is independent of the parametrization lifecycle status and has
 // no validation context (RC-09). It needs neither the referenced geometry nor
 // the referenced reinforcement material: referential integrity belongs to
-// dataset validation, and physical assembly checks to specimen validation.
+// dataset validation, and assembly checks to resolved layout or specimen validation as applicable.
 //
 // Runtime dependencies:
 //   - ajv 8 (Draft 2020-12), resolved from this repository's module path;
