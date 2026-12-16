@@ -2,6 +2,14 @@
 
 This repository defines the experimental database hierarchy, record schemas, and [controlled vocabularies](concrete-experimental-database-vocab/README.md).
 
+## Tests and experimental apparatus architecture
+
+The current draft [database hierarchy](database_hierarchy.json) follows [CIVITA-ADR-EDB-0011](https://github.com/civita-network/civita-project-management/blob/main/decisions/ADR-EDB-0011-experimental-test-and-apparatus-architecture.md). It replaces the former `devices_and_supports` entity with `boundary_interfaces` (`boundary_interface_id`, BIN0001) and `measurement_devices` (`measurement_device_id`, DEV0001), each associated with a test and its literature source. Boundary Interfaces describe physical interactions with the specimen and its external environment; Measurement Devices describe instrumentation used to measure quantities. A multifunctional apparatus may have separate records for its functions.
+
+Tests, Boundary Interfaces and Measurement Devices will use component-specific controlled vocabularies and entity schemas with common and type-specific parameters, not independent parametrization libraries. The planned vocabularies are `test_types.json`, `boundary_interface_types.json` and `measurement_device_types.json`. The legacy registries remain preliminary material pending scientific review and consumer reconciliation. No new entity schema or vocabulary is implemented by this hierarchy revision.
+
+Loading Histories retain a mandatory test association and a conceptual optional boundary interface association. Data retain a mandatory test association and a conceptual optional measurement device association. Exact reference fields and additional relationships are deferred to their entity design discussions; the hierarchy alone does not enforce dataset integrity. The manually maintained workbook, scientific manual and downstream application representations still require subsequent reconciliation.
+
 ## Literature sources
 
 The [literature sources schema](literature_sources.schema.json) uses the [Literature Source Types vocabulary](concrete-experimental-database-vocab/source_types.json). Experimental records identify their source using `source_id` in the `SRC0001` format. The [database hierarchy](database_hierarchy.json) requires exactly one literature source per submission and the same `source_id` on every associated record. Record `authors` as a single string in publication order.

@@ -35,7 +35,8 @@
         "printing_variables",
         "specimens",
         "tests",
-        "devices_and_supports",
+        "boundary_interfaces",
+        "measurement_devices",
         "loading_histories",
         "data"
       ]
@@ -165,47 +166,57 @@
       },
       "description": "Definition of an experimental test configuration applied to a specimen configuration; the same test may be repeated, with individual repetition results or aggregate results recorded in data.",
       "children": [
-        "devices_and_supports",
+        "boundary_interfaces",
+        "measurement_devices",
         "loading_histories",
         "data"
       ]
     },
-    "devices_and_supports": {
-      "identifier": "device_id",
+    "boundary_interfaces": {
+      "identifier": "boundary_interface_id",
+      "format": "BIN0001",
+      "parent": "tests",
+      "children": [
+        "loading_histories"
+      ],
+      "relationship": "many_to_one",
+      "description": "Physical component of a test configuration through which mechanical, thermal, hygral, hydraulic, electrical, chemical or other physical interactions between the specimen and its external environment are established or controlled. Its interface function does not provide measurements."
+    },
+    "measurement_devices": {
+      "identifier": "measurement_device_id",
       "format": "DEV0001",
       "parent": "tests",
       "children": [
-        "loading_histories",
         "data"
       ],
       "relationship": "many_to_one",
-      "description": "Support, actuator, sensor, fixture, instrumentation component, or measurement device associated with a test."
+      "description": "Instrumentation component of a test configuration used to measure physical quantities associated with the specimen, experimental apparatus or external environment."
     },
     "loading_histories": {
       "identifier": "loading_id",
       "format": "LDG0001",
       "parents": [
         "tests",
-        "devices_and_supports"
+        "boundary_interfaces"
       ],
       "relationship": {
         "tests": "many_to_one",
-        "devices_and_supports": "many_to_one_optional"
+        "boundary_interfaces": "many_to_one_optional"
       },
-      "description": "Loading protocol or loading time history associated with a test and, when applicable, with a device."
+      "description": "Prescribed loading protocol or time history associated with a test and, where applicable, the boundary interface through which the action is imposed."
     },
     "data": {
       "identifier": "data_id",
       "format": "DAT0001",
       "parents": [
         "tests",
-        "devices_and_supports"
+        "measurement_devices"
       ],
       "relationship": {
         "tests": "many_to_one",
-        "devices_and_supports": "many_to_one_optional"
+        "measurement_devices": "many_to_one_optional"
       },
-      "description": "Experimental observation or dataset associated with a test, including individual repetition results and statistical summaries of multiple specimens; may contain scalar quantities, curves, tables, images, videos, and multidimensional fields."
+      "description": "Experimental observation or dataset associated with a test and, where applicable, a measurement device, including individual repetition results and statistical summaries of multiple specimens; may contain scalar quantities, curves, tables, images, videos, and multidimensional fields."
     }
   }
 }

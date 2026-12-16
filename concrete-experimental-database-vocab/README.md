@@ -4,6 +4,8 @@ This folder contains the JSON files used by the Concrete Grand Challenge Experim
 
 The JSON files in this folder are the authoritative source for permitted terms used across the Excel data collection template, JSON validation schemas, LaTeX documentation, example submissions, and contributor-facing webform. Some files only define controlled vocabulary terms, whereas others also include parametrization schemas for selected terms.
 
+**Architecture update (ADR-EDB-0011, 2026-12-16).** The legacy `test_types_library.json` and `devices_and_supports_library.json` files are retained as preliminary development and legacy compatibility material. The approved Tests, Boundary Interfaces and Measurement Devices architecture uses component-specific controlled vocabularies and entity schemas with type-dependent parameters and constraints. The registry examples and combined-entity references below describe the legacy approach for these two files; they are not normative definitions for the new entities. Review their contents and active consumers during the individual entity transitions before retiring or relocating the files.
+
 The [Literature Source Types vocabulary](source_types.json) defines the admissible `source_type` values for Experimental Database literature sources.
 
 ## Geometry instances
