@@ -8,7 +8,7 @@ The current draft [database hierarchy](database_hierarchy.json) follows [CIVITA-
 
 Tests, Boundary Interfaces and Measurement Devices will use component-specific controlled vocabularies and entity schemas with common and type-specific parameters, not independent parametrization libraries. The planned vocabularies are `test_types.json`, `boundary_interface_types.json` and `measurement_device_types.json`. The legacy registries remain preliminary material pending scientific review and consumer reconciliation. No new entity schema or vocabulary is implemented by this hierarchy revision.
 
-Loading Histories retain a mandatory test association and a conceptual optional boundary interface association. Data retain a mandatory test association and a conceptual optional measurement device association. Exact reference fields and additional relationships are deferred to their entity design discussions; the hierarchy alone does not enforce dataset integrity. The manually maintained workbook, scientific manual and downstream application representations still require subsequent reconciliation.
+Loading Histories retain a mandatory test association without a direct Boundary Interface or Measurement Device association at the current hierarchy level. Data retain a mandatory test association and a conceptual optional Measurement Device association. Detailed Loading Histories, control-loop and instrumentation relationships, exact reference fields and additional relationships are deferred to their entity design discussions; the hierarchy alone does not enforce dataset integrity. The manually maintained workbook, scientific manual and downstream application representations still require subsequent reconciliation.
 
 ## Literature sources
 

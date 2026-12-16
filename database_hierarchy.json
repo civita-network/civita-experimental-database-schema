@@ -176,9 +176,6 @@
       "identifier": "boundary_interface_id",
       "format": "BIN0001",
       "parent": "tests",
-      "children": [
-        "loading_histories"
-      ],
       "relationship": "many_to_one",
       "description": "Physical component of a test configuration through which mechanical, thermal, hygral, hydraulic, electrical, chemical or other physical interactions between the specimen and its external environment are established or controlled. Its interface function does not provide measurements."
     },
@@ -195,15 +192,9 @@
     "loading_histories": {
       "identifier": "loading_id",
       "format": "LDG0001",
-      "parents": [
-        "tests",
-        "boundary_interfaces"
-      ],
-      "relationship": {
-        "tests": "many_to_one",
-        "boundary_interfaces": "many_to_one_optional"
-      },
-      "description": "Prescribed loading protocol or time history associated with a test and, where applicable, the boundary interface through which the action is imposed."
+      "parent": "tests",
+      "relationship": "many_to_one",
+      "description": "Prescribed loading protocol or time history associated with a test. Detailed associations with control and measurement instrumentation are deferred to entity development."
     },
     "data": {
       "identifier": "data_id",
