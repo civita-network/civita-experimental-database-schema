@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://civita.network/schemas/experimental/specimens.schema.json",
+  "title": "CIVITA Experimental Specimens Schema",
+  "description": "A distinct physical configuration representing one specimen or several nominally identical specimens. Tests and Data distinguish repetitions.",
+  "metadata": {
+    "id": "civita.experimental.specimens",
+    "title": "CIVITA Experimental Specimens Schema",
+    "description": "A distinct physical configuration representing one specimen or several nominally identical specimens. Tests and Data distinguish repetitions.",
+    "type": "record_schema",
+    "version": "1.0.0",
+    "status": "draft",
+    "repository": "https://github.com/civita-network/civita-experimental-database-schema"
+  },
+  "$comment": "Local checks cover syntax and manufacturing conditions. Resolve structural_form_type against its vocabulary. Dataset validation must establish uniqueness, resolve all references within the same source and require exact layout geometry identifier agreement.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "specimen_id",
+    "source_id",
+    "batch_id",
+    "geometry_id",
+    "manufacturing_method"
+  ],
+  "properties": {
+    "specimen_id": {
+      "type": "string",
+      "description": "Specimen configuration identifier unique within the literature source.",
+      "pattern": "^SPC[0-9]{4}$"
+    },
+    "source_id": {
+      "type": "string",
+      "description": "Literature source shared by all associated records.",
+      "pattern": "^SRC[0-9]{4}$"
+    },
+    "batch_id": {
+      "type": "string",
+      "description": "Single material batch used for this configuration.",
+      "pattern": "^BAT[0-9]{4}$"
+    },
+    "geometry_id": {
+      "type": "string",
+      "description": "Host geometry. Any associated reinforcement layout must reference this exact identifier.",
+      "pattern": "^GEO[0-9]{4}$"
+    },
+    "manufacturing_method": {
+      "type": "string",
+      "description": "Conventional casting or additive manufacturing.",
+      "enum": [
+        "cast",
+        "printed"
+      ]
+    },
+    "reinforcement_layout_id": {
+      "type": "string",
+      "description": "Reinforcement assembly for this geometry. Omit for unreinforced specimens.",
+      "pattern": "^RFL[0-9]{4}$"
+    },
+    "printing_id": {
+      "type": "string",
+      "description": "Printing configuration. Required for printed specimens and prohibited for cast specimens.",
+      "pattern": "^PRI[0-9]{4}$"
+    },
+    "structural_form_type": {
+      "type": "string",
+      "description": "Intended structural form independent of geometry parametrization and test loading. Omit when inapplicable.",
+      "x-civita-vocabulary": "concrete-experimental-database-vocab/structural_form_types.json"
+    },
+    "notes": {
+      "type": "string",
+      "description": "Supplementary specimen information without an established structured representation."
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "required": [
+          "manufacturing_method"
+        ],
+        "properties": {
+          "manufacturing_method": {
+            "const": "printed"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "printing_id"
+        ]
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "manufacturing_method"
+        ],
+        "properties": {
+          "manufacturing_method": {
+            "const": "cast"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "printing_id": false
+        }
+      }
+    }
+  ]
+}

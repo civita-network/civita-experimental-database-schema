@@ -1,0 +1,52 @@
+{
+  "metadata": {
+    "id": "civita.experimental.structural_form_types",
+    "title": "CIVITA Structural Form Types",
+    "description": "Intended structural forms of experimental specimens, independent of geometry parametrization and loading conditions.",
+    "type": "vocabulary",
+    "version": "1.0.0",
+    "status": "draft",
+    "repository": "https://github.com/civita-network/civita-experimental-database-schema"
+  },
+  "vocabulary_name": "structural_form_types",
+  "field_name": "structural_form_type",
+  "naming_convention": "lowercase_underscore_separated",
+  "entries": [
+    {
+      "term": "arch",
+      "definition": "Curved structural member primarily transferring loads through axial compression."
+    },
+    {
+      "term": "beam",
+      "definition": "Structural member primarily resisting transverse loads through bending and shear."
+    },
+    {
+      "term": "column",
+      "definition": "Structural member primarily transferring axial compressive forces, potentially combined with bending."
+    },
+    {
+      "term": "foundation",
+      "definition": "Structural component transferring loads to a supporting medium."
+    },
+    {
+      "term": "joint",
+      "definition": "Structural region connecting two or more structural members."
+    },
+    {
+      "term": "shell",
+      "definition": "Curved surface-like structural member resisting loads through membrane and bending actions."
+    },
+    {
+      "term": "slab",
+      "definition": "Planar structural member primarily resisting transverse loading."
+    },
+    {
+      "term": "tie",
+      "definition": "Structural member primarily transferring axial tensile forces."
+    },
+    {
+      "term": "wall",
+      "definition": "Surface-like structural member primarily transferring in-plane or out-of-plane loads."
+    }
+  ]
+}

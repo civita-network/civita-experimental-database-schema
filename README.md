@@ -244,7 +244,7 @@ Without `CIVITA_COMMON_SCHEMA_DIR`, only the structural and dependency-error tes
 
 ## Printing variables
 
-Use the [printing variables schema](printing_variables.schema.json) to record a reusable printing configuration. The required `printing_id` (`PRI0001`) is unique within the literature source identified by `source_id` (`SRC0001`). Under the [database hierarchy](database_hierarchy.json), multiple specimens may reference the same configuration through the optional `specimens.printing_id` field. Specimens manufactured without additive manufacturing omit this reference. The `specimens` worksheet already has `printing_id`. The current [specimen schema](specimens_schema.json) has `printed_specimen` and still needs the optional reference in a separate update.
+Use the [printing variables schema](printing_variables.schema.json) to record a reusable printing configuration. The required `printing_id` (`PRI0001`) is unique within the literature source identified by `source_id` (`SRC0001`). Under the [database hierarchy](database_hierarchy.json), multiple specimens may reference the same configuration through the optional `specimens.printing_id` field. Specimens manufactured without additive manufacturing omit this reference. The `specimens` worksheet already has `printing_id`. The [Specimens schema](specimens.schema.json) requires this reference for printed specimens and prohibits it for cast specimens.
 
 The `printing_variables` worksheet columns map directly to JSON using the same names and units. Omit unreported processing and equipment parameters. All equipment classifications, model names, and `deliver_method` are free text in the draft. The 3D Concrete Printing Development Group will develop controlled vocabularies, equipment libraries, printed geometry types, and any additional parameters. Filament geometry, deposition paths, and printing histories are deferred.
 
@@ -259,3 +259,17 @@ node --test tests/printing_variables.test.mjs
 Original record schemas and technical interfaces are licensed under [MIT](LICENSE). Eligible public metadata and controlled vocabularies use [CC0 1.0](LICENSE-CC0). The [local license scope](LICENSING.md) identifies the terms for mixed libraries and exceptions, including the collection workbook. Copyright in original software contributions remains with the respective contributors or other applicable rights holders.
 
 See the [CIVITA licensing policy](https://github.com/civita-network/civita/blob/main/LICENSING.md), [authors and attribution](https://github.com/civita-network/civita/blob/main/AUTHORS.md), and [contribution guidelines](https://github.com/civita-network/civita/blob/main/CONTRIBUTING.md).
+
+## Specimens
+
+[Draft 1.0.0](specimens.schema.json) describes one physical configuration for one or more nominally identical specimens. Assign a new record for scientific differences. Tests and Data distinguish repeats and hold independent observations. Compute derived values from resolved records externally.
+
+Required string identifiers take four ASCII digits after their prefixes. Supply `specimen_id` (SPC), `source_id` (SRC), one `batch_id` (BAT) and `geometry_id` (GEO). Set `manufacturing_method` to `cast` (omit `printing_id`) or `printed` (require PRI plus four digits). Include `reinforcement_layout_id` (RFL plus four digits) only for reinforced specimens. Optional strings are `notes` for supplementary information and `structural_form_type` for intended structural function independent of loading and geometry.
+
+Run `node build_specimens_schema.mjs` and compile stdout as Draft 2020-12 for local validation. This resolves the annotation into an exact enum from the [Experimental Database vocabulary](concrete-experimental-database-vocab/structural_form_types.json). Generic validators reading the source alone ignore that annotation. Run `node --test tests/specimens.test.mjs` with Ajv 8.
+
+Dataset validation must separately establish identifier uniqueness within source, resolve every reference within that source and require identical geometry IDs even for equivalent shapes. Preserve intrinsic component checks. Future resolved layouts check containment, voids, cover, actual engaged longitudinal bars and interference. Future specimen checks require additional material or fabrication information. Ingestion will require automatic reconstruction with the host and human visual acceptance outside the record. Acceptance cannot override mandatory failures.
+
+Adapt limited legacy datasets manually. The retired `specimens_schema.json` flags for longitudinal, transverse and external reinforcement and printed status are invalid. Use the layout and manufacturing fields. Submission and Search adoption remains deferred. Search registry generation reads historical definitions from Git.
+
+For manual workbook reconciliation, add mandatory manufacturing_method with the two values and printing rules above. Replace structural_form_list with the linked nine terms, adding foundation, joint, shell and tie, removing other and excluding frame. Confirm the example's method from its source. Tests already includes number_of_repeats and Data includes test_repeat_id, number_of_specimens and specimen_label. Keep these downstream.
