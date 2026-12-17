@@ -1,0 +1,163 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://civita.network/schemas/experimental/tests.schema.json",
+  "title": "CIVITA Experimental Tests Schema",
+  "description": "A nominal experimental configuration applied to exactly one specimen configuration. Independent executions with the same structured configuration share one record. Common infrastructure only: no test type is admissible until its scientific definition is approved.",
+  "metadata": {
+    "id": "civita.experimental.tests",
+    "title": "CIVITA Experimental Tests Schema",
+    "description": "A nominal experimental configuration applied to exactly one specimen configuration. Independent executions with the same structured configuration share one record. Common infrastructure only: no test type is admissible until its scientific definition is approved.",
+    "type": "record_schema",
+    "version": "1.0.0",
+    "status": "draft",
+    "repository": "https://github.com/civita-network/civita-experimental-database-schema"
+  },
+  "$comment": "CIVITA-ADR-EDB-0012. This source fails closed: test_type and conditioning_type admit no value until build_tests_schema.mjs resolves the approved vocabularies and test type definitions. Run tools/validation/tests.mjs for conditioning chronology and test-specific semantic checks. Dataset validation must establish uniqueness, resolve references within the same source and assess specimen applicability.",
+  "x-civita-test-standards": {},
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "test_id",
+    "source_id",
+    "specimen_id",
+    "test_type"
+  ],
+  "properties": {
+    "test_id": {
+      "type": "string",
+      "description": "Test configuration identifier unique within the literature source.",
+      "pattern": "^TST[0-9]{4}$"
+    },
+    "source_id": {
+      "type": "string",
+      "description": "Literature source shared by all associated records.",
+      "pattern": "^SRC[0-9]{4}$"
+    },
+    "specimen_id": {
+      "type": "string",
+      "description": "The single specimen configuration tested. Geometric positions, directions and orientations inherit the coordinate system of its geometry.",
+      "pattern": "^SPC[0-9]{4}$"
+    },
+    "test_type": {
+      "type": "string",
+      "description": "Canonical identifier of a scientifically approved, purpose-based test type. Aliases are not admissible; preserve original terminology in notes.",
+      "x-civita-vocabulary": "concrete-experimental-database-vocab/test_types.json",
+      "not": {}
+    },
+    "number_of_repeats": {
+      "type": "integer",
+      "description": "Number of independent experimental executions sharing this nominal configuration. Omit when unknown or unreported; there is no default.",
+      "minimum": 1
+    },
+    "age_days": {
+      "type": "number",
+      "description": "Concrete age at commencement of testing, in days from initial contact between cementitious binder and mixing water.",
+      "minimum": 0
+    },
+    "conditioning_history": {
+      "type": "array",
+      "description": "Pretest conditioning stages in chronological order. Partial histories are admissible; gaps represent unreported information.",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "conditioning_type"
+        ],
+        "properties": {
+          "conditioning_type": {
+            "type": "string",
+            "description": "Approved conditioning type, including curing, environmental exposure and material preconditioning.",
+            "x-civita-vocabulary": "concrete-experimental-database-vocab/conditioning_types.json",
+            "not": {}
+          },
+          "start_age_days": {
+            "type": "number",
+            "description": "Concrete age at the start of the stage, in days. Omit when unknown.",
+            "minimum": 0
+          },
+          "end_age_days": {
+            "type": "number",
+            "description": "Concrete age at the end of the stage, in days. Omit when unknown.",
+            "minimum": 0
+          },
+          "temperature_degC": {
+            "type": "number",
+            "description": "Nominal temperature during the stage, in degrees Celsius."
+          },
+          "relative_humidity_percent": {
+            "type": "number",
+            "description": "Nominal relative humidity during the stage, in percent.",
+            "minimum": 0,
+            "maximum": 100
+          }
+        }
+      }
+    },
+    "test_standard": {
+      "type": "string",
+      "description": "One experimental standard applicable to the canonical test type, as designated by its test type definition.",
+      "minLength": 1
+    },
+    "test_standard_edition": {
+      "type": "string",
+      "description": "Reported edition of the standard, preserved as a string. Requires test_standard.",
+      "minLength": 1
+    },
+    "test_standard_compliance": {
+      "type": "string",
+      "description": "Compliance reported by the source: compliant, modified (document modifications in notes) or unknown. Required with test_standard and prohibited otherwise. CIVITA does not certify compliance.",
+      "enum": [
+        "compliant",
+        "modified",
+        "unknown"
+      ]
+    },
+    "parameters": {
+      "type": "object",
+      "description": "Test-specific parameters defined by the test type definition. Omit for zero-parameter definitions; arbitrary parameters are rejected.",
+      "minProperties": 1
+    },
+    "test_setup_files": {
+      "type": "array",
+      "description": "References to photographs, drawings and diagrams of the experimental configuration. They complement mandatory structured information.",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "test_protocol_files": {
+      "type": "array",
+      "description": "References to documents describing the experimental procedure. They complement mandatory structured information.",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "notes": {
+      "type": "string",
+      "description": "Supplementary information, including original test terminology and modifications to the standard."
+    }
+  },
+  "dependentRequired": {
+    "test_standard": [
+      "test_standard_compliance"
+    ],
+    "test_standard_edition": [
+      "test_standard"
+    ],
+    "test_standard_compliance": [
+      "test_standard"
+    ]
+  },
+  "$defs": {
+    "test_types": {
+      "$comment": "Approved test type definitions, one per test_types.json entry, keyed by canonical identifier under $defs. Each constrains parameters and test_standard only. Empty until the first definition is approved.",
+      "$defs": {}
+    }
+  }
+}

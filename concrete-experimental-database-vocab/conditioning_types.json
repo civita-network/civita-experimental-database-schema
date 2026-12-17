@@ -1,0 +1,15 @@
+{
+  "metadata": {
+    "id": "civita.experimental.conditioning_types",
+    "title": "CIVITA Conditioning Types",
+    "description": "Scientifically approved types of pretest conditioning stages, including curing, environmental exposure and material preconditioning. No term has been approved yet.",
+    "type": "vocabulary",
+    "version": "1.0.0",
+    "status": "draft",
+    "repository": "https://github.com/civita-network/civita-experimental-database-schema"
+  },
+  "vocabulary_name": "conditioning_types",
+  "field_name": "conditioning_type",
+  "naming_convention": "lowercase_underscore_separated",
+  "entries": []
+}

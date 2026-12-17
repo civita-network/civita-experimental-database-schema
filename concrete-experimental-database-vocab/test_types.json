@@ -1,0 +1,15 @@
+{
+  "metadata": {
+    "id": "civita.experimental.test_types",
+    "title": "CIVITA Test Types",
+    "description": "Scientifically approved, purpose-based canonical test types of the Experimental Database Tests entity, with their aliases. Parameters and applicable standards are defined in tests.schema.json. No test type has been approved yet.",
+    "type": "vocabulary",
+    "version": "1.0.0",
+    "status": "draft",
+    "repository": "https://github.com/civita-network/civita-experimental-database-schema"
+  },
+  "vocabulary_name": "test_types",
+  "field_name": "test_type",
+  "naming_convention": "lowercase_underscore_separated",
+  "entries": []
+}

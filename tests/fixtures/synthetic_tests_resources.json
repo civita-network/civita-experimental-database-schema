@@ -1,0 +1,148 @@
+{
+  "metadata": {
+    "synthetic": true,
+    "description": "SYNTHETIC regression fixture for the Tests entity infrastructure. These test types, aliases, standards, conditioning types and parameters are invented to exercise the architecture. They are not scientific definitions, are excluded from authoritative resources and are not admissible in production records."
+  },
+  "test_types": {
+    "metadata": {
+      "id": "civita.experimental.test_types.synthetic_fixture",
+      "title": "Synthetic Test Types (regression fixture)",
+      "description": "Synthetic test types for regression tests only.",
+      "type": "vocabulary",
+      "version": "1.0.0",
+      "status": "draft",
+      "repository": "https://github.com/civita-network/civita-experimental-database-schema",
+      "synthetic": true
+    },
+    "vocabulary_name": "test_types",
+    "field_name": "test_type",
+    "naming_convention": "lowercase_underscore_separated",
+    "entries": [
+      {
+        "term": "synthetic_alpha",
+        "definition": "Synthetic test type with mandatory and optional parameters and three applicable synthetic standards.",
+        "aliases": [
+          { "alias": "synthetic shared term", "ambiguous": true },
+          { "alias": "synthetic alpha term", "ambiguous": false }
+        ],
+        "schema": "tests.schema.json#/$defs/test_types/$defs/synthetic_alpha"
+      },
+      {
+        "term": "synthetic_beta",
+        "definition": "Synthetic completed definition requiring zero test-specific parameters and admitting no standard.",
+        "aliases": [
+          { "alias": "synthetic shared term", "ambiguous": true }
+        ],
+        "schema": "tests.schema.json#/$defs/test_types/$defs/synthetic_beta"
+      },
+      {
+        "term": "synthetic_gamma",
+        "definition": "Synthetic test type with optional parameters only, a shared subschema and one applicable standard.",
+        "aliases": [
+          { "alias": "synthetic lonely ambiguous term", "ambiguous": true }
+        ],
+        "schema": "tests.schema.json#/$defs/test_types/$defs/synthetic_gamma"
+      }
+    ]
+  },
+  "conditioning_types": {
+    "metadata": {
+      "id": "civita.experimental.conditioning_types.synthetic_fixture",
+      "title": "Synthetic Conditioning Types (regression fixture)",
+      "description": "Synthetic conditioning types for regression tests only.",
+      "type": "vocabulary",
+      "version": "1.0.0",
+      "status": "draft",
+      "repository": "https://github.com/civita-network/civita-experimental-database-schema",
+      "synthetic": true
+    },
+    "vocabulary_name": "conditioning_types",
+    "field_name": "conditioning_type",
+    "naming_convention": "lowercase_underscore_separated",
+    "entries": [
+      { "term": "synthetic_moist", "definition": "Synthetic conditioning stage A." },
+      { "term": "synthetic_sealed", "definition": "Synthetic conditioning stage B." },
+      { "term": "synthetic_drying", "definition": "Synthetic conditioning stage C." }
+    ]
+  },
+  "test_standards": {
+    "SYNTHETIC-ACTIVE": { "status": "active", "title": "Synthetic active standard" },
+    "SYNTHETIC-WITHDRAWN": { "status": "withdrawn" },
+    "SYNTHETIC-UNKNOWN": { "status": "unknown" }
+  },
+  "shared_definitions": {
+    "synthetic_positive_length_mm": {
+      "type": "number",
+      "description": "Synthetic shared positive length.",
+      "exclusiveMinimum": 0,
+      "x-civita-unit": "mm"
+    }
+  },
+  "test_type_definitions": {
+    "synthetic_alpha": {
+      "type": "object",
+      "description": "Synthetic definition.",
+      "properties": {
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["synthetic_span_mm"],
+          "properties": {
+            "synthetic_span_mm": {
+              "type": "number",
+              "description": "Synthetic span.",
+              "exclusiveMinimum": 0,
+              "maximum": 5000,
+              "x-civita-unit": "mm"
+            },
+            "synthetic_offset_mm": {
+              "type": "number",
+              "description": "Synthetic offset, smaller than half of the span.",
+              "minimum": 0,
+              "x-civita-unit": "mm"
+            },
+            "synthetic_mode": {
+              "type": "string",
+              "description": "Synthetic categorical parameter.",
+              "enum": ["mode_a", "mode_b"]
+            }
+          }
+        },
+        "test_standard": {
+          "enum": ["SYNTHETIC-ACTIVE", "SYNTHETIC-WITHDRAWN", "SYNTHETIC-UNKNOWN"]
+        }
+      },
+      "required": ["parameters"]
+    },
+    "synthetic_beta": {
+      "type": "object",
+      "description": "Synthetic zero-parameter definition.",
+      "properties": {
+        "parameters": false,
+        "test_standard": false
+      }
+    },
+    "synthetic_gamma": {
+      "type": "object",
+      "description": "Synthetic definition with optional parameters only.",
+      "properties": {
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "synthetic_depth_mm": { "$ref": "#/$defs/shared/$defs/synthetic_positive_length_mm" },
+            "synthetic_rate_mm_per_min": {
+              "type": "number",
+              "description": "Synthetic rate.",
+              "exclusiveMinimum": 0,
+              "x-civita-unit": "mm/min"
+            }
+          }
+        },
+        "test_standard": {
+          "enum": ["SYNTHETIC-ACTIVE"]
+        }
+      }
+    }
+  }
+}
