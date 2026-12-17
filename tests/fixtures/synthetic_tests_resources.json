@@ -22,8 +22,8 @@
         "term": "synthetic_alpha",
         "definition": "Synthetic test type with mandatory and optional parameters and three applicable synthetic standards.",
         "aliases": [
-          { "alias": "synthetic shared term", "ambiguous": true },
-          { "alias": "synthetic alpha term", "ambiguous": false }
+          { "alias": "synthetic_shared_term", "ambiguous": true },
+          { "alias": "synthetic_alpha_term", "ambiguous": false }
         ],
         "schema": "tests.schema.json#/$defs/test_types/$defs/synthetic_alpha"
       },
@@ -31,7 +31,7 @@
         "term": "synthetic_beta",
         "definition": "Synthetic completed definition requiring zero test-specific parameters and admitting no standard.",
         "aliases": [
-          { "alias": "synthetic shared term", "ambiguous": true }
+          { "alias": "synthetic_shared_term", "ambiguous": true }
         ],
         "schema": "tests.schema.json#/$defs/test_types/$defs/synthetic_beta"
       },
@@ -39,7 +39,7 @@
         "term": "synthetic_gamma",
         "definition": "Synthetic test type with optional parameters only, a shared subschema and one applicable standard.",
         "aliases": [
-          { "alias": "synthetic lonely ambiguous term", "ambiguous": true }
+          { "alias": "synthetic_lonely_ambiguous_term", "ambiguous": true }
         ],
         "schema": "tests.schema.json#/$defs/test_types/$defs/synthetic_gamma"
       }

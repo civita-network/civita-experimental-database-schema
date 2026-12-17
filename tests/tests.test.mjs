@@ -3,7 +3,7 @@ import { execFileSync } from "node:child_process";
 import { readFileSync, readdirSync } from "node:fs";
 import test from "node:test";
 import {
-  STANDARD_STATUSES, TestsResourceError, buildTestsValidationSchema, checkConditioningChronology,
+  CANONICAL_IDENTIFIER, STANDARD_STATUSES, TestsResourceError, buildTestsValidationSchema, checkConditioningChronology,
   checkTestsResources, createTestsAjv, createTestsValidator, loadAuthoritativeTestsResources,
   testTypeSemanticValidators,
 } from "../tools/validation/tests.mjs";
@@ -115,12 +115,64 @@ test("minimal and complete records are accepted and preserved", () => {
   assert.deepEqual(result.missing_information, []);
 });
 
-test("omitted optional properties are reported as missing information without defaults", () => {
-  const record = structuredClone(base);
+// TST-21: omission of optional information generates no notification and no default.
+const silent = (record) => {
   const result = accepts(record);
+  assert.deepEqual(result.warnings, [], JSON.stringify(record));
+  assert.deepEqual(result.missing_information, [], JSON.stringify(record));
+  return result;
+};
+const without = (record, ...keys) => {
+  const copy = structuredClone(record);
+  for (const key of keys) delete copy[key];
+  return copy;
+};
+
+test("TST-21 records with only mandatory properties produce no notifications", () => {
+  const record = structuredClone(base);
+  const result = silent(record);
   assert.deepEqual(Object.keys(record), Object.keys(base));
-  assert.deepEqual(result.missing_information.map(({ path }) => path), ["/number_of_repeats", "/age_days", "/conditioning_history"]);
-  assert.deepEqual(result.warnings, []);
+  assert.deepEqual(Object.keys(result).sort(), ["errors", "missing_information", "valid", "warnings"]);
+  // Mandatory test-specific parameters remain the only additional requirement.
+  silent(alpha);
+  silent({ ...base, test_type: "synthetic_gamma" });
+});
+
+test("TST-21 each omitted optional common property produces no notification", () => {
+  for (const key of ["number_of_repeats", "age_days", "conditioning_history", "test_standard", "test_standard_edition",
+    "test_setup_files", "test_protocol_files", "notes"]) {
+    const keys = key === "test_standard" ? ["test_standard", "test_standard_edition", "test_standard_compliance"] : [key];
+    silent(without(full, ...keys));
+  }
+  silent(without(full, "test_setup_files", "test_protocol_files"));
+});
+
+test("TST-21 omitted stage endpoints and environmental quantities produce no notification", () => {
+  silent(history({ end_age_days: 7 }));
+  silent(history({ start_age_days: 7 }));
+  silent(history({}));
+  silent(history({ start_age_days: 0, end_age_days: 7 }, {}, { start_age_days: 14 }));
+  silent({ ...history({ start_age_days: 0 }, { end_age_days: 28 }), age_days: 28 });
+  silent(history({ start_age_days: 0, end_age_days: 7, temperature_degC: 20 }, { relative_humidity_percent: 50 }));
+});
+
+test("TST-21 omitted optional test-specific parameters produce no notification", () => {
+  silent({ ...alpha, parameters: { synthetic_span_mm: 300 } });
+  silent({ ...base, test_type: "synthetic_gamma", parameters: { synthetic_depth_mm: 40 } });
+});
+
+test("TST-21 does not weaken mandatory, conditional or consistency requirements", () => {
+  for (const key of ["test_id", "specimen_id"]) rejects(without(base, key), "schema_required");
+  rejects({ ...alpha, test_standard: "SYNTHETIC-ACTIVE" }, "schema_dependentRequired");
+  rejects(without(alpha, "parameters"), "schema_required");
+  rejects({ ...alpha, parameters: { synthetic_mode: "mode_a" } }, "schema_required");
+  rejects({ ...base, conditioning_history: [{ start_age_days: 0, end_age_days: 7 }] }, "schema_required");
+  // A partially reported history is still checked for contradictions among the known values.
+  const contradiction = rejects(history({ start_age_days: 0, end_age_days: 28 }, {}, { start_age_days: 14 }),
+    "conditioning_sequence_contradiction");
+  assert.deepEqual(contradiction.missing_information, []);
+  const invalid = rejects(without(base, "test_id"));
+  assert.deepEqual(invalid.missing_information, []);
 });
 
 for (const key of ["test_id", "source_id", "specimen_id", "test_type"]) test(`requires ${key}`, () => {
@@ -168,6 +220,21 @@ test("supporting documentation arrays and notes", () => {
   for (const notes of [null, 1, [], {}]) rejects({ ...base, notes });
 });
 
+test("TST-19 the same file may be referenced by both supporting documentation arrays", () => {
+  accepts({ ...base, test_setup_files: ["setup_and_protocol.pdf"], test_protocol_files: ["setup_and_protocol.pdf"] });
+  accepts({ ...base, test_setup_files: ["a.pdf", "shared.pdf"], test_protocol_files: ["shared.pdf", "b.pdf"] });
+  rejects({ ...base, test_setup_files: ["shared.pdf", "shared.pdf"], test_protocol_files: ["shared.pdf"] }, "schema_uniqueItems");
+});
+
+test("TST-18 parameters are omitted or nonempty", () => {
+  assert.equal(source.properties.parameters.minProperties, 1);
+  assert.equal(generated.properties.parameters.minProperties, 1);
+  for (const test_type of ["synthetic_alpha", "synthetic_beta", "synthetic_gamma"]) rejects({ ...base, test_type, parameters: {} });
+  // An approved zero-parameter definition states parameters: false; an incomplete definition is refused.
+  assert.equal(fixture.test_type_definitions.synthetic_beta.properties.parameters, false);
+  assert.ok(issuesOf((r) => { delete r.schema.$defs.test_types.$defs.synthetic_beta.properties.parameters; }).length > 0);
+});
+
 // 15.2 Conditioning history
 
 test("valid complete, partial and gapped histories", () => {
@@ -188,8 +255,7 @@ test("adjacent stages may share a boundary age and the last stage may end at the
 
 test("valid histories when testing age is omitted", () => {
   const result = accepts(history({ start_age_days: 0, end_age_days: 100 }, { start_age_days: 150 }));
-  assert.ok(result.missing_information.some(({ path }) => path === "/age_days"));
-  assert.ok(result.missing_information.some(({ path }) => path === "/conditioning_history/1/end_age_days"));
+  assert.deepEqual(result.missing_information, []);
 });
 
 test("rejects reversed and zero-duration intervals", () => {
@@ -219,6 +285,19 @@ test("rejects endpoints exceeding the known testing age", () => {
   rejects({ ...history({ start_age_days: 28 }), age_days: 28 }, "conditioning_exceeds_test_age");
   rejects({ ...history({ end_age_days: 28 }, {}), age_days: 28 }, "conditioning_exceeds_test_age");
   rejects({ ...history({}, {}, { start_age_days: 40 }), age_days: 28 }, "conditioning_exceeds_test_age");
+});
+
+test("TST-17 every stage has a positive duration after age zero", () => {
+  accepts(history({ start_age_days: 0 }));
+  accepts(history({ start_age_days: 0, end_age_days: 0.5 }, { start_age_days: 0.5 }));
+  accepts(history({}, { start_age_days: 0.1 }));
+  accepts({ age_days: 0, ...base });
+  rejects(history({ end_age_days: 0 }), "conditioning_interval_not_increasing");
+  rejects(history({}, { start_age_days: 0 }), "conditioning_sequence_contradiction");
+  rejects(history({}, {}, { end_age_days: 0 }), "conditioning_sequence_contradiction");
+  const age = rejects({ ...history({}), age_days: 0 }, "conditioning_exceeds_test_age");
+  assert.match(age.errors[0].message, /1 conditioning stage of positive duration/);
+  assert.equal(checkConditioningChronology({ conditioning_history: [{ start_age_days: -1 }] }).length, 1);
 });
 
 test("conditioning numerical domains and vocabulary", () => {
@@ -394,32 +473,81 @@ test("aliases require a Boolean ambiguity flag", () => {
   assert.ok(issuesOf((r) => { aliases(r)[1].ambiguous = "false"; }).length > 0);
   assert.ok(issuesOf((r) => { aliases(r)[1].ambiguous = null; }).length > 0);
   assert.ok(issuesOf((r) => { aliases(r)[1].note = "x"; }).length > 0);
-  assert.ok(issuesOf((r) => { aliases(r)[1].alias = " padded "; }).length > 0);
-  assert.ok(issuesOf((r) => { aliases(r).push({ alias: "Synthetic  Alpha TERM", ambiguous: false }); }).length > 0);
   assert.ok(issuesOf((r) => { aliases(r).push({ alias: "synthetic_gamma", ambiguous: true }); }).length > 0);
   assert.ok(issuesOf((r) => { delete r.testTypes.entries[0].aliases; }).length > 0);
 });
 
+// TST-20: aliases follow the canonical identifier syntax and are never normalized.
+const aliasIssues = (alias, entry = 0) => issuesOf((r) => { r.testTypes.entries[entry].aliases.push({ alias, ambiguous: false }); });
+
+test("TST-20 aliases conforming to the canonical identifier syntax are accepted", () => {
+  for (const alias of ["synthetic_four_point", "synthetic_third_point_loading", "synthetic_direct", "synthetic3_point", "synthetic_mode_2"]) {
+    assert.ok(CANONICAL_IDENTIFIER.test(alias), alias);
+    assert.deepEqual(aliasIssues(alias), [], alias);
+  }
+  for (const { aliases } of fixture.test_types.entries) for (const { alias } of aliases) assert.ok(CANONICAL_IDENTIFIER.test(alias), alias);
+});
+
+test("TST-20 nonconforming aliases are rejected, not normalized", () => {
+  for (const alias of ["Synthetic_Four_Point", "SYNTHETIC_FOUR_POINT", "synthetic four point", "synthetic-four-point",
+    "synthetic_four_point ", " synthetic_four_point", "synthetic__four_point", "_synthetic_four_point", "synthetic_four_point_",
+    "3_synthetic_point", "synthetic.four", "synthetic/four", "synthetic_four_pöint", "synthetic\tfour", "synthetic_four\n", "", 1, null]) {
+    const issues = aliasIssues(alias);
+    assert.ok(issues.some(({ path, message }) => path.endsWith("/alias") && message.includes("canonical identifier syntax")),
+      `${JSON.stringify(alias)}: ${JSON.stringify(issues)}`);
+  }
+});
+
+test("TST-20 alias syntax reuses the canonical identifier rule and excludes canonical-name restrictions", () => {
+  const terms = (r) => r.testTypes.entries;
+  for (const term of ["Synthetic_beta", "synthetic-beta", "synthetic beta"]) {
+    assert.ok(issuesOf((r) => { terms(r)[1].term = term; }).length > 0, term);
+  }
+  // The _test suffix restriction applies to canonical identifiers only (TST-03), not to aliases.
+  assert.ok(issuesOf((r) => { terms(r)[1].term = "synthetic_beta_test"; }).length > 0);
+  assert.deepEqual(aliasIssues("synthetic_historical_test"), []);
+});
+
+test("TST-20 duplicate aliases and canonical identifier conflicts compare literal values", () => {
+  assert.ok(issuesOf((r) => { r.testTypes.entries[0].aliases.push({ alias: "synthetic_alpha_term", ambiguous: false }); }).length > 0);
+  assert.ok(issuesOf((r) => { r.testTypes.entries[2].aliases.push({ alias: "synthetic_alpha", ambiguous: true }); }).length > 0);
+  // Case and spacing variants are not equated with valid identifiers; they are rejected for their syntax.
+  const variant = aliasIssues("Synthetic_Alpha_Term");
+  assert.equal(variant.length, 1);
+  assert.match(variant[0].message, /canonical identifier syntax/);
+});
+
 test("shared aliases must be ambiguous in every occurrence", () => {
   assert.ok(issuesOf((r) => { r.testTypes.entries[1].aliases[0].ambiguous = false; }).length > 0);
-  assert.ok(issuesOf((r) => { r.testTypes.entries[1].aliases[0].alias = "Synthetic Alpha Term"; r.testTypes.entries[1].aliases[0].ambiguous = true; }).length > 0);
+  assert.ok(issuesOf((r) => { r.testTypes.entries[0].aliases[0].ambiguous = false; }).length > 0);
+  assert.ok(issuesOf((r) => { r.testTypes.entries[2].aliases.push({ alias: "synthetic_alpha_term", ambiguous: true }); }).length > 0);
   assert.deepEqual(issuesOf((r) => {
-    r.testTypes.entries[2].aliases.push({ alias: "synthetic alpha term", ambiguous: true });
+    r.testTypes.entries[2].aliases.push({ alias: "synthetic_alpha_term", ambiguous: true });
     r.testTypes.entries[0].aliases[1].ambiguous = true;
   }), []);
 });
 
 test("ambiguous aliases with one implemented canonical type are supported", () => {
   const gamma = fixture.test_types.entries.find(({ term }) => term === "synthetic_gamma");
-  assert.deepEqual(gamma.aliases, [{ alias: "synthetic lonely ambiguous term", ambiguous: true }]);
+  assert.deepEqual(gamma.aliases, [{ alias: "synthetic_lonely_ambiguous_term", ambiguous: true }]);
   assert.deepEqual(issuesOf(), []);
 });
 
 test("aliases are not admissible canonical test identifiers", () => {
-  for (const [alias, owners] of [["synthetic alpha term", "synthetic_alpha"], ["synthetic shared term", "synthetic_alpha, synthetic_beta"],
-    ["synthetic lonely ambiguous term", "synthetic_gamma"]]) {
+  for (const [alias, owners] of [["synthetic_alpha_term", "synthetic_alpha"], ["synthetic_shared_term", "synthetic_alpha, synthetic_beta"],
+    ["synthetic_lonely_ambiguous_term", "synthetic_gamma"]]) {
     const result = rejects({ ...base, test_type: alias }, "test_type_alias");
     assert.ok(result.errors[0].message.includes(owners));
+  }
+});
+
+test("TST-20 nonconforming record values are not resolved to aliases or canonical identifiers", () => {
+  for (const test_type of ["Synthetic_Alpha_Term", "synthetic alpha term", "synthetic-alpha-term", "synthetic_alpha_term ",
+    "SYNTHETIC_BETA", "Synthetic_beta", " synthetic_beta", "synthetic-beta"]) {
+    const record = { ...base, test_type };
+    const result = rejects(record, "test_type_not_approved");
+    assert.equal(codes(result).includes("test_type_alias"), false, test_type);
+    assert.equal(record.test_type, test_type);
   }
 });
 

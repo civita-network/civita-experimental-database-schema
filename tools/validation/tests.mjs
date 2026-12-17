@@ -10,7 +10,16 @@ export const testsSchemaUrl = new URL("../../tests.schema.json", import.meta.url
 export const STANDARD_STATUSES = Object.freeze(["active", "withdrawn", "unknown"]);
 export const TEST_TYPE_DEFINITION_POINTER = "#/$defs/test_types/$defs/";
 
-const TERM = /^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$/;
+/**
+ * CIVITA canonical identifier syntax: lowercase letters and digits in underscore-separated
+ * groups, starting with a letter; no uppercase letters, spaces, hyphens, other characters,
+ * or leading, trailing or repeated underscores. Identical to IDENTIFIER_PATTERN of the
+ * civita-schema Geometry Library validation. It applies to canonical test and conditioning
+ * terms, parameter names and, under TST-20, test type aliases. Test-specific canonical-name
+ * restrictions such as the omitted _test suffix are checked separately and do not apply to
+ * aliases.
+ */
+export const CANONICAL_IDENTIFIER = /^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$/;
 const SYNTHETIC_TERM_PREFIX = "synthetic_";
 const SYNTHETIC_STANDARD_PREFIX = "SYNTHETIC-";
 const CUSTOM_KEYWORDS = ["metadata", "x-civita-vocabulary", "x-civita-test-standards", "x-civita-unit"];
@@ -38,7 +47,6 @@ const readJson = (url) => JSON.parse(readFileSync(url, "utf8"));
 const isObject = (value) => value !== null && typeof value === "object" && !Array.isArray(value)
   && Object.getPrototypeOf(value) === Object.prototype;
 const isText = (value) => typeof value === "string" && value.trim() !== "" && value === value.trim();
-const normalize = (text) => text.toLowerCase().replace(/\s+/g, " ");
 const vocabularyOf = (schema) => schema.properties.test_type["x-civita-vocabulary"];
 const conditioningVocabularyOf = (schema) =>
   schema.properties.conditioning_history.items.properties.conditioning_type["x-civita-vocabulary"];
@@ -83,7 +91,7 @@ function checkVocabulary(vocabulary, { file, name, field, entryKeys, synthetic }
     const keys = Object.keys(entry).sort();
     if (keys.join() !== [...entryKeys].sort().join()) report(path, `must contain exactly ${entryKeys.join(", ")}`);
     const { term } = entry;
-    if (typeof term !== "string" || !TERM.test(term)) return report(`${path}/term`, "must be lowercase_underscore_separated");
+    if (typeof term !== "string" || !CANONICAL_IDENTIFIER.test(term)) return report(`${path}/term`, "must be lowercase_underscore_separated");
     if (terms.includes(term)) report(`${path}/term`, `duplicates canonical identifier ${term}`);
     if (term.startsWith(SYNTHETIC_TERM_PREFIX) !== synthetic) {
       report(`${path}/term`, synthetic
@@ -96,8 +104,10 @@ function checkVocabulary(vocabulary, { file, name, field, entryKeys, synthetic }
   return terms;
 }
 
+// TST-20: aliases follow the canonical identifier syntax and are compared literally.
+// Nonconforming aliases are rejected, never normalized or repaired.
 function checkAliases(vocabulary, terms, file, issues) {
-  const canonical = new Map(terms.map((term) => [normalize(term), term]));
+  const canonical = new Set(terms);
   const occurrences = new Map();
   vocabulary.entries.forEach((entry, index) => {
     if (!isObject(entry) || typeof entry.term !== "string") return;
@@ -113,12 +123,16 @@ function checkAliases(vocabulary, terms, file, issues) {
         return issues.push({ path: at, message: "must contain exactly alias and ambiguous" });
       }
       if (typeof item.ambiguous !== "boolean") issues.push({ path: `${at}/ambiguous`, message: "must be a Boolean" });
-      if (!isText(item.alias)) return issues.push({ path: `${at}/alias`, message: "must be a nonempty trimmed string" });
-      const key = normalize(item.alias);
+      if (typeof item.alias !== "string" || !CANONICAL_IDENTIFIER.test(item.alias)) {
+        return issues.push({ path: `${at}/alias`, message: "must follow the CIVITA canonical identifier syntax "
+          + "(lowercase letters and digits separated by single underscores, starting with a letter); "
+          + "nonconforming aliases are rejected, not normalized" });
+      }
+      const key = item.alias;
       if (own.has(key)) issues.push({ path: `${at}/alias`, message: `repeats alias "${item.alias}" of ${entry.term}` });
       own.add(key);
       if (canonical.has(key)) {
-        issues.push({ path: `${at}/alias`, message: `coincides with canonical identifier ${canonical.get(key)}` });
+        issues.push({ path: `${at}/alias`, message: `coincides with canonical identifier ${key}` });
       }
       if (!occurrences.has(key)) occurrences.set(key, []);
       occurrences.get(key).push({ at, term: entry.term, ambiguous: item.ambiguous });
@@ -158,7 +172,7 @@ function checkParameters(schema, parameters, path, issues) {
     return [];
   }
   for (const [name, definition] of Object.entries(properties)) {
-    if (!TERM.test(name)) report(`/properties/${name}`, "parameter names must be lowercase_underscore_separated");
+    if (!CANONICAL_IDENTIFIER.test(name)) report(`/properties/${name}`, "parameter names must be lowercase_underscore_separated");
     if (!isObject(definition)) {
       report(`/properties/${name}`, "must be a schema object");
       continue;
@@ -326,14 +340,17 @@ export function createTestsAjv() {
 
 /**
  * Detects demonstrable contradictions in a conditioning history. Stages are consecutive
- * intervals of positive duration in array order, optionally followed by the testing age:
- * start_0 < end_0 <= start_1 < end_1 <= ... <= age_days. Every pair of known values, including
- * values of nonadjacent stages, must be compatible with this chain. Unknown values are never
- * imputed, and values are never reordered or modified.
+ * intervals of positive duration in array order, starting no earlier than age zero (binder-water
+ * contact) and optionally followed by the testing age (TST-17):
+ * 0 <= start_0 < end_0 <= start_1 < end_1 <= ... <= age_days. Every pair of known values,
+ * including values of nonadjacent stages and the age origin, must be compatible with this chain.
+ * Unknown values are never imputed, and values are never reordered or modified.
  */
 export function checkConditioningChronology(record) {
   const stages = Array.isArray(record?.conditioning_history) ? record.conditioning_history : [];
-  const points = [];
+  // The age origin behaves as the end of a virtual stage preceding the first stage: only the
+  // first stage start, or the testing age of a record without stages, may coincide with it.
+  const points = [{ value: 0, kind: "end", stage: -1, origin: true }];
   stages.forEach((stage, index) => {
     for (const kind of ["start", "end"]) {
       const value = stage?.[`${kind}_age_days`];
@@ -351,7 +368,15 @@ export function checkConditioningChronology(record) {
       const mayCoincide = a.kind === "end" && b.stage === a.stage + 1 && b.kind !== "end";
       if (mayCoincide ? b.value >= a.value : b.value > a.value) continue;
       const relation = mayCoincide ? "must not be earlier than" : "must be later than";
-      if (a.stage === b.stage) {
+      if (a.origin) {
+        const count = b.kind === "end" ? b.stage + 1 : b.stage;
+        const reason = b.kind === "end" && b.stage === 0
+          ? "the stage must have a positive duration after age zero"
+          : `${count} conditioning ${count === 1 ? "stage" : "stages"} of positive duration must fit between age zero and this value`;
+        errors.push({ code: b.kind === "test" ? "conditioning_exceeds_test_age"
+          : b.kind === "end" && b.stage === 0 ? "conditioning_interval_not_increasing" : "conditioning_sequence_contradiction",
+        path: b.path, message: `Value ${b.value} ${relation} age zero (binder-water contact): ${reason}.` });
+      } else if (a.stage === b.stage) {
         errors.push({ code: "conditioning_interval_not_increasing", path: b.path,
           message: `end_age_days ${b.value} must exceed start_age_days ${a.value} of the same stage.` });
       } else if (b.kind === "test") {
@@ -364,21 +389,6 @@ export function checkConditioningChronology(record) {
     }
   }
   return errors;
-}
-
-function missingInformation(record) {
-  const missing = [];
-  for (const key of ["number_of_repeats", "age_days", "conditioning_history"]) {
-    if (record[key] === undefined) missing.push({ path: `/${key}`, message: `${key} is not reported.` });
-  }
-  const stages = Array.isArray(record.conditioning_history) ? record.conditioning_history : [];
-  stages.forEach((stage, index) => {
-    if (!isObject(stage)) return;
-    for (const key of ["start_age_days", "end_age_days"]) {
-      if (stage[key] === undefined) missing.push({ path: `/conditioning_history/${index}/${key}`, message: `${key} is not reported.` });
-    }
-  });
-  return missing;
 }
 
 function deepFreeze(value) {
@@ -433,16 +443,18 @@ export function createTestsValidator(options = {}) {
   const validateStructure = ajv.compile(validationSchema);
   const aliasOwners = new Map();
   for (const { term, aliases } of resources.testTypes.entries) for (const { alias } of aliases) {
-    const key = normalize(alias);
-    aliasOwners.set(key, [...(aliasOwners.get(key) ?? []), term]);
+    aliasOwners.set(alias, [...(aliasOwners.get(alias) ?? []), term]);
   }
 
   function validateTestRecord(record) {
     const errors = [];
     const warnings = [];
-    const missing = isObject(record) ? missingInformation(record) : [];
+    // TST-21: omitting optional information is not a validation deficiency. The field is kept
+    // for interface compatibility and is never populated by absent optional values.
+    const missing = [];
     if (isObject(record) && typeof record.test_type === "string" && !terms.includes(record.test_type)) {
-      const owners = aliasOwners.get(normalize(record.test_type));
+      // Exact match only: nonconforming input is never transformed into an alias or identifier.
+      const owners = aliasOwners.get(record.test_type);
       errors.push(owners
         ? { code: "test_type_alias", path: "/test_type",
           message: `${record.test_type} is an alias of ${owners.join(", ")}. Submit a canonical identifier and preserve the original terminology in notes.` }
