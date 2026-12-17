@@ -43,7 +43,7 @@ A Test is a nominal experimental configuration applied to exactly one Specimen c
 | `test_protocol_files` | Nonempty array of distinct nonempty strings | Optional |
 | `notes` | String | Optional |
 
-No other property is admissible. The record does not reference material batches, geometries, layouts, boundary interfaces, measurement devices or loading histories; those relationships follow the [database hierarchy](database_hierarchy.json), including EDB-LIB-07. Individual repetition identifiers belong to Data. The legacy `test_parameters_file_name` is eliminated in favor of embedded `parameters`.
+Age, temperature and humidity properties carry `x-civita-unit` annotations (`days`, `degC`, `percent`) for display; the generator removes all `x-civita-` annotations. No other property is admissible. The record does not reference material batches, geometries, layouts, boundary interfaces, measurement devices or loading histories; those relationships follow the [database hierarchy](database_hierarchy.json), including EDB-LIB-07. Individual repetition identifiers belong to Data. The legacy `test_parameters_file_name` is eliminated in favor of embedded `parameters`.
 
 ### Scientific responsibilities
 

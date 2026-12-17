@@ -52,11 +52,12 @@
     "age_days": {
       "type": "number",
       "description": "Concrete age at commencement of testing, in days from initial contact between cementitious binder and mixing water.",
-      "minimum": 0
+      "minimum": 0,
+      "x-civita-unit": "days"
     },
     "conditioning_history": {
       "type": "array",
-      "description": "Pretest conditioning stages in chronological order. Partial histories are admissible; gaps represent unreported information.",
+      "description": "Pretest conditioning stages, such as curing, environmental exposure and material preconditioning, in chronological array order. Partial histories and unknown endpoints are admissible; gaps represent unreported information. Environmental conditions during testing belong to Boundary Interfaces and Loading Histories.",
       "minItems": 1,
       "items": {
         "type": "object",
@@ -73,23 +74,27 @@
           },
           "start_age_days": {
             "type": "number",
-            "description": "Concrete age at the start of the stage, in days. Omit when unknown.",
-            "minimum": 0
+            "description": "Concrete age at the start of the stage, in days from initial contact between cementitious binder and mixing water. Omit when unknown.",
+            "minimum": 0,
+            "x-civita-unit": "days"
           },
           "end_age_days": {
             "type": "number",
-            "description": "Concrete age at the end of the stage, in days. Omit when unknown.",
-            "minimum": 0
+            "description": "Concrete age at the end of the stage, in days from initial contact between cementitious binder and mixing water. Must exceed start_age_days when both are known. Omit when unknown.",
+            "minimum": 0,
+            "x-civita-unit": "days"
           },
           "temperature_degC": {
             "type": "number",
-            "description": "Nominal temperature during the stage, in degrees Celsius."
+            "description": "Nominal temperature during the stage, in degrees Celsius.",
+            "x-civita-unit": "degC"
           },
           "relative_humidity_percent": {
             "type": "number",
             "description": "Nominal relative humidity during the stage, in percent.",
             "minimum": 0,
-            "maximum": 100
+            "maximum": 100,
+            "x-civita-unit": "percent"
           }
         }
       }
