@@ -134,6 +134,20 @@ describe("geometry records: semantic validation through civita-schema", { skip: 
   test("composition rejects overrides of standard-defined values", () => {
     assert.deepEqual(compose("aashto_pci_type_i", { length: 1, depth: 700 }).errors.map((e) => e.code), ["standard_parameter_override"]);
   });
+  test("composition validates contributor values like the record validator (GS-AUDIT-01)", () => {
+    const cases = [[10000, []], [0, ["bound_violation"]], [-1, ["bound_violation"]], ["10000", ["type_mismatch"]],
+      [null, ["type_mismatch"]], [Infinity, ["nonfinite_number"]], [NaN, ["nonfinite_number"]]];
+    for (const [length, expected] of cases) {
+      const composed = compose("aashto_pci_type_i", { length });
+      assert.deepEqual(composed.errors.map((e) => e.code), expected, String(length));
+      assert.equal(composed.valid, expected.length === 0, String(length));
+      assert.equal(validate({ geometry_id: "GEO0009", source_id: "SRC0001", ...composed.record_fields }).valid, composed.valid, String(length));
+    }
+    assert.deepEqual(compose("aashto_pci_type_v", {}).errors.map((e) => e.code), ["missing_contributor_parameter"]);
+    assert.deepEqual(compose("aashto_pci_type_v", { length: 1, deck_width: 2 }).errors.map((e) => e.code), ["unexpected_parameter"]);
+    assert.deepEqual(compose("aashto_pci_type_v", { length: 1, top_transition_height: 118.035 }).errors.map((e) => e.code), ["standard_parameter_override"]);
+    assert.deepEqual(compose("aashto_pci_type_vii", { length: 1 }).errors.map((e) => e.code), ["unknown_geometry_standard"]);
+  });
   test("an unknown term is rejected", () => {
     assert.deepEqual(codes(change(typeI, { standard_geometry: "aashto_pci_type_vii" })), ["unknown_geometry_standard"]);
     assert.deepEqual(codes(change(typeI, { standard_geometry: "other" })), ["unknown_geometry_standard"]);

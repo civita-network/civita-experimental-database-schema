@@ -239,7 +239,7 @@ During development any local checkout may be used. For a formally published data
 - `dependency_outdated`: the checkout predates the Geometry Standards vocabulary (for example, it still contains the retired Standardized Geometry Library) or lacks the required exports.
 - `dependency_incompatible`: a resource cannot be read or fails the common structural or semantic checks, including a vocabulary value that differs from its formula.
 
-`validateGeometryRecord(record)` validates a generic or standard record without a validation context. It reports `valid`, blocking `errors`, and the standard-defined and contributor parameter names. `composeStandardGeometry(term, { length })` returns the complete record fields for standard-mode acquisition. The validator leaves every value untouched.
+`validateGeometryRecord(record)` validates a generic or standard record without a validation context. It reports `valid`, blocking `errors`, and the standard-defined and contributor parameter names. `composeStandardGeometry(term, { length })` returns the complete record fields for standard-mode acquisition. It is valid only if those fields pass `validateGeometryRecord`, so a nonpositive, nonnumerical, null, or nonfinite contributor value is rejected at acquisition. The validator leaves every value untouched.
 
 ```powershell
 npm install --no-save --no-package-lock ajv@8.20.0
