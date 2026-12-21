@@ -200,7 +200,7 @@ node --test tests/reinforcement_materials.test.mjs
 
 ## Geometries
 
-Use the [geometries schema](geometries.schema.json) for geometry records. Each record references a generic geometry type and version in the common [Generic Geometry Library](https://github.com/civita-network/civita-schema/blob/main/libraries/geometry/geometry_library.json) and embeds the complete generic `parameters` object. The optional `standard_geometry` property identifies an entry of the common [Standardized Geometry Library](https://github.com/civita-network/civita-schema/blob/main/libraries/geometry/standard_geometry_library.json). The values fixed by that standard stay in the same `parameters` object as the contributor's values. The [geometry instance guidance](concrete-experimental-database-vocab/README.md#geometry-instances) describes the validation rules and legacy migration.
+Use the [geometries schema](geometries.schema.json) for geometry records. Each record references a generic geometry type and version in the common [Geometry Library](https://github.com/civita-network/civita-schema/blob/main/libraries/geometry/geometry_library.json) and embeds the complete generic `parameters` object. The optional `standard_geometry` property holds a term of the common [Geometry Standards vocabulary](https://github.com/civita-network/civita-schema/blob/main/libraries/geometry/geometry_standards.json), such as `aashto_pci_type_iv` (CIVITA-ADR-EDB-0013). The values defined by that standard stay in the same `parameters` object as the contributor's values, such as `length`. The [geometry instance guidance](concrete-experimental-database-vocab/README.md#geometry-instances) describes the validation rules and legacy migration.
 
 The schema is a draft specification. Under the CIVITA pre-release policy, it keeps version `1.0.0` until its first formal release.
 
@@ -211,36 +211,35 @@ The `geometries` worksheet is the human-readable collection form. Its columns ma
 | Excel column | JSON property and conversion |
 | --- | --- |
 | `geometry_id`, `source_id` | Copy the identifiers in the `GEO0001` and `SRC0001` formats. |
-| `specimen_geometry_type` | Replace with `geometry_type_id` and `geometry_type_version` of the matching generic geometry. Where the term names a designation of an external standard, also set `standard_geometry` to its released Standardized Geometry Library identifier. Terms without a released entry are kept for review. |
-| `specimen_geometry_file_name` | Not carried into the record. Read the referenced CSV parameter file and embed its values in `parameters`. For a standardized geometry, the file lists only the parameters that the standard does not fix. The collection tool adds the fixed values from the Standardized Geometry Library. |
+| `specimen_geometry_type` | Replace with `geometry_type_id` and `geometry_type_version` of the matching generic geometry. Where the term names a designation of an external standard that the Geometry Standards vocabulary contains, also set `standard_geometry` to its term; otherwise use generic mode. See [legacy migration](concrete-experimental-database-vocab/README.md#migrate-legacy-records). |
+| `specimen_geometry_file_name` | Not carried into the record. Read the referenced CSV parameter file and embed its values in `parameters`. In generic mode the file lists every independent parameter. In standard mode it lists only the term's contributor parameters, such as `length`. The collection tool adds the standard-defined values from the vocabulary with `composeStandardGeometry`. |
 | `notes` | Copy to `notes`. |
 
-The worksheet is maintained manually. Proposed column changes are reported for review and are not applied here.
+The worksheet is maintained manually. Proposed column changes are reported for review and are not applied here. For the Geometry Standards vocabulary, the following owner changes are proposed:
+
+- Restrict the `standard_geometry` column to the nine vocabulary terms. Its validation currently uses `specimen_geometry_type_list`.
+- Remove the legacy `aashto_girder_type_*` and `aashto_bulb_tee_BT*` designations from `specimen_geometry_type_list`. They are now vocabulary terms that resolve to `i_section_prism`.
+- Add `i_section_prism` to the generic geometry list.
+- Allow a blank `standard_geometry` for generic mode. In standard mode, require `length` in the parameter file.
 
 ### Validation
 
-The [geometry record validator](tools/validation/geometries.mjs) first loads and validates both libraries through civita-schema's `validateGeometryLibraries` interface. The same shared structural and semantic checks apply to library objects passed directly to the validator. Records that use those libraries are checked with Draft 2020-12 and the shared `validateGeometryRecordSemantics` validator.
+The [geometry record validator](tools/validation/geometries.mjs) first loads and validates the Geometry Library and the Geometry Standards vocabulary through civita-schema's `validateGeometryResources` interface. The same shared structural and semantic checks apply to objects passed directly to the validator. Records are then checked with Draft 2020-12 and the shared `validateGeometryRecordSemantics` validator in `scripts/geometry_standards_validation.mjs`.
 
 It has two runtime dependencies:
 
 - Ajv 8;
-- a local civita-schema checkout named by `CIVITA_COMMON_SCHEMA_DIR` (or the `commonSchemaDir` option) that contains the two libraries, their schemas, and `scripts/geometry_library_validation.mjs`. Run `npm ci` in that checkout to make its pinned validation dependencies available.
+- a local civita-schema checkout named by `CIVITA_COMMON_SCHEMA_DIR` (or the `commonSchemaDir` option) that contains `geometry_library.json`, `geometry_standards.json`, their schemas, and the scripts `geometry_library_validation.mjs` and `geometry_standards_validation.mjs`. Run `npm ci` in that checkout to make its pinned validation dependencies available.
 
 During development any local checkout may be used. For a formally published dataset, use the immutable Git revision or released version that the dataset identifies.
 
 `createGeometryValidator()` throws a `GeometryDependencyError` whose `code` is one of these values:
 
-- `dependency_missing`: the location is unset, or the checkout or a library file is absent.
-- `dependency_outdated`: the checkout predates the Standardized Geometry Library or lacks the required exports, including the `draft_preview` context.
-- `dependency_incompatible`: a library cannot be read or fails the common structural or semantic checks. This includes missing source citations or numeric dimensional provenance and production libraries that use synthetic identifiers.
+- `dependency_missing`: the location is unset, or the checkout or the Geometry Library is absent.
+- `dependency_outdated`: the checkout predates the Geometry Standards vocabulary (for example, it still contains the retired Standardized Geometry Library) or lacks the required exports.
+- `dependency_incompatible`: a resource cannot be read or fails the common structural or semantic checks, including a vocabulary value that differs from its formula.
 
-Pass `syntheticTestFixture: true` only with an injected synthetic test library. Immutability of released library definitions is enforced by the civita-schema validation command against its Git release baseline.
-
-`validateGeometryRecord(record, { context })` requires `context` to be one of three values:
-
-- `"new_submission"`: only released entries are accepted.
-- `"historical_dataset"`: released entries, and deprecated entries with a warning.
-- `"draft_preview"`: draft, released, and deprecated entries, the last with a warning. Use it only to review draft library entries. It is never a formal submission or publication. It reports `valid`, blocking `errors`, nonblocking `warnings`, and the standard-defined and contributor-defined parameter names. The validator leaves every value untouched.
+`validateGeometryRecord(record)` validates a generic or standard record without a validation context. It reports `valid`, blocking `errors`, and the standard-defined and contributor parameter names. `composeStandardGeometry(term, { length })` returns the complete record fields for standard-mode acquisition. The validator leaves every value untouched.
 
 ```powershell
 npm install --no-save --no-package-lock ajv@8.20.0

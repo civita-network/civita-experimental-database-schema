@@ -7,16 +7,14 @@
 //   $env:CIVITA_COMMON_SCHEMA_DIR = "<path to civita-schema>"
 //   node --test tests/geometries.test.mjs
 //
-// Identifiers and parameter values are synthetic. Standardized geometry
-// entries come from tests/fixtures/synthetic_standard_geometry_library.json
-// and describe no real standard.
+// Record identifiers are synthetic. Standard geometries are terms of the
+// authoritative Geometry Standards vocabulary (CIVITA-ADR-EDB-0013).
 
 import assert from "node:assert/strict";
 import { existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync, copyFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { pathToFileURL } from "node:url";
 import { describe, test } from "node:test";
 import {
   geometrySchema,
@@ -27,42 +25,39 @@ import {
 
 const require = createRequire(import.meta.url);
 const Ajv2020 = require("ajv/dist/2020").default;
-const SYNTHETIC = JSON.parse(readFileSync(new URL("./fixtures/synthetic_standard_geometry_library.json", import.meta.url), "utf8"));
 const COMMON = process.env.CIVITA_COMMON_SCHEMA_DIR;
-const COMMON_GEOMETRY = COMMON && path.join(COMMON, "libraries", "geometry");
-const COMMON_LIBRARY_DIR = COMMON_GEOMETRY && existsSync(COMMON_GEOMETRY) ? COMMON_GEOMETRY : COMMON;
+const COMMON_LIBRARY_DIR = COMMON && path.join(COMMON, "libraries", "geometry");
 const skipSemantic = COMMON ? false : "CIVITA_COMMON_SCHEMA_DIR is not set; semantic geometry tests need the civita-schema checkout";
-const NEW = { context: "new_submission" };
-const HISTORICAL = { context: "historical_dataset" };
-const PREVIEW = { context: "draft_preview" };
 
 const cylinder = {
   geometry_id: "GEO0001", source_id: "SRC0001",
   geometry_type_id: "GLOB-GEO0003", geometry_type_version: "1.0.0",
   parameters: { length: 200, diameter: 100 },
 };
-const standardCylinder = {
-  geometry_id: "GEO0002", source_id: "SRC0001", standard_geometry: "GLOB-SGEO9101",
-  geometry_type_id: "GLOB-GEO0003", geometry_type_version: "1.0.0",
-  parameters: { diameter: 152.4, length: 304.8 },
-};
-const standardDogbone = {
-  geometry_id: "GEO0003", source_id: "SRC0001", standard_geometry: "GLOB-SGEO9102",
-  geometry_type_id: "GLOB-GEO0005", geometry_type_version: "1.0.0",
+// The illustrative record of the approval brief.
+const typeI = {
+  geometry_id: "GEO0002", source_id: "SRC0001", standard_geometry: "aashto_pci_type_i",
+  geometry_type_id: "GLOB-GEO0008", geometry_type_version: "1.0.0",
   parameters: {
-    width: 112, dogbone_central_width: 52, dogbone_thickness: 24, transition_type: "curved_transition",
-    length: 170, dogbone_central_length: 46, dogbone_head_length: 32,
+    length: 10000, depth: 711.2, web_thickness: 152.4, top_flange_width: 304.8, top_flange_thickness: 101.6,
+    bottom_flange_width: 406.4, bottom_flange_thickness: 127, top_transition_height: 76.2, bottom_transition_height: 127,
   },
 };
-const deprecatedCylinder = change(standardCylinder, { standard_geometry: "GLOB-SGEO9103", parameters: { diameter: 101.6, length: 203.2 } });
-const draftCylinder = change(standardCylinder, { standard_geometry: "GLOB-SGEO9104", parameters: { diameter: 312.42, length: 600 } });
+const typeV = {
+  ...structuredClone(typeI), standard_geometry: "aashto_pci_type_v",
+  parameters: {
+    length: 30000, depth: 1600.2, web_thickness: 203.2, top_flange_width: 1066.8, top_flange_thickness: 127,
+    bottom_flange_width: 711.2, bottom_flange_thickness: 203.2, top_transition_height: 118.035, bottom_transition_height: 254,
+  },
+};
+const { standard_geometry: _omit, ...genericTypeI } = typeI;
 function change(record, changes) { return { ...structuredClone(record), ...structuredClone(changes) }; }
 const params = (record, changes) => change(record, { parameters: { ...record.parameters, ...changes } });
 const drop = (record, name) => { const r = structuredClone(record); delete r.parameters[name]; return r; };
 
 describe("geometries.schema.json structure", () => {
   test("conforms to Draft 2020-12", () => {
-    const ajv = new Ajv2020({ strict: true, allowUnionTypes: true, keywords: ["metadata", "x-civita-geometry-library", "x-civita-standard-geometry-library"] });
+    const ajv = new Ajv2020({ strict: true, allowUnionTypes: true, keywords: ["metadata", "x-civita-geometry-library", "x-civita-geometry-standards"] });
     assert.equal(geometrySchema.$schema, "https://json-schema.org/draft/2020-12/schema");
     assert.equal(ajv.validateSchema(geometrySchema), true);
   });
@@ -70,10 +65,11 @@ describe("geometries.schema.json structure", () => {
     assert.equal(geometrySchema.metadata.version, "1.0.0");
     assert.equal(geometrySchema.metadata.status, "draft");
   });
-  test("declares both common library dependencies", () => {
+  test("declares the Geometry Library and Geometry Standards vocabulary dependencies", () => {
     assert.match(geometrySchema["x-civita-geometry-library"], /\/civita-schema\/.+\/geometry_library\.json$/);
-    assert.match(geometrySchema["x-civita-standard-geometry-library"], /\/civita-schema\/.+\/standard_geometry_library\.json$/);
-    assert.equal(geometrySchema["x-civita-standard-geometry-vocabulary"], undefined);
+    assert.match(geometrySchema["x-civita-geometry-standards"], /\/civita-schema\/.+\/libraries\/geometry\/geometry_standards\.json$/);
+    assert.equal(geometrySchema["x-civita-standard-geometry-library"], undefined);
+    assert.doesNotMatch(JSON.stringify(geometrySchema), /GLOB-SGEO|Standardized Geometry Library|standard_geometry_library/);
   });
   test("preserves the existing fields and adds only the optional standard_geometry", () => {
     assert.deepEqual(Object.keys(geometrySchema.properties).sort(),
@@ -85,11 +81,11 @@ describe("geometries.schema.json structure", () => {
     test(`schema example ${i + 1} is structurally valid`, () => assert.deepEqual(validateGeometryStructure(example).errors, []));
   }
   test("a generic record without standard_geometry is valid", () => assert.equal(validateGeometryStructure(cylinder).valid, true));
-  test("a record with standard_geometry is valid", () => assert.equal(validateGeometryStructure(standardCylinder).valid, true));
-  for (const bad of ["SGEO0001", "GLOB-SGEO1", "GLOB-GEO0003", "glob-sgeo0001", "", "other"]) {
-    test(`malformed standard_geometry ${JSON.stringify(bad)} is rejected`, () => assert.equal(validateGeometryStructure(change(standardCylinder, { standard_geometry: bad })).valid, false));
+  test("a record with a standard_geometry term is valid", () => assert.equal(validateGeometryStructure(typeI).valid, true));
+  for (const bad of ["GLOB-SGEO0001", "GLOB-SGEO9101", "SGEO0001", "GLOB-GEO0008", "AASHTO_PCI_TYPE_I", "aashto-pci-type-i", "aashto pci type i", "aashto__pci", "_aashto", "1aashto", ""]) {
+    test(`malformed standard_geometry ${JSON.stringify(bad)} is rejected`, () => assert.equal(validateGeometryStructure(change(typeI, { standard_geometry: bad })).valid, false));
   }
-  test("non-string standard_geometry is rejected", () => assert.equal(validateGeometryStructure(change(standardCylinder, { standard_geometry: 9101 })).valid, false));
+  test("non-string standard_geometry is rejected", () => assert.equal(validateGeometryStructure(change(typeI, { standard_geometry: 9101 })).valid, false));
   for (const field of ["specimen_geometry_file_name", "geometry_file_name", "specimen_geometry_type", "standard_parameters", "contributor_parameters", "geometry_library_revision"]) {
     test(`acquisition-specific, split, or unapproved field ${field} is rejected`, () => assert.equal(validateGeometryStructure(change(cylinder, { [field]: "x" })).valid, false));
   }
@@ -103,126 +99,88 @@ describe("geometries.schema.json structure", () => {
 
 describe("geometry records: semantic validation through civita-schema", { skip: skipSemantic }, () => {
   let validate;
-  let validateProduction;
+  let compose;
   test("validators load from CIVITA_COMMON_SCHEMA_DIR", async () => {
-    ({ validateGeometryRecord: validate } = await createGeometryValidator({ standardLibrary: SYNTHETIC, syntheticTestFixture: true }));
-    ({ validateGeometryRecord: validateProduction } = await createGeometryValidator());
+    ({ validateGeometryRecord: validate, composeStandardGeometry: compose } = await createGeometryValidator());
   });
-  const codes = (record, options = NEW, v = () => validate) => v()(record, options).errors.map((e) => e.code);
+  const codes = (record) => validate(record).errors.map((e) => e.code);
 
-  test("a validation context is required", () => {
-    for (const options of [undefined, {}, { context: "development" }, { context: "preview" }]) assert.throws(() => validate(cylinder, options), TypeError);
-  });
   test("existing valid generic records", () => {
-    for (const options of [NEW, HISTORICAL, PREVIEW]) {
-      for (const example of geometrySchema.examples) assert.deepEqual(validateProduction(example, options).errors, []);
-      assert.deepEqual(validateProduction(cylinder, options).errors, []);
-    }
+    for (const example of geometrySchema.examples) assert.deepEqual(validate(example).errors, []);
+    assert.deepEqual(validate(cylinder).errors, []);
+    assert.deepEqual(validate(genericTypeI).errors, []);
   });
   test("invalid generic type identifier", () => assert.deepEqual(codes(change(cylinder, { geometry_type_id: "GLOB-GEO0999" })), ["unresolved_geometry_type"]));
   test("invalid generic version", () => assert.deepEqual(codes(change(cylinder, { geometry_type_version: "1.0.1" })), ["unresolved_geometry_type"]));
   test("missing generic parameter", () => assert.deepEqual(codes(drop(cylinder, "diameter")), ["missing_required_parameter"]));
   test("incorrect parameter type", () => assert.deepEqual(codes(params(cylinder, { diameter: "100" })), ["type_mismatch"]));
-  test("invalid geometric constraint", () => {
-    assert.deepEqual(codes(params(standardDogbone, { dogbone_central_width: 120 })), ["standard_parameter_mismatch", "constraint_violation", "derived_bound_violation"]);
+  test("invalid geometric constraint in a generic record", () => {
+    assert.deepEqual(codes(params(genericTypeI, { web_thickness: 304.8 })), ["constraint_violation"]);
   });
-  test("valid standardized geometry keeps one complete parameters object", () => {
-    const result = validate(standardCylinder, NEW);
+  test("the illustrative standard record is valid and keeps one complete parameters object", () => {
+    const result = validate(typeI);
     assert.deepEqual(result.errors, []);
-    assert.deepEqual(result.standard_defined_parameters, ["diameter"]);
     assert.deepEqual(result.contributor_parameters, ["length"]);
+    assert.equal(result.standard_defined_parameters.length, 8);
   });
-  test("invalid standardized identifier", () => assert.deepEqual(codes(change(standardCylinder, { standard_geometry: "GLOB-SGEO9999" })), ["unknown_standard_geometry"]));
-  test("standardized identifiers do not resolve in the empty production library", () => {
-    for (const options of [NEW, HISTORICAL]) assert.deepEqual(codes(standardCylinder, options, () => validateProduction), ["unknown_standard_geometry"]);
-  });
-  test("incompatible standardized and generic types", () => {
-    const r = change(standardCylinder, { geometry_type_id: "GLOB-GEO0001", parameters: { diameter: 152.4, length: 400, thickness: 100, depth: 100 } });
-    assert.deepEqual(codes(r), ["standard_geometry_type_mismatch", "unknown_parameter"]);
-  });
-  test("incompatible versions", () => assert.deepEqual(codes(change(standardCylinder, { geometry_type_version: "2.0.0" })), ["standard_geometry_version_mismatch", "unresolved_geometry_type"]));
-  test("missing fixed nominal parameters", () => {
-    assert.deepEqual(codes(drop(standardCylinder, "diameter")), ["missing_standard_parameter", "missing_required_parameter"]);
-    assert.deepEqual(codes(drop(standardDogbone, "transition_type")), ["missing_standard_parameter"]);
-  });
-  test("modified standard-defined nominal parameters", () => {
-    assert.deepEqual(codes(params(standardCylinder, { diameter: 152 })), ["standard_parameter_mismatch"]);
-    assert.deepEqual(codes(params(standardDogbone, { transition_type: "linear_transition" })), ["standard_parameter_mismatch"]);
-  });
-  test("valid additional contributor-defined parameters", () => {
-    const result = validate(standardDogbone, NEW);
-    assert.deepEqual(result.errors, []);
-    assert.deepEqual(result.contributor_parameters.sort(), ["dogbone_central_length", "dogbone_head_length", "length"]);
-  });
-  test("missing required contributor-defined parameters", () => assert.deepEqual(codes(drop(standardDogbone, "dogbone_head_length")), ["missing_required_parameter"]));
-  test("unsupported extra parameters", () => {
-    assert.deepEqual(codes(params(standardCylinder, { flange_width: 10 })), ["unknown_parameter"]);
-    assert.deepEqual(codes(params(standardDogbone, { dogbone_transition_width: 30 })), ["derived_parameter_supplied"]);
-  });
-  test("released entries are accepted in every context", () => {
-    for (const options of [NEW, HISTORICAL, PREVIEW]) assert.deepEqual(validate(standardCylinder, options).errors, []);
-  });
-  test("deprecated entries are rejected for new submissions", () => {
-    assert.deepEqual(codes(deprecatedCylinder, NEW), ["deprecated_standard_geometry"]);
-  });
-  test("deprecated entries remain valid for historical datasets, with a warning", () => {
-    const result = validate(deprecatedCylinder, HISTORICAL);
-    assert.equal(result.valid, true);
-    assert.deepEqual(result.warnings.map((w) => w.code), ["deprecated_standard_geometry"]);
-    assert.deepEqual(codes(params(deprecatedCylinder, { diameter: 101.5 }), HISTORICAL), ["standard_parameter_mismatch"]);
-  });
-  test("draft entries cannot be referenced in new_submission or historical_dataset", () => {
-    for (const options of [NEW, HISTORICAL]) assert.deepEqual(codes(draftCylinder, options), ["draft_standard_geometry"]);
-  });
-  test("draft_preview accepts draft entries and applies complete geometric validation", () => {
-    const result = validate(draftCylinder, PREVIEW);
-    assert.deepEqual(result.errors, []);
-    assert.equal(result.context, "draft_preview");
-    assert.deepEqual(codes(params(draftCylinder, { diameter: 312.4 }), PREVIEW), ["standard_parameter_mismatch"]);
-    assert.deepEqual(codes(drop(draftCylinder, "length"), PREVIEW), ["missing_required_parameter"]);
-  });
-  test("draft_preview accepts deprecated entries with a warning", () => {
-    const result = validate(deprecatedCylinder, PREVIEW);
-    assert.equal(result.valid, true);
-    assert.deepEqual(result.warnings.map((w) => w.code), ["deprecated_standard_geometry"]);
-    assert.equal(result.warnings[0].replacement, "GLOB-SGEO9101");
-  });
-  test("lifecycle matrix for all status and context combinations", () => {
-    const expected = {
-      new_submission: { released: "accept", deprecated: "reject", draft: "reject" },
-      historical_dataset: { released: "accept", deprecated: "warn", draft: "reject" },
-      draft_preview: { released: "accept", deprecated: "warn", draft: "accept" },
-    };
-    const records = { released: standardCylinder, deprecated: deprecatedCylinder, draft: draftCylinder };
-    for (const [context, row] of Object.entries(expected)) {
-      for (const [status, outcome] of Object.entries(row)) {
-        const result = validate(records[status], { context });
-        assert.equal(result.valid, outcome !== "reject", `${status} in ${context}`);
-        assert.equal(result.warnings.length, outcome === "warn" ? 1 : 0, `${status} in ${context}`);
-      }
+  test("an approximate standard record is valid with the vocabulary value", () => assert.deepEqual(validate(typeV).errors, []));
+  test("every term composes a valid record from length alone", () => {
+    for (const term of ["aashto_pci_type_i", "aashto_pci_type_ii", "aashto_pci_type_iii", "aashto_pci_type_iv", "aashto_pci_type_v", "aashto_pci_type_vi", "aashto_pci_bt_54", "aashto_pci_bt_63", "aashto_pci_bt_72"]) {
+      const composed = compose(term, { length: 12000 });
+      assert.equal(composed.valid, true, term);
+      assert.deepEqual(validate({ geometry_id: "GEO0009", source_id: "SRC0001", ...composed.record_fields }).errors, [], term);
     }
+  });
+  test("composition rejects overrides of standard-defined values", () => {
+    assert.deepEqual(compose("aashto_pci_type_i", { length: 1, depth: 700 }).errors.map((e) => e.code), ["standard_parameter_override"]);
+  });
+  test("an unknown term is rejected", () => {
+    assert.deepEqual(codes(change(typeI, { standard_geometry: "aashto_pci_type_vii" })), ["unknown_geometry_standard"]);
+    assert.deepEqual(codes(change(typeI, { standard_geometry: "other" })), ["unknown_geometry_standard"]);
+  });
+  test("a retired GLOB-SGEO identifier is rejected structurally", () => assert.deepEqual(codes(change(typeI, { standard_geometry: "GLOB-SGEO0001" })), ["schema"]));
+  test("incompatible standard and generic types", () => {
+    const result = codes(change(typeI, { geometry_type_id: "GLOB-GEO0003", parameters: { length: 200, diameter: 100 } }));
+    assert.equal(result[0], "standard_geometry_type_mismatch");
+    assert.ok(result.includes("missing_standard_parameter"));
+  });
+  test("incompatible versions", () => assert.deepEqual(codes(change(typeI, { geometry_type_version: "2.0.0" })), ["standard_geometry_version_mismatch", "unresolved_geometry_type"]));
+  test("missing length", () => assert.deepEqual(codes(drop(typeI, "length")), ["missing_required_parameter"]));
+  test("missing standard-defined parameter", () => assert.deepEqual(codes(drop(typeI, "depth")), ["missing_standard_parameter", "missing_required_parameter"]));
+  test("wrong standard dimensions are rejected", () => {
+    assert.deepEqual(codes(params(typeI, { depth: 711 })), ["standard_parameter_override"]);
+    assert.deepEqual(codes(params(typeI, { web_thickness: "152.4" })), ["standard_parameter_override", "type_mismatch"]);
+  });
+  test("approximation-derived dimensions other than the vocabulary value are rejected", () => {
+    for (const value of [101.6, 118.03529411764706, 118.04]) assert.deepEqual(codes(params(typeV, { top_transition_height: value })), ["standard_parameter_override"], String(value));
+  });
+  test("supplied derived parameters are rejected", () => {
+    assert.deepEqual(codes(params(typeI, { clear_web_height: 279.4 })), ["derived_parameter_supplied"]);
+    assert.deepEqual(codes(params(typeI, { cross_sectional_area: 178064.16 })), ["derived_parameter_supplied"]);
+  });
+  test("unsupported extra parameters are rejected", () => assert.deepEqual(codes(params(typeI, { deck_width: 2000 })), ["unknown_parameter"]));
+  test("generic fallback: a modified section is valid without a standard claim", () => {
+    assert.deepEqual(validate(params(genericTypeI, { depth: 762 })).errors, []);
+    assert.deepEqual(codes(params(typeI, { depth: 762 })), ["standard_parameter_override"]);
   });
   test("structural errors are reported before semantic checks", () => {
-    assert.deepEqual(codes(change(standardCylinder, { geometry_file_name: "dims.csv" })), ["schema"]);
+    assert.deepEqual(codes(change(typeI, { geometry_file_name: "dims.csv" })), ["schema"]);
   });
   test("numerical values are never modified", () => {
-    for (const options of [NEW, HISTORICAL, PREVIEW]) {
-      const record = Object.freeze(change(standardCylinder, { parameters: Object.freeze({ diameter: 152.40001, length: 304.8 }) }));
-      const before = JSON.stringify(record);
-      validate(record, options);
-      assert.equal(JSON.stringify(record), before);
-    }
+    const record = Object.freeze(change(typeV, { parameters: Object.freeze({ ...typeV.parameters, top_transition_height: 118.0353 }) }));
+    const before = JSON.stringify(record);
+    validate(record);
+    assert.equal(JSON.stringify(record), before);
   });
-  test("an inconsistent Standardized Geometry Library is refused as incompatible", async () => {
-    const bad = structuredClone(SYNTHETIC); bad.entries[0].nominal_parameters.diameter = -1;
-    await assert.rejects(createGeometryValidator({ standardLibrary: bad, syntheticTestFixture: true }), (e) => e instanceof GeometryDependencyError && e.code === "dependency_incompatible" && /nominal_parameters\/diameter/.test(e.message));
+  test("an inconsistent vocabulary is refused as incompatible", async () => {
+    const standards = JSON.parse(readFileSync(path.join(COMMON_LIBRARY_DIR, "geometry_standards.json"), "utf8"));
+    standards.entries.aashto_pci_type_v.standard_parameters.top_transition_height.value = 118.04;
+    await assert.rejects(createGeometryValidator({ standards }), (e) => e instanceof GeometryDependencyError && e.code === "dependency_incompatible" && /value_mismatch|differs from/.test(e.message));
   });
-  test("synthetic test identifiers are refused as a production library", async () => {
-    await assert.rejects(createGeometryValidator({ standardLibrary: SYNTHETIC }), (e) => e.code === "dependency_incompatible" && /outside the production range/.test(e.message));
-  });
-  test("a library for another record field is refused as incompatible", async () => {
-    const bad = structuredClone(SYNTHETIC); bad.field_name = "standard_geometry_type";
-    await assert.rejects(createGeometryValidator({ standardLibrary: bad, syntheticTestFixture: true }), (e) => e.code === "dependency_incompatible");
+  test("an injected generic library must pass the common structural checks", async () => {
+    const library = JSON.parse(readFileSync(path.join(COMMON_LIBRARY_DIR, "geometry_library.json"), "utf8"));
+    delete library.metadata;
+    await assert.rejects(createGeometryValidator({ library }), (e) => e.code === "dependency_incompatible" && /metadata/.test(e.message));
   });
 });
 
@@ -233,89 +191,24 @@ describe("dependency errors", () => {
   test("a nonexistent civita-schema location", async () => {
     await assert.rejects(createGeometryValidator({ commonSchemaDir: path.join(tmpdir(), "civita-no-such-checkout-7f3a") }), (e) => e.code === "dependency_missing");
   });
-  test("a checkout that has no Standardized Geometry Library", async (t) => {
-    // Simulates an outdated checkout that still has the former standard_geometry_types.json.
+  test("a checkout that still has the retired Standardized Geometry Library is outdated", async (t) => {
     const dir = mkdtempSync(path.join(tmpdir(), "civita-outdated-schema-"));
     t.after(() => rmSync(dir, { recursive: true, force: true }));
     mkdirSync(path.join(dir, "scripts"));
+    mkdirSync(path.join(dir, "libraries", "geometry"), { recursive: true });
     writeFileSync(path.join(dir, "scripts", "geometry_library_validation.mjs"), "export const unrelated = 1;\n");
-    writeFileSync(path.join(dir, "geometry_library.json"), "{}");
-    writeFileSync(path.join(dir, "standard_geometry_types.json"), "{}");
-    await assert.rejects(createGeometryValidator({ commonSchemaDir: dir }), (e) => e.code === "dependency_outdated" && /standard_geometry_types\.json/.test(e.message));
+    writeFileSync(path.join(dir, "libraries", "geometry", "geometry_library.json"), "{}");
+    writeFileSync(path.join(dir, "libraries", "geometry", "standard_geometry_library.json"), "{}");
+    await assert.rejects(createGeometryValidator({ commonSchemaDir: dir }), (e) => e.code === "dependency_outdated" && /retired Standardized Geometry Library/.test(e.message));
   });
   test("a checkout whose implementation lacks the required exports", { skip: skipSemantic }, async (t) => {
     const dir = mkdtempSync(path.join(tmpdir(), "civita-outdated-schema-"));
     t.after(() => rmSync(dir, { recursive: true, force: true }));
     mkdirSync(path.join(dir, "scripts"));
-    writeFileSync(path.join(dir, "scripts", "geometry_library_validation.mjs"), "export function validateGeometryRecordSemantics() {}\n");
-    copyFileSync(path.join(COMMON_LIBRARY_DIR, "geometry_library.json"), path.join(dir, "geometry_library.json"));
-    copyFileSync(path.join(COMMON_LIBRARY_DIR, "standard_geometry_library.json"), path.join(dir, "standard_geometry_library.json"));
-    await assert.rejects(createGeometryValidator({ commonSchemaDir: dir }), (e) => e.code === "dependency_outdated" && /VALIDATION_CONTEXTS/.test(e.message));
-  });
-  test("a checkout without the draft_preview context is outdated", { skip: skipSemantic }, async (t) => {
-    const dir = mkdtempSync(path.join(tmpdir(), "civita-outdated-schema-"));
-    t.after(() => rmSync(dir, { recursive: true, force: true }));
-    mkdirSync(path.join(dir, "scripts"));
-    writeFileSync(path.join(dir, "scripts", "geometry_library_validation.mjs"), [
-      "export function validateGeometryRecordSemantics() {}",
-      "export function validateGeometryLibraries() { return { valid: true, errors: [] }; }",
-      "export const VALIDATION_CONTEXTS = { NEW_SUBMISSION: 'new_submission', HISTORICAL_DATASET: 'historical_dataset' };",
-      "export const IDENTIFIER_RANGES = {};",
-    ].join("\n"));
-    copyFileSync(path.join(COMMON_LIBRARY_DIR, "geometry_library.json"), path.join(dir, "geometry_library.json"));
-    copyFileSync(path.join(COMMON_LIBRARY_DIR, "standard_geometry_library.json"), path.join(dir, "standard_geometry_library.json"));
-    await assert.rejects(createGeometryValidator({ commonSchemaDir: dir }), (e) => e.code === "dependency_outdated" && /DRAFT_PREVIEW/.test(e.message));
-  });
-});
-
-describe("shared library audit regressions", { skip: skipSemantic }, () => {
-  for (const [name, citation] of [["missing", undefined], ["null", null], ["empty object", {}], ["empty string", { citation: "" }], ["whitespace", { citation: "   " }]]) {
-    test(`rejects an injected standardized entry when its citation is ${name}`, async () => {
-      const positive = await createGeometryValidator({ standardLibrary: SYNTHETIC, syntheticTestFixture: true });
-      assert.equal(positive.validateGeometryRecord(standardCylinder, NEW).valid, true);
-
-      const malformed = structuredClone(SYNTHETIC);
-      const entry = malformed.entries.find(({ standard_geometry_id }) => standard_geometry_id === standardCylinder.standard_geometry);
-      if (citation === undefined) delete entry.authoritative_reference;
-      else entry.authoritative_reference = citation;
-      await assert.rejects(createGeometryValidator({ standardLibrary: malformed, syntheticTestFixture: true }),
-        (e) => e.code === "dependency_incompatible" && /authoritative_reference/.test(e.message));
-    });
-  }
-
-  test("a numeric nominal parameter missing its original value and unit is rejected", async () => {
-    const malformed = structuredClone(SYNTHETIC);
-    delete malformed.entries[0].original_dimensions;
-    await assert.rejects(createGeometryValidator({ standardLibrary: malformed, syntheticTestFixture: true }),
-      (e) => e.code === "dependency_incompatible" && /requires its original value and unit/.test(e.message));
-  });
-
-  test("an injected generic library must pass the common structural checks", async () => {
-    const library = JSON.parse(readFileSync(path.join(COMMON_LIBRARY_DIR, "geometry_library.json"), "utf8"));
-    delete library.metadata;
-    await assert.rejects(createGeometryValidator({ library }),
-      (e) => e.code === "dependency_incompatible" && /metadata/.test(e.message));
-  });
-
-  test("the default on-disk dependency path also checks citations", async (t) => {
-    const dir = mkdtempSync(path.join(tmpdir(), "civita-geometry-provenance-"));
-    t.after(() => rmSync(dir, { recursive: true, force: true }));
-    mkdirSync(path.join(dir, "scripts"));
-    const libraryDir = path.join(dir, "libraries", "geometry");
-    mkdirSync(libraryDir, { recursive: true });
-    const sharedModule = pathToFileURL(path.join(COMMON, "scripts", "geometry_library_validation.mjs"));
-    writeFileSync(path.join(dir, "scripts", "geometry_library_validation.mjs"), `export * from ${JSON.stringify(sharedModule.href)};\n`);
-    copyFileSync(path.join(COMMON_LIBRARY_DIR, "geometry_library.json"), path.join(libraryDir, "geometry_library.json"));
-    const catalog = JSON.parse(readFileSync(path.join(COMMON_LIBRARY_DIR, "standard_geometry_library.json"), "utf8"));
-    const entry = { ...structuredClone(SYNTHETIC.entries[0]), standard_geometry_id: "GLOB-SGEO0001" };
-    catalog.entries.push(entry);
-    const file = path.join(libraryDir, "standard_geometry_library.json");
-    writeFileSync(file, JSON.stringify(catalog));
-    const validate = await createGeometryValidator({ commonSchemaDir: dir });
-    assert.equal(validate.validateGeometryRecord(change(standardCylinder, { standard_geometry: "GLOB-SGEO0001" }), NEW).valid, true);
-    delete entry.authoritative_reference;
-    writeFileSync(file, JSON.stringify(catalog));
-    await assert.rejects(createGeometryValidator({ commonSchemaDir: dir }),
-      (e) => e.code === "dependency_incompatible" && /authoritative_reference/.test(e.message));
+    mkdirSync(path.join(dir, "libraries", "geometry"), { recursive: true });
+    writeFileSync(path.join(dir, "scripts", "geometry_library_validation.mjs"), "export const unrelated = 1;\n");
+    writeFileSync(path.join(dir, "scripts", "geometry_standards_validation.mjs"), "export function validateGeometryRecordSemantics() {}\n");
+    for (const file of ["geometry_library.json", "geometry_standards.json"]) copyFileSync(path.join(COMMON_LIBRARY_DIR, file), path.join(dir, "libraries", "geometry", file));
+    await assert.rejects(createGeometryValidator({ commonSchemaDir: dir }), (e) => e.code === "dependency_outdated" && /validateGeometryResources/.test(e.message));
   });
 });
