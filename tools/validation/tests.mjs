@@ -30,9 +30,14 @@ const METADATA_KEYS = ["id", "title", "description", "type", "version", "status"
  * needs an entry: a function, or null when its approved definition has no semantic
  * constraints beyond the schema. A function receives a frozen copy of a structurally valid
  * record and returns { errors, warnings }, arrays of { code, path, message }.
- * Empty until the first test type definition is approved.
+ *
+ * unconfined_compression (CIVITA-ADR-EDB-0015, UC-08): the approved local structural constraints are
+ * complete; no intrinsic semantic rule is approved. Geometry, specimen, reinforcement and apparatus
+ * compatibility (UC-03, UC-09) are deferred dataset-level checks.
  */
-export const testTypeSemanticValidators = Object.freeze({});
+export const testTypeSemanticValidators = Object.freeze({
+  unconfined_compression: null,
+});
 
 export class TestsResourceError extends Error {
   constructor(issues) {

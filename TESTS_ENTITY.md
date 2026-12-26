@@ -1,12 +1,13 @@
 # Tests entity: common infrastructure
 
-This document describes the common infrastructure of the Experimental Database Tests entity under [CIVITA-ADR-EDB-0012](https://github.com/civita-network/civita-project-management/blob/main/decisions/ADR-EDB-0012-tests-entity.md) (TST-01 to TST-21). The infrastructure is implemented and tested. The Tests entity itself is **not operational**: no test type and no conditioning type has been scientifically approved, so every Test record is currently rejected. It is not ready for scientific dataset ingestion.
+This document describes the common infrastructure of the Experimental Database Tests entity under [CIVITA-ADR-EDB-0012](https://github.com/civita-network/civita-project-management/blob/main/decisions/ADR-EDB-0012-tests-entity.md) (TST-01 to TST-21). The infrastructure is implemented and tested. The first canonical test type, `unconfined_compression`, is scientifically approved under [CIVITA-ADR-EDB-0015](https://github.com/civita-network/civita-project-management/blob/main/decisions/ADR-EDB-0015-unconfined-compression-test-type.md) (UC-01 to UC-14) and integrated: Test records of that type can be validated locally. Every other test type is rejected, and no conditioning type is approved, so a record with a `conditioning_history` is rejected. Local record validation is not operational dataset ingestion: dataset-level validation, the remaining initial test definitions and ingestion are pending, and the Tests entity transition is not complete.
 
 | Status | Content |
 | --- | --- |
 | Approved (ADR-EDB-0012) | Record meaning, 14 closed properties, identifiers, repetitions, standards, aliases, age and conditioning conventions, supporting files, entity responsibilities, admissibility, validation levels, lifecycle deferral, legacy reconciliation. |
 | Implemented and tested | `tests.schema.json`, `test_types.json` and `conditioning_types.json` infrastructure, the schema generator, the local validator and 55 regression tests using an isolated synthetic fixture. TST-17 to TST-21 are implemented and verified. |
-| Pending scientific approval | Canonical test identifiers, purposes, aliases and ambiguity, parametrizations, parameter constraints, standard associations and Conditioning Types terms. The eight initial tests are developed in separate discussions (TST-14). |
+| Approved and implemented (ADR-EDB-0015) | `unconfined_compression`: vocabulary entry, definition, 17 standards, validator registration and 88 regression tests, including the 79 approved synthetic validation cases. See [Approved test types](#approved-test-types). |
+| Pending scientific approval | The seven remaining initial test definitions (TST-14) and Conditioning Types terms. Each test is developed in a separate discussion. |
 | Technical proposal, not a scientific decision | The definition format below. The positive-duration chronology (TST-17), omission of empty `parameters` (TST-18), supporting file arrays (TST-19), strict alias naming (TST-20) and silent omission of optional information (TST-21) are approved. |
 
 ## Files
@@ -14,11 +15,12 @@ This document describes the common infrastructure of the Experimental Database T
 | File | Authority |
 | --- | --- |
 | [`tests.schema.json`](tests.schema.json) | Common record structure (draft 1.0.0). Also holds every approved test type definition under `$defs/test_types/$defs/<term>`, any shared parameter subschemas under `$defs/shared/$defs/<name>`, and the catalogue of applicable external standards in `x-civita-test-standards`. |
-| [`test_types.json`](concrete-experimental-database-vocab/test_types.json) | Canonical identifier, scientific purpose (`definition`), aliases with `ambiguous` flags and the pointer to the definition. Currently empty. |
+| [`test_types.json`](concrete-experimental-database-vocab/test_types.json) | Canonical identifier, scientific purpose (`definition`), aliases with `ambiguous` flags and the pointer to the definition. One approved entry, `unconfined_compression`. |
 | [`conditioning_types.json`](concrete-experimental-database-vocab/conditioning_types.json) | Approved conditioning stage types (curing, environmental exposure, material preconditioning). Currently empty. |
 | [`build_tests_schema.mjs`](build_tests_schema.mjs) | Prints the standard Draft 2020-12 validation schema. |
 | [`tools/validation/tests.mjs`](tools/validation/tests.mjs) | Resource integrity checks, schema generation, structural and semantic validation, and the registry of test-specific semantic validators. |
 | [`tests/tests.test.mjs`](tests/tests.test.mjs), [`tests/fixtures/synthetic_tests_resources.json`](tests/fixtures/synthetic_tests_resources.json) | Regression tests and the clearly identified synthetic fixture. |
+| [`tests/unconfined_compression.test.mjs`](tests/unconfined_compression.test.mjs), [`tests/fixtures/unconfined_compression_validation_cases.json`](tests/fixtures/unconfined_compression_validation_cases.json) | Regression tests of `unconfined_compression` and its 79 approved synthetic validation cases. |
 
 Each scientific item has one location. The vocabulary names a test type and states its purpose and aliases. The schema definition states its parameters, units, constraints and applicable standards. The validator module holds executable semantic rules. Nothing is duplicated between them.
 
@@ -80,6 +82,16 @@ Aliases exist only in `test_types.json`. Each is `{ "alias": "...", "ambiguous":
 
 Under TST-20 every alias follows the CIVITA canonical identifier syntax used for canonical terms, `CANONICAL_IDENTIFIER` in the validator (`^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$`): lowercase letters and digits in groups separated by single underscores, starting with a letter. Uppercase letters, spaces, hyphens, other characters, leading or trailing whitespace and leading, trailing or repeated underscores are rejected. Nonconforming aliases are rejected, never normalized or repaired, so duplicate, canonical-conflict and shared-alias checks compare literal values. The test-specific restriction on canonical names (no `_test` suffix) is not extended to aliases. Other resources differ: the vocabulary README also admits `standard_designation_underscore_separated` terms (for example, uppercase designations in `cement_types.json`), and the civita-schema Reinforcement Library pattern `^[a-z][a-z0-9_]*$` admits repeated and trailing underscores. These discrepancies are outside TST-20 and are unchanged. An alias may be ambiguous with only one implemented type; ambiguity is a scientific judgment, not computed from the vocabulary. A record whose `test_type` exactly equals a registered alias is rejected with code `test_type_alias`, which names the candidate canonical types; any other unapproved value, including a case or spacing variant of an alias, is rejected with `test_type_not_approved`. Submitted values are never transformed. Natural-language normalization, fuzzy matching and alias discovery belong to future Search and Submission applications, not to scientific validation. Preserve the original wording in `notes`. No alias search or submission interface is implemented.
 
+## Approved test types
+
+| Canonical identifier | Approval | Aliases | Parameters | Standards | Semantic validator |
+| --- | --- | --- | --- | --- | --- |
+| `unconfined_compression` | [CIVITA-ADR-EDB-0015](https://github.com/civita-network/civita-project-management/blob/main/decisions/ADR-EDB-0015-unconfined-compression-test-type.md), UC-01 to UC-14, 2026-12-26 | `uniaxial_compression` (ambiguous) | `compression_axis`: mandatory, `x`, `y` or `z`, no default; closed parameters | 17 designations, including the withdrawn BS 1881-116 and BS 1881-121 | `null`: the approved local structural constraints are complete |
+
+The authoritative definition is the vocabulary entry and `$defs/test_types/$defs/unconfined_compression` in `tests.schema.json`; the standards and their external lifecycle status are in `x-civita-test-standards`. `compression_axis` is the unoriented axis of nominal compressive loading in the coordinate system of the Geometry associated with the Specimen; the Tests entity has no coordinate system of its own. The scientific specification (scope, specimen applicability, geometry compatibility rules, treatment of incomplete legacy orientation, standards, entity responsibilities, references) and the approved four-panel configuration illustration with its TikZ source are maintained in the CIVITA scientific manual in [civita-documentation](https://github.com/civita-network/civita-documentation), not duplicated here.
+
+The geometry compatibility rules of UC-09 (cubes and rectangular prisms: `x`, `y` or `z` subject to physical compatibility; circular cylinders: `z` only, diametral loading excluded; other geometries: physical compatibility), the absence of discrete structural reinforcement and of deliberately applied confinement (UC-01, UC-03), and consistency with boundary interfaces, measurement devices and loading histories are dataset-level checks. They need the associated Specimen, Geometry and apparatus records and are deferred with the other dataset-level validation; no direct entity relationship is added to the Test record.
+
 ## Admissibility and the empty vocabulary
 
 Only approved, complete definitions are admissible (TST-12). The source schema fails closed: `test_type` and `conditioning_type` carry `"not": {}`, so a generic validator reading the source alone rejects every record. The generator replaces this with an exact `enum` when a vocabulary has entries, and keeps `"not": {}` when it is empty, because an empty `enum` is not a valid schema. Proposed or incomplete definitions are kept outside the authoritative files. The resource check refuses a vocabulary entry without a definition, a definition without a vocabulary entry, and a definition that does not explicitly state both `parameters` and `test_standard`.
@@ -100,7 +112,7 @@ A completed zero-parameter definition states `"parameters": false`; records of t
 | --- | --- |
 | `valid` | `true` when there are no blocking errors |
 | `errors` | Blocking `{ code, path, message }`. Codes: `test_type_not_approved`, `test_type_alias`, `schema_<keyword>`, `conditioning_interval_not_increasing`, `conditioning_sequence_contradiction`, `conditioning_exceeds_test_age`, and test-specific codes. |
-| `warnings` | Nonblocking data-quality warnings from test-specific validators. None are defined yet. |
+| `warnings` | Nonblocking data-quality warnings from test-specific validators. None are defined. |
 | `missing_information` | Always empty. Retained for interface compatibility. Omitting optional information is not a validation deficiency and generates no error, warning or entry (TST-21). |
 
 Mandatory and conditionally mandatory properties, standard conditions, mandatory test-specific parameters, numerical and categorical constraints and semantic consistency remain enforced. A partially reported conditioning history is still rejected when its known values contradict TST-17.
@@ -167,9 +179,9 @@ Prerequisite: a scientific approval record (ADR or approved discussion record) c
 
 4. **Semantic rules**: add an entry to `testTypeSemanticValidators` in `tools/validation/tests.mjs`, either `null` or a function returning `{ errors, warnings }` for approved relationships that JSON Schema cannot express.
 
-5. **Regression tests** in `tests/tests.test.mjs`: valid minimal and complete records, each mandatory parameter, each bound, closed parameters, standards, semantic rules, and update the assertions that currently expect empty authoritative resources.
+5. **Regression tests** in `tests/tests.test.mjs`: valid minimal and complete records, each mandatory parameter, each bound, closed parameters, standards, semantic rules, and update the assertions on the authoritative resources (admissible types, semantic validator registry, dispatch clauses). Keep the approved validation cases in a clearly identified synthetic fixture, as for `unconfined_compression`.
 
-6. **Illustrations and documentation**: add approved illustrations where required and update this document and the README.
+6. **Illustrations and documentation**: add the scientific specification and any approved illustration, with its TikZ source and dependencies, to the CIVITA scientific manual in civita-documentation (as for `unconfined_compression`), and update this document and the README.
 
 7. **Integration**: run `node --test tests/*.test.mjs`, commit, integrate the latest `main` and publish under the Agent Development Policy. Update the project-management records. The Browser discovers approved definitions automatically. Public Browser presentation of the Test Types and Conditioning Types vocabularies is a separate milestone, independent of the Tests entity and of each other, that requires scientific approval and publication authorization.
 
@@ -185,8 +197,8 @@ TST-10a approves a database-wide policy, verified at dataset ingestion, that lim
 
 ## Current limitations
 
-- No admissible test or conditioning type; every Test record is rejected.
+- `unconfined_compression` is the only admissible test type; the seven other initial definitions are pending. No conditioning type is admissible, so a record with a `conditioning_history` is rejected.
 - `temperature_degC` has no bounds, as approved.
 - Units are free strings; there is no approved unit vocabulary for parameters.
-- The draft Tests entity is published read-only in the CIVITA Browser and Explore. The Test Types and Conditioning Types vocabularies are not publicly presented until approved and authorized. No Submission or Search adoption.
+- The draft Tests entity and its Test Types vocabulary are published read-only in the CIVITA Browser and Explore. The Conditioning Types vocabulary is not publicly presented until approved and authorized. No Submission or Search adoption.
 - No dataset-level validation, storage or formal release.

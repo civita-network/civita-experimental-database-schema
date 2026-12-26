@@ -1,0 +1,1880 @@
+{
+  "metadata": {
+    "synthetic": true,
+    "title": "Approved unconfined_compression validation cases (synthetic test records)",
+    "description": "Synthetic test records, not experimental data. The 79 approved candidate validation cases of unconfined_compression (CIVITA-ADR-EDB-0015, UC-08 and UC-14): 30 parameter-fragment cases and 49 complete-record cases with expected validity and expected (keyword, JSON Pointer) error signatures. The identifiers TST9001, SRC9001 and SPC9001 are synthetic. Every property below metadata is reproduced verbatim from validation_examples.json of the approved candidate.",
+    "decision": "CIVITA-ADR-EDB-0015",
+    "candidate_archive": "cusatis_2026_12_26_3_unconfined_compression.zip",
+    "candidate_archive_sha256": "bc5ebddcf352db6b371e63649fd7f4286eecdc50cc6e8ac2fdfe4f80125fd6cd",
+    "candidate_file": "validation_examples.json",
+    "candidate_file_sha256": "71f2bc6102252ac80fa41a57a744ddc4e7418d527a65bb58636b45b41a999e52",
+    "notes": "The candidate counts property predates the two cases added under UC-14 (F30 and R49); the case lists contain 30 fragment and 49 complete-record cases, which the regression tests assert. The candidate pointer function renders the record root as \"/\"; the regression tests compare it as the RFC 6901 root \"\"."
+  },
+  "scope": "Author-side structural validation only; common schema at 400dd3801e3528f2e139bfbdc4885753a2ab46a2; isolated single-type allOf overlay, independently found equivalent to official dispatch for sequence 2. No official generator, semantic/dataset validation or repository regression executed for revised candidate. Synthetic records, not data.",
+  "tool": "Python jsonschema 4.26.0 Draft202012Validator",
+  "fragment_cases": [
+    {
+      "id": "F01",
+      "input": {
+        "parameters": {
+          "compression_axis": "x"
+        }
+      },
+      "expected_valid": true,
+      "reason": "valid Cartesian axis",
+      "actual_valid": true,
+      "actual_errors": [],
+      "passed": true,
+      "expected_errors": []
+    },
+    {
+      "id": "F02",
+      "input": {
+        "parameters": {
+          "compression_axis": "y"
+        }
+      },
+      "expected_valid": true,
+      "reason": "valid Cartesian axis",
+      "actual_valid": true,
+      "actual_errors": [],
+      "passed": true,
+      "expected_errors": []
+    },
+    {
+      "id": "F03",
+      "input": {
+        "parameters": {
+          "compression_axis": "z"
+        }
+      },
+      "expected_valid": true,
+      "reason": "valid Cartesian axis",
+      "actual_valid": true,
+      "actual_errors": [],
+      "passed": true,
+      "expected_errors": []
+    },
+    {
+      "id": "F04",
+      "input": {},
+      "expected_valid": false,
+      "reason": "required parameters",
+      "actual_valid": false,
+      "actual_errors": [
+        {
+          "keyword": "required",
+          "path": "/",
+          "message": "'parameters' is a required property"
+        }
+      ],
+      "passed": true,
+      "expected_errors": [
+        {
+          "keyword": "required",
+          "path": "/"
+        }
+      ]
+    },
+    {
+      "id": "F05",
+      "input": {
+        "parameters": {}
+      },
+      "expected_valid": false,
+      "reason": "required axis",
+      "actual_valid": false,
+      "actual_errors": [
+        {
+          "keyword": "required",
+          "path": "/parameters",
+          "message": "'compression_axis' is a required property"
+        }
+      ],
+      "passed": true,
+      "expected_errors": [
+        {
+          "keyword": "required",
+          "path": "/parameters"
+        }
+      ]
+    },
+    {
+      "id": "F06",
+      "input": {
+        "parameters": {
+          "compression_axis": "X"
+        }
+      },
+      "expected_valid": false,
+      "reason": "invalid axis",
+      "actual_valid": false,
+      "actual_errors": [
+        {
+          "keyword": "enum",
+          "path": "/parameters/compression_axis",
+          "message": "'X' is not one of ['x', 'y', 'z']"
+        }
+      ],
+      "passed": true,
+      "expected_errors": [
+        {
+          "keyword": "enum",
+          "path": "/parameters/compression_axis"
+        }
+      ]
+    },
+    {
+      "id": "F07",
+      "input": {
+        "parameters": {
+          "compression_axis": "-z"
+        }
+      },
+      "expected_valid": false,
+      "reason": "invalid axis",
+      "actual_valid": false,
+      "actual_errors": [
+        {
+          "keyword": "enum",
+          "path": "/parameters/compression_axis",
+          "message": "'-z' is not one of ['x', 'y', 'z']"
+        }
+      ],
+      "passed": true,
+      "expected_errors": [
+        {
+          "keyword": "enum",
+          "path": "/parameters/compression_axis"
+        }
+      ]
+    },
+    {
+      "id": "F08",
+      "input": {
+        "parameters": {
+          "compression_axis": "xy"
+        }
+      },
+      "expected_valid": false,
+      "reason": "invalid axis",
+      "actual_valid": false,
+      "actual_errors": [
+        {
+          "keyword": "enum",
+          "path": "/parameters/compression_axis",
+          "message": "'xy' is not one of ['x', 'y', 'z']"
+        }
+      ],
+      "passed": true,
+      "expected_errors": [
+        {
+          "keyword": "enum",
+          "path": "/parameters/compression_axis"
+        }
+      ]
+    },
+    {
+      "id": "F09",
+      "input": {
+        "parameters": {
+          "compression_axis": null
+        }
+      },
+      "expected_valid": false,
+      "reason": "invalid axis",
+      "actual_valid": false,
+      "actual_errors": [
+        {
+          "keyword": "enum",
+          "path": "/parameters/compression_axis",
+          "message": "None is not one of ['x', 'y', 'z']"
+        },
+        {
+          "keyword": "type",
+          "path": "/parameters/compression_axis",
+          "message": "None is not of type 'string'"
+        }
+      ],
+      "passed": true,
+      "expected_errors": [
+        {
+          "keyword": "enum",
+          "path": "/parameters/compression_axis"
+        },
+        {
+          "keyword": "type",
+          "path": "/parameters/compression_axis"
+        }
+      ]
+    },
+    {
+      "id": "F10",
+      "input": {
+        "parameters": {
+          "compression_axis": 1
+        }
+      },
+      "expected_valid": false,
+      "reason": "invalid axis",
+      "actual_valid": false,
+      "actual_errors": [
+        {
+          "keyword": "enum",
+          "path": "/parameters/compression_axis",
+          "message": "1 is not one of ['x', 'y', 'z']"
+        },
+        {
+          "keyword": "type",
+          "path": "/parameters/compression_axis",
+          "message": "1 is not of type 'string'"
+        }
+      ],
+      "passed": true,
+      "expected_errors": [
+        {
+          "keyword": "enum",
+          "path": "/parameters/compression_axis"
+        },
+        {
+          "keyword": "type",
+          "path": "/parameters/compression_axis"
+        }
+      ]
+    },
+    {
+      "id": "F11",
+      "input": {
+        "parameters": []
+      },
+      "expected_valid": false,
+      "reason": "object required",
+      "actual_valid": false,
+      "actual_errors": [
+        {
+          "keyword": "type",
+          "path": "/parameters",
+          "message": "[] is not of type 'object'"
+        }
+      ],
+      "passed": true,
+      "expected_errors": [
+        {
+          "keyword": "type",
+          "path": "/parameters"
+        }
+      ]
+    },
+    {
+      "id": "F12",
+      "input": {
+        "parameters": {
+          "compression_axis": "z",
+          "loading_rate": 1
+        }
+      },
+      "expected_valid": false,
+      "reason": "additional property",
+      "actual_valid": false,
+      "actual_errors": [
+        {
+          "keyword": "additionalProperties",
+          "path": "/parameters",
+          "message": "Additional properties are not allowed ('loading_rate' was unexpected)"
+        }
+      ],
+      "passed": true,
+      "expected_errors": [
+        {
+          "keyword": "additionalProperties",
+          "path": "/parameters"
+        }
+      ]
+    },
+    {
+      "id": "F13",
+      "input": {
+        "parameters": {
+          "compression_axis": "z"
+        },
+        "test_standard": "unlisted"
+      },
+      "expected_valid": false,
+      "reason": "unlisted standard",
+      "actual_valid": false,
+      "actual_errors": [
+        {
+          "keyword": "enum",
+          "path": "/test_standard",
+          "message": "'unlisted' is not one of ['ASTM C39/C39M', 'ASTM C469/C469M', 'ASTM C42/C42M', 'ASTM C873/C873M', 'ASTM C1604/C1604M', 'ASTM C109/C109M', 'ASTM C349', 'EN 12390-3', 'EN 12390-13', 'EN 12504-1', 'EN 196-1', 'EN 1015-11', 'AASHTO T 22M/T 22', 'AASHTO T 24M/T 24', 'BS 1881-116', 'BS 1881-121', 'ASTM C512/C512M']"
+        }
+      ],
+      "passed": true,
+      "expected_errors": [
+        {
+          "keyword": "enum",
+          "path": "/test_standard"
+        }
+      ]
+    },
+    {
+      "id": "F14",
+      "input": {
+        "parameters": {
+          "compression_axis": "z"
+        },
+        "test_standard": "ASTM C39/C39M"
+      },
+      "expected_valid": true,
+      "reason": "listed standard; compliance is parent responsibility",
+      "actual_valid": true,
+      "actual_errors": [],
+      "passed": true,
+      "expected_errors": []
+    },
+    {
+      "id": "F15",
+      "input": {
+        "parameters": {
+          "compression_axis": "z"
+        },
+        "test_standard": "ASTM C469/C469M"
+      },
+      "expected_valid": true,
+      "reason": "listed standard; compliance is parent responsibility",
+      "actual_valid": true,
+      "actual_errors": [],
+      "passed": true,
+      "expected_errors": []
+    },
+    {
+      "id": "F16",
+      "input": {
+        "parameters": {
+          "compression_axis": "z"
+        },
+        "test_standard": "ASTM C42/C42M"
+      },
+      "expected_valid": true,
+      "reason": "listed standard; compliance is parent responsibility",
+      "actual_valid": true,
+      "actual_errors": [],
+      "passed": true,
+      "expected_errors": []
+    },
+    {
+      "id": "F17",
+      "input": {
+        "parameters": {
+          "compression_axis": "z"
+        },
+        "test_standard": "ASTM C873/C873M"
+      },
+      "expected_valid": true,
+      "reason": "listed standard; compliance is parent responsibility",
+      "actual_valid": true,
+      "actual_errors": [],
+      "passed": true,
+      "expected_errors": []
+    },
+    {
+      "id": "F18",
+      "input": {
+        "parameters": {
+          "compression_axis": "z"
+        },
+        "test_standard": "ASTM C1604/C1604M"
+      },
+      "expected_valid": true,
+      "reason": "listed standard; compliance is parent responsibility",
+      "actual_valid": true,
+      "actual_errors": [],
+      "passed": true,
+      "expected_errors": []
+    },
+    {
+      "id": "F19",
+      "input": {
+        "parameters": {
+          "compression_axis": "z"
+        },
+        "test_standard": "ASTM C109/C109M"
+      },
+      "expected_valid": true,
+      "reason": "listed standard; compliance is parent responsibility",
+      "actual_valid": true,
+      "actual_errors": [],
+      "passed": true,
+      "expected_errors": []
+    },
+    {
+      "id": "F20",
+      "input": {
+        "parameters": {
+          "compression_axis": "z"
+        },
+        "test_standard": "ASTM C349"
+      },
+      "expected_valid": true,
+      "reason": "listed standard; compliance is parent responsibility",
+      "actual_valid": true,
+      "actual_errors": [],
+      "passed": true,
+      "expected_errors": []
+    },
+    {
+      "id": "F21",
+      "input": {
+        "parameters": {
+          "compression_axis": "z"
+        },
+        "test_standard": "EN 12390-3"
+      },
+      "expected_valid": true,
+      "reason": "listed standard; compliance is parent responsibility",
+      "actual_valid": true,
+      "actual_errors": [],
+      "passed": true,
+      "expected_errors": []
+    },
+    {
+      "id": "F22",
+      "input": {
+        "parameters": {
+          "compression_axis": "z"
+        },
+        "test_standard": "EN 12390-13"
+      },
+      "expected_valid": true,
+      "reason": "listed standard; compliance is parent responsibility",
+      "actual_valid": true,
+      "actual_errors": [],
+      "passed": true,
+      "expected_errors": []
+    },
+    {
+      "id": "F23",
+      "input": {
+        "parameters": {
+          "compression_axis": "z"
+        },
+        "test_standard": "EN 12504-1"
+      },
+      "expected_valid": true,
+      "reason": "listed standard; compliance is parent responsibility",
+      "actual_valid": true,
+      "actual_errors": [],
+      "passed": true,
+      "expected_errors": []
+    },
+    {
+      "id": "F24",
+      "input": {
+        "parameters": {
+          "compression_axis": "z"
+        },
+        "test_standard": "EN 196-1"
+      },
+      "expected_valid": true,
+      "reason": "listed standard; compliance is parent responsibility",
+      "actual_valid": true,
+      "actual_errors": [],
+      "passed": true,
+      "expected_errors": []
+    },
+    {
+      "id": "F25",
+      "input": {
+        "parameters": {
+          "compression_axis": "z"
+        },
+        "test_standard": "EN 1015-11"
+      },
+      "expected_valid": true,
+      "reason": "listed standard; compliance is parent responsibility",
+      "actual_valid": true,
+      "actual_errors": [],
+      "passed": true,
+      "expected_errors": []
+    },
+    {
+      "id": "F26",
+      "input": {
+        "parameters": {
+          "compression_axis": "z"
+        },
+        "test_standard": "AASHTO T 22M/T 22"
+      },
+      "expected_valid": true,
+      "reason": "listed standard; compliance is parent responsibility",
+      "actual_valid": true,
+      "actual_errors": [],
+      "passed": true,
+      "expected_errors": []
+    },
+    {
+      "id": "F27",
+      "input": {
+        "parameters": {
+          "compression_axis": "z"
+        },
+        "test_standard": "AASHTO T 24M/T 24"
+      },
+      "expected_valid": true,
+      "reason": "listed standard; compliance is parent responsibility",
+      "actual_valid": true,
+      "actual_errors": [],
+      "passed": true,
+      "expected_errors": []
+    },
+    {
+      "id": "F28",
+      "input": {
+        "parameters": {
+          "compression_axis": "z"
+        },
+        "test_standard": "BS 1881-116"
+      },
+      "expected_valid": true,
+      "reason": "listed standard; compliance is parent responsibility",
+      "actual_valid": true,
+      "actual_errors": [],
+      "passed": true,
+      "expected_errors": []
+    },
+    {
+      "id": "F29",
+      "input": {
+        "parameters": {
+          "compression_axis": "z"
+        },
+        "test_standard": "BS 1881-121"
+      },
+      "expected_valid": true,
+      "reason": "listed standard; compliance is parent responsibility",
+      "actual_valid": true,
+      "actual_errors": [],
+      "passed": true,
+      "expected_errors": []
+    },
+    {
+      "id": "F30",
+      "input": {
+        "parameters": {
+          "compression_axis": "z"
+        },
+        "test_standard": "ASTM C512/C512M"
+      },
+      "expected_valid": true,
+      "reason": "listed sustained-load creep standard; compliance is parent responsibility",
+      "expected_errors": [],
+      "actual_valid": true,
+      "actual_errors": [],
+      "passed": true
+    }
+  ],
+  "complete_record_examples": [
+    {
+      "id": "R01",
+      "record": {
+        "test_id": "TST9001",
+        "source_id": "SRC9001",
+        "specimen_id": "SPC9001",
+        "test_type": "unconfined_compression",
+        "parameters": {
+          "compression_axis": "x"
+        }
+      },
+      "expected_valid": true,
+      "reason": "minimal complete record",
+      "actual_valid": true,
+      "actual_errors": [],
+      "passed": true,
+      "expected_errors": []
+    },
+    {
+      "id": "R02",
+      "record": {
+        "test_id": "TST9001",
+        "source_id": "SRC9001",
+        "specimen_id": "SPC9001",
+        "test_type": "unconfined_compression",
+        "parameters": {
+          "compression_axis": "y"
+        }
+      },
+      "expected_valid": true,
+      "reason": "minimal complete record",
+      "actual_valid": true,
+      "actual_errors": [],
+      "passed": true,
+      "expected_errors": []
+    },
+    {
+      "id": "R03",
+      "record": {
+        "test_id": "TST9001",
+        "source_id": "SRC9001",
+        "specimen_id": "SPC9001",
+        "test_type": "unconfined_compression",
+        "parameters": {
+          "compression_axis": "z"
+        }
+      },
+      "expected_valid": true,
+      "reason": "minimal complete record",
+      "actual_valid": true,
+      "actual_errors": [],
+      "passed": true,
+      "expected_errors": []
+    },
+    {
+      "id": "R04",
+      "record": {
+        "test_id": "TST9001",
+        "source_id": "SRC9001",
+        "specimen_id": "SPC9001",
+        "test_type": "unconfined_compression",
+        "parameters": {
+          "compression_axis": "z"
+        },
+        "test_standard": "ASTM C39/C39M",
+        "test_standard_compliance": "unknown"
+      },
+      "expected_valid": true,
+      "reason": "catalogue standard, source-reported compliance",
+      "actual_valid": true,
+      "actual_errors": [],
+      "passed": true,
+      "expected_errors": []
+    },
+    {
+      "id": "R05",
+      "record": {
+        "test_id": "TST9001",
+        "source_id": "SRC9001",
+        "specimen_id": "SPC9001",
+        "test_type": "unconfined_compression",
+        "parameters": {
+          "compression_axis": "z"
+        },
+        "test_standard": "ASTM C469/C469M",
+        "test_standard_compliance": "unknown"
+      },
+      "expected_valid": true,
+      "reason": "catalogue standard, source-reported compliance",
+      "actual_valid": true,
+      "actual_errors": [],
+      "passed": true,
+      "expected_errors": []
+    },
+    {
+      "id": "R06",
+      "record": {
+        "test_id": "TST9001",
+        "source_id": "SRC9001",
+        "specimen_id": "SPC9001",
+        "test_type": "unconfined_compression",
+        "parameters": {
+          "compression_axis": "z"
+        },
+        "test_standard": "ASTM C42/C42M",
+        "test_standard_compliance": "unknown"
+      },
+      "expected_valid": true,
+      "reason": "catalogue standard, source-reported compliance",
+      "actual_valid": true,
+      "actual_errors": [],
+      "passed": true,
+      "expected_errors": []
+    },
+    {
+      "id": "R07",
+      "record": {
+        "test_id": "TST9001",
+        "source_id": "SRC9001",
+        "specimen_id": "SPC9001",
+        "test_type": "unconfined_compression",
+        "parameters": {
+          "compression_axis": "z"
+        },
+        "test_standard": "ASTM C873/C873M",
+        "test_standard_compliance": "unknown"
+      },
+      "expected_valid": true,
+      "reason": "catalogue standard, source-reported compliance",
+      "actual_valid": true,
+      "actual_errors": [],
+      "passed": true,
+      "expected_errors": []
+    },
+    {
+      "id": "R08",
+      "record": {
+        "test_id": "TST9001",
+        "source_id": "SRC9001",
+        "specimen_id": "SPC9001",
+        "test_type": "unconfined_compression",
+        "parameters": {
+          "compression_axis": "z"
+        },
+        "test_standard": "ASTM C1604/C1604M",
+        "test_standard_compliance": "unknown"
+      },
+      "expected_valid": true,
+      "reason": "catalogue standard, source-reported compliance",
+      "actual_valid": true,
+      "actual_errors": [],
+      "passed": true,
+      "expected_errors": []
+    },
+    {
+      "id": "R09",
+      "record": {
+        "test_id": "TST9001",
+        "source_id": "SRC9001",
+        "specimen_id": "SPC9001",
+        "test_type": "unconfined_compression",
+        "parameters": {
+          "compression_axis": "z"
+        },
+        "test_standard": "ASTM C109/C109M",
+        "test_standard_compliance": "unknown"
+      },
+      "expected_valid": true,
+      "reason": "catalogue standard, source-reported compliance",
+      "actual_valid": true,
+      "actual_errors": [],
+      "passed": true,
+      "expected_errors": []
+    },
+    {
+      "id": "R10",
+      "record": {
+        "test_id": "TST9001",
+        "source_id": "SRC9001",
+        "specimen_id": "SPC9001",
+        "test_type": "unconfined_compression",
+        "parameters": {
+          "compression_axis": "z"
+        },
+        "test_standard": "ASTM C349",
+        "test_standard_compliance": "unknown"
+      },
+      "expected_valid": true,
+      "reason": "catalogue standard, source-reported compliance",
+      "actual_valid": true,
+      "actual_errors": [],
+      "passed": true,
+      "expected_errors": []
+    },
+    {
+      "id": "R11",
+      "record": {
+        "test_id": "TST9001",
+        "source_id": "SRC9001",
+        "specimen_id": "SPC9001",
+        "test_type": "unconfined_compression",
+        "parameters": {
+          "compression_axis": "z"
+        },
+        "test_standard": "EN 12390-3",
+        "test_standard_compliance": "unknown"
+      },
+      "expected_valid": true,
+      "reason": "catalogue standard, source-reported compliance",
+      "actual_valid": true,
+      "actual_errors": [],
+      "passed": true,
+      "expected_errors": []
+    },
+    {
+      "id": "R12",
+      "record": {
+        "test_id": "TST9001",
+        "source_id": "SRC9001",
+        "specimen_id": "SPC9001",
+        "test_type": "unconfined_compression",
+        "parameters": {
+          "compression_axis": "z"
+        },
+        "test_standard": "EN 12390-13",
+        "test_standard_compliance": "unknown"
+      },
+      "expected_valid": true,
+      "reason": "catalogue standard, source-reported compliance",
+      "actual_valid": true,
+      "actual_errors": [],
+      "passed": true,
+      "expected_errors": []
+    },
+    {
+      "id": "R13",
+      "record": {
+        "test_id": "TST9001",
+        "source_id": "SRC9001",
+        "specimen_id": "SPC9001",
+        "test_type": "unconfined_compression",
+        "parameters": {
+          "compression_axis": "z"
+        },
+        "test_standard": "EN 12504-1",
+        "test_standard_compliance": "unknown"
+      },
+      "expected_valid": true,
+      "reason": "catalogue standard, source-reported compliance",
+      "actual_valid": true,
+      "actual_errors": [],
+      "passed": true,
+      "expected_errors": []
+    },
+    {
+      "id": "R14",
+      "record": {
+        "test_id": "TST9001",
+        "source_id": "SRC9001",
+        "specimen_id": "SPC9001",
+        "test_type": "unconfined_compression",
+        "parameters": {
+          "compression_axis": "z"
+        },
+        "test_standard": "EN 196-1",
+        "test_standard_compliance": "unknown"
+      },
+      "expected_valid": true,
+      "reason": "catalogue standard, source-reported compliance",
+      "actual_valid": true,
+      "actual_errors": [],
+      "passed": true,
+      "expected_errors": []
+    },
+    {
+      "id": "R15",
+      "record": {
+        "test_id": "TST9001",
+        "source_id": "SRC9001",
+        "specimen_id": "SPC9001",
+        "test_type": "unconfined_compression",
+        "parameters": {
+          "compression_axis": "z"
+        },
+        "test_standard": "EN 1015-11",
+        "test_standard_compliance": "unknown"
+      },
+      "expected_valid": true,
+      "reason": "catalogue standard, source-reported compliance",
+      "actual_valid": true,
+      "actual_errors": [],
+      "passed": true,
+      "expected_errors": []
+    },
+    {
+      "id": "R16",
+      "record": {
+        "test_id": "TST9001",
+        "source_id": "SRC9001",
+        "specimen_id": "SPC9001",
+        "test_type": "unconfined_compression",
+        "parameters": {
+          "compression_axis": "z"
+        },
+        "test_standard": "AASHTO T 22M/T 22",
+        "test_standard_compliance": "unknown"
+      },
+      "expected_valid": true,
+      "reason": "catalogue standard, source-reported compliance",
+      "actual_valid": true,
+      "actual_errors": [],
+      "passed": true,
+      "expected_errors": []
+    },
+    {
+      "id": "R17",
+      "record": {
+        "test_id": "TST9001",
+        "source_id": "SRC9001",
+        "specimen_id": "SPC9001",
+        "test_type": "unconfined_compression",
+        "parameters": {
+          "compression_axis": "z"
+        },
+        "test_standard": "AASHTO T 24M/T 24",
+        "test_standard_compliance": "unknown"
+      },
+      "expected_valid": true,
+      "reason": "catalogue standard, source-reported compliance",
+      "actual_valid": true,
+      "actual_errors": [],
+      "passed": true,
+      "expected_errors": []
+    },
+    {
+      "id": "R18",
+      "record": {
+        "test_id": "TST9001",
+        "source_id": "SRC9001",
+        "specimen_id": "SPC9001",
+        "test_type": "unconfined_compression",
+        "parameters": {
+          "compression_axis": "z"
+        },
+        "test_standard": "BS 1881-116",
+        "test_standard_compliance": "unknown"
+      },
+      "expected_valid": true,
+      "reason": "catalogue standard, source-reported compliance",
+      "actual_valid": true,
+      "actual_errors": [],
+      "passed": true,
+      "expected_errors": []
+    },
+    {
+      "id": "R19",
+      "record": {
+        "test_id": "TST9001",
+        "source_id": "SRC9001",
+        "specimen_id": "SPC9001",
+        "test_type": "unconfined_compression",
+        "parameters": {
+          "compression_axis": "z"
+        },
+        "test_standard": "BS 1881-121",
+        "test_standard_compliance": "unknown"
+      },
+      "expected_valid": true,
+      "reason": "catalogue standard, source-reported compliance",
+      "actual_valid": true,
+      "actual_errors": [],
+      "passed": true,
+      "expected_errors": []
+    },
+    {
+      "id": "R20",
+      "record": {
+        "test_id": "TST9001",
+        "source_id": "SRC9001",
+        "specimen_id": "SPC9001",
+        "test_type": "unconfined_compression",
+        "parameters": {
+          "compression_axis": "z"
+        },
+        "number_of_repeats": 3,
+        "age_days": 28,
+        "test_standard": "ASTM C39/C39M",
+        "test_standard_edition": "2026",
+        "test_standard_compliance": "modified",
+        "notes": "Synthetic example; modifications belong in notes",
+        "test_setup_files": [
+          "setup.pdf"
+        ],
+        "test_protocol_files": [
+          "protocol.pdf"
+        ]
+      },
+      "expected_valid": true,
+      "reason": "populated complete record",
+      "actual_valid": true,
+      "actual_errors": [],
+      "passed": true,
+      "expected_errors": []
+    },
+    {
+      "id": "R21",
+      "record": {
+        "test_id": "TST9001",
+        "source_id": "SRC9001",
+        "specimen_id": "SPC9001",
+        "test_type": "unconfined_compression"
+      },
+      "expected_valid": false,
+      "reason": "required parameters",
+      "actual_valid": false,
+      "actual_errors": [
+        {
+          "keyword": "required",
+          "path": "/",
+          "message": "'parameters' is a required property"
+        }
+      ],
+      "passed": true,
+      "expected_errors": [
+        {
+          "keyword": "required",
+          "path": "/"
+        }
+      ]
+    },
+    {
+      "id": "R22",
+      "record": {
+        "test_id": "TST9001",
+        "source_id": "SRC9001",
+        "specimen_id": "SPC9001",
+        "test_type": "unconfined_compression",
+        "parameters": {}
+      },
+      "expected_valid": false,
+      "reason": "required axis",
+      "actual_valid": false,
+      "actual_errors": [
+        {
+          "keyword": "minProperties",
+          "path": "/parameters",
+          "message": "{} should be non-empty"
+        },
+        {
+          "keyword": "required",
+          "path": "/parameters",
+          "message": "'compression_axis' is a required property"
+        }
+      ],
+      "passed": true,
+      "expected_errors": [
+        {
+          "keyword": "minProperties",
+          "path": "/parameters"
+        },
+        {
+          "keyword": "required",
+          "path": "/parameters"
+        }
+      ]
+    },
+    {
+      "id": "R23",
+      "record": {
+        "test_id": "TST9001",
+        "source_id": "SRC9001",
+        "specimen_id": "SPC9001",
+        "test_type": "unconfined_compression",
+        "parameters": {
+          "compression_axis": "X"
+        }
+      },
+      "expected_valid": false,
+      "reason": "invalid axis",
+      "actual_valid": false,
+      "actual_errors": [
+        {
+          "keyword": "enum",
+          "path": "/parameters/compression_axis",
+          "message": "'X' is not one of ['x', 'y', 'z']"
+        }
+      ],
+      "passed": true,
+      "expected_errors": [
+        {
+          "keyword": "enum",
+          "path": "/parameters/compression_axis"
+        }
+      ]
+    },
+    {
+      "id": "R24",
+      "record": {
+        "test_id": "TST9001",
+        "source_id": "SRC9001",
+        "specimen_id": "SPC9001",
+        "test_type": "unconfined_compression",
+        "parameters": {
+          "compression_axis": "-z"
+        }
+      },
+      "expected_valid": false,
+      "reason": "invalid axis",
+      "actual_valid": false,
+      "actual_errors": [
+        {
+          "keyword": "enum",
+          "path": "/parameters/compression_axis",
+          "message": "'-z' is not one of ['x', 'y', 'z']"
+        }
+      ],
+      "passed": true,
+      "expected_errors": [
+        {
+          "keyword": "enum",
+          "path": "/parameters/compression_axis"
+        }
+      ]
+    },
+    {
+      "id": "R25",
+      "record": {
+        "test_id": "TST9001",
+        "source_id": "SRC9001",
+        "specimen_id": "SPC9001",
+        "test_type": "unconfined_compression",
+        "parameters": {
+          "compression_axis": "xy"
+        }
+      },
+      "expected_valid": false,
+      "reason": "invalid axis",
+      "actual_valid": false,
+      "actual_errors": [
+        {
+          "keyword": "enum",
+          "path": "/parameters/compression_axis",
+          "message": "'xy' is not one of ['x', 'y', 'z']"
+        }
+      ],
+      "passed": true,
+      "expected_errors": [
+        {
+          "keyword": "enum",
+          "path": "/parameters/compression_axis"
+        }
+      ]
+    },
+    {
+      "id": "R26",
+      "record": {
+        "test_id": "TST9001",
+        "source_id": "SRC9001",
+        "specimen_id": "SPC9001",
+        "test_type": "unconfined_compression",
+        "parameters": {
+          "compression_axis": null
+        }
+      },
+      "expected_valid": false,
+      "reason": "invalid axis",
+      "actual_valid": false,
+      "actual_errors": [
+        {
+          "keyword": "enum",
+          "path": "/parameters/compression_axis",
+          "message": "None is not one of ['x', 'y', 'z']"
+        },
+        {
+          "keyword": "type",
+          "path": "/parameters/compression_axis",
+          "message": "None is not of type 'string'"
+        }
+      ],
+      "passed": true,
+      "expected_errors": [
+        {
+          "keyword": "enum",
+          "path": "/parameters/compression_axis"
+        },
+        {
+          "keyword": "type",
+          "path": "/parameters/compression_axis"
+        }
+      ]
+    },
+    {
+      "id": "R27",
+      "record": {
+        "test_id": "TST9001",
+        "source_id": "SRC9001",
+        "specimen_id": "SPC9001",
+        "test_type": "unconfined_compression",
+        "parameters": {
+          "compression_axis": 1
+        }
+      },
+      "expected_valid": false,
+      "reason": "invalid axis",
+      "actual_valid": false,
+      "actual_errors": [
+        {
+          "keyword": "enum",
+          "path": "/parameters/compression_axis",
+          "message": "1 is not one of ['x', 'y', 'z']"
+        },
+        {
+          "keyword": "type",
+          "path": "/parameters/compression_axis",
+          "message": "1 is not of type 'string'"
+        }
+      ],
+      "passed": true,
+      "expected_errors": [
+        {
+          "keyword": "enum",
+          "path": "/parameters/compression_axis"
+        },
+        {
+          "keyword": "type",
+          "path": "/parameters/compression_axis"
+        }
+      ]
+    },
+    {
+      "id": "R28",
+      "record": {
+        "test_id": "TST9001",
+        "source_id": "SRC9001",
+        "specimen_id": "SPC9001",
+        "test_type": "unconfined_compression",
+        "parameters": []
+      },
+      "expected_valid": false,
+      "reason": "object required",
+      "actual_valid": false,
+      "actual_errors": [
+        {
+          "keyword": "type",
+          "path": "/parameters",
+          "message": "[] is not of type 'object'"
+        },
+        {
+          "keyword": "type",
+          "path": "/parameters",
+          "message": "[] is not of type 'object'"
+        }
+      ],
+      "passed": true,
+      "expected_errors": [
+        {
+          "keyword": "type",
+          "path": "/parameters"
+        },
+        {
+          "keyword": "type",
+          "path": "/parameters"
+        }
+      ]
+    },
+    {
+      "id": "R29",
+      "record": {
+        "test_id": "TST9001",
+        "source_id": "SRC9001",
+        "specimen_id": "SPC9001",
+        "test_type": "unconfined_compression",
+        "parameters": {
+          "compression_axis": "z",
+          "loading_rate": 1
+        }
+      },
+      "expected_valid": false,
+      "reason": "additional property",
+      "actual_valid": false,
+      "actual_errors": [
+        {
+          "keyword": "additionalProperties",
+          "path": "/parameters",
+          "message": "Additional properties are not allowed ('loading_rate' was unexpected)"
+        }
+      ],
+      "passed": true,
+      "expected_errors": [
+        {
+          "keyword": "additionalProperties",
+          "path": "/parameters"
+        }
+      ]
+    },
+    {
+      "id": "R30",
+      "record": {
+        "test_id": "TST9001",
+        "source_id": "SRC9001",
+        "specimen_id": "SPC9001",
+        "test_type": "unconfined_compression",
+        "parameters": {
+          "compression_axis": "z"
+        },
+        "test_standard": "unlisted",
+        "test_standard_compliance": "unknown"
+      },
+      "expected_valid": false,
+      "reason": "unlisted standard only; valid compliance supplied",
+      "actual_valid": false,
+      "actual_errors": [
+        {
+          "keyword": "enum",
+          "path": "/test_standard",
+          "message": "'unlisted' is not one of ['ASTM C39/C39M', 'ASTM C469/C469M', 'ASTM C42/C42M', 'ASTM C873/C873M', 'ASTM C1604/C1604M', 'ASTM C109/C109M', 'ASTM C349', 'EN 12390-3', 'EN 12390-13', 'EN 12504-1', 'EN 196-1', 'EN 1015-11', 'AASHTO T 22M/T 22', 'AASHTO T 24M/T 24', 'BS 1881-116', 'BS 1881-121', 'ASTM C512/C512M']"
+        }
+      ],
+      "passed": true,
+      "expected_errors": [
+        {
+          "keyword": "enum",
+          "path": "/test_standard"
+        }
+      ]
+    },
+    {
+      "id": "R31",
+      "record": {
+        "test_id": "TST9001",
+        "source_id": "SRC9001",
+        "specimen_id": "SPC9001",
+        "test_type": "uniaxial_compression",
+        "parameters": {
+          "compression_axis": "z"
+        }
+      },
+      "expected_valid": false,
+      "reason": "alias is not canonical",
+      "actual_valid": false,
+      "actual_errors": [
+        {
+          "keyword": "enum",
+          "path": "/test_type",
+          "message": "'uniaxial_compression' is not one of ['unconfined_compression']"
+        }
+      ],
+      "passed": true,
+      "expected_errors": [
+        {
+          "keyword": "enum",
+          "path": "/test_type"
+        }
+      ]
+    },
+    {
+      "id": "R32",
+      "record": {
+        "test_id": "TST9001",
+        "source_id": "SRC9001",
+        "specimen_id": "SPC9001",
+        "test_type": "unknown",
+        "parameters": {
+          "compression_axis": "z"
+        }
+      },
+      "expected_valid": false,
+      "reason": "unapproved type",
+      "actual_valid": false,
+      "actual_errors": [
+        {
+          "keyword": "enum",
+          "path": "/test_type",
+          "message": "'unknown' is not one of ['unconfined_compression']"
+        }
+      ],
+      "passed": true,
+      "expected_errors": [
+        {
+          "keyword": "enum",
+          "path": "/test_type"
+        }
+      ]
+    },
+    {
+      "id": "R33",
+      "record": {
+        "test_id": "TST9001",
+        "source_id": "SRC9001",
+        "specimen_id": "SPC9001",
+        "test_type": "unconfined_compression",
+        "parameters": {
+          "compression_axis": "z"
+        },
+        "test_standard": "ASTM C39/C39M"
+      },
+      "expected_valid": false,
+      "reason": "missing compliance",
+      "actual_valid": false,
+      "actual_errors": [
+        {
+          "keyword": "dependentRequired",
+          "path": "/",
+          "message": "'test_standard_compliance' is a dependency of 'test_standard'"
+        }
+      ],
+      "passed": true,
+      "expected_errors": [
+        {
+          "keyword": "dependentRequired",
+          "path": "/"
+        }
+      ]
+    },
+    {
+      "id": "R34",
+      "record": {
+        "test_id": "TST9001",
+        "source_id": "SRC9001",
+        "specimen_id": "SPC9001",
+        "test_type": "unconfined_compression",
+        "parameters": {
+          "compression_axis": "z"
+        },
+        "test_standard_edition": "2026"
+      },
+      "expected_valid": false,
+      "reason": "edition without standard",
+      "actual_valid": false,
+      "actual_errors": [
+        {
+          "keyword": "dependentRequired",
+          "path": "/",
+          "message": "'test_standard' is a dependency of 'test_standard_edition'"
+        }
+      ],
+      "passed": true,
+      "expected_errors": [
+        {
+          "keyword": "dependentRequired",
+          "path": "/"
+        }
+      ]
+    },
+    {
+      "id": "R35",
+      "record": {
+        "test_id": "TST9001",
+        "source_id": "SRC9001",
+        "specimen_id": "SPC9001",
+        "test_type": "unconfined_compression",
+        "parameters": {
+          "compression_axis": "z"
+        },
+        "test_standard_compliance": "compliant"
+      },
+      "expected_valid": false,
+      "reason": "compliance without standard",
+      "actual_valid": false,
+      "actual_errors": [
+        {
+          "keyword": "dependentRequired",
+          "path": "/",
+          "message": "'test_standard' is a dependency of 'test_standard_compliance'"
+        }
+      ],
+      "passed": true,
+      "expected_errors": [
+        {
+          "keyword": "dependentRequired",
+          "path": "/"
+        }
+      ]
+    },
+    {
+      "id": "R36",
+      "record": {
+        "test_id": "TST9001",
+        "source_id": "SRC9001",
+        "specimen_id": "SPC9001",
+        "test_type": "unconfined_compression",
+        "parameters": {
+          "compression_axis": "z"
+        },
+        "test_standard": "ASTM C39/C39M",
+        "test_standard_compliance": "invalid"
+      },
+      "expected_valid": false,
+      "reason": "invalid compliance",
+      "actual_valid": false,
+      "actual_errors": [
+        {
+          "keyword": "enum",
+          "path": "/test_standard_compliance",
+          "message": "'invalid' is not one of ['compliant', 'modified', 'unknown']"
+        }
+      ],
+      "passed": true,
+      "expected_errors": [
+        {
+          "keyword": "enum",
+          "path": "/test_standard_compliance"
+        }
+      ]
+    },
+    {
+      "id": "R37",
+      "record": {
+        "test_id": "TST9001",
+        "source_id": "SRC9001",
+        "specimen_id": "SPC9001",
+        "test_type": "unconfined_compression",
+        "parameters": {
+          "compression_axis": "z"
+        },
+        "test_standard": [
+          "ASTM C39/C39M",
+          "ASTM C349"
+        ],
+        "test_standard_compliance": "unknown"
+      },
+      "expected_valid": false,
+      "reason": "non-scalar standard: intrinsic type and enum overlap, valid compliance supplied",
+      "actual_valid": false,
+      "actual_errors": [
+        {
+          "keyword": "enum",
+          "path": "/test_standard",
+          "message": "['ASTM C39/C39M', 'ASTM C349'] is not one of ['ASTM C39/C39M', 'ASTM C469/C469M', 'ASTM C42/C42M', 'ASTM C873/C873M', 'ASTM C1604/C1604M', 'ASTM C109/C109M', 'ASTM C349', 'EN 12390-3', 'EN 12390-13', 'EN 12504-1', 'EN 196-1', 'EN 1015-11', 'AASHTO T 22M/T 22', 'AASHTO T 24M/T 24', 'BS 1881-116', 'BS 1881-121', 'ASTM C512/C512M']"
+        },
+        {
+          "keyword": "type",
+          "path": "/test_standard",
+          "message": "['ASTM C39/C39M', 'ASTM C349'] is not of type 'string'"
+        }
+      ],
+      "passed": true,
+      "expected_errors": [
+        {
+          "keyword": "enum",
+          "path": "/test_standard"
+        },
+        {
+          "keyword": "type",
+          "path": "/test_standard"
+        }
+      ]
+    },
+    {
+      "id": "R38",
+      "record": {
+        "test_id": "TST9001",
+        "source_id": "SRC9001",
+        "specimen_id": "SPC9001",
+        "test_type": "unconfined_compression",
+        "parameters": {
+          "compression_axis": "z"
+        },
+        "other": 1
+      },
+      "expected_valid": false,
+      "reason": "closed record",
+      "actual_valid": false,
+      "actual_errors": [
+        {
+          "keyword": "additionalProperties",
+          "path": "/",
+          "message": "Additional properties are not allowed ('other' was unexpected)"
+        }
+      ],
+      "passed": true,
+      "expected_errors": [
+        {
+          "keyword": "additionalProperties",
+          "path": "/"
+        }
+      ]
+    },
+    {
+      "id": "R39",
+      "record": {
+        "test_id": "TST1",
+        "source_id": "SRC9001",
+        "specimen_id": "SPC9001",
+        "test_type": "unconfined_compression",
+        "parameters": {
+          "compression_axis": "z"
+        }
+      },
+      "expected_valid": false,
+      "reason": "identifier pattern",
+      "actual_valid": false,
+      "actual_errors": [
+        {
+          "keyword": "pattern",
+          "path": "/test_id",
+          "message": "'TST1' does not match '^TST[0-9]{4}$'"
+        }
+      ],
+      "passed": true,
+      "expected_errors": [
+        {
+          "keyword": "pattern",
+          "path": "/test_id"
+        }
+      ]
+    },
+    {
+      "id": "R40",
+      "record": {
+        "test_id": "TST9001",
+        "source_id": "SRC9001",
+        "specimen_id": "SPC9001",
+        "test_type": "unconfined_compression",
+        "parameters": {
+          "compression_axis": "z"
+        },
+        "number_of_repeats": 0
+      },
+      "expected_valid": false,
+      "reason": "nonpositive repeats",
+      "actual_valid": false,
+      "actual_errors": [
+        {
+          "keyword": "minimum",
+          "path": "/number_of_repeats",
+          "message": "0 is less than the minimum of 1"
+        }
+      ],
+      "passed": true,
+      "expected_errors": [
+        {
+          "keyword": "minimum",
+          "path": "/number_of_repeats"
+        }
+      ]
+    },
+    {
+      "id": "R41",
+      "record": {
+        "test_id": "TST9001",
+        "source_id": "SRC9001",
+        "specimen_id": "SPC9001",
+        "test_type": "unconfined_compression",
+        "parameters": {
+          "compression_axis": "z"
+        },
+        "age_days": -1
+      },
+      "expected_valid": false,
+      "reason": "negative age",
+      "actual_valid": false,
+      "actual_errors": [
+        {
+          "keyword": "minimum",
+          "path": "/age_days",
+          "message": "-1 is less than the minimum of 0"
+        }
+      ],
+      "passed": true,
+      "expected_errors": [
+        {
+          "keyword": "minimum",
+          "path": "/age_days"
+        }
+      ]
+    },
+    {
+      "id": "R42",
+      "record": {
+        "test_id": "TST9001",
+        "source_id": "SRC9001",
+        "specimen_id": "SPC9001",
+        "test_type": "unconfined_compression",
+        "parameters": {
+          "compression_axis": "z"
+        },
+        "test_setup_files": []
+      },
+      "expected_valid": false,
+      "reason": "empty file array",
+      "actual_valid": false,
+      "actual_errors": [
+        {
+          "keyword": "minItems",
+          "path": "/test_setup_files",
+          "message": "[] should be non-empty"
+        }
+      ],
+      "passed": true,
+      "expected_errors": [
+        {
+          "keyword": "minItems",
+          "path": "/test_setup_files"
+        }
+      ]
+    },
+    {
+      "id": "R43",
+      "record": {
+        "test_id": "TST9001",
+        "source_id": "SRC9001",
+        "specimen_id": "SPC9001",
+        "test_type": "unconfined_compression",
+        "parameters": {
+          "compression_axis": "z"
+        },
+        "test_protocol_files": [
+          "a",
+          "a"
+        ]
+      },
+      "expected_valid": false,
+      "reason": "duplicate file",
+      "actual_valid": false,
+      "actual_errors": [
+        {
+          "keyword": "uniqueItems",
+          "path": "/test_protocol_files",
+          "message": "['a', 'a'] has non-unique elements"
+        }
+      ],
+      "passed": true,
+      "expected_errors": [
+        {
+          "keyword": "uniqueItems",
+          "path": "/test_protocol_files"
+        }
+      ]
+    },
+    {
+      "id": "R44",
+      "record": {
+        "test_id": "TST9001",
+        "source_id": "SRC9001",
+        "specimen_id": "SPC9001",
+        "test_type": "unconfined_compression",
+        "parameters": {
+          "compression_axis": "z"
+        },
+        "conditioning_history": [
+          {
+            "conditioning_type": "unknown"
+          }
+        ]
+      },
+      "expected_valid": false,
+      "reason": "empty conditioning vocabulary",
+      "actual_valid": false,
+      "actual_errors": [
+        {
+          "keyword": "not",
+          "path": "/conditioning_history/0/conditioning_type",
+          "message": "'unknown' should not be valid under {}"
+        }
+      ],
+      "passed": true,
+      "expected_errors": [
+        {
+          "keyword": "not",
+          "path": "/conditioning_history/0/conditioning_type"
+        }
+      ]
+    },
+    {
+      "id": "R45",
+      "record": {
+        "source_id": "SRC9001",
+        "specimen_id": "SPC9001",
+        "test_type": "unconfined_compression",
+        "parameters": {
+          "compression_axis": "z"
+        }
+      },
+      "expected_valid": false,
+      "reason": "missing required test_id",
+      "actual_valid": false,
+      "actual_errors": [
+        {
+          "keyword": "required",
+          "path": "/",
+          "message": "'test_id' is a required property"
+        }
+      ],
+      "passed": true,
+      "expected_errors": [
+        {
+          "keyword": "required",
+          "path": "/"
+        }
+      ]
+    },
+    {
+      "id": "R46",
+      "record": {
+        "test_id": "TST9001",
+        "specimen_id": "SPC9001",
+        "test_type": "unconfined_compression",
+        "parameters": {
+          "compression_axis": "z"
+        }
+      },
+      "expected_valid": false,
+      "reason": "missing required source_id",
+      "actual_valid": false,
+      "actual_errors": [
+        {
+          "keyword": "required",
+          "path": "/",
+          "message": "'source_id' is a required property"
+        }
+      ],
+      "passed": true,
+      "expected_errors": [
+        {
+          "keyword": "required",
+          "path": "/"
+        }
+      ]
+    },
+    {
+      "id": "R47",
+      "record": {
+        "test_id": "TST9001",
+        "source_id": "SRC9001",
+        "test_type": "unconfined_compression",
+        "parameters": {
+          "compression_axis": "z"
+        }
+      },
+      "expected_valid": false,
+      "reason": "missing required specimen_id",
+      "actual_valid": false,
+      "actual_errors": [
+        {
+          "keyword": "required",
+          "path": "/",
+          "message": "'specimen_id' is a required property"
+        }
+      ],
+      "passed": true,
+      "expected_errors": [
+        {
+          "keyword": "required",
+          "path": "/"
+        }
+      ]
+    },
+    {
+      "id": "R48",
+      "record": {
+        "test_id": "TST9001",
+        "source_id": "SRC9001",
+        "specimen_id": "SPC9001",
+        "parameters": {
+          "compression_axis": "z"
+        }
+      },
+      "expected_valid": false,
+      "reason": "missing required test_type",
+      "actual_valid": false,
+      "actual_errors": [
+        {
+          "keyword": "required",
+          "path": "/",
+          "message": "'test_type' is a required property"
+        }
+      ],
+      "passed": true,
+      "expected_errors": [
+        {
+          "keyword": "required",
+          "path": "/"
+        }
+      ]
+    },
+    {
+      "id": "R49",
+      "record": {
+        "test_id": "TST9001",
+        "source_id": "SRC9001",
+        "specimen_id": "SPC9001",
+        "test_type": "unconfined_compression",
+        "parameters": {
+          "compression_axis": "z"
+        },
+        "test_standard": "ASTM C512/C512M",
+        "test_standard_compliance": "unknown"
+      },
+      "expected_valid": true,
+      "reason": "listed creep standard with source-reported compliance",
+      "expected_errors": [],
+      "actual_valid": true,
+      "actual_errors": [],
+      "passed": true
+    }
+  ],
+  "counts": {
+    "fragment": 29,
+    "complete": 48,
+    "passed": 77
+  },
+  "error_assertion_policy": "Assert exact multiset of (keyword, JSON Pointer instance path); intrinsic overlaps (type+enum, required+minProperties, duplicate type across parent/fragment) are explicitly expected. Independent violations are isolated. Expected signatures specified before replay."
+}

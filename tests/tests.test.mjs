@@ -553,23 +553,25 @@ test("TST-20 nonconforming record values are not resolved to aliases or canonica
 
 // 15.6 Integration and regression
 
-test("authoritative resources are consistent, fail closed and contain no synthetic definitions", () => {
+test("authoritative resources are consistent, admit only approved types and contain no synthetic definitions", () => {
   const resources = loadAuthoritativeTestsResources();
   assert.deepEqual(checkTestsResources(resources), []);
-  assert.deepEqual(resources.testTypes.entries, []);
+  // CIVITA-ADR-EDB-0015: unconfined_compression is the only approved test type; Conditioning Types stays empty.
+  assert.deepEqual(resources.testTypes.entries.map(({ term }) => term), ["unconfined_compression"]);
   assert.deepEqual(resources.conditioningTypes.entries, []);
-  assert.deepEqual(source.$defs.test_types.$defs, {});
-  assert.deepEqual(source["x-civita-test-standards"], {});
-  assert.deepEqual(testTypeSemanticValidators, {});
+  assert.deepEqual(Object.keys(source.$defs.test_types.$defs), ["unconfined_compression"]);
+  assert.deepEqual(Object.keys(testTypeSemanticValidators), ["unconfined_compression"]);
   assert.ok(Object.isFrozen(testTypeSemanticValidators));
   for (const schema of [source, generated]) {
-    assert.deepEqual(schema.properties.test_type.not, {});
     assert.deepEqual(schema.properties.conditioning_history.items.properties.conditioning_type.not, {});
-    assert.equal(schema.properties.test_type.enum, undefined);
   }
+  assert.deepEqual(source.properties.test_type.not, {});
+  assert.equal(source.properties.test_type.enum, undefined);
+  assert.deepEqual(generated.properties.test_type.enum, ["unconfined_compression"]);
+  assert.equal(generated.properties.test_type.not, undefined);
   const production = createTestsValidator();
-  assert.deepEqual(production.admissibleTestTypes, []);
-  for (const test_type of ["synthetic_alpha", "synthetic_beta", "modulus_of_rupture", "bond", "unconfined_compression",
+  assert.deepEqual(production.admissibleTestTypes, ["unconfined_compression"]);
+  for (const test_type of ["synthetic_alpha", "synthetic_beta", "modulus_of_rupture", "bond",
     "splitting_tensile", "gap", "biaxial_compression", "direct_tensile", "notched_three_point_bending", "four_point_bending"]) {
     const result = production.validateTestRecord({ ...base, test_type });
     assert.equal(result.valid, false);
@@ -590,12 +592,16 @@ test("synthetic resources are refused outside isolated fixtures and vice versa",
   assert.equal(fixture.metadata.synthetic, true);
 });
 
-test("empty vocabularies yield a valid schema without empty enums", () => {
+test("the empty Conditioning Types vocabulary yields a valid schema without empty enums", () => {
   assert.equal(JSON.stringify(generated).includes("\"enum\":[]"), false);
   const ajv = createTestsAjv();
   const validateGenerated = ajv.compile(generated);
   assert.equal(validateGenerated({ ...base, test_type: "anything" }), false);
-  assert.equal(generated.allOf, undefined);
+  // One dispatch clause per approved test type.
+  assert.deepEqual(generated.allOf, [{
+    if: { required: ["test_type"], properties: { test_type: { const: "unconfined_compression" } } },
+    then: { $ref: "#/$defs/test_types/$defs/unconfined_compression" },
+  }]);
 });
 
 test("hierarchy, vocabulary folder and legacy resources are preserved", () => {

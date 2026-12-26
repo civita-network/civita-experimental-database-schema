@@ -2,7 +2,7 @@
   "metadata": {
     "id": "civita.experimental.test_types",
     "title": "CIVITA Test Types",
-    "description": "Scientifically approved, purpose-based canonical test types of the Experimental Database Tests entity, with their aliases. Parameters and applicable standards are defined in tests.schema.json. No test type has been approved yet.",
+    "description": "Scientifically approved, purpose-based canonical test types of the Experimental Database Tests entity, with their aliases. Parameters and applicable standards are defined in tests.schema.json.",
     "type": "vocabulary",
     "version": "1.0.0",
     "status": "draft",
@@ -11,5 +11,17 @@
   "vocabulary_name": "test_types",
   "field_name": "test_type",
   "naming_convention": "lowercase_underscore_separated",
-  "entries": []
+  "entries": [
+    {
+      "term": "unconfined_compression",
+      "definition": "Characterization of the mechanical behavior of concrete and other cementitious materials subjected to nominally uniaxial compressive loading without deliberately applied external lateral confinement, including elastic and nonlinear response, strength, failure, post-peak behavior, sustained-load creep, and cyclic or fatigue response. Intentionally eccentric compression is excluded.",
+      "aliases": [
+        {
+          "alias": "uniaxial_compression",
+          "ambiguous": true
+        }
+      ],
+      "schema": "tests.schema.json#/$defs/test_types/$defs/unconfined_compression"
+    }
+  ]
 }

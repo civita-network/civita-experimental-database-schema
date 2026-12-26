@@ -2,18 +2,87 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://civita.network/schemas/experimental/tests.schema.json",
   "title": "CIVITA Experimental Tests Schema",
-  "description": "A nominal experimental configuration applied to exactly one specimen configuration. Independent executions with the same structured configuration share one record. Common infrastructure only: no test type is admissible until its scientific definition is approved.",
+  "description": "A nominal experimental configuration applied to exactly one specimen configuration. Independent executions with the same structured configuration share one record. Only canonical test types with approved scientific definitions are admissible.",
   "metadata": {
     "id": "civita.experimental.tests",
     "title": "CIVITA Experimental Tests Schema",
-    "description": "A nominal experimental configuration applied to exactly one specimen configuration. Independent executions with the same structured configuration share one record. Common infrastructure only: no test type is admissible until its scientific definition is approved.",
+    "description": "A nominal experimental configuration applied to exactly one specimen configuration. Independent executions with the same structured configuration share one record. Only canonical test types with approved scientific definitions are admissible.",
     "type": "record_schema",
     "version": "1.0.0",
     "status": "draft",
     "repository": "https://github.com/civita-network/civita-experimental-database-schema"
   },
   "$comment": "CIVITA-ADR-EDB-0012. This source fails closed: test_type and conditioning_type admit no value until build_tests_schema.mjs resolves the approved vocabularies and test type definitions. Run tools/validation/tests.mjs for conditioning chronology and test-specific semantic checks. Dataset validation must establish uniqueness, resolve references within the same source and assess specimen applicability.",
-  "x-civita-test-standards": {},
+  "x-civita-test-standards": {
+    "ASTM C39/C39M": {
+      "status": "active",
+      "title": "Standard Test Method for Compressive Strength of Cylindrical Concrete Specimens"
+    },
+    "ASTM C469/C469M": {
+      "status": "active",
+      "title": "Standard Test Method for Static Modulus of Elasticity and Poisson’s Ratio of Concrete in Compression"
+    },
+    "ASTM C42/C42M": {
+      "status": "active",
+      "title": "Standard Test Method for Obtaining and Testing Drilled Cores and Sawed Beams of Concrete"
+    },
+    "ASTM C873/C873M": {
+      "status": "active",
+      "title": "Standard Test Method for Compressive Strength of Concrete Cylinders Cast in Place in Cylindrical Molds"
+    },
+    "ASTM C1604/C1604M": {
+      "status": "active",
+      "title": "Standard Test Method for Obtaining and Testing Drilled Cores of Shotcrete"
+    },
+    "ASTM C109/C109M": {
+      "status": "active",
+      "title": "Standard Test Method for Compressive Strength of Hydraulic Cement Mortars (Using 50 mm [2 in.] Cube Specimens)"
+    },
+    "ASTM C349": {
+      "status": "active",
+      "title": "Standard Test Method for Compressive Strength of Hydraulic-Cement Mortars (Using Portions of Prisms Broken in Flexure)"
+    },
+    "EN 12390-3": {
+      "status": "active",
+      "title": "Testing hardened concrete - Compressive strength of test specimens"
+    },
+    "EN 12390-13": {
+      "status": "active",
+      "title": "Testing hardened concrete - Determination of secant modulus of elasticity in compression"
+    },
+    "EN 12504-1": {
+      "status": "active",
+      "title": "Testing concrete in structures - Cored specimens. Taking, examining and testing in compression"
+    },
+    "EN 196-1": {
+      "status": "active",
+      "title": "Methods of testing cement - Determination of strength"
+    },
+    "EN 1015-11": {
+      "status": "active",
+      "title": "Methods of test for mortar for masonry - Determination of flexural and compressive strength of hardened mortar"
+    },
+    "AASHTO T 22M/T 22": {
+      "status": "active",
+      "title": "Standard Method of Test for Compressive Strength of Cylindrical Concrete Specimens"
+    },
+    "AASHTO T 24M/T 24": {
+      "status": "active",
+      "title": "Standard Method of Test for Obtaining and Testing Drilled Cores and Sawed Beams of Concrete"
+    },
+    "BS 1881-116": {
+      "status": "withdrawn",
+      "title": "Testing concrete - Method for determination of compressive strength of concrete cubes"
+    },
+    "BS 1881-121": {
+      "status": "withdrawn",
+      "title": "Testing concrete - Method for determination of static modulus of elasticity in compression"
+    },
+    "ASTM C512/C512M": {
+      "status": "active",
+      "title": "Standard Test Method for Creep of Concrete in Compression"
+    }
+  },
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -161,8 +230,57 @@
   },
   "$defs": {
     "test_types": {
-      "$comment": "Approved test type definitions, one per test_types.json entry, keyed by canonical identifier under $defs. Each constrains parameters and test_standard only. Empty until the first definition is approved.",
-      "$defs": {}
+      "$comment": "Approved test type definitions, one per test_types.json entry, keyed by canonical identifier under $defs. Each constrains parameters and test_standard only.",
+      "$defs": {
+        "unconfined_compression": {
+          "type": "object",
+          "description": "Approved scientific definition: CIVITA-ADR-EDB-0015 (UC-01 to UC-14), 2026-12-26.",
+          "properties": {
+            "parameters": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "compression_axis": {
+                  "type": "string",
+                  "description": "Unoriented axis of nominal compressive loading inherited from the associated Geometry; no default.",
+                  "enum": [
+                    "x",
+                    "y",
+                    "z"
+                  ]
+                }
+              },
+              "required": [
+                "compression_axis"
+              ]
+            },
+            "test_standard": {
+              "enum": [
+                "ASTM C39/C39M",
+                "ASTM C469/C469M",
+                "ASTM C42/C42M",
+                "ASTM C873/C873M",
+                "ASTM C1604/C1604M",
+                "ASTM C109/C109M",
+                "ASTM C349",
+                "EN 12390-3",
+                "EN 12390-13",
+                "EN 12504-1",
+                "EN 196-1",
+                "EN 1015-11",
+                "AASHTO T 22M/T 22",
+                "AASHTO T 24M/T 24",
+                "BS 1881-116",
+                "BS 1881-121",
+                "ASTM C512/C512M"
+              ]
+            }
+          },
+          "required": [
+            "parameters"
+          ]
+        }
+      }
     }
   }
 }
