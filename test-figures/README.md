@@ -14,6 +14,7 @@ The CIVITA project leader approved the standard on 2026-12-26 as decisions TF-D0
 | `tikz/{term}.tex` | Authoritative TikZ source of the illustration of test type `{term}` |
 | `generated/{term}.pdf` | PDF for the CIVITA scientific manual (a derived copy is kept in civita-documentation at `figs/test_types/{term}.pdf`) |
 | `generated/{term}.svg` | SVG shown in the CIVITA Browser |
+| [`integrity.json`](integrity.json) | Machine-readable record of the SHA-256 checksums of each illustration, keyed by term; read by the provenance check of civita-documentation for the derived PDF |
 
 ## Summary of the standard
 
@@ -50,7 +51,7 @@ Recorded toolchain: pdfTeX 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian), pdfto
 
 ## Provenance and checksums (SHA-256)
 
-The automated check in [`tests/test_figures.test.mjs`](../tests/test_figures.test.mjs) compares the files with this table for every approved term of [`test_types.json`](../concrete-experimental-database-vocab/test_types.json).
+The automated check in [`tests/test_figures.test.mjs`](../tests/test_figures.test.mjs) compares the files with this table for every approved term of [`test_types.json`](../concrete-experimental-database-vocab/test_types.json) and checks that [`integrity.json`](integrity.json) records the same checksums.
 
 <!-- checksums:begin -->
 | File | SHA-256 |

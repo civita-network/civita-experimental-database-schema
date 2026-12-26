@@ -1,7 +1,7 @@
 // Automated checks of the CIVITA Test Figure Design Standard (test-figures/test_figure_design_standard.json,
 // decisions TF-D14 and TF-D16, T-03). For every approved term of the Test Types vocabulary the authoritative
 // TikZ source and the generated PDF and SVG must exist and match the SHA-256 checksums recorded in
-// test-figures/README.md; the pinned geometry style must match its recorded Git blob; panel titles must follow
+// test-figures/README.md and test-figures/integrity.json; the pinned geometry style must match its recorded Git blob; panel titles must follow
 // the approved panel organization (TF-D01, TF-D02 R2, TF-D13). Compilation and graphical and scientific review
 // are outside these automated checks (GA-11).
 import assert from "node:assert/strict";
@@ -15,6 +15,7 @@ const readText = (url) => readFileSync(url, "utf8");
 const standard = JSON.parse(readText(new URL("test_figure_design_standard.json", figures)));
 const vocabulary = JSON.parse(readText(new URL("concrete-experimental-database-vocab/test_types.json", root)));
 const readme = readText(new URL("README.md", figures));
+const integrity = JSON.parse(readText(new URL("integrity.json", figures)));
 
 const sha256 = (buffer) => createHash("sha256").update(buffer).digest("hex");
 const gitBlob = (buffer) => createHash("sha1").update(`blob ${buffer.length}\0`).update(buffer).digest("hex");
@@ -99,6 +100,17 @@ for (const term of terms) {
     assert.match(svg, /^<\?xml[^>]*\?>\s*<svg\b/);
   });
 }
+
+test("integrity.json records exactly the approved terms with the README checksums", () => {
+  assert.equal(standard.tikz_implementation.integrity_record, "test-figures/integrity.json");
+  assert.deepEqual(Object.keys(integrity).sort(), [...terms].sort());
+  for (const [term, record] of Object.entries(integrity)) {
+    for (const [key, path] of [["source", `tikz/${term}.tex`], ["pdf", `generated/${term}.pdf`], ["svg", `generated/${term}.svg`]]) {
+      assert.equal(record[key], `test-figures/${path}`, `${term}: ${key} path`);
+      assert.equal(record[`${key}_sha256`], checksums.get(path), `${term}: ${key}_sha256 differs from README.md`);
+    }
+  }
+});
 
 test("no unrecorded illustration files for terms outside the vocabulary", () => {
   for (const path of checksums.keys()) {

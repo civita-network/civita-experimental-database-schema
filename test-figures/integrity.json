@@ -1,0 +1,10 @@
+{
+  "unconfined_compression": {
+    "source": "test-figures/tikz/unconfined_compression.tex",
+    "source_sha256": "c62a5d52603cc690701ce01e14d4a286ad76da304fde1c2387b351c255ca5e61",
+    "pdf": "test-figures/generated/unconfined_compression.pdf",
+    "pdf_sha256": "077395636e3e776cfc0c1fa768c3de755e3a238e1f1679e7f39193964a9bbd4e",
+    "svg": "test-figures/generated/unconfined_compression.svg",
+    "svg_sha256": "da7b120a647f69d502b4ef9e3987d2c767d4de6931618b384c09ca0b34fe8c8c"
+  }
+}

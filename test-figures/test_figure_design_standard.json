@@ -236,6 +236,7 @@
       "pdf": "test-figures/generated/{term}.pdf",
       "svg": "test-figures/generated/{term}.svg"
     },
+    "integrity_record": "test-figures/integrity.json",
     "format_roles": {
       "tex": "Authoritative, editable LaTeX TikZ source.",
       "pdf": "Format for the CIVITA scientific manual; a derived copy is maintained in civita-documentation at figs/test_types/{term}.pdf.",
