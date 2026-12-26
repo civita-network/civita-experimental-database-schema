@@ -1,0 +1,15 @@
+{
+  "metadata": {
+    "id": "civita.experimental.boundary_interface_types",
+    "title": "CIVITA Boundary Interface Types",
+    "description": "Scientifically approved canonical boundary interface types of the Experimental Database Boundary Interfaces entity, distinguished by physical interface configuration, with their scope, limitations, aliases and companion documentation. Geometrical and physical parameters are defined in boundary_interfaces.schema.json. No boundary interface type has been approved yet.",
+    "type": "vocabulary",
+    "version": "1.0.0",
+    "status": "draft",
+    "repository": "https://github.com/civita-network/civita-experimental-database-schema"
+  },
+  "vocabulary_name": "boundary_interface_types",
+  "field_name": "boundary_interface_type",
+  "naming_convention": "lowercase_underscore_separated",
+  "entries": []
+}

@@ -1,0 +1,143 @@
+{
+  "metadata": {
+    "synthetic": true,
+    "description": "SYNTHETIC regression fixture for the Boundary Interfaces entity infrastructure. These boundary interface types, aliases, parameters, companion files and constraints are invented to exercise the architecture. They are not scientific definitions, do not represent the platen, roller, bearing pad or moisture sealing pilots, are excluded from authoritative resources and are not admissible in production records."
+  },
+  "boundary_interface_types": {
+    "metadata": {
+      "id": "civita.experimental.boundary_interface_types.synthetic_fixture",
+      "title": "Synthetic Boundary Interface Types (regression fixture)",
+      "description": "Synthetic boundary interface types for regression tests only.",
+      "type": "vocabulary",
+      "version": "1.0.0",
+      "status": "draft",
+      "repository": "https://github.com/civita-network/civita-experimental-database-schema",
+      "synthetic": true
+    },
+    "vocabulary_name": "boundary_interface_types",
+    "field_name": "boundary_interface_type",
+    "naming_convention": "lowercase_underscore_separated",
+    "entries": [
+      {
+        "term": "synthetic_alpha",
+        "definition": "Synthetic interface type with mandatory, optional and conditional parameters.",
+        "scope": "Synthetic scope statement.",
+        "limitations": "Synthetic limitations statement.",
+        "aliases": [
+          { "alias": "synthetic_shared_term", "ambiguous": true },
+          { "alias": "synthetic_alpha_term", "ambiguous": false }
+        ],
+        "schema": "boundary_interfaces.schema.json#/$defs/boundary_interface_types/$defs/synthetic_alpha",
+        "documentation": ["synthetic-docs/synthetic_alpha.md"],
+        "illustrations": [
+          { "file": "synthetic-figures/synthetic_alpha.svg", "caption": "Synthetic reference illustration." }
+        ]
+      },
+      {
+        "term": "synthetic_beta",
+        "definition": "Synthetic completed definition requiring zero type-specific parameters.",
+        "scope": "Synthetic scope statement.",
+        "limitations": "Synthetic limitations statement.",
+        "aliases": [
+          { "alias": "synthetic_shared_term", "ambiguous": true }
+        ],
+        "schema": "boundary_interfaces.schema.json#/$defs/boundary_interface_types/$defs/synthetic_beta"
+      },
+      {
+        "term": "synthetic_gamma",
+        "definition": "Synthetic interface type with optional parameters only and a shared subschema.",
+        "scope": "Synthetic scope statement.",
+        "limitations": "Synthetic limitations statement.",
+        "aliases": [
+          { "alias": "synthetic_lonely_ambiguous_term", "ambiguous": true }
+        ],
+        "schema": "boundary_interfaces.schema.json#/$defs/boundary_interface_types/$defs/synthetic_gamma"
+      }
+    ]
+  },
+  "companion_files": [
+    "synthetic-docs/synthetic_alpha.md",
+    "synthetic-figures/synthetic_alpha.svg"
+  ],
+  "shared_definitions": {
+    "synthetic_positive_thickness_mm": {
+      "type": "number",
+      "description": "Synthetic shared positive thickness.",
+      "exclusiveMinimum": 0,
+      "x-civita-unit": "mm"
+    }
+  },
+  "boundary_interface_type_definitions": {
+    "synthetic_alpha": {
+      "type": "object",
+      "description": "Synthetic definition.",
+      "properties": {
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["synthetic_width_mm"],
+          "properties": {
+            "synthetic_width_mm": {
+              "type": "number",
+              "description": "Synthetic width.",
+              "exclusiveMinimum": 0,
+              "maximum": 1000,
+              "x-civita-unit": "mm"
+            },
+            "synthetic_offset_mm": {
+              "type": "number",
+              "description": "Synthetic offset, smaller than half of the width.",
+              "minimum": 0,
+              "x-civita-unit": "mm"
+            },
+            "synthetic_shape": {
+              "type": "string",
+              "description": "Synthetic categorical parameter.",
+              "enum": ["shape_a", "shape_b"]
+            },
+            "synthetic_radius_mm": {
+              "type": "number",
+              "description": "Synthetic radius, required for shape_b and prohibited for shape_a.",
+              "exclusiveMinimum": 0,
+              "x-civita-unit": "mm"
+            }
+          },
+          "if": {
+            "required": ["synthetic_shape"],
+            "properties": { "synthetic_shape": { "const": "shape_b" } }
+          },
+          "then": { "required": ["synthetic_radius_mm"] },
+          "else": { "not": { "required": ["synthetic_radius_mm"] } }
+        }
+      },
+      "required": ["parameters"]
+    },
+    "synthetic_beta": {
+      "type": "object",
+      "description": "Synthetic zero-parameter definition.",
+      "properties": {
+        "parameters": false
+      }
+    },
+    "synthetic_gamma": {
+      "type": "object",
+      "description": "Synthetic definition with optional parameters only.",
+      "properties": {
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "synthetic_thickness_mm": { "$ref": "#/$defs/shared/$defs/synthetic_positive_thickness_mm" },
+            "synthetic_coverage_percent": {
+              "type": "number",
+              "description": "Synthetic coverage fraction.",
+              "minimum": 0,
+              "maximum": 100,
+              "x-civita-unit": "percent"
+            }
+          }
+        }
+      }
+    }
+  }
+}

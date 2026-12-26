@@ -177,7 +177,7 @@
       "format": "BIN0001",
       "parent": "tests",
       "relationship": "many_to_one",
-      "description": "Physical component of a test configuration through which mechanical, thermal, hygral, hydraulic, electrical, chemical or other physical interactions between the specimen and its external environment are established or controlled. Its interface function does not provide measurements."
+      "description": "A Boundary Interface represents a physical interface through which interactions between an experimental specimen and its external environment are established, controlled, or restricted during testing. It may involve a distinct physical component, a surrounding medium, or a treated or exposed specimen surface. Its interface function does not provide measurements."
     },
     "measurement_devices": {
       "identifier": "measurement_device_id",

@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://civita.network/schemas/experimental/boundary_interfaces.schema.json",
+  "title": "CIVITA Experimental Boundary Interfaces Schema",
+  "description": "A Boundary Interface represents a physical interface through which interactions between an experimental specimen and its external environment are established, controlled, or restricted during testing. It may involve a distinct physical component, a surrounding medium, or a treated or exposed specimen surface. Its interface function does not provide measurements. Common infrastructure only: no boundary interface type is admissible until its scientific definition is approved.",
+  "metadata": {
+    "id": "civita.experimental.boundary_interfaces",
+    "title": "CIVITA Experimental Boundary Interfaces Schema",
+    "description": "A Boundary Interface represents a physical interface through which interactions between an experimental specimen and its external environment are established, controlled, or restricted during testing. It may involve a distinct physical component, a surrounding medium, or a treated or exposed specimen surface. Its interface function does not provide measurements. Common infrastructure only: no boundary interface type is admissible until its scientific definition is approved.",
+    "type": "record_schema",
+    "version": "1.0.0",
+    "status": "draft",
+    "repository": "https://github.com/civita-network/civita-experimental-database-schema"
+  },
+  "$comment": "CIVITA-ADR-EDB-0014. One record per physical interface configuration (BI-03). This source fails closed: boundary_interface_type admits no value until build_boundary_interfaces_schema.mjs resolves the approved vocabulary and type definitions. Run tools/validation/boundary_interfaces.mjs for type-specific intrinsic semantic checks. Positions and orientations inherit the coordinate system of the Geometry of the Specimen tested by the parent Test (BI-05). Dataset validation must establish uniqueness, resolve test_id within the same source and assess compatibility with the specimen, other interfaces and Test parameters (BI-15).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "boundary_interface_id",
+    "source_id",
+    "test_id",
+    "boundary_interface_type"
+  ],
+  "properties": {
+    "boundary_interface_id": {
+      "type": "string",
+      "description": "Boundary interface identifier unique within the literature source. Each physically distinct interface, including nominally identical apparatus components, has its own record.",
+      "pattern": "^BIN[0-9]{4}$"
+    },
+    "source_id": {
+      "type": "string",
+      "description": "Literature source shared by all associated records.",
+      "pattern": "^SRC[0-9]{4}$"
+    },
+    "test_id": {
+      "type": "string",
+      "description": "The single parent Test. The Test resolves the associated Specimen and Geometry, whose coordinate system is the common spatial reference of the interface.",
+      "pattern": "^TST[0-9]{4}$"
+    },
+    "boundary_interface_type": {
+      "type": "string",
+      "description": "Canonical identifier of a scientifically approved boundary interface type, distinguished by its physical interface configuration. Aliases are not admissible; preserve original terminology in notes.",
+      "x-civita-vocabulary": "concrete-experimental-database-vocab/boundary_interface_types.json",
+      "not": {}
+    },
+    "parameters": {
+      "type": "object",
+      "description": "Type-specific geometrical and physical parameters defined by the boundary interface type definition. Omit when no parameter is required or supplied; arbitrary parameters are rejected.",
+      "minProperties": 1
+    },
+    "supporting_files": {
+      "type": "array",
+      "description": "References to interface-specific photographs, drawings and technical documents. They complement mandatory structured information; overall experimental setup documentation belongs to the Test.",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "notes": {
+      "type": "string",
+      "description": "Supplementary information, including original interface terminology."
+    }
+  },
+  "$defs": {
+    "boundary_interface_types": {
+      "$comment": "Approved boundary interface type definitions, one per boundary_interface_types.json entry, keyed by canonical identifier under $defs. Each constrains parameters only. Empty until the first definition is approved.",
+      "$defs": {}
+    }
+  }
+}
