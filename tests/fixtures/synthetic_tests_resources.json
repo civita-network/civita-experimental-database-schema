@@ -59,10 +59,190 @@
     "vocabulary_name": "conditioning_types",
     "field_name": "conditioning_type",
     "naming_convention": "lowercase_underscore_separated",
+    "conventions": {
+      "synthetic": "Synthetic conventions for regression tests only."
+    },
+    "conditioning_standards": {
+      "SYNTHETIC-CONDITIONING-ACTIVE": {
+        "status": "active",
+        "status_verified_on": "2026-12-26",
+        "current_edition_at_verification": "1",
+        "status_evidence": "https://example.org/synthetic-active",
+        "procedure_evidence": "Synthetic procedure evidence.",
+        "procedure_evidence_url": "https://example.org/synthetic-active-procedure",
+        "verification_limitations": "Synthetic limitation.",
+        "notes": "Synthetic note."
+      },
+      "SYNTHETIC-CONDITIONING-WITHDRAWN": {
+        "status": "withdrawn",
+        "status_verified_on": "2026-12-26",
+        "current_edition_at_verification": "1",
+        "status_evidence": "https://example.org/synthetic-withdrawn",
+        "procedure_evidence": "Synthetic procedure evidence."
+      }
+    },
     "entries": [
-      { "term": "synthetic_moist", "definition": "Synthetic conditioning stage A." },
-      { "term": "synthetic_sealed", "definition": "Synthetic conditioning stage B." },
-      { "term": "synthetic_drying", "definition": "Synthetic conditioning stage C." }
+      {
+        "term": "synthetic_moist",
+        "display_name": "Synthetic Moist",
+        "definition": "Synthetic conditioning stage A without type-specific parameters or standards.",
+        "includes": [
+          "Synthetic included case."
+        ],
+        "excludes": [
+          "Synthetic excluded case."
+        ],
+        "interpretation": [],
+        "temperature_interpretation": "Synthetic temperature interpretation.",
+        "aliases": [
+          {
+            "alias": "synthetic_shared_stage",
+            "ambiguous": true
+          },
+          {
+            "alias": "synthetic_moist_stage",
+            "ambiguous": false
+          }
+        ],
+        "parameters": [],
+        "typical_purposes": [
+          "synthetic_hardening"
+        ],
+        "applicable_standards": []
+      },
+      {
+        "term": "synthetic_sealed",
+        "display_name": "Synthetic Sealed",
+        "definition": "Synthetic conditioning stage B with optional parameters and two applicable synthetic standards.",
+        "includes": [
+          "Synthetic included case."
+        ],
+        "excludes": [
+          "Synthetic excluded case."
+        ],
+        "interpretation": [],
+        "temperature_interpretation": "Synthetic temperature interpretation.",
+        "aliases": [
+          {
+            "alias": "synthetic_shared_stage",
+            "ambiguous": true
+          }
+        ],
+        "parameters": [
+          {
+            "name": "synthetic_method",
+            "type": "string",
+            "required": false,
+            "description": "Synthetic categorical parameter.",
+            "values": [
+              {
+                "value": "method_a",
+                "definition": "Synthetic method A."
+              },
+              {
+                "value": "method_b",
+                "definition": "Synthetic method B."
+              }
+            ]
+          },
+          {
+            "name": "synthetic_material",
+            "type": "string",
+            "required": false,
+            "description": "Synthetic free-text parameter.",
+            "min_length": 1
+          }
+        ],
+        "typical_purposes": [
+          "synthetic_hardening",
+          "synthetic_preservation"
+        ],
+        "applicable_standards": [
+          "SYNTHETIC-CONDITIONING-ACTIVE",
+          "SYNTHETIC-CONDITIONING-WITHDRAWN"
+        ]
+      },
+      {
+        "term": "synthetic_drying",
+        "display_name": "Synthetic Drying",
+        "definition": "Synthetic conditioning stage C with one applicable synthetic standard.",
+        "includes": [
+          "Synthetic included case."
+        ],
+        "excludes": [
+          "Synthetic excluded case."
+        ],
+        "interpretation": [],
+        "temperature_interpretation": "Synthetic temperature interpretation.",
+        "aliases": [],
+        "parameters": [],
+        "typical_purposes": [],
+        "applicable_standards": [
+          "SYNTHETIC-CONDITIONING-ACTIVE"
+        ]
+      },
+      {
+        "term": "synthetic_required",
+        "display_name": "Synthetic Required",
+        "definition": "Synthetic conditioning stage D with a mandatory parameter.",
+        "includes": [
+          "Synthetic included case."
+        ],
+        "excludes": [
+          "Synthetic excluded case."
+        ],
+        "interpretation": [],
+        "temperature_interpretation": "Synthetic temperature interpretation.",
+        "aliases": [],
+        "parameters": [
+          {
+            "name": "synthetic_level",
+            "type": "string",
+            "required": true,
+            "description": "Synthetic mandatory parameter.",
+            "values": [
+              {
+                "value": "level_1",
+                "definition": "Synthetic level 1."
+              }
+            ]
+          }
+        ],
+        "typical_purposes": [],
+        "applicable_standards": []
+      }
+    ]
+  },
+  "conditioning_purposes": {
+    "metadata": {
+      "id": "civita.experimental.conditioning_purposes.synthetic_fixture",
+      "title": "Synthetic Conditioning Purposes (regression fixture)",
+      "description": "Synthetic conditioning purposes for regression tests only.",
+      "type": "vocabulary",
+      "version": "1.0.0",
+      "status": "draft",
+      "repository": "https://github.com/civita-network/civita-experimental-database-schema",
+      "synthetic": true
+    },
+    "vocabulary_name": "conditioning_purposes",
+    "field_name": "conditioning_purpose",
+    "naming_convention": "lowercase_underscore_separated",
+    "entries": [
+      {
+        "term": "synthetic_hardening",
+        "display_name": "Synthetic Hardening",
+        "definition": "Synthetic purpose hardening."
+      },
+      {
+        "term": "synthetic_preservation",
+        "display_name": "Synthetic Preservation",
+        "definition": "Synthetic purpose preservation."
+      },
+      {
+        "term": "synthetic_degradation",
+        "display_name": "Synthetic Degradation",
+        "definition": "Synthetic purpose degradation."
+      }
     ]
   },
   "test_standards": {

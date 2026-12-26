@@ -1,5 +1,5 @@
-// Tests entity (CIVITA-ADR-EDB-0012): resource integrity, validation schema generation,
-// structural validation and local semantic validation.
+// Tests entity (CIVITA-ADR-EDB-0012, conditioning stages CIVITA-ADR-EDB-0016): resource integrity,
+// validation schema generation, structural validation and local semantic validation.
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 
@@ -9,6 +9,22 @@ const Ajv2020 = require("ajv/dist/2020").default;
 export const testsSchemaUrl = new URL("../../tests.schema.json", import.meta.url);
 export const STANDARD_STATUSES = Object.freeze(["active", "withdrawn", "unknown"]);
 export const TEST_TYPE_DEFINITION_POINTER = "#/$defs/test_types/$defs/";
+/** Generated (never authored) location of the stage constraints derived from conditioning_types.json. */
+export const CONDITIONING_TYPE_DEFINITION_POINTER = "#/$defs/conditioning_types/$defs/";
+/** Conditioning type reserved for a reported stage whose process cannot be identified (CT-D11). */
+export const UNSPECIFIED_CONDITIONING_TYPE = "unspecified";
+export const CONDITIONING_STAGE_PROPERTIES = Object.freeze(["conditioning_type", "conditioning_purpose", "start_age_days",
+  "end_age_days", "temperature_degC", "relative_humidity_percent", "parameters", "conditioning_standard",
+  "conditioning_standard_edition", "conditioning_standard_compliance"]);
+const CONDITIONING_TYPE_ENTRY_KEYS = ["term", "display_name", "definition", "includes", "excludes", "interpretation",
+  "temperature_interpretation", "aliases", "parameters", "typical_purposes", "applicable_standards"];
+const CONDITIONING_PURPOSE_ENTRY_KEYS = ["term", "display_name", "definition"];
+const CONDITIONING_STANDARD_KEYS = ["status", "status_verified_on", "current_edition_at_verification", "status_evidence",
+  "procedure_evidence", "procedure_evidence_url", "verification_limitations", "notes"];
+const CONDITIONING_STANDARD_REQUIRED = ["status", "status_verified_on", "current_edition_at_verification", "status_evidence",
+  "procedure_evidence"];
+// Parameter value types the generator can derive faithfully. Extend deliberately when a new type is approved.
+const CONDITIONING_PARAMETER_TYPES = ["string"];
 
 /**
  * CIVITA canonical identifier syntax: lowercase letters and digits in underscore-separated
@@ -53,16 +69,19 @@ const isObject = (value) => value !== null && typeof value === "object" && !Arra
   && Object.getPrototypeOf(value) === Object.prototype;
 const isText = (value) => typeof value === "string" && value.trim() !== "" && value === value.trim();
 const vocabularyOf = (schema) => schema.properties.test_type["x-civita-vocabulary"];
-const conditioningVocabularyOf = (schema) =>
-  schema.properties.conditioning_history.items.properties.conditioning_type["x-civita-vocabulary"];
+const stageOf = (schema) => schema.properties.conditioning_history.items;
+const conditioningVocabularyOf = (schema) => stageOf(schema).properties.conditioning_type["x-civita-vocabulary"];
+const purposeVocabularyOf = (schema) => stageOf(schema).properties.conditioning_purpose.items["x-civita-vocabulary"];
+const isHttpsUrl = (value) => isText(value) && URL.canParse(value) && new URL(value).protocol === "https:";
 
-/** Reads tests.schema.json and the two vocabularies it names. */
+/** Reads tests.schema.json and the three vocabularies it names. */
 export function loadAuthoritativeTestsResources() {
   const schema = readJson(testsSchemaUrl);
   return {
     schema,
     testTypes: readJson(new URL(vocabularyOf(schema), testsSchemaUrl)),
     conditioningTypes: readJson(new URL(conditioningVocabularyOf(schema), testsSchemaUrl)),
+    conditioningPurposes: readJson(new URL(purposeVocabularyOf(schema), testsSchemaUrl)),
   };
 }
 
@@ -111,13 +130,14 @@ function checkVocabulary(vocabulary, { file, name, field, entryKeys, synthetic }
 
 // TST-20: aliases follow the canonical identifier syntax and are compared literally.
 // Nonconforming aliases are rejected, never normalized or repaired.
-function checkAliases(vocabulary, terms, file, issues) {
+function checkAliases(vocabulary, terms, file, issues, { testTypeNames = true } = {}) {
   const canonical = new Set(terms);
   const occurrences = new Map();
   vocabulary.entries.forEach((entry, index) => {
     if (!isObject(entry) || typeof entry.term !== "string") return;
     const path = `${file}/entries/${index}`;
-    if (entry.term.endsWith("_test") || entry.term === "test") {
+    // TST-03: the redundant _test suffix restriction applies to canonical test types only.
+    if (testTypeNames && (entry.term.endsWith("_test") || entry.term === "test")) {
       issues.push({ path: `${path}/term`, message: "canonical identifiers omit the redundant _test suffix" });
     }
     if (!Array.isArray(entry.aliases)) return issues.push({ path: `${path}/aliases`, message: "must be an array" });
@@ -270,21 +290,172 @@ function checkDefinitions(schema, terms, synthetic, issues) {
   }
 }
 
+
+const isTextList = (value, { allowEmpty }) => Array.isArray(value) && (allowEmpty || value.length > 0) && value.every(isText);
+
+function checkConditioningParameter(parameter, path, report) {
+  if (!isObject(parameter)) return report(path, "must be an object") ?? undefined;
+  const allowed = ["name", "type", "required", "description", "values", "min_length"];
+  for (const key of Object.keys(parameter)) if (!allowed.includes(key)) report(`${path}/${key}`, "is not an admissible parameter field");
+  for (const key of ["name", "type", "required", "description"]) if (!Object.hasOwn(parameter, key)) report(`${path}/${key}`, "is required");
+  if (typeof parameter.name !== "string" || !CANONICAL_IDENTIFIER.test(parameter.name)) report(`${path}/name`, "must be lowercase_underscore_separated");
+  if (!CONDITIONING_PARAMETER_TYPES.includes(parameter.type)) {
+    report(`${path}/type`, `must be one of ${CONDITIONING_PARAMETER_TYPES.join(", ")}; extend the generator before approving another type`);
+  }
+  if (typeof parameter.required !== "boolean") report(`${path}/required`, "must be a Boolean");
+  if (!isText(parameter.description)) report(`${path}/description`, "must describe the physical meaning");
+  const hasValues = Object.hasOwn(parameter, "values");
+  const hasMinLength = Object.hasOwn(parameter, "min_length");
+  if (hasValues === hasMinLength) {
+    report(path, "must define either admissible values or min_length for free text, not both");
+  }
+  if (hasValues) {
+    if (!Array.isArray(parameter.values) || parameter.values.length === 0) report(`${path}/values`, "must be a nonempty array");
+    else {
+      const seen = new Set();
+      parameter.values.forEach((item, position) => {
+        const at = `${path}/values/${position}`;
+        if (!isObject(item) || Object.keys(item).sort().join() !== "definition,value") return report(at, "must contain exactly value and definition");
+        if (typeof item.value !== "string" || !CANONICAL_IDENTIFIER.test(item.value)) report(`${at}/value`, "must be lowercase_underscore_separated");
+        else if (seen.has(item.value)) report(`${at}/value`, `duplicates value ${item.value}`);
+        seen.add(item.value);
+        if (!isText(item.definition)) report(`${at}/definition`, "must be a nonempty string");
+      });
+    }
+  }
+  if (hasMinLength && !(Number.isInteger(parameter.min_length) && parameter.min_length >= 1)) {
+    report(`${path}/min_length`, "must be a positive integer");
+  }
+  return typeof parameter.name === "string" ? parameter.name : undefined;
+}
+
 /**
- * Checks the consistency of tests.schema.json, test_types.json and conditioning_types.json.
+ * Checks the enriched Conditioning Types and the Conditioning Purposes vocabularies (CIVITA-ADR-EDB-0016) and confirms
+ * that tests.schema.json does not author competing stage constraints: type-specific parameters and conditioning
+ * standards are derived from conditioning_types.json only.
+ */
+function checkConditioningResources(schema, conditioningTypes, conditioningPurposes, synthetic, issues) {
+  const types = checkVocabulary(conditioningTypes, {
+    file: "conditioning_types.json", name: "conditioning_types", field: "conditioning_type",
+    entryKeys: CONDITIONING_TYPE_ENTRY_KEYS, synthetic,
+  }, issues);
+  const purposes = checkVocabulary(conditioningPurposes, {
+    file: "conditioning_purposes.json", name: "conditioning_purposes", field: "conditioning_purpose",
+    entryKeys: CONDITIONING_PURPOSE_ENTRY_KEYS, synthetic,
+  }, issues);
+  if (Array.isArray(conditioningPurposes?.entries)) conditioningPurposes.entries.forEach((entry, index) => {
+    if (isObject(entry) && !isText(entry.display_name)) issues.push({ path: `conditioning_purposes.json/entries/${index}/display_name`, message: "must be a nonempty string" });
+  });
+  if (!isObject(conditioningTypes) || !Array.isArray(conditioningTypes.entries)) return;
+  const report = (path, message) => issues.push({ path: "conditioning_types.json" + path, message });
+
+  const conventions = conditioningTypes.conventions;
+  if (!isObject(conventions) || Object.keys(conventions).length === 0 || !Object.values(conventions).every(isText)) {
+    report("/conventions", "must be a nonempty object of nonempty strings");
+  }
+  const catalogue = conditioningTypes.conditioning_standards;
+  if (!isObject(catalogue)) report("/conditioning_standards", "must be an object");
+  const designations = isObject(catalogue) ? Object.keys(catalogue) : [];
+  for (const designation of designations) {
+    const path = `/conditioning_standards/${designation}`;
+    const standard = catalogue[designation];
+    if (!isText(designation)) report(path, "designations must be nonempty trimmed strings");
+    if (designation.startsWith(SYNTHETIC_STANDARD_PREFIX) !== synthetic) {
+      report(path, synthetic ? `synthetic standards must start with ${SYNTHETIC_STANDARD_PREFIX}`
+        : "synthetic standards are not admissible in authoritative resources");
+    }
+    if (!isObject(standard)) {
+      report(path, "must be an object");
+      continue;
+    }
+    for (const key of Object.keys(standard)) if (!CONDITIONING_STANDARD_KEYS.includes(key)) report(`${path}/${key}`, "is not an admissible standard field");
+    for (const key of CONDITIONING_STANDARD_REQUIRED) if (!Object.hasOwn(standard, key)) report(`${path}/${key}`, "is required");
+    if (!STANDARD_STATUSES.includes(standard.status)) report(`${path}/status`, `must be one of ${STANDARD_STATUSES.join(", ")}`);
+    if (typeof standard.status_verified_on !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(standard.status_verified_on)) {
+      report(`${path}/status_verified_on`, "must be a YYYY-MM-DD date");
+    }
+    for (const key of ["current_edition_at_verification", "procedure_evidence", "verification_limitations", "notes"]) {
+      if (Object.hasOwn(standard, key) && !isText(standard[key])) report(`${path}/${key}`, "must be a nonempty string");
+    }
+    for (const key of ["status_evidence", "procedure_evidence_url"]) {
+      if (Object.hasOwn(standard, key) && !isHttpsUrl(standard[key])) report(`${path}/${key}`, "must be an https URL");
+    }
+  }
+
+  checkAliases(conditioningTypes, types, "conditioning_types.json", issues, { testTypeNames: false });
+  const applied = new Set();
+  conditioningTypes.entries.forEach((entry, index) => {
+    if (!isObject(entry)) return;
+    const path = `/entries/${index}`;
+    if (!isText(entry.display_name)) report(`${path}/display_name`, "must be a nonempty string");
+    for (const key of ["includes", "excludes", "interpretation"]) {
+      if (!isTextList(entry[key], { allowEmpty: true })) report(`${path}/${key}`, "must be an array of nonempty strings");
+    }
+    if (!isText(entry.temperature_interpretation)) report(`${path}/temperature_interpretation`, "must be a nonempty string");
+    if (!Array.isArray(entry.parameters)) report(`${path}/parameters`, "must be an array; use [] for a type without type-specific parameters");
+    else {
+      const names = new Set();
+      entry.parameters.forEach((parameter, position) => {
+        const name = checkConditioningParameter(parameter, `${path}/parameters/${position}`, report);
+        if (name === undefined) return;
+        if (names.has(name)) report(`${path}/parameters/${position}/name`, `duplicates parameter ${name}`);
+        if (CONDITIONING_STAGE_PROPERTIES.includes(name)) report(`${path}/parameters/${position}/name`, "must not duplicate a common stage property");
+        names.add(name);
+      });
+    }
+    for (const [key, admissible, label] of [["typical_purposes", purposes, "an approved conditioning purpose"],
+      ["applicable_standards", designations, "a conditioning_standards designation"]]) {
+      const list = entry[key];
+      if (!Array.isArray(list) || new Set(list).size !== list.length) {
+        report(`${path}/${key}`, "must be an array of distinct values");
+        continue;
+      }
+      for (const value of list) if (!admissible.includes(value)) report(`${path}/${key}`, `${JSON.stringify(value)} is not ${label}`);
+    }
+    if (Array.isArray(entry.applicable_standards)) entry.applicable_standards.forEach((designation) => applied.add(designation));
+    // CT-D11: the reserved unspecified type admits no type-specific parameters or standards.
+    if (entry.term === UNSPECIFIED_CONDITIONING_TYPE && ((entry.parameters?.length ?? 0) > 0 || (entry.applicable_standards?.length ?? 0) > 0)) {
+      report(path, "unspecified admits no type-specific parameters or conditioning standards (CT-D11)");
+    }
+  });
+  for (const designation of designations) if (!applied.has(designation)) {
+    report(`/conditioning_standards/${designation}`, "is not applicable to any approved conditioning type");
+  }
+
+  // The source schema holds the common stage structure only; it must not author competing type-specific constraints.
+  const stage = stageOf(schema);
+  const path = "tests.schema.json/properties/conditioning_history/items";
+  if (!isObject(stage?.properties) || Object.keys(stage.properties).join() !== CONDITIONING_STAGE_PROPERTIES.join()) {
+    issues.push({ path: `${path}/properties`, message: `must define exactly ${CONDITIONING_STAGE_PROPERTIES.join(", ")}` });
+    return;
+  }
+  if (stage.additionalProperties !== false) issues.push({ path: `${path}/additionalProperties`, message: "must be false" });
+  for (const keyword of ["allOf", "if", "then", "else", "oneOf", "anyOf"]) if (Object.hasOwn(stage, keyword)) {
+    issues.push({ path: `${path}/${keyword}`, message: "type-specific stage constraints are derived from conditioning_types.json, not authored" });
+  }
+  for (const keyword of ["properties", "additionalProperties", "required", "enum"]) {
+    if (Object.hasOwn(stage.properties.parameters, keyword)) issues.push({ path: `${path}/properties/parameters/${keyword}`, message: "type-specific parameters are derived from conditioning_types.json, not authored" });
+  }
+  for (const keyword of ["enum", "const"]) if (Object.hasOwn(stage.properties.conditioning_standard, keyword)) {
+    issues.push({ path: `${path}/properties/conditioning_standard/${keyword}`, message: "applicable conditioning standards are derived from conditioning_types.json, not authored" });
+  }
+  if (schema.$defs && Object.hasOwn(schema.$defs, "conditioning_types")) {
+    issues.push({ path: "tests.schema.json/$defs/conditioning_types", message: "is generated from conditioning_types.json and must not be authored" });
+  }
+}
+
+/**
+ * Checks the consistency of tests.schema.json, test_types.json, conditioning_types.json and conditioning_purposes.json.
  * Returns issues { path, message }; an empty array means the resources are consistent.
  */
-export function checkTestsResources({ schema, testTypes, conditioningTypes }, { syntheticTestFixture = false } = {}) {
+export function checkTestsResources({ schema, testTypes, conditioningTypes, conditioningPurposes },
+  { syntheticTestFixture = false } = {}) {
   const issues = [];
   const synthetic = syntheticTestFixture === true;
   if (!isObject(schema) || !isObject(schema.properties)) return [{ path: "tests.schema.json", message: "must be a JSON Schema object" }];
   const terms = checkVocabulary(testTypes, {
     file: "test_types.json", name: "test_types", field: "test_type",
     entryKeys: ["term", "definition", "aliases", "schema"], synthetic,
-  }, issues);
-  checkVocabulary(conditioningTypes, {
-    file: "conditioning_types.json", name: "conditioning_types", field: "conditioning_type",
-    entryKeys: ["term", "definition"], synthetic,
   }, issues);
   if (Array.isArray(testTypes?.entries)) {
     checkAliases(testTypes, terms, "test_types.json", issues);
@@ -295,6 +466,7 @@ export function checkTestsResources({ schema, testTypes, conditioningTypes }, { 
     });
   }
   checkDefinitions(schema, terms, synthetic, issues);
+  checkConditioningResources(schema, conditioningTypes, conditioningPurposes, synthetic, issues);
   return issues;
 }
 
@@ -316,6 +488,34 @@ function stripAnnotations(node) {
 }
 
 /**
+ * Derives the executable constraints of one conditioning type from its vocabulary entry: a closed object of its
+ * type-specific parameters (false when none is approved) and its applicable conditioning standards (false when none).
+ */
+export function conditioningTypeDefinition(entry) {
+  const parameters = entry.parameters.length === 0 ? false : {
+    type: "object",
+    additionalProperties: false,
+    properties: Object.fromEntries(entry.parameters.map((parameter) => [parameter.name, {
+      type: parameter.type,
+      description: parameter.description,
+      ...(parameter.values ? { enum: parameter.values.map(({ value }) => value) } : { minLength: parameter.min_length }),
+    }])),
+    ...(entry.parameters.some(({ required }) => required)
+      ? { required: entry.parameters.filter(({ required }) => required).map(({ name }) => name) } : {}),
+  };
+  const definition = {
+    type: "object",
+    description: `Derived from conditioning_types.json, entry ${entry.term}.`,
+    properties: {
+      parameters,
+      conditioning_standard: entry.applicable_standards.length === 0 ? false : { enum: [...entry.applicable_standards] },
+    },
+  };
+  if (parameters && parameters.required) definition.required = ["parameters"];
+  return definition;
+}
+
+/**
  * Builds the standard Draft 2020-12 validation schema: exact vocabulary membership and
  * dispatch from each approved test type to its definition. Throws TestsResourceError
  * when the resources are inconsistent.
@@ -326,8 +526,18 @@ export function buildTestsValidationSchema(resources, options = {}) {
   const schema = structuredClone(resources.schema);
   const terms = resources.testTypes.entries.map(({ term }) => term);
   setMembership(schema.properties.test_type, terms);
-  setMembership(schema.properties.conditioning_history.items.properties.conditioning_type,
-    resources.conditioningTypes.entries.map(({ term }) => term));
+  const stage = schema.properties.conditioning_history.items;
+  const conditioningTerms = resources.conditioningTypes.entries.map(({ term }) => term);
+  setMembership(stage.properties.conditioning_type, conditioningTerms);
+  setMembership(stage.properties.conditioning_purpose.items, resources.conditioningPurposes.entries.map(({ term }) => term));
+  // CT-D12: the type-specific stage constraints are derived from the enriched vocabulary, the single authoritative source.
+  schema.$defs = { ...schema.$defs, conditioning_types: { $defs: Object.fromEntries(resources.conditioningTypes.entries
+    .map((entry) => [entry.term, conditioningTypeDefinition(entry)])) } };
+  const stageDispatch = conditioningTerms.map((term) => ({
+    if: { required: ["conditioning_type"], properties: { conditioning_type: { const: term } } },
+    then: { $ref: CONDITIONING_TYPE_DEFINITION_POINTER + term },
+  }));
+  if (stageDispatch.length > 0) stage.allOf = stageDispatch;
   const dispatch = terms.map((term) => ({
     if: { required: ["test_type"], properties: { test_type: { const: term } } },
     then: { $ref: TEST_TYPE_DEFINITION_POINTER + term },
@@ -420,11 +630,12 @@ function checkIssues(list, term, kind) {
  */
 export function createTestsValidator(options = {}) {
   const syntheticTestFixture = options.syntheticTestFixture === true;
-  const injected = ["schema", "testTypes", "conditioningTypes", "semanticValidators"].filter((key) => options[key] !== undefined);
-  if (syntheticTestFixture && injected.length !== 4) {
-    throw new TypeError("Synthetic fixtures must inject schema, testTypes, conditioningTypes and semanticValidators.");
+  const injected = ["schema", "testTypes", "conditioningTypes", "conditioningPurposes", "semanticValidators"]
+    .filter((key) => options[key] !== undefined);
+  if (syntheticTestFixture && injected.length !== 5) {
+    throw new TypeError("Synthetic fixtures must inject schema, testTypes, conditioningTypes, conditioningPurposes and semanticValidators.");
   }
-  const resources = injected.length === 4 ? options : { ...loadAuthoritativeTestsResources(), ...options };
+  const resources = injected.length === 5 ? options : { ...loadAuthoritativeTestsResources(), ...options };
   const semanticValidators = resources.semanticValidators ?? testTypeSemanticValidators;
 
   const ajv = createTestsAjv();
@@ -446,10 +657,14 @@ export function createTestsValidator(options = {}) {
   if (registryIssues.length > 0) throw new TestsResourceError(registryIssues);
 
   const validateStructure = ajv.compile(validationSchema);
-  const aliasOwners = new Map();
-  for (const { term, aliases } of resources.testTypes.entries) for (const { alias } of aliases) {
-    aliasOwners.set(alias, [...(aliasOwners.get(alias) ?? []), term]);
-  }
+  const ownersOf = (entries) => {
+    const owners = new Map();
+    for (const { term, aliases } of entries) for (const { alias } of aliases) owners.set(alias, [...(owners.get(alias) ?? []), term]);
+    return owners;
+  };
+  const aliasOwners = ownersOf(resources.testTypes.entries);
+  const conditioningTerms = resources.conditioningTypes.entries.map(({ term }) => term);
+  const conditioningAliasOwners = ownersOf(resources.conditioningTypes.entries);
 
   function validateTestRecord(record) {
     const errors = [];
@@ -466,9 +681,22 @@ export function createTestsValidator(options = {}) {
         : { code: "test_type_not_approved", path: "/test_type",
           message: `${record.test_type} is not a scientifically approved canonical test type.` });
     }
+    // CT-D10: canonical identifiers only. An exact alias is reported with its candidate types; nothing is normalized.
+    const stages = isObject(record) && Array.isArray(record.conditioning_history) ? record.conditioning_history : [];
+    stages.forEach((stage, index) => {
+      const value = isObject(stage) ? stage.conditioning_type : undefined;
+      if (typeof value !== "string" || conditioningTerms.includes(value)) return;
+      const path = `/conditioning_history/${index}/conditioning_type`;
+      const owners = conditioningAliasOwners.get(value);
+      errors.push(owners
+        ? { code: "conditioning_type_alias", path,
+          message: `${value} is an alias of ${owners.join(", ")}${owners.length > 1 ? " (ambiguous)" : ""}. Submit a canonical conditioning type and preserve the original terminology in notes; no purpose or parameter is assigned from the alias.` }
+        : { code: "conditioning_type_not_approved", path, message: `${value} is not a scientifically approved conditioning type.` });
+    });
+    const reported = new Set(errors.map(({ path }) => path));
     if (!validateStructure(record)) {
       for (const { instancePath, keyword, message } of validateStructure.errors) {
-        if (instancePath === "/test_type" && errors.length > 0 && errors[0].path === "/test_type") continue;
+        if (reported.has(instancePath) && (instancePath === "/test_type" || instancePath.endsWith("/conditioning_type"))) continue;
         errors.push({ code: `schema_${keyword}`, path: instancePath, message });
       }
       return { valid: false, errors, warnings, missing_information: missing };
@@ -484,5 +712,10 @@ export function createTestsValidator(options = {}) {
     return { valid: errors.length === 0, errors, warnings, missing_information: missing };
   }
 
-  return { validateTestRecord, validationSchema, admissibleTestTypes: Object.freeze([...terms]) };
+  return {
+    validateTestRecord, validationSchema,
+    admissibleTestTypes: Object.freeze([...terms]),
+    admissibleConditioningTypes: Object.freeze([...conditioningTerms]),
+    admissibleConditioningPurposes: Object.freeze(resources.conditioningPurposes.entries.map(({ term }) => term)),
+  };
 }

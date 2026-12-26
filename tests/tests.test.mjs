@@ -3,7 +3,7 @@ import { execFileSync } from "node:child_process";
 import { readFileSync, readdirSync } from "node:fs";
 import test from "node:test";
 import {
-  CANONICAL_IDENTIFIER, STANDARD_STATUSES, TestsResourceError, buildTestsValidationSchema, checkConditioningChronology,
+  CANONICAL_IDENTIFIER, CONDITIONING_STAGE_PROPERTIES, STANDARD_STATUSES, TestsResourceError, buildTestsValidationSchema, checkConditioningChronology,
   checkTestsResources, createTestsAjv, createTestsValidator, loadAuthoritativeTestsResources,
   testTypeSemanticValidators,
 } from "../tools/validation/tests.mjs";
@@ -28,6 +28,7 @@ function syntheticResources(mutate = () => {}) {
     schema,
     testTypes: structuredClone(fixture.test_types),
     conditioningTypes: structuredClone(fixture.conditioning_types),
+    conditioningPurposes: structuredClone(fixture.conditioning_purposes),
     semanticValidators: {
       synthetic_alpha: (record) => {
         const { synthetic_span_mm: span, synthetic_offset_mm: offset } = record.parameters;
@@ -93,8 +94,13 @@ test("closed draft schema with exactly the fourteen approved properties", () => 
   assert.deepEqual(Object.keys(source.properties), COMMON);
   assert.deepEqual(source.required, ["test_id", "source_id", "specimen_id", "test_type"]);
   assert.equal(source.additionalProperties, false);
-  assert.deepEqual(Object.keys(source.properties.conditioning_history.items.properties),
-    ["conditioning_type", "start_age_days", "end_age_days", "temperature_degC", "relative_humidity_percent"]);
+  // CIVITA-ADR-EDB-0016 closes each conditioning stage to ten properties (superseding the five of TST-08).
+  assert.deepEqual(Object.keys(source.properties.conditioning_history.items.properties), [...CONDITIONING_STAGE_PROPERTIES]);
+  assert.deepEqual(CONDITIONING_STAGE_PROPERTIES, ["conditioning_type", "conditioning_purpose", "start_age_days", "end_age_days",
+    "temperature_degC", "relative_humidity_percent", "parameters", "conditioning_standard", "conditioning_standard_edition",
+    "conditioning_standard_compliance"]);
+  assert.equal(source.properties.conditioning_history.items.additionalProperties, false);
+  assert.deepEqual(source.properties.conditioning_history.items.required, ["conditioning_type"]);
   for (const schema of [source, generated]) for (const property of Object.values(schema.properties)) {
     assert.equal(property.default, undefined);
   }
@@ -556,15 +562,23 @@ test("TST-20 nonconforming record values are not resolved to aliases or canonica
 test("authoritative resources are consistent, admit only approved types and contain no synthetic definitions", () => {
   const resources = loadAuthoritativeTestsResources();
   assert.deepEqual(checkTestsResources(resources), []);
-  // CIVITA-ADR-EDB-0015: unconfined_compression is the only approved test type; Conditioning Types stays empty.
+  // CIVITA-ADR-EDB-0015: unconfined_compression is the only approved test type.
+  // CIVITA-ADR-EDB-0016: exactly five conditioning types and nine conditioning purposes are approved.
   assert.deepEqual(resources.testTypes.entries.map(({ term }) => term), ["unconfined_compression"]);
-  assert.deepEqual(resources.conditioningTypes.entries, []);
+  assert.deepEqual(resources.conditioningTypes.entries.map(({ term }) => term),
+    ["air_exposure", "sealed_storage", "water_immersion", "surface_wetting", "unspecified"]);
+  assert.deepEqual(resources.conditioningPurposes.entries.map(({ term }) => term), ["curing", "drying", "saturation",
+    "moisture_equilibration", "thermal_equilibration", "moisture_preservation", "aging", "accelerated_aging", "material_degradation"]);
   assert.deepEqual(Object.keys(source.$defs.test_types.$defs), ["unconfined_compression"]);
   assert.deepEqual(Object.keys(testTypeSemanticValidators), ["unconfined_compression"]);
   assert.ok(Object.isFrozen(testTypeSemanticValidators));
-  for (const schema of [source, generated]) {
-    assert.deepEqual(schema.properties.conditioning_history.items.properties.conditioning_type.not, {});
-  }
+  // The source fails closed; the generated schema admits exactly the approved conditioning terms.
+  const stage = (schema) => schema.properties.conditioning_history.items.properties;
+  assert.deepEqual(stage(source).conditioning_type.not, {});
+  assert.deepEqual(stage(source).conditioning_purpose.items.not, {});
+  assert.deepEqual(stage(generated).conditioning_type.enum, resources.conditioningTypes.entries.map(({ term }) => term));
+  assert.deepEqual(stage(generated).conditioning_purpose.items.enum, resources.conditioningPurposes.entries.map(({ term }) => term));
+  assert.equal(stage(generated).conditioning_type.not, undefined);
   assert.deepEqual(source.properties.test_type.not, {});
   assert.equal(source.properties.test_type.enum, undefined);
   assert.deepEqual(generated.properties.test_type.enum, ["unconfined_compression"]);
@@ -578,7 +592,8 @@ test("authoritative resources are consistent, admit only approved types and cont
     assert.equal(result.errors[0].code, "test_type_not_approved");
   }
   for (const file of ["tests.schema.json", "concrete-experimental-database-vocab/test_types.json",
-    "concrete-experimental-database-vocab/conditioning_types.json", "build_tests_schema.mjs"]) {
+    "concrete-experimental-database-vocab/conditioning_types.json", "concrete-experimental-database-vocab/conditioning_purposes.json",
+    "build_tests_schema.mjs"]) {
     assert.equal(/synthetic/i.test(readFileSync(new URL(file, root), "utf8")), false, file);
   }
 });
@@ -592,7 +607,7 @@ test("synthetic resources are refused outside isolated fixtures and vice versa",
   assert.equal(fixture.metadata.synthetic, true);
 });
 
-test("the empty Conditioning Types vocabulary yields a valid schema without empty enums", () => {
+test("the generated schema contains no empty enum and one dispatch clause per approved type", () => {
   assert.equal(JSON.stringify(generated).includes("\"enum\":[]"), false);
   const ajv = createTestsAjv();
   const validateGenerated = ajv.compile(generated);
@@ -602,6 +617,16 @@ test("the empty Conditioning Types vocabulary yields a valid schema without empt
     if: { required: ["test_type"], properties: { test_type: { const: "unconfined_compression" } } },
     then: { $ref: "#/$defs/test_types/$defs/unconfined_compression" },
   }]);
+  // One stage dispatch clause per approved conditioning type, derived from conditioning_types.json.
+  assert.deepEqual(generated.properties.conditioning_history.items.allOf.map(({ then }) => then.$ref),
+    ["air_exposure", "sealed_storage", "water_immersion", "surface_wetting", "unspecified"].map((term) => `#/$defs/conditioning_types/$defs/${term}`));
+  // An empty vocabulary still fails closed without an empty enum.
+  const empty = buildTestsValidationSchema(syntheticResources((r) => { r.conditioningTypes.entries = []; r.conditioningTypes.conditioning_standards = {}; r.conditioningPurposes.entries = []; }),
+    { syntheticTestFixture: true });
+  assert.deepEqual(empty.properties.conditioning_history.items.properties.conditioning_type.not, {});
+  assert.deepEqual(empty.properties.conditioning_history.items.properties.conditioning_purpose.items.not, {});
+  assert.equal(empty.properties.conditioning_history.items.allOf, undefined);
+  assert.equal(JSON.stringify(empty).includes("\"enum\":[]"), false);
 });
 
 test("hierarchy, vocabulary folder and legacy resources are preserved", () => {

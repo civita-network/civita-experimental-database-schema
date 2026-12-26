@@ -64,11 +64,31 @@ for (const item of cases.fragment_cases) test(`candidate fragment case ${item.id
   assert.deepEqual(input, item.input, "submitted values are preserved");
 });
 
+// CIVITA-ADR-EDB-0016 populated the Conditioning Types vocabulary after the candidate was approved. R44 rejects the
+// unapproved conditioning_type "unknown"; its verdict is unchanged, but its candidate signature (the fail-closed "not"
+// of the empty vocabulary) is superseded by vocabulary membership ("enum"). The fixture stays verbatim; only this
+// documented case uses the superseding signature, and the test below pins both signatures.
+const SUPERSEDED_SIGNATURES = {
+  R44: { original: ["not /conditioning_history/0/conditioning_type"], current: ["enum /conditioning_history/0/conditioning_type"],
+    production: ["conditioning_type_not_approved /conditioning_history/0/conditioning_type"] },
+};
+const signatureOf = (item) => SUPERSEDED_SIGNATURES[item.id]?.current ?? expectedSignature(item);
+
+test("only R44 has a signature superseded by CIVITA-ADR-EDB-0016, and its verdict is unchanged", () => {
+  assert.deepEqual(Object.keys(SUPERSEDED_SIGNATURES), ["R44"]);
+  const r44 = cases.complete_record_examples.find(({ id }) => id === "R44");
+  assert.equal(r44.reason, "empty conditioning vocabulary");
+  assert.equal(r44.expected_valid, false);
+  assert.deepEqual(expectedSignature(r44), SUPERSEDED_SIGNATURES.R44.original);
+  assert.equal(r44.record.conditioning_history[0].conditioning_type, "unknown");
+  assert.equal(conditioningTypes.entries.some(({ term }) => term === "unknown"), false);
+});
+
 for (const item of cases.complete_record_examples) test(`candidate record case ${item.id}: ${item.reason}`, () => {
   const input = structuredClone(item.record);
   // Exact rule-specific signature under the official generated Draft 2020-12 schema.
   assert.equal(validateGenerated(input), item.expected_valid);
-  assert.deepEqual(ajvSignature(validateGenerated.errors), expectedSignature(item));
+  assert.deepEqual(ajvSignature(validateGenerated.errors), signatureOf(item));
   // The official local validator: same verdict and the same rule-specific errors, reported as schema_<keyword>.
   // Its exact-match test_type check replaces the structural error at /test_type with test_type_alias or
   // test_type_not_approved.
@@ -76,7 +96,7 @@ for (const item of cases.complete_record_examples) test(`candidate record case $
   assert.equal(result.valid, item.expected_valid);
   assert.deepEqual(result.warnings, []);
   assert.deepEqual(result.missing_information, []);
-  const expected = expectedSignature(item).map((entry) => {
+  const expected = SUPERSEDED_SIGNATURES[item.id]?.production ?? expectedSignature(item).map((entry) => {
     const [keyword, path = ""] = entry.split(" ");
     if (path !== "/test_type") return `schema_${keyword} ${path}`;
     return `${testTypes.entries.some(({ aliases }) => aliases.some(({ alias }) => alias === input.test_type))
@@ -178,17 +198,22 @@ test("every unapproved canonical test type remains inadmissible", () => {
   }
 });
 
-test("Conditioning Types remains unpublished, empty and fail-closed", () => {
-  assert.deepEqual(conditioningTypes.entries, []);
-  for (const schema of [source, generated]) {
-    const node = schema.properties.conditioning_history.items.properties.conditioning_type;
-    assert.deepEqual(node.not, {});
-    assert.equal(node.enum, undefined);
-  }
+test("conditioning histories use the approved Conditioning Types (CIVITA-ADR-EDB-0016); aliases and unknown terms are rejected", () => {
+  assert.deepEqual(conditioningTypes.entries.map(({ term }) => term),
+    ["air_exposure", "sealed_storage", "water_immersion", "surface_wetting", "unspecified"]);
+  // The source keeps failing closed; the generated schema admits exactly the approved terms.
+  assert.deepEqual(source.properties.conditioning_history.items.properties.conditioning_type.not, {});
+  assert.deepEqual(generated.properties.conditioning_history.items.properties.conditioning_type.enum,
+    conditioningTypes.entries.map(({ term }) => term));
   for (const conditioning_type of ["moist_curing", "water_curing", "air_curing", "sealed", "unknown", "other"]) {
     const result = production.validateTestRecord(record("z", { conditioning_history: [{ conditioning_type }] }));
     assert.equal(result.valid, false, conditioning_type);
   }
+  // The approved unconfined_compression requirements are unchanged by the conditioning history.
+  const conditioned = record("z", { age_days: 28, conditioning_history: [{ conditioning_type: "water_immersion", start_age_days: 1, end_age_days: 28 }] });
+  assert.deepEqual(production.validateTestRecord(conditioned).errors, []);
+  const { parameters, ...withoutAxis } = conditioned;
+  assert.equal(production.validateTestRecord(withoutAxis).valid, false);
 });
 
 test("registered without an additional intrinsic semantic validator", () => {

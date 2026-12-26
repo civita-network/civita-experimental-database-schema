@@ -2,7 +2,7 @@
   "metadata": {
     "id": "civita.experimental.conditioning_types",
     "title": "CIVITA Conditioning Types",
-    "description": "Scientifically approved types of pretest conditioning stages, including curing, environmental exposure and material preconditioning. No term has been approved yet.",
+    "description": "Scientifically approved types of pretest conditioning stages, classified by the physical or chemical process imposed on the specimen after its formation, independently of the intended purpose (CIVITA-ADR-EDB-0016). Each entry defines the process, its inclusion and exclusion criteria, aliases with ambiguity flags, type-specific parameters with their admissible values, typical purposes (guidance only) and applicable conditioning standards. The executable stage constraints of tests.schema.json are derived from this file.",
     "type": "vocabulary",
     "version": "1.0.0",
     "status": "draft",
@@ -11,5 +11,269 @@
   "vocabulary_name": "conditioning_types",
   "field_name": "conditioning_type",
   "naming_convention": "lowercase_underscore_separated",
-  "entries": []
+  "conventions": {
+    "classification": "A conditioning type identifies the imposed physical or chemical process independently of the intended purpose (CT-D01). Distinct types are introduced only when fundamental physical or chemical processes differ; quantitative variation and medium composition are represented by parameters where appropriate (CT-D02). The initial inventory covers conventional mechanical characterization and is expanded only by subsequent scientific approval (CT-D14).",
+    "scope": "Conditioning comprises processes imposed after specimen formation, irrespective of demolding; manufacturing-intrinsic processes remain with their owning entities, and age zero is the initial contact of the cementitious binder with mixing water (CT-D13). Intentional mechanical loading is excluded and belongs to Tests and Loading Histories development; indirect mechanical consequences of environmental exposure remain in scope (CT-D03). Environmental conditions during testing belong to Boundary Interfaces, Loading Histories, Measurement Devices and Data (TST-09).",
+    "stages": "Each stage has one primary conditioning type with its associated parameters; combined types are introduced only for fundamentally different processes, and stages do not overlap chronologically (CT-D08). Dedicated cyclic types may be introduced when scientifically justified; general multistage histories are sequences of elementary stages. No cyclic type and no arbitrary within-stage time history is approved (CT-D04).",
+    "thermal_processes": "No dedicated thermal, steam or autoclave type is approved. Conventional heating and cooling are represented by the common temperature property of the stage. Steam exposure is not classified as air exposure when its physical process is distinct (CT-D18).",
+    "temperature": "temperature_degC is optional for every conditioning type (CT-D06, CT-D23, CT-D24). It is the nominal conditioning temperature in the environment defined for each type by temperature_interpretation, not the internal specimen temperature. No type-specific temperature parameter duplicates it.",
+    "relative_humidity": "relative_humidity_percent is optional for every conditioning type, including completely immersed specimens, with no type-dependent prohibition or default (CT-D25). It describes the conditioning atmosphere actually reported by the source. Exposure to water or sealing does not imply 100 percent relative humidity.",
+    "parameters": "Type-specific parameters are defined independently within each type, without shared parameter definitions or separate controlled vocabularies (CT-D26). A parameter is required only when indispensable to identify the process (CT-D07); all currently approved parameters are optional. A type with an empty parameters list admits no type-specific parameters. No default, imputation or inference from a procedure, alias or standard is permitted.",
+    "completeness": "Omitting optional information generates no validation error, warning or missing-information notification (CT-D07, TST-21). Admissibility, completeness and reproducibility are distinct.",
+    "aliases": "Aliases follow the Tests alias policy: strict lowercase underscore syntax, a mandatory Boolean ambiguous flag, literal comparison, canonical identifiers only in records, and disambiguation before submission (CT-D10). Ambiguity concerns different processes, not purpose or parameter values; an alias shared by several types is ambiguous in every occurrence. Context is required where source terminology describes a distinct process not included here, for example oven drying outside ordinary air exposure. An alias never normalizes a record, assigns a purpose or populates a parameter (CT-D29).",
+    "typical_purposes": "Typical purposes are nonrestrictive guidance. Any approved conditioning purpose may be reported for any type; no purpose is inferred, rejected or warned about on the basis of these associations (CT-D20).",
+    "standards": "A stage may name one applicable conditioning standard, with an optional reported edition and a required compliance statement (compliant, modified or unknown), following the TST-06 conventions (CT-D09). Canonical designations are edition-independent; historical reported editions are admissible. No edition, parameter or compliance is inferred from a designation, and CIVITA validation does not certify compliance. Deviations from a standard are documented in the Test notes. A type with an empty applicable_standards list admits no conditioning standard.",
+    "unspecified": "unspecified is reserved for an explicitly reported pretest stage whose imposed process cannot be identified (CT-D11). It is not a fallback for identifiable but unapproved processes. When no conditioning information is reported, conditioning_history is omitted; there is no no_conditioning entry."
+  },
+  "conditioning_standards": {
+    "ASTM C31/C31M": {
+      "status": "active",
+      "status_verified_on": "2026-12-26",
+      "current_edition_at_verification": "26b",
+      "status_evidence": "https://store.astm.org/c0031_c0031m-26b.html",
+      "procedure_evidence": "ASTM C31/C31M-19, section 10 and explanatory notes (historical edition).",
+      "procedure_evidence_url": "https://dot.ca.gov/-/media/dot-media/programs/construction/documents/policies-procedures-publications/cpd/cpd20-2-attachment-3-astm-c31-c31m-19.pdf",
+      "verification_limitations": "The complete current edition was not inspected. The type associations rest on historical procedural evidence and the official current catalog status, explicitly accepted under CT-D31."
+    },
+    "ASTM C192/C192M": {
+      "status": "active",
+      "status_verified_on": "2026-12-26",
+      "current_edition_at_verification": "26b",
+      "status_evidence": "https://store.astm.org/c0192_c0192m-26b.html",
+      "procedure_evidence": "ASTM C192/C192M-07, section 8 (historical edition).",
+      "procedure_evidence_url": "https://nazhco.com/wp-content/uploads/2020/08/nazhco-33256787-c192.pdf",
+      "verification_limitations": "The complete current edition was not inspected. The type associations rest on historical procedural evidence and the official current catalog status, explicitly accepted under CT-D31."
+    },
+    "ASTM C511": {
+      "status": "active",
+      "status_verified_on": "2026-12-26",
+      "current_edition_at_verification": "21",
+      "status_evidence": "https://store.astm.org/c0511-21.html",
+      "procedure_evidence": "ASTM C511-21 issuer abstract.",
+      "notes": "Environmental specification, not a full curing procedure."
+    },
+    "EN 12390-2": {
+      "status": "active",
+      "status_verified_on": "2026-12-26",
+      "current_edition_at_verification": "2019",
+      "status_evidence": "https://knowledge.bsigroup.com/products/testing-hardened-concrete-making-and-curing-specimens-for-strength-tests-2",
+      "procedure_evidence": "EN 12390-2:2019 foreword (standard preview).",
+      "procedure_evidence_url": "https://www.iteh.us/catalog/standards/cen/ae7e6a86-1cbc-455e-8b2a-8964be9087f9/en-12390-2-2019",
+      "notes": "Associations are not expanded on the basis of transportation provisions alone."
+    },
+    "ISO 1920-3": {
+      "status": "active",
+      "status_verified_on": "2026-12-26",
+      "current_edition_at_verification": "2019",
+      "status_evidence": "https://www.iso.org/standard/72259.html",
+      "procedure_evidence": "ISO 1920-3:2019, clause 7 (preview).",
+      "procedure_evidence_url": "https://cdn.standards.iteh.ai/samples/72259/0052ade74d3d45cdb2f16eaf93f5509f/ISO-1920-3-2019.pdf",
+      "notes": "Associations are not expanded on the basis of transportation provisions alone."
+    }
+  },
+  "entries": [
+    {
+      "term": "air_exposure",
+      "display_name": "Air Exposure",
+      "definition": "Exposure to air under natural or controlled environmental conditions.",
+      "includes": [
+        "Laboratory or outdoor air.",
+        "Humidity chambers.",
+        "Conventional oven drying in air."
+      ],
+      "excludes": [
+        "Direct liquid exposure.",
+        "Moisture-barrier sealing.",
+        "Distinct steam atmospheres."
+      ],
+      "interpretation": [
+        "Relative humidity alone does not distinguish a process: exposure to air is one type irrespective of relative humidity, and fog exposure is not a separate type (CT-D15)."
+      ],
+      "temperature_interpretation": "Temperature of the surrounding air.",
+      "aliases": [
+        { "alias": "air_curing", "ambiguous": false },
+        { "alias": "laboratory_air", "ambiguous": false },
+        { "alias": "air_drying", "ambiguous": false },
+        { "alias": "oven_drying", "ambiguous": false },
+        { "alias": "humid_air_curing", "ambiguous": false },
+        { "alias": "moist_curing", "ambiguous": true },
+        { "alias": "standard_moist_curing", "ambiguous": true }
+      ],
+      "parameters": [],
+      "typical_purposes": ["curing", "drying", "moisture_equilibration", "thermal_equilibration", "aging"],
+      "applicable_standards": ["ASTM C31/C31M", "ASTM C192/C192M", "ASTM C511", "EN 12390-2", "ISO 1920-3"]
+    },
+    {
+      "term": "sealed_storage",
+      "display_name": "Sealed Storage",
+      "definition": "Entire or partial enclosure or coverage by physical barriers intended to restrict moisture exchange.",
+      "includes": [
+        "Sealed molds.",
+        "Sealed containers.",
+        "Wrapping.",
+        "Membrane-forming curing compounds."
+      ],
+      "excludes": [
+        "Treatments primarily intended to chemically modify the material."
+      ],
+      "interpretation": [
+        "Sealing and membrane-based moisture barriers are one type; the method is distinguished by the sealing_method parameter (CT-D16).",
+        "Does not imply zero moisture exchange, full sealing or perfect impermeability."
+      ],
+      "temperature_interpretation": "Temperature of the storage environment.",
+      "aliases": [
+        { "alias": "sealed_curing", "ambiguous": false },
+        { "alias": "sealed_conditioning", "ambiguous": false },
+        { "alias": "membrane_curing", "ambiguous": false }
+      ],
+      "parameters": [
+        {
+          "name": "sealing_method",
+          "type": "string",
+          "required": false,
+          "description": "Method by which the physical barrier restricts moisture exchange.",
+          "values": [
+            { "value": "sealed_container", "definition": "Sealed enclosure." },
+            { "value": "impermeable_wrapping", "definition": "Low-permeability wrapping." },
+            { "value": "sealed_mold", "definition": "Sealed mold." },
+            { "value": "surface_membrane", "definition": "Physical surface membrane." },
+            { "value": "curing_compound", "definition": "Membrane-forming curing compound." }
+          ]
+        },
+        {
+          "name": "sealing_material",
+          "type": "string",
+          "required": false,
+          "description": "Source description of the barrier material.",
+          "min_length": 1
+        }
+      ],
+      "typical_purposes": ["curing", "moisture_preservation", "thermal_equilibration", "aging"],
+      "applicable_standards": ["ASTM C31/C31M", "ASTM C192/C192M"]
+    },
+    {
+      "term": "water_immersion",
+      "display_name": "Water Immersion",
+      "definition": "Complete or partial submersion in water or aqueous solution, establishing sustained direct liquid contact on submerged surfaces.",
+      "includes": [
+        "Tank immersion.",
+        "Lime-saturated water.",
+        "Heated water."
+      ],
+      "excludes": [
+        "Surface application without submersion."
+      ],
+      "interpretation": [
+        "Does not imply internal saturation or chemical equilibrium."
+      ],
+      "temperature_interpretation": "Temperature of the immersion liquid.",
+      "aliases": [
+        { "alias": "water_immersion_curing", "ambiguous": false },
+        { "alias": "submerged_curing", "ambiguous": false },
+        { "alias": "water_tank_curing", "ambiguous": false },
+        { "alias": "water_curing", "ambiguous": true },
+        { "alias": "wet_curing", "ambiguous": true },
+        { "alias": "moist_curing", "ambiguous": true },
+        { "alias": "standard_moist_curing", "ambiguous": true }
+      ],
+      "parameters": [
+        {
+          "name": "liquid_type",
+          "type": "string",
+          "required": false,
+          "description": "Type of immersion liquid.",
+          "values": [
+            { "value": "tap_water", "definition": "Water from a distribution supply." },
+            { "value": "distilled_water", "definition": "Water purified by distillation." },
+            { "value": "deionized_water", "definition": "Water from which ions have been removed." },
+            { "value": "lime_saturated_water", "definition": "Water saturated with calcium hydroxide." },
+            { "value": "other_aqueous_solution", "definition": "Other reported aqueous medium." }
+          ]
+        },
+        {
+          "name": "liquid_composition",
+          "type": "string",
+          "required": false,
+          "description": "Additional source description of the composition of the immersion liquid.",
+          "min_length": 1
+        },
+        {
+          "name": "immersion_extent",
+          "type": "string",
+          "required": false,
+          "description": "Extent of submersion of the specimen.",
+          "values": [
+            { "value": "complete", "definition": "Complete submersion." },
+            { "value": "partial", "definition": "Partial submersion." }
+          ]
+        }
+      ],
+      "typical_purposes": ["curing", "saturation", "thermal_equilibration"],
+      "applicable_standards": ["ASTM C31/C31M", "ASTM C192/C192M", "ASTM C511", "EN 12390-2", "ISO 1920-3"]
+    },
+    {
+      "term": "surface_wetting",
+      "display_name": "Surface Wetting",
+      "definition": "Direct supply of water or aqueous solution to one or more external specimen surfaces without submersion in a reservoir.",
+      "includes": [
+        "Wet coverings in contact with the specimen.",
+        "Spraying.",
+        "Sprinkling.",
+        "Ponding."
+      ],
+      "excludes": [
+        "Immersion."
+      ],
+      "interpretation": [
+        "Does not imply uniform moisture or continuous contact.",
+        "Does not imply saturation (CT-D17)."
+      ],
+      "temperature_interpretation": "Temperature of the surrounding conditioning environment.",
+      "aliases": [
+        { "alias": "wet_burlap_curing", "ambiguous": false },
+        { "alias": "spray_curing", "ambiguous": false },
+        { "alias": "sprinkler_curing", "ambiguous": false },
+        { "alias": "ponding_curing", "ambiguous": false },
+        { "alias": "water_curing", "ambiguous": true },
+        { "alias": "wet_curing", "ambiguous": true },
+        { "alias": "moist_curing", "ambiguous": true },
+        { "alias": "standard_moist_curing", "ambiguous": true }
+      ],
+      "parameters": [
+        {
+          "name": "wetting_method",
+          "type": "string",
+          "required": false,
+          "description": "Method of supplying water or aqueous solution to the specimen surfaces.",
+          "values": [
+            { "value": "wet_covering", "definition": "Contact with wetted covering material." },
+            { "value": "spraying", "definition": "Application as droplets." },
+            { "value": "sprinkling", "definition": "Distribution of liquid over the surfaces." },
+            { "value": "ponding", "definition": "Retention of liquid on selected surfaces." }
+          ]
+        }
+      ],
+      "typical_purposes": ["curing", "saturation", "moisture_preservation"],
+      "applicable_standards": ["ASTM C31/C31M"]
+    },
+    {
+      "term": "unspecified",
+      "display_name": "Unspecified Conditioning",
+      "definition": "Explicitly reported pretest stage whose imposed process cannot be identified.",
+      "includes": [],
+      "excludes": [
+        "Identifiable processes not included in this vocabulary.",
+        "Unreported conditioning history, which is omitted."
+      ],
+      "interpretation": [
+        "Informational exception to the process classification, not a fallback category.",
+        "Known common information, such as stage ages, temperature and relative humidity, and conditioning purposes may be reported; type-specific parameters and conditioning standards are not admissible."
+      ],
+      "temperature_interpretation": "Conditioning temperature reported by the source.",
+      "aliases": [],
+      "parameters": [],
+      "typical_purposes": [],
+      "applicable_standards": []
+    }
+  ]
 }

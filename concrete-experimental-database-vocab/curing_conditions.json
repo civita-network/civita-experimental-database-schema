@@ -2,6 +2,7 @@
   "vocabulary_name": "curing_conditions",
   "version": "1.0",
   "description": "Controlled vocabulary defining curing conditions used in the Concrete Grand Challenge Experimental Database.",
+  "notice": "NONAUTHORITATIVE LEGACY MATERIAL. Superseded by conditioning_types.json and conditioning_purposes.json (CIVITA-ADR-EDB-0016). Retained temporarily for existing consumers (collection workbook curing_condition_list, Submission v9.02 and its digitize skill schema, demonstration datasets). Its terms are not admissible in canonical Test records, are excluded from canonical validation and Browser navigation, and are not migrated automatically. Approved dispositions (CT-D29): air_curing, laboratory_air, sealed_curing and membrane_curing are aliases; water_curing and standard_moist_curing are ambiguous aliases; lime_saturated_water is a liquid_type value of water_immersion when the source supports immersion; controlled_environment, field_curing, heat_curing and fog_room are excluded as nondiagnostic; steam_curing and autoclave_curing are deferred; no_curing and other are excluded; unknown is distinguished from an explicitly reported unidentified stage (unspecified) and from an unreported history (omitted).",
   "field_name": "curing_condition",
   "naming_convention": "lowercase_underscore_separated",
   "entries": [

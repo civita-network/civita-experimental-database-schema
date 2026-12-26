@@ -1,0 +1,61 @@
+{
+  "metadata": {
+    "id": "civita.experimental.conditioning_purposes",
+    "title": "CIVITA Conditioning Purposes",
+    "description": "Scientifically approved intended purposes of a pretest conditioning stage: the evolution or preservation of the material state that the stage is intended to achieve, independent of the imposed physical process (CIVITA-ADR-EDB-0016, CT-D05, CT-D19, CT-D28). A reported purpose states the source's intent only; it is never inferred, and it does not establish that the intended state was achieved. Any approved purpose may be reported for any conditioning type, including unspecified. No aliases are defined.",
+    "type": "vocabulary",
+    "version": "1.0.0",
+    "status": "draft",
+    "repository": "https://github.com/civita-network/civita-experimental-database-schema"
+  },
+  "vocabulary_name": "conditioning_purposes",
+  "field_name": "conditioning_purpose",
+  "naming_convention": "lowercase_underscore_separated",
+  "entries": [
+    {
+      "term": "curing",
+      "display_name": "Curing",
+      "definition": "Promotion or maintenance of conditions favorable to binder hydration and other hardening reactions."
+    },
+    {
+      "term": "drying",
+      "display_name": "Drying",
+      "definition": "Reduction of the moisture content of the specimen."
+    },
+    {
+      "term": "saturation",
+      "display_name": "Saturation",
+      "definition": "Increase of the degree of saturation toward full saturation."
+    },
+    {
+      "term": "moisture_equilibration",
+      "display_name": "Moisture Equilibration",
+      "definition": "Establishment of moisture equilibrium with a prescribed environment."
+    },
+    {
+      "term": "thermal_equilibration",
+      "display_name": "Thermal Equilibration",
+      "definition": "Establishment of thermal equilibrium at a prescribed temperature."
+    },
+    {
+      "term": "moisture_preservation",
+      "display_name": "Moisture Preservation",
+      "definition": "Maintenance of the existing moisture content of the specimen."
+    },
+    {
+      "term": "aging",
+      "display_name": "Aging",
+      "definition": "Allowance for time-dependent evolution of material properties."
+    },
+    {
+      "term": "accelerated_aging",
+      "display_name": "Accelerated Aging",
+      "definition": "Acceleration of time-dependent physical or chemical processes affecting material properties."
+    },
+    {
+      "term": "material_degradation",
+      "display_name": "Material Degradation",
+      "definition": "Induction of physical or chemical deterioration of the material."
+    }
+  ]
+}

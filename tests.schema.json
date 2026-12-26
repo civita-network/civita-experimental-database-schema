@@ -12,7 +12,7 @@
     "status": "draft",
     "repository": "https://github.com/civita-network/civita-experimental-database-schema"
   },
-  "$comment": "CIVITA-ADR-EDB-0012. This source fails closed: test_type and conditioning_type admit no value until build_tests_schema.mjs resolves the approved vocabularies and test type definitions. Run tools/validation/tests.mjs for conditioning chronology and test-specific semantic checks. Dataset validation must establish uniqueness, resolve references within the same source and assess specimen applicability.",
+  "$comment": "CIVITA-ADR-EDB-0012 and CIVITA-ADR-EDB-0016. This source fails closed: test_type, conditioning_type and conditioning_purpose admit no value until build_tests_schema.mjs resolves the approved vocabularies, the test type definitions and the type-specific conditioning parameters and standards derived from conditioning_types.json. Run tools/validation/tests.mjs for conditioning chronology and test-specific semantic checks. Dataset validation must establish uniqueness, resolve references within the same source and assess specimen applicability.",
   "x-civita-test-standards": {
     "ASTM C39/C39M": {
       "status": "active",
@@ -126,7 +126,7 @@
     },
     "conditioning_history": {
       "type": "array",
-      "description": "Pretest conditioning stages, such as curing, environmental exposure and material preconditioning, in chronological array order. Partial histories and unknown endpoints are admissible; gaps represent unreported information. Environmental conditions during testing belong to Boundary Interfaces and Loading Histories.",
+      "description": "Pretest conditioning stages imposed after specimen formation, such as curing, environmental exposure and material preconditioning, in chronological array order (CIVITA-ADR-EDB-0016). Partial histories and unknown endpoints are admissible; gaps represent unreported information. Omit the history when no conditioning information is reported. Environmental conditions during testing belong to Boundary Interfaces and Loading Histories.",
       "minItems": 1,
       "items": {
         "type": "object",
@@ -137,9 +137,20 @@
         "properties": {
           "conditioning_type": {
             "type": "string",
-            "description": "Approved conditioning type, including curing, environmental exposure and material preconditioning.",
+            "description": "Canonical identifier of the approved conditioning type, which classifies the imposed physical or chemical process independently of its purpose. Aliases are not admissible; preserve original terminology in notes.",
             "x-civita-vocabulary": "concrete-experimental-database-vocab/conditioning_types.json",
             "not": {}
+          },
+          "conditioning_purpose": {
+            "type": "array",
+            "description": "Intended purposes of the stage as reported by the source, independent of the conditioning type. Any approved purpose may be reported for any type. Never inferred; does not establish that the intended state was achieved.",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "x-civita-vocabulary": "concrete-experimental-database-vocab/conditioning_purposes.json",
+              "not": {}
+            }
           },
           "start_age_days": {
             "type": "number",
@@ -155,16 +166,51 @@
           },
           "temperature_degC": {
             "type": "number",
-            "description": "Nominal temperature during the stage, in degrees Celsius.",
+            "description": "Nominal conditioning temperature during the stage, in degrees Celsius, in the environment defined by the conditioning type (surrounding air, storage environment, immersion liquid, surrounding conditioning environment, or the temperature reported for an unspecified stage); not the internal specimen temperature. Optional for every type.",
             "x-civita-unit": "degC"
           },
           "relative_humidity_percent": {
             "type": "number",
-            "description": "Nominal relative humidity during the stage, in percent.",
+            "description": "Nominal relative humidity of the conditioning atmosphere reported by the source, in percent. Optional for every type; exposure to water or sealing does not imply 100 percent.",
             "minimum": 0,
             "maximum": 100,
             "x-civita-unit": "percent"
+          },
+          "parameters": {
+            "type": "object",
+            "description": "Type-specific parameters defined by the conditioning type in conditioning_types.json. Omit when none is reported; prohibited for types without approved parameters; arbitrary parameters are rejected.",
+            "minProperties": 1
+          },
+          "conditioning_standard": {
+            "type": "string",
+            "description": "One conditioning standard applicable to the conditioning type, as listed in conditioning_types.json. Prohibited for types without an applicable standard.",
+            "minLength": 1
+          },
+          "conditioning_standard_edition": {
+            "type": "string",
+            "description": "Reported edition of the conditioning standard, preserved as a string. Requires conditioning_standard.",
+            "minLength": 1
+          },
+          "conditioning_standard_compliance": {
+            "type": "string",
+            "description": "Compliance with the conditioning standard reported by the source: compliant, modified (document modifications in notes) or unknown. Required with conditioning_standard and prohibited otherwise. CIVITA does not certify compliance.",
+            "enum": [
+              "compliant",
+              "modified",
+              "unknown"
+            ]
           }
+        },
+        "dependentRequired": {
+          "conditioning_standard": [
+            "conditioning_standard_compliance"
+          ],
+          "conditioning_standard_edition": [
+            "conditioning_standard"
+          ],
+          "conditioning_standard_compliance": [
+            "conditioning_standard"
+          ]
         }
       }
     },
