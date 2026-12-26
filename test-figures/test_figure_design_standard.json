@@ -256,7 +256,7 @@
     "reproducibility": "Established by recorded SHA-256 checksums of sources and outputs and a documented rebuild. Byte identity across TeX or Poppler versions is not required; visual identity is reviewed."
   },
   "validation_rules": [
-    {"id": "files_and_checksums", "methods": ["automated"], "requirement": "For every approved term of the Test Types vocabulary, the TikZ source and the PDF and SVG outputs exist and their SHA-256 checksums match README.md."},
+    {"id": "files_and_checksums", "methods": ["automated"], "requirement": "Bidirectional consistency among the approved terms of the Test Types vocabulary, the files actually present in tikz/ and generated/, the README.md checksum table and integrity.json: every approved term has exactly its TikZ source, PDF and SVG; every file present is either such an illustration file or an authorized shared style; every file present is recorded in both registers and every recorded file exists; and every recorded SHA-256 checksum matches its file."},
     {"id": "pinned_geometry_style", "methods": ["automated"], "requirement": "The pinned geometry style matches its recorded Git blob."},
     {"id": "compilation", "methods": ["automated"], "requirement": "The source compiles with the documented build commands."},
     {"id": "panel_titles", "methods": ["automated"], "requirement": "Panels (a) to (c) carry the fixed titles and panel (d) a title of the form (d) <Content>, in the approved positions."},
@@ -264,7 +264,7 @@
     {"id": "rendered_inspection", "methods": ["graphical_review"], "requirement": "Inspect the rendered PDF and SVG at publication size: legibility, no overlapping labels, no clipping, no unintended whitespace."},
     {"id": "color_independence", "methods": ["graphical_review"], "requirement": "Roles are distinguishable in a grayscale rendering."},
     {"id": "multi_view_consistency", "methods": ["graphical_review", "scientific_review"], "requirement": "Elements shown in several panels are consistent in position, orientation and frame."},
-    {"id": "browser_display", "methods": ["graphical_review"], "requirement": "The SVG displays correctly in the CIVITA Browser on desktop and mobile without clipping or horizontal overflow."},
+    {"id": "browser_display", "methods": ["graphical_review"], "requirement": "The SVG shall display correctly in the CIVITA Browser on desktop and mobile devices. Horizontal scrolling within a dedicated figure container is admissible when necessary to preserve graphical legibility. The complete illustration shall remain accessible without permanent clipping or page-level horizontal overflow."},
     {"id": "definition_consistency", "methods": ["scientific_review"], "requirement": "All content is consistent with the approved definition and introduces no requirement or restriction (TF-D01, TF-D06)."},
     {"id": "panel_content_separation", "methods": ["scientific_review"], "requirement": "No idealization symbols in panel (a) and no instruments in panel (c) (TF-D05)."},
     {"id": "panel_d_justification", "methods": ["scientific_review"], "requirement": "The panel (d) choice is justified in the decision record and README (TF-D02 R1)."},
@@ -272,7 +272,7 @@
     {"id": "response_diagram", "methods": ["scientific_review"], "requirement": "Any response diagram complies with the response diagram rules (TF-D12)."}
   ],
   "validation_evidence": {
-    "automated": "Implemented in tests/test_figures.test.mjs: files, checksums, pinned style blob and panel titles of every approved term. Compilation is verified when figures are built; automated graphical validation is deferred (CIVITA-ADR-INF-0005, GA-11).",
+    "automated": "Implemented in tests/test_figures.test.mjs: bidirectional consistency of approved terms, files present, README.md checksums and integrity.json (with isolated negative tests on temporary fixtures), pinned style blob and panel titles of every approved term. Compilation is verified when figures are built; automated graphical validation is deferred (CIVITA-ADR-INF-0005, GA-11).",
     "graphical_review": "Required for every figure revision; successful compilation establishes buildability only.",
     "scientific_review": "Required for every figure revision; any check that was not performed is disclosed."
   },

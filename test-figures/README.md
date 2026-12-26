@@ -51,7 +51,7 @@ Recorded toolchain: pdfTeX 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian), pdfto
 
 ## Provenance and checksums (SHA-256)
 
-The automated check in [`tests/test_figures.test.mjs`](../tests/test_figures.test.mjs) compares the files with this table for every approved term of [`test_types.json`](../concrete-experimental-database-vocab/test_types.json) and checks that [`integrity.json`](integrity.json) records the same checksums.
+The automated check in [`tests/test_figures.test.mjs`](../tests/test_figures.test.mjs) uses [`tools/validation/test_figures.mjs`](../tools/validation/test_figures.mjs) to check consistency in both directions among the approved terms of [`test_types.json`](../concrete-experimental-database-vocab/test_types.json), the files present in `tikz/` and `generated/`, this table and [`integrity.json`](integrity.json). Only the two shared styles may be present without a term. Every recorded checksum is verified, and isolated negative tests on temporary copies show that unregistered, missing, misnamed and altered files are detected.
 
 <!-- checksums:begin -->
 | File | SHA-256 |
@@ -72,14 +72,14 @@ The pinned geometry style is the unmodified file `libraries/geometry/figures/tik
 This is the reference implementation of the standard (TF-D15). It is a graphical revision of the illustration approved under CIVITA-ADR-EDB-0015 (UC-13). The scientific content (UC-01 to UC-14) is unchanged, and the project leader confirmed the revised figure and caption on 2026-12-26. The previous UC-13 files remain in the Git history of civita-documentation (`figs/test_types/unconfined_compression/`, last at `3b8c285328661b6bd6ca88755360456ec867fd1d`).
 
 - **Representative specimen.** Cylinder `GLOB-GEO0003`, loaded along its local `z` axis (`compression_axis = z`). Platen and specimen dimensions are illustrative construction values, not test parameters.
-- **Panel (d) choice (TF-D02 R1): Representative Measurements.** Axial deformation over a gauge length and circumferential deformation, labeled by measured quantity. This retains the instrumentation content of the approved UC-13 figure. It also keeps the UC-01 distinction that a circumferential measurement is an instrument, not confinement. Neither arrangement is prescribed.
+- **Panel (d) choice (TF-D02 R1): Representative Measurements.** Panel (d) illustrates representative axial and circumferential deformation measurements because these quantities are scientifically relevant to the characterization of the mechanical response under unconfined compression and complement the information provided in panels (a) through (c). The illustrated quantities, measurement locations, instrumentation, and measurement arrangement are representative and do not constitute requirements of the canonical test type (CIVITA-ADR-EDB-0015, implementation note; audit finding TF-A01). The quantities are labeled by measured quantity, and the circumferential measurement is an instrument, not confinement (UC-01).
 - **Caption (confirmed).** Illustrative configuration of the test type `unconfined_compression` for a representative cylinder (`GLOB-GEO0003`) with `compression_axis` = z:
   - (a) specimen between a loading platen and a fixed platen;
   - (b) coordinate system of the geometry and the concentric nominal line of action along z;
   - (c) applied compressive force F or, alternatively, prescribed axial displacement u; fixed support with reaction R; specimen–platen interfaces; and free lateral surface without applied confinement;
   - (d) representative measurement of axial deformation over a gauge length and of circumferential deformation.
 
-  Not prescribed: specimen geometry, platen form and dimensions, interface type (for example direct contact, capping or interlayer), loading-control mode, and instrumentation and its arrangement. Equal instantaneous magnitudes of F and R are not asserted. Symbols: F, compressive force; u, axial displacement; R, support reaction; O, origin of the geometry.
+  Not prescribed: specimen geometry, platen form and dimensions, interface type (for example direct contact, capping or interlayer), loading-control mode, and instrumentation and its arrangement. Equal instantaneous magnitudes of F and R are not asserted. Symbols: F, compressive force; u, axial displacement; R, support reaction; O, origin of the geometry reference system; x, y, and z, coordinate axes of the geometry reference system. (Symbol definitions completed under audit finding TF-A02; the figure is unchanged.)
 
 ## License
 
