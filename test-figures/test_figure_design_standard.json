@@ -1,0 +1,285 @@
+{
+  "metadata": {
+    "id": "civita.experimental.test_figure_design_standard",
+    "title": "CIVITA Test Figure Design Standard",
+    "description": "Defines the panel organization, graphical roles, notation, interpretation rules, source organization and acceptance criteria of the canonical illustrations of CIVITA Experimental Database test types.",
+    "type": "model_definition",
+    "version": "1.0.0",
+    "status": "draft",
+    "repository": "https://github.com/civita-network/civita-experimental-database-schema",
+    "approval": "Decisions TF-D01 to TF-D16, approved by the CIVITA project leader on 2026-12-26 (T-03, Workstream 01.08). See the CIVITA project-management decision record."
+  },
+  "references": {
+    "test_types_vocabulary": "../concrete-experimental-database-vocab/test_types.json",
+    "tests_schema": "../tests.schema.json",
+    "inherited_standard": {
+      "id": "civita.common.geometry_figure_design_standard",
+      "repository": "https://github.com/civita-network/civita-schema",
+      "path": "libraries/geometry/geometry_figure_design_standard.json",
+      "revision": "92e94f07db167ffa8f2779a42e2611074d9aed20"
+    },
+    "guidance": "README.md"
+  },
+  "scope": {
+    "applies_to": "Canonical illustrations of approved test types of the Tests entity, as published in the Experimental Test Types Catalog of the CIVITA scientific manual and in the CIVITA Browser.",
+    "does_not_apply_to": [
+      "dataset_specific_setup_documentation_in_test_supporting_files",
+      "database_hierarchy_figure",
+      "geometry_library_figures",
+      "reinforcement_library_figures",
+      "boundary_interface_type_figures",
+      "measurement_device_type_figures"
+    ],
+    "extension": "Extension to other figure families requires a separate decision.",
+    "normative_force": "The rules of this standard govern the production of canonical test illustrations. The illustrations themselves remain illustrative: they introduce no requirement or restriction absent from the approved test definition.",
+    "applicability": "Every newly approved canonical test type. The reference implementation is unconfined_compression."
+  },
+  "inheritance": {
+    "rule": "The conventions of the inherited Geometry Figure Design Standard apply at the pinned revision unless this standard overrides them explicitly. A later revision of the inherited standard takes effect only when this standard is updated to reference it.",
+    "inherited": [
+      "coordinate_system",
+      "layout",
+      "graphical_style",
+      "dimensioning",
+      "parameter_labels.identifier",
+      "parameter_labels.latex_formatting_preserves_identifier",
+      "views.view_3d.projection_and_viewing_direction",
+      "views.orthographic_plane_bases",
+      "tikz_implementation.format_roles",
+      "decorative_effects_allowed"
+    ],
+    "overridden": {
+      "views": "The four mandatory projection views are replaced by the four functional panels of this standard.",
+      "parameter_labels.independent.required_minimum_views": "Geometry Library parameters are not required to be dimensioned; they belong to the Geometry entity.",
+      "validation_rules.geometry_only": "Not applicable; test illustrations show apparatus, actions and boundary conditions.",
+      "scope.exclude": "Not applicable to test illustrations."
+    }
+  },
+  "coordinate_system": {
+    "source": "Geometry associated with the representative specimen (CIVITA-ADR-EDB-0012, TST-14).",
+    "independent_test_coordinate_system": false,
+    "requirement": "Use the origin, axis meanings and positive directions of the representative geometry. Never introduce a test-specific frame. Show the origin and in-plane axes wherever the frame is needed to locate a test quantity."
+  },
+  "layout": {
+    "inherited_from": "geometry_figure_design_standard.layout",
+    "rows": 2,
+    "columns": 2,
+    "defaults_pt": {
+      "panel_width": 180,
+      "panel_height": 134,
+      "horizontal_gap": 12,
+      "vertical_gap": 14,
+      "panel_padding": 8
+    },
+    "panel_title_alignment": "top_left",
+    "panels_empty_merged_or_reordered": false
+  },
+  "panels": {
+    "panel_a": {
+      "row": 1,
+      "column": 1,
+      "title": "(a) Experimental Configuration",
+      "title_fixed": true,
+      "function": "Representative physical arrangement of the specimen and essential experimental apparatus.",
+      "representation": "axonometric_inherited_view",
+      "content_rules": [
+        "Physical bodies only: specimen and essential apparatus.",
+        "No support symbols, ground hatch or reaction arrows.",
+        "Applied-action arrows only for orientation, in exactly the notation of panel (c).",
+        "Instruments only when the approved definition makes them essential apparatus."
+      ]
+    },
+    "panel_b": {
+      "row": 1,
+      "column": 2,
+      "title": "(b) Geometric Reference",
+      "title_fixed": true,
+      "function": "Specimen reference system and geometric quantities specific to the test definition.",
+      "representation": "orthographic_inherited_plane",
+      "content_rules": [
+        "Representative specimen, origin and in-plane axes of the inherited frame.",
+        "Geometric quantities of the test definition with exact JSON identifiers.",
+        "No actions or instruments; apparatus faintly outlined only where needed to locate a test quantity."
+      ]
+    },
+    "panel_c": {
+      "row": 2,
+      "column": 1,
+      "title": "(c) Actions and Boundary Conditions",
+      "title_fixed": true,
+      "function": "Schematic representation of mechanical and/or environmental actions, restraints, supports and boundary interfaces.",
+      "representation": "schematic_idealization",
+      "content_rules": [
+        "Idealization only: actions, reactions, supports, restraints, interfaces and environmental boundaries.",
+        "Apparatus only in schematic outline; no realistic rendering.",
+        "Never instruments.",
+        "For non-mechanical tests, environmental actions and boundary conditions only (TF-D02 R6)."
+      ]
+    },
+    "panel_d": {
+      "row": 2,
+      "column": 2,
+      "title_pattern": "(d) <Content>",
+      "title_fixed": false,
+      "function": "Additional scientific details: flexible content selected according to the scientific characteristics of the test.",
+      "admissible_content_examples": [
+        "representative_measurement_arrangement",
+        "boundary_interface_detail",
+        "alternative_configuration",
+        "local_geometric_detail",
+        "schematic_history",
+        "schematic_response",
+        "other_scientifically_relevant_information"
+      ],
+      "mandatory_content": "none",
+      "measurement_arrangement_mandatory": false,
+      "response_diagram_mandatory": false,
+      "content_rules": [
+        "R1: show the scientifically most informative aspect not adequately conveyed by panels (a) to (c); record the choice and its justification in the decision record of the test type and in the figure README.",
+        "R2: the title names the content.",
+        "R3: one coherent theme; sub-parts (d1, d2) only for alternatives within that theme.",
+        "R4: content showing one of several admissible options is marked representative and the caption states that it is not prescribed.",
+        "R5: a schematic loading or environmental history only when the approved definition defines that class of history; a schematic response only under the response diagram rules; both only in panel (d).",
+        "R7: alternative configurations are shown in panel (d); a supplementary figure under this standard is an exception, permitted only when panel (d) cannot convey a distinction required by the definition and justified in the decision record.",
+        "R8: when no specific detail is warranted, show an additional orthographic projection of the configuration in the inherited frame, complementary to panels (b) and (c)."
+      ]
+    }
+  },
+  "interpretation_rules": {
+    "non_restriction": "A canonical figure shall not restrict the scientific applicability of the test type or introduce requirements absent from its formal definition. A test type may serve several scientific objectives and involve different measured quantities, instrumentation, loading histories and conditioning procedures (TF-D01).",
+    "representative_configuration": [
+      "One representative specimen from the Geometry Library, identified by its identifier in the caption, with the representative parameter values stated.",
+      "Geometry dimensions only symbolically, with exact Geometry Library names, and only where needed to locate a test quantity; never dimensioned as test requirements; no numerical illustrative values.",
+      "Illustrative reinforcement in the subdued role, stated in the caption to belong to Reinforcement Layouts.",
+      "The figure never depicts an excluded configuration; it may show conformity with a definitional exclusion."
+    ],
+    "physical_versus_idealized": "Panel (a) shows physical bodies, panel (c) shows the idealization; panel (d) may contain either, identified by its title and roles (TF-D05).",
+    "loading_control_and_histories": "Never imply a loading-control strategy; where both force and displacement control are admissible and relevant, show them as alternatives. No rates, durations, cycle counts or feedback signals (TF-D09).",
+    "boundary_interfaces": "Mark essential contact and environmental boundary surfaces in panel (c) with the interface role and a generic label. Never depict a specific interface type unless the approved definition requires it; a specific variant may appear in panel (d) only as a representative example. No Boundary Interface type is defined or implied (TF-D10).",
+    "measurement": "Generic, quantity-centered glyphs labeled with the measured quantity, never the technology or brand. No Measurement Device type is defined or implied. Elements shown in several views are consistent (TF-D11).",
+    "response_diagrams": "Optional, panel (d) only, titled as schematic, tagged Schematic; axes named with quantities only, without ticks, numbers or data points; curve features limited to behavior explicitly named in the approved definition, otherwise axes without curve; no constitutive law, required output or control mode implied (TF-D12).",
+    "conditioning": "Conditioning histories are not illustrated (CIVITA-ADR-EDB-0016, CT-D12) unless the approved test definition requires it."
+  },
+  "roles": {
+    "inherited_geometry_roles": "Visible, hidden and centerline edges, construction lines, coordinate axes, dimension and extension lines, labels and titles of the inherited standard, unchanged.",
+    "color_independence": "Every test-specific role is distinguishable without color. Stroke colors have a contrast ratio of at least 3:1 against white. Rendered figures are inspected in grayscale.",
+    "colors": {
+      "apparatus_fill": "#ADB5BD",
+      "action": "#963E32",
+      "kinematic": "#37805C",
+      "environment": "#6A4C93",
+      "measurement": "#96752F",
+      "subdued": "geometry color at 45 percent"
+    },
+    "test_roles": {
+      "apparatus_body": {"cue": "solid outline, flat gray fill", "style": "civita/apparatus"},
+      "apparatus_schematic": {"cue": "outline only, white fill (panel (c))", "style": "civita/apparatus schematic"},
+      "applied_mechanical_action": {"cue": "solid arrow with filled head; arrow row for distributed actions; curved arrow for moments", "style": "civita/action"},
+      "reaction": {"cue": "as applied action, only at supports in panel (c)", "style": "civita/reaction"},
+      "prescribed_kinematic_quantity": {"cue": "open arrowhead, offset parallel to the corresponding action", "style": "civita/kinematic"},
+      "environmental_action": {"cue": "wavy arrow or labeled boundary band", "style": "civita/environment"},
+      "boundary_interface": {"cue": "thick line with short perpendicular ticks", "style": "civita/interface"},
+      "support_or_restraint": {"cue": "standard pin, roller, clamp and ground-hatch symbols", "macros": ["\\CivitaPinSupport", "\\CivitaRollerSupport", "\\CivitaFixedSupport"]},
+      "line_of_action": {"cue": "dash-dot centerline", "style": "civita/line of action"},
+      "measurement": {"cue": "filled measurement points joined by a bracket for gauge lengths; panel (d) only unless essential", "style": "civita/measurement", "macros": ["\\CivitaMeasurementPoint"]},
+      "subdued_other_entity_content": {"cue": "thin light stroke", "style": "civita/subdued"},
+      "schematic_axes": {"cue": "thin axes without ticks, Schematic tag", "macros": ["\\CivitaSchematicAxes"]},
+      "out_of_plane_direction": {"cue": "circle with dot (toward viewer) or cross (away)", "macros": ["\\CivitaOutOfPlaneToward", "\\CivitaOutOfPlaneAway"]}
+    }
+  },
+  "notation": {
+    "symbols": "Italic mathematical symbols; every symbol shown is defined in the caption.",
+    "identifiers": "Exact JSON identifiers in sans serif through \\CivitaParameter.",
+    "default_symbols": {
+      "F": "force",
+      "R": "reaction",
+      "u": "displacement",
+      "theta": "rotation",
+      "M": "moment",
+      "q": "distributed action",
+      "T": "temperature",
+      "phi": "relative humidity",
+      "t": "time",
+      "epsilon": "strain, only where the approved definition uses it",
+      "sigma": "stress, only where the approved definition uses it"
+    },
+    "precedence": "Notation of an approved definition takes precedence over the default table.",
+    "same_quantity_in_several_roles": "Keeps its symbol and changes only its role style.",
+    "prohibited": [
+      "subscripts suggesting a particular external standard",
+      "formulas of derived quantities not stated in the approved definition",
+      "explanatory text in place of out-of-plane direction symbols"
+    ]
+  },
+  "captions": {
+    "legend_inside_figure": false,
+    "role_conventions_documented_in": ["this standard", "Experimental Test Types Catalog introduction"],
+    "template": "Illustrative configuration of the test type `<term>` for a representative <geometry> (<geometry identifier>) with <parameter = value>: (a) <...>; (b) <...>; (c) <...>; (d) <...>. Not prescribed: <...>. Symbols: <...>.",
+    "required_elements": ["representative_geometry_identifier", "representative_parameter_values", "one_clause_per_panel", "not_prescribed_statement", "symbol_definitions"]
+  },
+  "tikz_implementation": {
+    "status": "implemented",
+    "authoritative_source_format": "latex_tikz",
+    "sources_per_test_type": 1,
+    "test_type_name_source": "concrete-experimental-database-vocab/test_types.json",
+    "source_path": "test-figures/tikz/{term}.tex",
+    "shared_test_style_path": "test-figures/tikz/civita_test_style.tex",
+    "pinned_geometry_style": {
+      "path": "test-figures/tikz/civita_geometry_style.tex",
+      "upstream_repository": "https://github.com/civita-network/civita-schema",
+      "upstream_path": "libraries/geometry/figures/tikz/civita_geometry_style.tex",
+      "upstream_revision": "92e94f07db167ffa8f2779a42e2611074d9aed20",
+      "git_blob": "5bd03f43ed332b6575a8906b1a6acc4666cb551f",
+      "modification": "none"
+    },
+    "generated_outputs": {
+      "pdf": "test-figures/generated/{term}.pdf",
+      "svg": "test-figures/generated/{term}.svg"
+    },
+    "format_roles": {
+      "tex": "Authoritative, editable LaTeX TikZ source.",
+      "pdf": "Format for the CIVITA scientific manual; a derived copy is maintained in civita-documentation at figs/test_types/{term}.pdf.",
+      "svg": "Format for CIVITA web applications, read by the CIVITA Browser from this repository.",
+      "png": "Not part of the distribution."
+    },
+    "build": {
+      "working_directory": "test-figures/tikz",
+      "commands": [
+        "SOURCE_DATE_EPOCH=0 pdflatex -halt-on-error -no-shell-escape -interaction=nonstopmode -output-directory=../generated {term}.tex",
+        "pdftocairo -svg ../generated/{term}.pdf ../generated/{term}.svg"
+      ],
+      "shell_escape": false,
+      "required_packages": ["standalone", "tikz", "lmodern"],
+      "toolchain_recorded_in": "README.md"
+    },
+    "reproducibility": "Established by recorded SHA-256 checksums of sources and outputs and a documented rebuild. Byte identity across TeX or Poppler versions is not required; visual identity is reviewed."
+  },
+  "validation_rules": [
+    {"id": "files_and_checksums", "methods": ["automated"], "requirement": "For every approved term of the Test Types vocabulary, the TikZ source and the PDF and SVG outputs exist and their SHA-256 checksums match README.md."},
+    {"id": "pinned_geometry_style", "methods": ["automated"], "requirement": "The pinned geometry style matches its recorded Git blob."},
+    {"id": "compilation", "methods": ["automated"], "requirement": "The source compiles with the documented build commands."},
+    {"id": "panel_titles", "methods": ["automated"], "requirement": "Panels (a) to (c) carry the fixed titles and panel (d) a title of the form (d) <Content>, in the approved positions."},
+    {"id": "parameter_identifiers", "methods": ["automated", "scientific_review"], "requirement": "Every identifier shown is a parameter of the approved definition or the representative geometry."},
+    {"id": "rendered_inspection", "methods": ["graphical_review"], "requirement": "Inspect the rendered PDF and SVG at publication size: legibility, no overlapping labels, no clipping, no unintended whitespace."},
+    {"id": "color_independence", "methods": ["graphical_review"], "requirement": "Roles are distinguishable in a grayscale rendering."},
+    {"id": "multi_view_consistency", "methods": ["graphical_review", "scientific_review"], "requirement": "Elements shown in several panels are consistent in position, orientation and frame."},
+    {"id": "browser_display", "methods": ["graphical_review"], "requirement": "The SVG displays correctly in the CIVITA Browser on desktop and mobile without clipping or horizontal overflow."},
+    {"id": "definition_consistency", "methods": ["scientific_review"], "requirement": "All content is consistent with the approved definition and introduces no requirement or restriction (TF-D01, TF-D06)."},
+    {"id": "panel_content_separation", "methods": ["scientific_review"], "requirement": "No idealization symbols in panel (a) and no instruments in panel (c) (TF-D05)."},
+    {"id": "panel_d_justification", "methods": ["scientific_review"], "requirement": "The panel (d) choice is justified in the decision record and README (TF-D02 R1)."},
+    {"id": "caption", "methods": ["scientific_review"], "requirement": "The caption follows the template, defines every symbol and states what is not prescribed."},
+    {"id": "response_diagram", "methods": ["scientific_review"], "requirement": "Any response diagram complies with the response diagram rules (TF-D12)."}
+  ],
+  "validation_evidence": {
+    "automated": "Implemented in tests/test_figures.test.mjs: files, checksums, pinned style blob and panel titles of every approved term. Compilation is verified when figures are built; automated graphical validation is deferred (CIVITA-ADR-INF-0005, GA-11).",
+    "graphical_review": "Required for every figure revision; successful compilation establishes buildability only.",
+    "scientific_review": "Required for every figure revision; any check that was not performed is disclosed."
+  },
+  "versioning": {
+    "standard_version": "metadata.version",
+    "independent_of": ["test_types_vocabulary_version", "inherited_geometry_standard_version"],
+    "draft_revisions_allowed_before_release": true,
+    "published_figures_pin": ["standard_revision", "test_definition_revision", "source", "shared_styles", "build_configuration"],
+    "release_policy": "CIVITA-ADR-0004 pre-release versioning; no formal release."
+  }
+}

@@ -1,0 +1,173 @@
+% Canonical test type unconfined_compression: illustrative configuration.
+% CIVITA Test Figure Design Standard draft 1.0.0 (test_figure_design_standard.json),
+% reference implementation (T-03, TF-D15). Scientific content of CIVITA-ADR-EDB-0015
+% (UC-01 to UC-14) unchanged; graphical revision of the UC-13 illustration.
+% Representative specimen: Geometry Library GLOB-GEO0003 (cylinder), frame and
+% projections of civita-schema 92e94f07db167ffa8f2779a42e2611074d9aed20.
+% Build (from tikz/): SOURCE_DATE_EPOCH=0 pdflatex -halt-on-error -no-shell-escape
+%   -interaction=nonstopmode -output-directory=../generated unconfined_compression.tex
+% Convert: pdftocairo -svg ../generated/unconfined_compression.pdf ../generated/unconfined_compression.svg
+\documentclass[border=1pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{tikz}
+\usetikzlibrary{calc}
+\input{civita_geometry_style.tex}
+\input{civita_test_style.tex}
+\pdfmapfile{=lm.map}
+\pdfinfoomitdate=1
+\pdftrailerid{}
+% Illustrative construction values only; none is a test parameter (TF-D06).
+\def\R{40}
+\def\H{160}
+\def\RP{56}
+\def\TP{12}
+\def\OS{.42}
+\def\IS{.47}
+\pgfmathsetmacro{\ir}{\R*\IS}
+\pgfmathsetmacro{\pr}{\RP*\IS}
+\pgfmathsetmacro{\ih}{\H*\IS*sqrt(2/3)}
+\pgfmathsetmacro{\ip}{\TP*\IS*sqrt(2/3)}
+\pgfmathsetmacro{\ie}{\ir/sqrt(3)}
+\pgfmathsetmacro{\pe}{\pr/sqrt(3)}
+\pgfmathsetmacro{\orad}{\R*\OS}
+\pgfmathsetmacro{\oprad}{\RP*\OS}
+\pgfmathsetmacro{\oh}{\H*\OS}
+\pgfmathsetmacro{\op}{\TP*\OS}
+% Isometric projected cylinder from screen level #1 to #2, horizontal semi-axis
+% #3, vertical semi-axis #4, fill #5. View (-1,-1,-1): screen horizontal
+% (-x+y)/sqrt(2), vertical (-x-y+2z)/sqrt(6); rings are projected x-y circles.
+\newcommand{\IsoSolid}[5]{%
+  \path[fill=#5] (-#3,#1) rectangle (#3,#2);
+  \path[fill=#5] (0,#1) ellipse[x radius=#3,y radius=#4];
+  \draw[civita/edge] (-#3,#1) arc[start angle=180,end angle=360,x radius=#3,y radius=#4];
+  \draw[civita/edge] (-#3,#1)--(-#3,#2) (#3,#1)--(#3,#2);
+  \path[fill=#5,civita/edge] (0,#2) ellipse[x radius=#3,y radius=#4];
+}
+% Isometric projections of the local axes, scaled by #1 (local length).
+\newcommand{\IsoAxes}[1]{%
+  \coordinate (Xi) at ({-#1*\IS/sqrt(2)},{-#1*\IS/sqrt(6)});
+  \coordinate (Yi) at ({#1*\IS/sqrt(2)},{-#1*\IS/sqrt(6)});
+}
+\begin{document}
+\begin{tikzpicture}[civita/figure]
+\CivitaCanvas
+%------------------------------------------------------------------ (a)
+\begin{CivitaPanel}{1}{1}{(a) Experimental Configuration}
+  \begin{scope}[shift={(80,24)}]
+    \IsoSolid{-\ip}{0}{\pr}{\pe}{CivitaApparatus}
+    \IsoSolid{0}{\ih}{\ir}{\ie}{CivitaSurface}
+    \IsoSolid{\ih}{\ih+\ip}{\pr}{\pe}{CivitaApparatus}
+    \coordinate (Oa) at (0,0);
+    \IsoAxes{70}
+    \coordinate (Xa) at (Xi);
+    \coordinate (Ya) at (Yi);
+    \coordinate (Za) at (0,{28*\IS*sqrt(2/3)});
+    \coordinate (Pa) at (\pr,{\ih+\ip/2});
+    \coordinate (Ba) at (\pr,-\ip/2);
+    \coordinate (Sa) at (-\ir,{.62*\ih});
+    \coordinate (Ua) at (0,{\ih+\ip});
+  \end{scope}
+  \CivitaAxis{Oa}{Xa}{north east}{x}
+  \CivitaAxis{Oa}{Ya}{north west}{y}
+  \CivitaAxis{Oa}{Za}{west}{z}
+  \CivitaOrigin[xshift=-4pt,yshift=3pt]{Oa}{south east}
+  \draw[civita/action] ([yshift=14pt]Ua)--(Ua)
+    node[civita/action label,anchor=east,pos=0,xshift=-1pt] {$F$};
+  \draw[civita/leader] (Pa)--(121,96);
+  \node[civita/label,anchor=west,align=left] at (121,96) {Loading\\platen};
+  \draw[civita/leader] (Sa)--(44,68);
+  \node[civita/label,anchor=east] at (43,68) {Specimen};
+  \draw[civita/leader] (Ba)--(121,20);
+  \node[civita/label,anchor=west,align=left] at (121,20) {Fixed\\platen};
+\end{CivitaPanel}
+%------------------------------------------------------------------ (b)
+\begin{CivitaPanel}{1}{2}{(b) Geometric Reference}
+  % x-z orthographic view (viewing direction (0,1,0)); specimen only.
+  \begin{scope}[shift={(52,22)}]
+    \draw[civita/edge,fill=CivitaSurface] (-\orad,0) rectangle (\orad,\oh);
+    \draw[civita/line of action] (0,-12)--(0,{\oh+14});
+    \coordinate (Ob) at (0,0);
+    \coordinate (Xb) at (30,0);
+    \coordinate (Zb) at (0,24);
+    \coordinate (Lb) at (0,{\oh+9});
+  \end{scope}
+  \CivitaAxis{Ob}{Xb}{west}{x}
+  \CivitaAxis{Ob}{Zb}{east}{z}
+  \CivitaOrigin[xshift=-3pt,yshift=3pt]{Ob}{south east}
+  \draw[civita/leader] (Lb)--(84,90);
+  \node[civita/label,anchor=west,align=left] at (85,90)
+    {\CivitaParameter{compression_axis = z}\\nominal line of action\\(concentric)};
+\end{CivitaPanel}
+%------------------------------------------------------------------ (c)
+\begin{CivitaPanel}{2}{1}{(c) Actions and Boundary Conditions}
+  \begin{scope}[shift={(92,22)}]
+    % Schematic idealization: outline-only loading and fixed plates.
+    \draw[civita/edge,fill=white] (-\orad,0) rectangle (\orad,\oh);
+    \draw[civita/apparatus schematic] (-\oprad,\oh) rectangle (\oprad,{\oh+\op});
+    \draw[civita/apparatus schematic] (-\oprad,-\op) rectangle (\oprad,0);
+    \CivitaFixedSupport{-\oprad}{-4}{-\op}
+    \CivitaFixedSupport{4}{\oprad}{-\op}
+    \draw[civita/interface] (-\orad,\oh)--(\orad,\oh);
+    \draw[civita/interface] (-\orad,0)--(\orad,0);
+    \draw[civita/line of action] (0,0)--(0,\oh);
+    \coordinate (Tc) at (-7,{\oh+\op});
+    \coordinate (Uc) at (7,{\oh+\op});
+    \coordinate (Bc) at (0,-\op);
+    \coordinate (Ic) at (\orad-3,\oh);
+    \coordinate (Jc) at (\orad-3,0);
+    \coordinate (Fc) at (-\orad,{.6*\oh});
+  \end{scope}
+  \draw[civita/action] ([yshift=13pt]Tc)--(Tc)
+    node[civita/action label,anchor=east,pos=0,xshift=-1pt] {$F$};
+  \draw[civita/kinematic] ([yshift=13pt]Uc)--(Uc)
+    node[civita/kinematic label,anchor=west,pos=0,xshift=1pt] {$u$};
+  \node[civita/label] at ($(Tc)!.5!(Uc)+(0,7pt)$) {or};
+  \draw[civita/reaction] ([yshift=-14pt]Bc)--(Bc)
+    node[civita/action label,anchor=east,pos=.1,xshift=-1pt] {$R$};
+  \draw[civita/leader] (Ic)--(126,58);
+  \draw[civita/leader] (Jc)--(126,48);
+  \node[civita/label,anchor=west,align=left] at (127,53) {Specimen--\\platen\\interfaces};
+  \draw[civita/leader] (Fc)--(58,70);
+  \node[civita/label,anchor=east,align=right] at (57,70) {Free lateral\\surface (no\\applied\\confinement)};
+\end{CivitaPanel}
+%------------------------------------------------------------------ (d)
+\begin{CivitaPanel}{2}{2}{(d) Representative Measurements}
+  \begin{scope}[shift={(80,22)}]
+    \IsoSolid{0}{\ih}{\ir}{\ie}{CivitaSurface}
+    % Circumferential deformation measurement at mid-height (not confinement).
+    \draw[civita/measurement] (-\ir,{\ih/2})
+        arc[start angle=180,end angle=360,x radius=\ir,y radius=\ie];
+    \draw[civita/measurement hidden] (-\ir,{\ih/2})
+        arc[start angle=180,end angle=0,x radius=\ir,y radius=\ie];
+    % Axial deformation over a gauge length on the +x flank.
+    \pgfmathsetmacro{\ax}{-\R*\IS/sqrt(2)}
+    \pgfmathsetmacro{\ay}{-\R*\IS/sqrt(6)}
+    \pgfmathsetmacro{\bx}{-(\R+15)*\IS/sqrt(2)}
+    \pgfmathsetmacro{\by}{-(\R+15)*\IS/sqrt(6)}
+    \coordinate (P1) at (\ax,{.40*\ih+\ay});
+    \coordinate (P2) at (\ax,{.88*\ih+\ay});
+    \coordinate (Q1) at (\bx,{.40*\ih+\by});
+    \coordinate (Q2) at (\bx,{.88*\ih+\by});
+    \draw[civita/measurement] (P1)--(Q1)--(Q2)--(P2);
+    \CivitaMeasurementPoint{P1}
+    \CivitaMeasurementPoint{P2}
+    \coordinate (Qm) at (\bx,{.64*\ih+\by});
+    \coordinate (Cd) at (\ir,{\ih/2});
+    \coordinate (Od) at (0,0);
+    \IsoAxes{70}
+    \coordinate (Xd) at (Xi);
+    \coordinate (Yd) at (Yi);
+    \coordinate (Zd) at (0,{26*\IS*sqrt(2/3)});
+  \end{scope}
+  \CivitaAxis{Od}{Xd}{north east}{x}
+  \CivitaAxis{Od}{Yd}{north west}{y}
+  \CivitaAxis{Od}{Zd}{west}{z}
+  \CivitaOrigin[xshift=-4pt,yshift=3pt]{Od}{south east}
+  \draw[civita/leader] (Qm)--(44,70);
+  \node[civita/measurement label,anchor=east,align=right] at (43,70) {Axial\\deformation};
+  \draw[civita/leader] (Cd)--(115,70);
+  \node[civita/measurement label,anchor=west,align=left] at (115,70) {Circumferential\\deformation};
+\end{CivitaPanel}
+\end{tikzpicture}
+\end{document}
