@@ -22,6 +22,29 @@
         }
       ],
       "schema": "tests.schema.json#/$defs/test_types/$defs/unconfined_compression"
+    },
+    {
+      "term": "splitting_tension",
+      "definition": "Characterization of the tensile behavior of concrete and other cementitious materials by indirect tension, in which two opposing compressive loads applied along narrow, parallel strips on opposite sides of a specimen are intended to induce tensile stress normal to the nominal splitting plane containing the strips and splitting along that plane, including elastic response, splitting tensile strength, cracking and post-cracking response, and cyclic, fatigue or high-rate response. Specimens with an intentionally introduced notch or crack, wedge loading, punch loading, and tests intended to characterize bond at a predetermined interface between separately produced materials are excluded.",
+      "aliases": [
+        {
+          "alias": "splitting_tensile_test",
+          "ambiguous": false
+        },
+        {
+          "alias": "tensile_splitting_test",
+          "ambiguous": false
+        },
+        {
+          "alias": "brazilian_test",
+          "ambiguous": false
+        },
+        {
+          "alias": "split_cylinder_test",
+          "ambiguous": false
+        }
+      ],
+      "schema": "tests.schema.json#/$defs/test_types/$defs/splitting_tension"
     }
   ]
 }

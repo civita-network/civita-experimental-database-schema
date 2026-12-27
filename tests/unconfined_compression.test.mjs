@@ -107,7 +107,8 @@ for (const item of cases.complete_record_examples) test(`candidate record case $
 });
 
 test("approved Test Types entry: canonical identifier, definition, alias and definition pointer", () => {
-  assert.deepEqual(testTypes.entries, [{
+  // CIVITA-ADR-EDB-0019 added splitting_tension; the unconfined_compression entry is unchanged.
+  assert.deepEqual(testTypes.entries.filter(({ term }) => term === TERM), [{
     term: TERM,
     definition: "Characterization of the mechanical behavior of concrete and other cementitious materials subjected to " +
       "nominally uniaxial compressive loading without deliberately applied external lateral confinement, including elastic " +
@@ -116,8 +117,8 @@ test("approved Test Types entry: canonical identifier, definition, alias and def
     aliases: [{ alias: "uniaxial_compression", ambiguous: true }],
     schema: "tests.schema.json#/$defs/test_types/$defs/unconfined_compression",
   }]);
-  assert.deepEqual(production.admissibleTestTypes, [TERM]);
-  assert.deepEqual(generated.properties.test_type.enum, [TERM]);
+  assert.deepEqual(production.admissibleTestTypes, [TERM, "splitting_tension"]);
+  assert.deepEqual(generated.properties.test_type.enum, [TERM, "splitting_tension"]);
 });
 
 test("mandatory compression_axis: x, y or z, no default, closed parameters", () => {
@@ -149,7 +150,9 @@ test("mandatory compression_axis: x, y or z, no default, closed parameters", () 
 
 test("17 approved standards with their external lifecycle status", () => {
   const catalogue = source["x-civita-test-standards"];
-  assert.deepEqual(Object.keys(catalogue), Object.keys(STANDARDS));
+  // The catalogue is shared by all approved types (CIVITA-ADR-EDB-0019 added the splitting_tension entries);
+  // the 17 unconfined_compression entries are the first 17, unchanged.
+  assert.deepEqual(Object.keys(catalogue).slice(0, 17), Object.keys(STANDARDS));
   for (const [designation, status] of Object.entries(STANDARDS)) {
     assert.equal(catalogue[designation].status, status, designation);
     assert.ok(catalogue[designation].title.length > 0, designation);
@@ -217,7 +220,7 @@ test("conditioning histories use the approved Conditioning Types (CIVITA-ADR-EDB
 });
 
 test("registered without an additional intrinsic semantic validator", () => {
-  assert.deepEqual(Object.keys(testTypeSemanticValidators), [TERM]);
+  assert.deepEqual(Object.keys(testTypeSemanticValidators), [TERM, "splitting_tension"]);
   assert.equal(testTypeSemanticValidators[TERM], null);
   // No direct entity relationships: the common record keeps only its approved parent references.
   for (const key of ["geometry_id", "batch_id", "reinforcement_layout_id", "boundary_interface_id", "measurement_device_id", "loading_id"]) {

@@ -559,18 +559,21 @@ test("TST-20 nonconforming record values are not resolved to aliases or canonica
 
 // 15.6 Integration and regression
 
+// Approved canonical test types, in vocabulary order: CIVITA-ADR-EDB-0015, CIVITA-ADR-EDB-0019.
+const APPROVED_TEST_TYPES = ["unconfined_compression", "splitting_tension"];
+
 test("authoritative resources are consistent, admit only approved types and contain no synthetic definitions", () => {
   const resources = loadAuthoritativeTestsResources();
   assert.deepEqual(checkTestsResources(resources), []);
-  // CIVITA-ADR-EDB-0015: unconfined_compression is the only approved test type.
+  // CIVITA-ADR-EDB-0015 and CIVITA-ADR-EDB-0019: unconfined_compression and splitting_tension are the approved test types.
   // CIVITA-ADR-EDB-0016: exactly five conditioning types and nine conditioning purposes are approved.
-  assert.deepEqual(resources.testTypes.entries.map(({ term }) => term), ["unconfined_compression"]);
+  assert.deepEqual(resources.testTypes.entries.map(({ term }) => term), APPROVED_TEST_TYPES);
   assert.deepEqual(resources.conditioningTypes.entries.map(({ term }) => term),
     ["air_exposure", "sealed_storage", "water_immersion", "surface_wetting", "unspecified"]);
   assert.deepEqual(resources.conditioningPurposes.entries.map(({ term }) => term), ["curing", "drying", "saturation",
     "moisture_equilibration", "thermal_equilibration", "moisture_preservation", "aging", "accelerated_aging", "material_degradation"]);
-  assert.deepEqual(Object.keys(source.$defs.test_types.$defs), ["unconfined_compression"]);
-  assert.deepEqual(Object.keys(testTypeSemanticValidators), ["unconfined_compression"]);
+  assert.deepEqual(Object.keys(source.$defs.test_types.$defs), APPROVED_TEST_TYPES);
+  assert.deepEqual(Object.keys(testTypeSemanticValidators), APPROVED_TEST_TYPES);
   assert.ok(Object.isFrozen(testTypeSemanticValidators));
   // The source fails closed; the generated schema admits exactly the approved conditioning terms.
   const stage = (schema) => schema.properties.conditioning_history.items.properties;
@@ -581,10 +584,10 @@ test("authoritative resources are consistent, admit only approved types and cont
   assert.equal(stage(generated).conditioning_type.not, undefined);
   assert.deepEqual(source.properties.test_type.not, {});
   assert.equal(source.properties.test_type.enum, undefined);
-  assert.deepEqual(generated.properties.test_type.enum, ["unconfined_compression"]);
+  assert.deepEqual(generated.properties.test_type.enum, APPROVED_TEST_TYPES);
   assert.equal(generated.properties.test_type.not, undefined);
   const production = createTestsValidator();
-  assert.deepEqual(production.admissibleTestTypes, ["unconfined_compression"]);
+  assert.deepEqual(production.admissibleTestTypes, APPROVED_TEST_TYPES);
   for (const test_type of ["synthetic_alpha", "synthetic_beta", "modulus_of_rupture", "bond",
     "splitting_tensile", "gap", "biaxial_compression", "direct_tensile", "notched_three_point_bending", "four_point_bending"]) {
     const result = production.validateTestRecord({ ...base, test_type });
@@ -613,10 +616,10 @@ test("the generated schema contains no empty enum and one dispatch clause per ap
   const validateGenerated = ajv.compile(generated);
   assert.equal(validateGenerated({ ...base, test_type: "anything" }), false);
   // One dispatch clause per approved test type.
-  assert.deepEqual(generated.allOf, [{
-    if: { required: ["test_type"], properties: { test_type: { const: "unconfined_compression" } } },
-    then: { $ref: "#/$defs/test_types/$defs/unconfined_compression" },
-  }]);
+  assert.deepEqual(generated.allOf, APPROVED_TEST_TYPES.map((term) => ({
+    if: { required: ["test_type"], properties: { test_type: { const: term } } },
+    then: { $ref: `#/$defs/test_types/$defs/${term}` },
+  })));
   // One stage dispatch clause per approved conditioning type, derived from conditioning_types.json.
   assert.deepEqual(generated.properties.conditioning_history.items.allOf.map(({ then }) => then.$ref),
     ["air_exposure", "sealed_storage", "water_immersion", "surface_wetting", "unspecified"].map((term) => `#/$defs/conditioning_types/$defs/${term}`));

@@ -1,0 +1,2016 @@
+{
+  "metadata": {
+    "synthetic": true,
+    "title": "Approved splitting_tension validation cases (synthetic test records)",
+    "description": "Synthetic test records, not experimental data. The 71 approved candidate validation cases of splitting_tension (CIVITA-ADR-EDB-0019, ST-06 and ST-09): 30 parameter-fragment cases with expected Ajv (keyword, JSON Pointer) signatures and 41 complete-record cases with expected official validator (code, JSON Pointer) signatures. The identifiers TST9201, TST9202, SRC9201, SPC9201 and SPC9202 are synthetic. Every property below metadata is reproduced verbatim from validation_examples.json of the approved candidate; the candidate metadata is kept verbatim under candidate_metadata.",
+    "decision": "CIVITA-ADR-EDB-0019",
+    "candidate_archive": "cusatis_2026_12_27_2_splitting_tension.zip",
+    "candidate_archive_sha256": "154fb18a273e64f43b569a89be20f7d5b3e3d5ec57311cfc75d701f2b1ab117f",
+    "candidate_file": "validation_examples.json",
+    "candidate_file_sha256": "262285b293527aecde500a51e2837297d6601a0563d23f661913a5868f1deae4",
+    "candidate_metadata": {
+      "synthetic": true,
+      "title": "Candidate splitting_tension validation cases (synthetic test records)",
+      "description": "Synthetic test records, not experimental data and not vocabulary entries. Identifiers TST9201, TST9202, SRC9201, SPC9201, SPC9202 are synthetic.",
+      "candidate_decisions": "ST-01 to ST-16 (scientific_decisions.md), including audit resolution ST-11 to ST-16",
+      "revision_note": "Revision 2 (audit resolution): cases unchanged; replayed against the revised fragments (definition text and loaded_width_mm description changed; constraints unchanged)."
+    }
+  },
+  "scope": "Author-side verification only. Fragment cases: candidate test_parameters.schema.json compiled alone with the official createTestsAjv() (Ajv 2020, strict) and cross-checked with Python jsonschema 4.26.0 Draft202012Validator (30/30 matching). Complete-record cases: official createTestsValidator() and checkTestsResources() of civita-experimental-database-schema 3bd8bdb17b4ab9bcaab65d69ac016602b51f9f63, run in an isolated clone, with the candidate vocabulary entry, definition, standards catalogue entries and a null semantic validator injected in memory; no authoritative file was modified. Not executed: official future contribution validator, dataset-level validation (including single-batch, geometry compatibility and equal-width conventions), repository regression tests for the candidate. Synthetic records, not data.",
+  "tool": {
+    "official": "tools/validation/tests.mjs (createTestsAjv, createTestsValidator, checkTestsResources) at 3bd8bdb17b4ab9bcaab65d69ac016602b51f9f63; Ajv 8.20.0; Node v22.24.0",
+    "independent": "Python jsonschema 4.26.0 Draft202012Validator (fragment cases only)",
+    "results": {
+      "node": "v22.24.0",
+      "ajv": "8.20.0",
+      "resource_check_issues": [],
+      "fragment_meta_schema_valid": true,
+      "admissible_test_types_after_injection": [
+        "unconfined_compression",
+        "splitting_tension"
+      ],
+      "fragment_passed": "30/30",
+      "complete_passed": "41/41",
+      "baseline_regression_on_unmodified_clone": "node --test tests/tests.test.mjs tests/conditioning.test.mjs tests/unconfined_compression.test.mjs: 178 pass, 0 fail (rerun 2026-12-27 for revision 2)"
+    }
+  },
+  "error_assertion_policy": "Expected signatures specified before execution as exact multisets of (keyword or validator code, RFC 6901 JSON Pointer instance path; root is the empty string). Fragment cases use Ajv keywords; complete-record cases use the official validator codes (schema_<keyword> or semantic codes). The official dispatch wrapper error (schema_if at the record root) is excluded, as in the approved unconfined_compression regression tests. Intrinsic overlaps (type and enum; minProperties and required; type in both the common schema and the fragment) are expected explicitly. Independent violations are isolated.",
+  "counts": {
+    "fragment_cases": 30,
+    "complete_record_examples": 41,
+    "passed": 71
+  },
+  "fragment_cases": [
+    {
+      "id": "F01",
+      "scope": "fragment",
+      "input": {
+        "parameters": {
+          "loading_axis": "x",
+          "load_line_axis": "z"
+        }
+      },
+      "expected_valid": true,
+      "reason": "admissible combination (cylinder-type: load lines along z)",
+      "expected_errors": [],
+      "checked": true,
+      "actual_valid": true,
+      "actual_errors": [],
+      "passed": true
+    },
+    {
+      "id": "F02",
+      "scope": "fragment",
+      "input": {
+        "parameters": {
+          "loading_axis": "z",
+          "load_line_axis": "x",
+          "loaded_width_mm": 15
+        },
+        "test_standard": "EN 12390-6"
+      },
+      "expected_valid": true,
+      "reason": "admissible combination with loaded width and catalogue standard; compliance is enforced by the common record, not the fragment",
+      "expected_errors": [],
+      "checked": true,
+      "actual_valid": true,
+      "actual_errors": [],
+      "passed": true
+    },
+    {
+      "id": "F03",
+      "scope": "fragment",
+      "input": {
+        "parameters": {
+          "loading_axis": "y",
+          "load_line_axis": "z",
+          "loaded_width_mm": 25.4
+        },
+        "test_standard": "ASTM C496/C496M"
+      },
+      "expected_valid": true,
+      "reason": "admissible combination with loaded width and catalogue standard",
+      "expected_errors": [],
+      "checked": true,
+      "actual_valid": true,
+      "actual_errors": [],
+      "passed": true
+    },
+    {
+      "id": "F04",
+      "scope": "fragment",
+      "input": {
+        "parameters": {
+          "loading_axis": "x",
+          "load_line_axis": "y"
+        }
+      },
+      "expected_valid": true,
+      "reason": "admissible combination",
+      "expected_errors": [],
+      "checked": true,
+      "actual_valid": true,
+      "actual_errors": [],
+      "passed": true
+    },
+    {
+      "id": "F05",
+      "scope": "fragment",
+      "input": {
+        "parameters": {
+          "loading_axis": "y",
+          "load_line_axis": "x"
+        }
+      },
+      "expected_valid": true,
+      "reason": "admissible combination",
+      "expected_errors": [],
+      "checked": true,
+      "actual_valid": true,
+      "actual_errors": [],
+      "passed": true
+    },
+    {
+      "id": "F06",
+      "scope": "fragment",
+      "input": {
+        "parameters": {
+          "loading_axis": "z",
+          "load_line_axis": "y"
+        }
+      },
+      "expected_valid": true,
+      "reason": "admissible combination",
+      "expected_errors": [],
+      "checked": true,
+      "actual_valid": true,
+      "actual_errors": [],
+      "passed": true
+    },
+    {
+      "id": "F07",
+      "scope": "fragment",
+      "input": {
+        "parameters": {
+          "loading_axis": "x",
+          "load_line_axis": "x"
+        }
+      },
+      "expected_valid": false,
+      "reason": "axes must differ (ST-06 6a)",
+      "expected_errors": [
+        {
+          "keyword": "not",
+          "path": "/parameters"
+        }
+      ],
+      "checked": true,
+      "actual_valid": false,
+      "actual_errors": [
+        {
+          "keyword": "not",
+          "path": "/parameters",
+          "message": "must NOT be valid"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "F08",
+      "scope": "fragment",
+      "input": {
+        "parameters": {
+          "loading_axis": "y",
+          "load_line_axis": "y"
+        }
+      },
+      "expected_valid": false,
+      "reason": "axes must differ (ST-06 6a)",
+      "expected_errors": [
+        {
+          "keyword": "not",
+          "path": "/parameters"
+        }
+      ],
+      "checked": true,
+      "actual_valid": false,
+      "actual_errors": [
+        {
+          "keyword": "not",
+          "path": "/parameters",
+          "message": "must NOT be valid"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "F09",
+      "scope": "fragment",
+      "input": {
+        "parameters": {
+          "loading_axis": "z",
+          "load_line_axis": "z"
+        }
+      },
+      "expected_valid": false,
+      "reason": "axes must differ (ST-06 6a)",
+      "expected_errors": [
+        {
+          "keyword": "not",
+          "path": "/parameters"
+        }
+      ],
+      "checked": true,
+      "actual_valid": false,
+      "actual_errors": [
+        {
+          "keyword": "not",
+          "path": "/parameters",
+          "message": "must NOT be valid"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "F10",
+      "scope": "fragment",
+      "input": {},
+      "expected_valid": false,
+      "reason": "parameters object is required",
+      "expected_errors": [
+        {
+          "keyword": "required",
+          "path": ""
+        }
+      ],
+      "checked": true,
+      "actual_valid": false,
+      "actual_errors": [
+        {
+          "keyword": "required",
+          "path": "",
+          "message": "must have required property 'parameters'"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "F11",
+      "scope": "fragment",
+      "input": {
+        "parameters": {
+          "load_line_axis": "z"
+        }
+      },
+      "expected_valid": false,
+      "reason": "loading_axis is mandatory",
+      "expected_errors": [
+        {
+          "keyword": "required",
+          "path": "/parameters"
+        }
+      ],
+      "checked": true,
+      "actual_valid": false,
+      "actual_errors": [
+        {
+          "keyword": "required",
+          "path": "/parameters",
+          "message": "must have required property 'loading_axis'"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "F12",
+      "scope": "fragment",
+      "input": {
+        "parameters": {
+          "loading_axis": "x"
+        }
+      },
+      "expected_valid": false,
+      "reason": "load_line_axis is mandatory",
+      "expected_errors": [
+        {
+          "keyword": "required",
+          "path": "/parameters"
+        }
+      ],
+      "checked": true,
+      "actual_valid": false,
+      "actual_errors": [
+        {
+          "keyword": "required",
+          "path": "/parameters",
+          "message": "must have required property 'load_line_axis'"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "F13",
+      "scope": "fragment",
+      "input": {
+        "parameters": {}
+      },
+      "expected_valid": false,
+      "reason": "omission bypass: empty parameters lacks both mandatory axes",
+      "expected_errors": [
+        {
+          "keyword": "required",
+          "path": "/parameters"
+        },
+        {
+          "keyword": "required",
+          "path": "/parameters"
+        }
+      ],
+      "checked": true,
+      "actual_valid": false,
+      "actual_errors": [
+        {
+          "keyword": "required",
+          "path": "/parameters",
+          "message": "must have required property 'loading_axis'"
+        },
+        {
+          "keyword": "required",
+          "path": "/parameters",
+          "message": "must have required property 'load_line_axis'"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "F14",
+      "scope": "fragment",
+      "input": {
+        "parameters": {
+          "loading_axis": "w",
+          "load_line_axis": "z"
+        }
+      },
+      "expected_valid": false,
+      "reason": "loading_axis outside x, y, z",
+      "expected_errors": [
+        {
+          "keyword": "enum",
+          "path": "/parameters/loading_axis"
+        }
+      ],
+      "checked": true,
+      "actual_valid": false,
+      "actual_errors": [
+        {
+          "keyword": "enum",
+          "path": "/parameters/loading_axis",
+          "message": "must be equal to one of the allowed values"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "F15",
+      "scope": "fragment",
+      "input": {
+        "parameters": {
+          "loading_axis": "X",
+          "load_line_axis": "z"
+        }
+      },
+      "expected_valid": false,
+      "reason": "case variant is not normalized",
+      "expected_errors": [
+        {
+          "keyword": "enum",
+          "path": "/parameters/loading_axis"
+        }
+      ],
+      "checked": true,
+      "actual_valid": false,
+      "actual_errors": [
+        {
+          "keyword": "enum",
+          "path": "/parameters/loading_axis",
+          "message": "must be equal to one of the allowed values"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "F16",
+      "scope": "fragment",
+      "input": {
+        "parameters": {
+          "loading_axis": "x",
+          "load_line_axis": "radial"
+        }
+      },
+      "expected_valid": false,
+      "reason": "arbitrary or descriptive directions are not admissible",
+      "expected_errors": [
+        {
+          "keyword": "enum",
+          "path": "/parameters/load_line_axis"
+        }
+      ],
+      "checked": true,
+      "actual_valid": false,
+      "actual_errors": [
+        {
+          "keyword": "enum",
+          "path": "/parameters/load_line_axis",
+          "message": "must be equal to one of the allowed values"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "F17",
+      "scope": "fragment",
+      "input": {
+        "parameters": {
+          "loading_axis": 1,
+          "load_line_axis": "z"
+        }
+      },
+      "expected_valid": false,
+      "reason": "non-string axis: intrinsic type and enum overlap",
+      "expected_errors": [
+        {
+          "keyword": "type",
+          "path": "/parameters/loading_axis"
+        },
+        {
+          "keyword": "enum",
+          "path": "/parameters/loading_axis"
+        }
+      ],
+      "checked": true,
+      "actual_valid": false,
+      "actual_errors": [
+        {
+          "keyword": "type",
+          "path": "/parameters/loading_axis",
+          "message": "must be string"
+        },
+        {
+          "keyword": "enum",
+          "path": "/parameters/loading_axis",
+          "message": "must be equal to one of the allowed values"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "F18",
+      "scope": "fragment",
+      "input": {
+        "parameters": {
+          "loading_axis": "z",
+          "load_line_axis": "x",
+          "loaded_width_mm": 0
+        }
+      },
+      "expected_valid": false,
+      "reason": "loaded width must be strictly positive",
+      "expected_errors": [
+        {
+          "keyword": "exclusiveMinimum",
+          "path": "/parameters/loaded_width_mm"
+        }
+      ],
+      "checked": true,
+      "actual_valid": false,
+      "actual_errors": [
+        {
+          "keyword": "exclusiveMinimum",
+          "path": "/parameters/loaded_width_mm",
+          "message": "must be > 0"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "F19",
+      "scope": "fragment",
+      "input": {
+        "parameters": {
+          "loading_axis": "z",
+          "load_line_axis": "x",
+          "loaded_width_mm": -10
+        }
+      },
+      "expected_valid": false,
+      "reason": "loaded width must be strictly positive",
+      "expected_errors": [
+        {
+          "keyword": "exclusiveMinimum",
+          "path": "/parameters/loaded_width_mm"
+        }
+      ],
+      "checked": true,
+      "actual_valid": false,
+      "actual_errors": [
+        {
+          "keyword": "exclusiveMinimum",
+          "path": "/parameters/loaded_width_mm",
+          "message": "must be > 0"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "F20",
+      "scope": "fragment",
+      "input": {
+        "parameters": {
+          "loading_axis": "z",
+          "load_line_axis": "x",
+          "loaded_width_mm": "15"
+        }
+      },
+      "expected_valid": false,
+      "reason": "loaded width must be a number",
+      "expected_errors": [
+        {
+          "keyword": "type",
+          "path": "/parameters/loaded_width_mm"
+        }
+      ],
+      "checked": true,
+      "actual_valid": false,
+      "actual_errors": [
+        {
+          "keyword": "type",
+          "path": "/parameters/loaded_width_mm",
+          "message": "must be number"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "F21",
+      "scope": "fragment",
+      "input": {
+        "parameters": {
+          "loading_axis": "z",
+          "load_line_axis": "x",
+          "loaded_width_mm": null
+        }
+      },
+      "expected_valid": false,
+      "reason": "null is not an admissible representation of unknown; omit instead",
+      "expected_errors": [
+        {
+          "keyword": "type",
+          "path": "/parameters/loaded_width_mm"
+        }
+      ],
+      "checked": true,
+      "actual_valid": false,
+      "actual_errors": [
+        {
+          "keyword": "type",
+          "path": "/parameters/loaded_width_mm",
+          "message": "must be number"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "F22",
+      "scope": "fragment",
+      "input": {
+        "parameters": {
+          "loading_axis": "z",
+          "load_line_axis": "x",
+          "tensile_axis": "y"
+        }
+      },
+      "expected_valid": false,
+      "reason": "derived tensile axis is not a parameter",
+      "expected_errors": [
+        {
+          "keyword": "additionalProperties",
+          "path": "/parameters"
+        }
+      ],
+      "checked": true,
+      "actual_valid": false,
+      "actual_errors": [
+        {
+          "keyword": "additionalProperties",
+          "path": "/parameters",
+          "message": "must NOT have additional properties"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "F23",
+      "scope": "fragment",
+      "input": {
+        "parameters": {
+          "loading_axis": "z",
+          "load_line_axis": "x",
+          "bearing_strip_material": "plywood"
+        }
+      },
+      "expected_valid": false,
+      "reason": "interface properties belong to Boundary Interfaces",
+      "expected_errors": [
+        {
+          "keyword": "additionalProperties",
+          "path": "/parameters"
+        }
+      ],
+      "checked": true,
+      "actual_valid": false,
+      "actual_errors": [
+        {
+          "keyword": "additionalProperties",
+          "path": "/parameters",
+          "message": "must NOT have additional properties"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "F24",
+      "scope": "fragment",
+      "input": {
+        "parameters": {
+          "loading_axis": "x",
+          "load_line_axis": "z"
+        },
+        "test_standard": "ASTM D3967"
+      },
+      "expected_valid": false,
+      "reason": "rock standard outside the agreed catalogue",
+      "expected_errors": [
+        {
+          "keyword": "enum",
+          "path": "/test_standard"
+        }
+      ],
+      "checked": true,
+      "actual_valid": false,
+      "actual_errors": [
+        {
+          "keyword": "enum",
+          "path": "/test_standard",
+          "message": "must be equal to one of the allowed values"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "F25",
+      "scope": "fragment",
+      "input": {
+        "parameters": {
+          "loading_axis": "x",
+          "load_line_axis": "z"
+        },
+        "test_standard": "ASTM C39/C39M"
+      },
+      "expected_valid": false,
+      "reason": "standard applicable to another test type only",
+      "expected_errors": [
+        {
+          "keyword": "enum",
+          "path": "/test_standard"
+        }
+      ],
+      "checked": true,
+      "actual_valid": false,
+      "actual_errors": [
+        {
+          "keyword": "enum",
+          "path": "/test_standard",
+          "message": "must be equal to one of the allowed values"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "F26",
+      "scope": "fragment",
+      "input": {
+        "parameters": {
+          "loading_axis": "z",
+          "load_line_axis": "x"
+        },
+        "test_standard": "BS 1881-117"
+      },
+      "expected_valid": true,
+      "reason": "withdrawn designations remain applicable",
+      "expected_errors": [],
+      "checked": true,
+      "actual_valid": true,
+      "actual_errors": [],
+      "passed": true
+    },
+    {
+      "id": "F27",
+      "scope": "fragment",
+      "input": {
+        "parameters": {
+          "loading_axis": "z",
+          "load_line_axis": "y"
+        },
+        "test_standard": "IS 516 (Part 1/Sec 1)"
+      },
+      "expected_valid": true,
+      "reason": "multi-method standard in catalogue",
+      "expected_errors": [],
+      "checked": true,
+      "actual_valid": true,
+      "actual_errors": [],
+      "passed": true
+    },
+    {
+      "id": "F28",
+      "scope": "fragment",
+      "input": {
+        "parameters": {
+          "loading_axis": "x",
+          "load_line_axis": "z",
+          "loaded_width_mm": 0.5
+        }
+      },
+      "expected_valid": true,
+      "reason": "no empirical upper or lower limit beyond positivity",
+      "expected_errors": [],
+      "checked": true,
+      "actual_valid": true,
+      "actual_errors": [],
+      "passed": true
+    },
+    {
+      "id": "F29",
+      "scope": "fragment",
+      "input": {
+        "parameters": "x"
+      },
+      "expected_valid": false,
+      "reason": "parameters must be an object; branch types isolate the error",
+      "expected_errors": [
+        {
+          "keyword": "type",
+          "path": "/parameters"
+        }
+      ],
+      "checked": true,
+      "actual_valid": false,
+      "actual_errors": [
+        {
+          "keyword": "type",
+          "path": "/parameters",
+          "message": "must be object"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "F30",
+      "scope": "fragment",
+      "input": {
+        "parameters": {
+          "loading_axis": "y",
+          "load_line_axis": "z",
+          "loaded_width_mm": 1000
+        }
+      },
+      "expected_valid": true,
+      "reason": "no empirical upper limit; geometric compatibility is a dataset-level check",
+      "expected_errors": [],
+      "checked": true,
+      "actual_valid": true,
+      "actual_errors": [],
+      "passed": true
+    }
+  ],
+  "complete_record_examples": [
+    {
+      "id": "R01",
+      "scope": "complete_record",
+      "record": {
+        "test_id": "TST9201",
+        "source_id": "SRC9201",
+        "specimen_id": "SPC9201",
+        "test_type": "splitting_tension",
+        "parameters": {
+          "loading_axis": "x",
+          "load_line_axis": "z"
+        }
+      },
+      "expected_valid": true,
+      "reason": "minimal complete record, cylinder-type axes",
+      "expected_errors": [],
+      "checked": true,
+      "actual_valid": true,
+      "actual_errors": [],
+      "passed": true
+    },
+    {
+      "id": "R02",
+      "scope": "complete_record",
+      "record": {
+        "test_id": "TST9201",
+        "source_id": "SRC9201",
+        "specimen_id": "SPC9201",
+        "test_type": "splitting_tension",
+        "parameters": {
+          "loading_axis": "z",
+          "load_line_axis": "x"
+        }
+      },
+      "expected_valid": true,
+      "reason": "minimal complete record, cube or prism axes",
+      "expected_errors": [],
+      "checked": true,
+      "actual_valid": true,
+      "actual_errors": [],
+      "passed": true
+    },
+    {
+      "id": "R03",
+      "scope": "complete_record",
+      "record": {
+        "test_id": "TST9201",
+        "source_id": "SRC9201",
+        "specimen_id": "SPC9201",
+        "test_type": "splitting_tension",
+        "number_of_repeats": 3,
+        "age_days": 28,
+        "conditioning_history": [
+          {
+            "conditioning_type": "water_immersion",
+            "conditioning_purpose": [
+              "curing"
+            ],
+            "start_age_days": 1,
+            "end_age_days": 28,
+            "temperature_degC": 23,
+            "parameters": {
+              "liquid_type": "lime_saturated_water"
+            }
+          }
+        ],
+        "test_standard": "ASTM C496/C496M",
+        "test_standard_edition": "C496/C496M-17",
+        "test_standard_compliance": "compliant",
+        "parameters": {
+          "loading_axis": "x",
+          "load_line_axis": "z",
+          "loaded_width_mm": 25
+        },
+        "test_setup_files": [
+          "setup_photo.jpg"
+        ],
+        "test_protocol_files": [
+          "protocol.pdf"
+        ],
+        "notes": "Synthetic example. Source terminology: Brazilian test."
+      },
+      "expected_valid": true,
+      "reason": "representative populated record",
+      "expected_errors": [],
+      "checked": true,
+      "actual_valid": true,
+      "actual_errors": [],
+      "passed": true
+    },
+    {
+      "id": "R04",
+      "scope": "complete_record",
+      "record": {
+        "test_id": "TST9201",
+        "source_id": "SRC9201",
+        "specimen_id": "SPC9201",
+        "test_type": "splitting_tension",
+        "parameters": {
+          "loading_axis": "z",
+          "load_line_axis": "x"
+        },
+        "test_standard": "ASTM C496/C496M",
+        "test_standard_compliance": "compliant"
+      },
+      "expected_valid": true,
+      "reason": "catalogue standard, source-reported compliance",
+      "expected_errors": [],
+      "checked": true,
+      "actual_valid": true,
+      "actual_errors": [],
+      "passed": true
+    },
+    {
+      "id": "R05",
+      "scope": "complete_record",
+      "record": {
+        "test_id": "TST9201",
+        "source_id": "SRC9201",
+        "specimen_id": "SPC9201",
+        "test_type": "splitting_tension",
+        "parameters": {
+          "loading_axis": "z",
+          "load_line_axis": "x"
+        },
+        "test_standard": "ASTM C42/C42M",
+        "test_standard_compliance": "modified"
+      },
+      "expected_valid": true,
+      "reason": "catalogue standard, source-reported compliance",
+      "expected_errors": [],
+      "checked": true,
+      "actual_valid": true,
+      "actual_errors": [],
+      "passed": true
+    },
+    {
+      "id": "R06",
+      "scope": "complete_record",
+      "record": {
+        "test_id": "TST9201",
+        "source_id": "SRC9201",
+        "specimen_id": "SPC9201",
+        "test_type": "splitting_tension",
+        "parameters": {
+          "loading_axis": "z",
+          "load_line_axis": "x"
+        },
+        "test_standard": "AASHTO T 198",
+        "test_standard_compliance": "unknown"
+      },
+      "expected_valid": true,
+      "reason": "catalogue standard, source-reported compliance",
+      "expected_errors": [],
+      "checked": true,
+      "actual_valid": true,
+      "actual_errors": [],
+      "passed": true
+    },
+    {
+      "id": "R07",
+      "scope": "complete_record",
+      "record": {
+        "test_id": "TST9201",
+        "source_id": "SRC9201",
+        "specimen_id": "SPC9201",
+        "test_type": "splitting_tension",
+        "parameters": {
+          "loading_axis": "z",
+          "load_line_axis": "x"
+        },
+        "test_standard": "AASHTO T 24M/T 24",
+        "test_standard_compliance": "compliant"
+      },
+      "expected_valid": true,
+      "reason": "catalogue standard, source-reported compliance",
+      "expected_errors": [],
+      "checked": true,
+      "actual_valid": true,
+      "actual_errors": [],
+      "passed": true
+    },
+    {
+      "id": "R08",
+      "scope": "complete_record",
+      "record": {
+        "test_id": "TST9201",
+        "source_id": "SRC9201",
+        "specimen_id": "SPC9201",
+        "test_type": "splitting_tension",
+        "parameters": {
+          "loading_axis": "z",
+          "load_line_axis": "x"
+        },
+        "test_standard": "EN 12390-6",
+        "test_standard_compliance": "modified"
+      },
+      "expected_valid": true,
+      "reason": "catalogue standard, source-reported compliance",
+      "expected_errors": [],
+      "checked": true,
+      "actual_valid": true,
+      "actual_errors": [],
+      "passed": true
+    },
+    {
+      "id": "R09",
+      "scope": "complete_record",
+      "record": {
+        "test_id": "TST9201",
+        "source_id": "SRC9201",
+        "specimen_id": "SPC9201",
+        "test_type": "splitting_tension",
+        "parameters": {
+          "loading_axis": "z",
+          "load_line_axis": "x"
+        },
+        "test_standard": "BS 1881-117",
+        "test_standard_compliance": "unknown"
+      },
+      "expected_valid": true,
+      "reason": "catalogue standard, source-reported compliance",
+      "expected_errors": [],
+      "checked": true,
+      "actual_valid": true,
+      "actual_errors": [],
+      "passed": true
+    },
+    {
+      "id": "R10",
+      "scope": "complete_record",
+      "record": {
+        "test_id": "TST9201",
+        "source_id": "SRC9201",
+        "specimen_id": "SPC9201",
+        "test_type": "splitting_tension",
+        "parameters": {
+          "loading_axis": "z",
+          "load_line_axis": "x"
+        },
+        "test_standard": "ISO 1920-4",
+        "test_standard_compliance": "compliant"
+      },
+      "expected_valid": true,
+      "reason": "catalogue standard, source-reported compliance",
+      "expected_errors": [],
+      "checked": true,
+      "actual_valid": true,
+      "actual_errors": [],
+      "passed": true
+    },
+    {
+      "id": "R11",
+      "scope": "complete_record",
+      "record": {
+        "test_id": "TST9201",
+        "source_id": "SRC9201",
+        "specimen_id": "SPC9201",
+        "test_type": "splitting_tension",
+        "parameters": {
+          "loading_axis": "z",
+          "load_line_axis": "x"
+        },
+        "test_standard": "ISO 4108",
+        "test_standard_compliance": "modified"
+      },
+      "expected_valid": true,
+      "reason": "catalogue standard, source-reported compliance",
+      "expected_errors": [],
+      "checked": true,
+      "actual_valid": true,
+      "actual_errors": [],
+      "passed": true
+    },
+    {
+      "id": "R12",
+      "scope": "complete_record",
+      "record": {
+        "test_id": "TST9201",
+        "source_id": "SRC9201",
+        "specimen_id": "SPC9201",
+        "test_type": "splitting_tension",
+        "parameters": {
+          "loading_axis": "z",
+          "load_line_axis": "x"
+        },
+        "test_standard": "JIS A 1113",
+        "test_standard_compliance": "unknown"
+      },
+      "expected_valid": true,
+      "reason": "catalogue standard, source-reported compliance",
+      "expected_errors": [],
+      "checked": true,
+      "actual_valid": true,
+      "actual_errors": [],
+      "passed": true
+    },
+    {
+      "id": "R13",
+      "scope": "complete_record",
+      "record": {
+        "test_id": "TST9201",
+        "source_id": "SRC9201",
+        "specimen_id": "SPC9201",
+        "test_type": "splitting_tension",
+        "parameters": {
+          "loading_axis": "z",
+          "load_line_axis": "x"
+        },
+        "test_standard": "AS 1012.10",
+        "test_standard_compliance": "compliant"
+      },
+      "expected_valid": true,
+      "reason": "catalogue standard, source-reported compliance",
+      "expected_errors": [],
+      "checked": true,
+      "actual_valid": true,
+      "actual_errors": [],
+      "passed": true
+    },
+    {
+      "id": "R14",
+      "scope": "complete_record",
+      "record": {
+        "test_id": "TST9201",
+        "source_id": "SRC9201",
+        "specimen_id": "SPC9201",
+        "test_type": "splitting_tension",
+        "parameters": {
+          "loading_axis": "z",
+          "load_line_axis": "x"
+        },
+        "test_standard": "IS 5816",
+        "test_standard_compliance": "modified"
+      },
+      "expected_valid": true,
+      "reason": "catalogue standard, source-reported compliance",
+      "expected_errors": [],
+      "checked": true,
+      "actual_valid": true,
+      "actual_errors": [],
+      "passed": true
+    },
+    {
+      "id": "R15",
+      "scope": "complete_record",
+      "record": {
+        "test_id": "TST9201",
+        "source_id": "SRC9201",
+        "specimen_id": "SPC9201",
+        "test_type": "splitting_tension",
+        "parameters": {
+          "loading_axis": "z",
+          "load_line_axis": "x"
+        },
+        "test_standard": "IS 516 (Part 1/Sec 1)",
+        "test_standard_compliance": "unknown"
+      },
+      "expected_valid": true,
+      "reason": "catalogue standard, source-reported compliance",
+      "expected_errors": [],
+      "checked": true,
+      "actual_valid": true,
+      "actual_errors": [],
+      "passed": true
+    },
+    {
+      "id": "R16",
+      "scope": "complete_record",
+      "record": {
+        "test_id": "TST9201",
+        "source_id": "SRC9201",
+        "specimen_id": "SPC9201",
+        "test_type": "splitting_tension",
+        "parameters": {
+          "loading_axis": "z",
+          "load_line_axis": "x"
+        },
+        "test_standard": "ABNT NBR 7222",
+        "test_standard_compliance": "compliant"
+      },
+      "expected_valid": true,
+      "reason": "catalogue standard, source-reported compliance",
+      "expected_errors": [],
+      "checked": true,
+      "actual_valid": true,
+      "actual_errors": [],
+      "passed": true
+    },
+    {
+      "id": "R17",
+      "scope": "complete_record",
+      "record": {
+        "test_id": "TST9201",
+        "source_id": "SRC9201",
+        "specimen_id": "SPC9201",
+        "test_type": "brazilian_test",
+        "parameters": {
+          "loading_axis": "x",
+          "load_line_axis": "z"
+        }
+      },
+      "expected_valid": false,
+      "reason": "alias is not canonical; reported with candidate type",
+      "expected_errors": [
+        {
+          "keyword": "test_type_alias",
+          "path": "/test_type"
+        }
+      ],
+      "checked": true,
+      "actual_valid": false,
+      "actual_errors": [
+        {
+          "keyword": "test_type_alias",
+          "path": "/test_type",
+          "message": "brazilian_test is an alias of splitting_tension. Submit a canonical identifier and preserve the original terminology in notes."
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "R18",
+      "scope": "complete_record",
+      "record": {
+        "test_id": "TST9201",
+        "source_id": "SRC9201",
+        "specimen_id": "SPC9201",
+        "test_type": "split_cylinder_test",
+        "parameters": {
+          "loading_axis": "x",
+          "load_line_axis": "z"
+        }
+      },
+      "expected_valid": false,
+      "reason": "alias is not canonical",
+      "expected_errors": [
+        {
+          "keyword": "test_type_alias",
+          "path": "/test_type"
+        }
+      ],
+      "checked": true,
+      "actual_valid": false,
+      "actual_errors": [
+        {
+          "keyword": "test_type_alias",
+          "path": "/test_type",
+          "message": "split_cylinder_test is an alias of splitting_tension. Submit a canonical identifier and preserve the original terminology in notes."
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "R19",
+      "scope": "complete_record",
+      "record": {
+        "test_id": "TST9201",
+        "source_id": "SRC9201",
+        "specimen_id": "SPC9201",
+        "test_type": "Splitting_Tension",
+        "parameters": {
+          "loading_axis": "x",
+          "load_line_axis": "z"
+        }
+      },
+      "expected_valid": false,
+      "reason": "case variant is not normalized",
+      "expected_errors": [
+        {
+          "keyword": "test_type_not_approved",
+          "path": "/test_type"
+        }
+      ],
+      "checked": true,
+      "actual_valid": false,
+      "actual_errors": [
+        {
+          "keyword": "test_type_not_approved",
+          "path": "/test_type",
+          "message": "Splitting_Tension is not a scientifically approved canonical test type."
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "R20",
+      "scope": "complete_record",
+      "record": {
+        "test_id": "TST9201",
+        "source_id": "SRC9201",
+        "specimen_id": "SPC9201",
+        "test_type": "splitting_tension_test",
+        "parameters": {
+          "loading_axis": "x",
+          "load_line_axis": "z"
+        }
+      },
+      "expected_valid": false,
+      "reason": "suffix variant is neither canonical nor alias",
+      "expected_errors": [
+        {
+          "keyword": "test_type_not_approved",
+          "path": "/test_type"
+        }
+      ],
+      "checked": true,
+      "actual_valid": false,
+      "actual_errors": [
+        {
+          "keyword": "test_type_not_approved",
+          "path": "/test_type",
+          "message": "splitting_tension_test is not a scientifically approved canonical test type."
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "R21",
+      "scope": "complete_record",
+      "record": {
+        "test_id": "TST9201",
+        "source_id": "SRC9201",
+        "specimen_id": "SPC9201",
+        "test_type": "splitting_tension"
+      },
+      "expected_valid": false,
+      "reason": "omission bypass: parameters are required",
+      "expected_errors": [
+        {
+          "keyword": "schema_required",
+          "path": ""
+        }
+      ],
+      "checked": true,
+      "actual_valid": false,
+      "actual_errors": [
+        {
+          "keyword": "schema_required",
+          "path": "",
+          "message": "must have required property 'parameters'"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "R22",
+      "scope": "complete_record",
+      "record": {
+        "test_id": "TST9201",
+        "source_id": "SRC9201",
+        "specimen_id": "SPC9201",
+        "test_type": "splitting_tension",
+        "parameters": {}
+      },
+      "expected_valid": false,
+      "reason": "empty parameters: common nonempty rule and both mandatory axes",
+      "expected_errors": [
+        {
+          "keyword": "schema_minProperties",
+          "path": "/parameters"
+        },
+        {
+          "keyword": "schema_required",
+          "path": "/parameters"
+        },
+        {
+          "keyword": "schema_required",
+          "path": "/parameters"
+        }
+      ],
+      "checked": true,
+      "actual_valid": false,
+      "actual_errors": [
+        {
+          "keyword": "schema_required",
+          "path": "/parameters",
+          "message": "must have required property 'loading_axis'"
+        },
+        {
+          "keyword": "schema_required",
+          "path": "/parameters",
+          "message": "must have required property 'load_line_axis'"
+        },
+        {
+          "keyword": "schema_minProperties",
+          "path": "/parameters",
+          "message": "must NOT have fewer than 1 properties"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "R23",
+      "scope": "complete_record",
+      "record": {
+        "test_id": "TST9201",
+        "source_id": "SRC9201",
+        "specimen_id": "SPC9201",
+        "test_type": "splitting_tension",
+        "parameters": {
+          "loading_axis": "z",
+          "load_line_axis": "z"
+        }
+      },
+      "expected_valid": false,
+      "reason": "axes must differ",
+      "expected_errors": [
+        {
+          "keyword": "schema_not",
+          "path": "/parameters"
+        }
+      ],
+      "checked": true,
+      "actual_valid": false,
+      "actual_errors": [
+        {
+          "keyword": "schema_not",
+          "path": "/parameters",
+          "message": "must NOT be valid"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "R24",
+      "scope": "complete_record",
+      "record": {
+        "test_id": "TST9201",
+        "source_id": "SRC9201",
+        "specimen_id": "SPC9201",
+        "test_type": "splitting_tension",
+        "parameters": {
+          "loading_axis": "radial",
+          "load_line_axis": "z"
+        }
+      },
+      "expected_valid": false,
+      "reason": "invalid loading axis",
+      "expected_errors": [
+        {
+          "keyword": "schema_enum",
+          "path": "/parameters/loading_axis"
+        }
+      ],
+      "checked": true,
+      "actual_valid": false,
+      "actual_errors": [
+        {
+          "keyword": "schema_enum",
+          "path": "/parameters/loading_axis",
+          "message": "must be equal to one of the allowed values"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "R25",
+      "scope": "complete_record",
+      "record": {
+        "test_id": "TST9201",
+        "source_id": "SRC9201",
+        "specimen_id": "SPC9201",
+        "test_type": "splitting_tension",
+        "parameters": {
+          "loading_axis": "z",
+          "load_line_axis": "x",
+          "loaded_width_mm": 0
+        }
+      },
+      "expected_valid": false,
+      "reason": "nonpositive loaded width",
+      "expected_errors": [
+        {
+          "keyword": "schema_exclusiveMinimum",
+          "path": "/parameters/loaded_width_mm"
+        }
+      ],
+      "checked": true,
+      "actual_valid": false,
+      "actual_errors": [
+        {
+          "keyword": "schema_exclusiveMinimum",
+          "path": "/parameters/loaded_width_mm",
+          "message": "must be > 0"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "R26",
+      "scope": "complete_record",
+      "record": {
+        "test_id": "TST9201",
+        "source_id": "SRC9201",
+        "specimen_id": "SPC9201",
+        "test_type": "splitting_tension",
+        "parameters": {
+          "loading_axis": "z",
+          "load_line_axis": "x",
+          "loaded_width_mm": "25 mm"
+        }
+      },
+      "expected_valid": false,
+      "reason": "loaded width with unit text",
+      "expected_errors": [
+        {
+          "keyword": "schema_type",
+          "path": "/parameters/loaded_width_mm"
+        }
+      ],
+      "checked": true,
+      "actual_valid": false,
+      "actual_errors": [
+        {
+          "keyword": "schema_type",
+          "path": "/parameters/loaded_width_mm",
+          "message": "must be number"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "R27",
+      "scope": "complete_record",
+      "record": {
+        "test_id": "TST9201",
+        "source_id": "SRC9201",
+        "specimen_id": "SPC9201",
+        "test_type": "splitting_tension",
+        "parameters": {
+          "loading_axis": "z",
+          "load_line_axis": "x",
+          "packing_thickness_mm": 4
+        }
+      },
+      "expected_valid": false,
+      "reason": "closed parameters",
+      "expected_errors": [
+        {
+          "keyword": "schema_additionalProperties",
+          "path": "/parameters"
+        }
+      ],
+      "checked": true,
+      "actual_valid": false,
+      "actual_errors": [
+        {
+          "keyword": "schema_additionalProperties",
+          "path": "/parameters",
+          "message": "must NOT have additional properties"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "R28",
+      "scope": "complete_record",
+      "record": {
+        "test_id": "TST9201",
+        "source_id": "SRC9201",
+        "specimen_id": "SPC9201",
+        "test_type": "splitting_tension",
+        "parameters": {
+          "compression_axis": "z"
+        }
+      },
+      "expected_valid": false,
+      "reason": "parameters of another test type",
+      "expected_errors": [
+        {
+          "keyword": "schema_additionalProperties",
+          "path": "/parameters"
+        },
+        {
+          "keyword": "schema_required",
+          "path": "/parameters"
+        },
+        {
+          "keyword": "schema_required",
+          "path": "/parameters"
+        }
+      ],
+      "checked": true,
+      "actual_valid": false,
+      "actual_errors": [
+        {
+          "keyword": "schema_required",
+          "path": "/parameters",
+          "message": "must have required property 'loading_axis'"
+        },
+        {
+          "keyword": "schema_required",
+          "path": "/parameters",
+          "message": "must have required property 'load_line_axis'"
+        },
+        {
+          "keyword": "schema_additionalProperties",
+          "path": "/parameters",
+          "message": "must NOT have additional properties"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "R29",
+      "scope": "complete_record",
+      "record": {
+        "test_id": "TST9201",
+        "source_id": "SRC9201",
+        "specimen_id": "SPC9201",
+        "test_type": "splitting_tension",
+        "parameters": {
+          "loading_axis": "x",
+          "load_line_axis": "z"
+        },
+        "test_standard": "EN 12390-6"
+      },
+      "expected_valid": false,
+      "reason": "missing compliance with a standard",
+      "expected_errors": [
+        {
+          "keyword": "schema_dependentRequired",
+          "path": ""
+        }
+      ],
+      "checked": true,
+      "actual_valid": false,
+      "actual_errors": [
+        {
+          "keyword": "schema_dependentRequired",
+          "path": "",
+          "message": "must have property test_standard_compliance when property test_standard is present"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "R30",
+      "scope": "complete_record",
+      "record": {
+        "test_id": "TST9201",
+        "source_id": "SRC9201",
+        "specimen_id": "SPC9201",
+        "test_type": "splitting_tension",
+        "parameters": {
+          "loading_axis": "x",
+          "load_line_axis": "z"
+        },
+        "test_standard_compliance": "compliant"
+      },
+      "expected_valid": false,
+      "reason": "compliance without standard",
+      "expected_errors": [
+        {
+          "keyword": "schema_dependentRequired",
+          "path": ""
+        }
+      ],
+      "checked": true,
+      "actual_valid": false,
+      "actual_errors": [
+        {
+          "keyword": "schema_dependentRequired",
+          "path": "",
+          "message": "must have property test_standard when property test_standard_compliance is present"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "R31",
+      "scope": "complete_record",
+      "record": {
+        "test_id": "TST9201",
+        "source_id": "SRC9201",
+        "specimen_id": "SPC9201",
+        "test_type": "splitting_tension",
+        "parameters": {
+          "loading_axis": "x",
+          "load_line_axis": "z"
+        },
+        "test_standard_edition": "2023"
+      },
+      "expected_valid": false,
+      "reason": "edition without standard",
+      "expected_errors": [
+        {
+          "keyword": "schema_dependentRequired",
+          "path": ""
+        }
+      ],
+      "checked": true,
+      "actual_valid": false,
+      "actual_errors": [
+        {
+          "keyword": "schema_dependentRequired",
+          "path": "",
+          "message": "must have property test_standard when property test_standard_edition is present"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "R32",
+      "scope": "complete_record",
+      "record": {
+        "test_id": "TST9201",
+        "source_id": "SRC9201",
+        "specimen_id": "SPC9201",
+        "test_type": "splitting_tension",
+        "parameters": {
+          "loading_axis": "x",
+          "load_line_axis": "z"
+        },
+        "test_standard": "ASTM C39/C39M",
+        "test_standard_compliance": "compliant"
+      },
+      "expected_valid": false,
+      "reason": "standard applicable to another test type",
+      "expected_errors": [
+        {
+          "keyword": "schema_enum",
+          "path": "/test_standard"
+        }
+      ],
+      "checked": true,
+      "actual_valid": false,
+      "actual_errors": [
+        {
+          "keyword": "schema_enum",
+          "path": "/test_standard",
+          "message": "must be equal to one of the allowed values"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "R33",
+      "scope": "complete_record",
+      "record": {
+        "test_id": "TST9201",
+        "source_id": "SRC9201",
+        "specimen_id": "SPC9201",
+        "test_type": "splitting_tension",
+        "parameters": {
+          "loading_axis": "x",
+          "load_line_axis": "z"
+        },
+        "test_standard": "ASTM D3967",
+        "test_standard_compliance": "unknown"
+      },
+      "expected_valid": false,
+      "reason": "rock standard outside catalogue",
+      "expected_errors": [
+        {
+          "keyword": "schema_enum",
+          "path": "/test_standard"
+        }
+      ],
+      "checked": true,
+      "actual_valid": false,
+      "actual_errors": [
+        {
+          "keyword": "schema_enum",
+          "path": "/test_standard",
+          "message": "must be equal to one of the allowed values"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "R34",
+      "scope": "complete_record",
+      "record": {
+        "test_id": "TST9201",
+        "source_id": "SRC9201",
+        "specimen_id": "SPC9201",
+        "test_type": "splitting_tension",
+        "parameters": {
+          "loading_axis": "x",
+          "load_line_axis": "z"
+        },
+        "test_standard": "EN 12390-6",
+        "test_standard_compliance": "certified"
+      },
+      "expected_valid": false,
+      "reason": "invalid compliance value",
+      "expected_errors": [
+        {
+          "keyword": "schema_enum",
+          "path": "/test_standard_compliance"
+        }
+      ],
+      "checked": true,
+      "actual_valid": false,
+      "actual_errors": [
+        {
+          "keyword": "schema_enum",
+          "path": "/test_standard_compliance",
+          "message": "must be equal to one of the allowed values"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "R35",
+      "scope": "complete_record",
+      "record": {
+        "test_id": "TST9201",
+        "source_id": "SRC9201",
+        "specimen_id": "SPC9201",
+        "test_type": "splitting_tension",
+        "parameters": {
+          "loading_axis": "x",
+          "load_line_axis": "z"
+        },
+        "specimen_geometry": "cube"
+      },
+      "expected_valid": false,
+      "reason": "closed record",
+      "expected_errors": [
+        {
+          "keyword": "schema_additionalProperties",
+          "path": ""
+        }
+      ],
+      "checked": true,
+      "actual_valid": false,
+      "actual_errors": [
+        {
+          "keyword": "schema_additionalProperties",
+          "path": "",
+          "message": "must NOT have additional properties"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "R36",
+      "scope": "complete_record",
+      "record": {
+        "test_id": "TST9201",
+        "specimen_id": "SPC9201",
+        "test_type": "splitting_tension",
+        "parameters": {
+          "loading_axis": "x",
+          "load_line_axis": "z"
+        }
+      },
+      "expected_valid": false,
+      "reason": "missing required source_id",
+      "expected_errors": [
+        {
+          "keyword": "schema_required",
+          "path": ""
+        }
+      ],
+      "checked": true,
+      "actual_valid": false,
+      "actual_errors": [
+        {
+          "keyword": "schema_required",
+          "path": "",
+          "message": "must have required property 'source_id'"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "R37",
+      "scope": "complete_record",
+      "record": {
+        "test_id": "TST92010",
+        "source_id": "SRC9201",
+        "specimen_id": "SPC9201",
+        "test_type": "splitting_tension",
+        "parameters": {
+          "loading_axis": "x",
+          "load_line_axis": "z"
+        }
+      },
+      "expected_valid": false,
+      "reason": "identifier pattern",
+      "expected_errors": [
+        {
+          "keyword": "schema_pattern",
+          "path": "/test_id"
+        }
+      ],
+      "checked": true,
+      "actual_valid": false,
+      "actual_errors": [
+        {
+          "keyword": "schema_pattern",
+          "path": "/test_id",
+          "message": "must match pattern \"^TST[0-9]{4}$\""
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "R38",
+      "scope": "complete_record",
+      "record": {
+        "test_id": "TST9201",
+        "source_id": "SRC9201",
+        "specimen_id": "SPC9201",
+        "test_type": "splitting_tension",
+        "parameters": {
+          "loading_axis": "x",
+          "load_line_axis": "z"
+        },
+        "number_of_repeats": 0
+      },
+      "expected_valid": false,
+      "reason": "nonpositive repeats",
+      "expected_errors": [
+        {
+          "keyword": "schema_minimum",
+          "path": "/number_of_repeats"
+        }
+      ],
+      "checked": true,
+      "actual_valid": false,
+      "actual_errors": [
+        {
+          "keyword": "schema_minimum",
+          "path": "/number_of_repeats",
+          "message": "must be >= 1"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "R39",
+      "scope": "complete_record",
+      "record": {
+        "test_id": "TST9201",
+        "source_id": "SRC9201",
+        "specimen_id": "SPC9201",
+        "test_type": "splitting_tension",
+        "parameters": null
+      },
+      "expected_valid": false,
+      "reason": "null parameters: type error from common schema and fragment",
+      "expected_errors": [
+        {
+          "keyword": "schema_type",
+          "path": "/parameters"
+        },
+        {
+          "keyword": "schema_type",
+          "path": "/parameters"
+        }
+      ],
+      "checked": true,
+      "actual_valid": false,
+      "actual_errors": [
+        {
+          "keyword": "schema_type",
+          "path": "/parameters",
+          "message": "must be object"
+        },
+        {
+          "keyword": "schema_type",
+          "path": "/parameters",
+          "message": "must be object"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "R40",
+      "scope": "complete_record",
+      "record": {
+        "test_id": "TST9202",
+        "source_id": "SRC9201",
+        "specimen_id": "SPC9202",
+        "test_type": "unconfined_compression",
+        "parameters": {
+          "compression_axis": "z"
+        }
+      },
+      "expected_valid": true,
+      "reason": "approved type unaffected by candidate injection",
+      "expected_errors": [],
+      "checked": true,
+      "actual_valid": true,
+      "actual_errors": [],
+      "passed": true
+    },
+    {
+      "id": "R41",
+      "scope": "complete_record",
+      "record": {
+        "test_id": "TST9201",
+        "source_id": "SRC9201",
+        "specimen_id": "SPC9201",
+        "test_type": "splitting_tension",
+        "parameters": {
+          "loading_axis": "z",
+          "load_line_axis": "x",
+          "loaded_width_mm": 15
+        },
+        "test_standard": "EN 12390-6",
+        "test_standard_edition": "2009",
+        "test_standard_compliance": "modified",
+        "notes": "Synthetic example. Cube per Annex A with hardboard packing; modification described here."
+      },
+      "expected_valid": true,
+      "reason": "cube configuration, earlier edition, modified compliance",
+      "expected_errors": [],
+      "checked": true,
+      "actual_valid": true,
+      "actual_errors": [],
+      "passed": true
+    }
+  ]
+}

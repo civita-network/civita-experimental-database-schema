@@ -81,6 +81,49 @@
     "ASTM C512/C512M": {
       "status": "active",
       "title": "Standard Test Method for Creep of Concrete in Compression"
+    },
+    "ASTM C496/C496M": {
+      "status": "active",
+      "title": "Standard Test Method for Splitting Tensile Strength of Cylindrical Concrete Specimens"
+    },
+    "AASHTO T 198": {
+      "status": "active",
+      "title": "Standard Method of Test for Splitting Tensile Strength of Cylindrical Concrete Specimens"
+    },
+    "EN 12390-6": {
+      "status": "active",
+      "title": "Testing hardened concrete - Part 6: Tensile splitting strength of test specimens"
+    },
+    "BS 1881-117": {
+      "status": "withdrawn",
+      "title": "Testing concrete - Method for determination of tensile splitting strength"
+    },
+    "ISO 1920-4": {
+      "status": "active",
+      "title": "Testing of concrete - Part 4: Strength of hardened concrete"
+    },
+    "ISO 4108": {
+      "status": "withdrawn",
+      "title": "Concrete - Determination of tensile splitting strength of test specimens"
+    },
+    "JIS A 1113": {
+      "status": "active",
+      "title": "Method of test for splitting tensile strength of concrete"
+    },
+    "AS 1012.10": {
+      "status": "active"
+    },
+    "IS 5816": {
+      "status": "withdrawn",
+      "title": "Splitting tensile strength of concrete - Method of test"
+    },
+    "IS 516 (Part 1/Sec 1)": {
+      "status": "active",
+      "title": "Hardened concrete - Methods of test: Part 1 Testing of strength of hardened concrete, Section 1 Compressive, flexural and split tensile strength"
+    },
+    "ABNT NBR 7222": {
+      "status": "active",
+      "title": "Concreto e argamassa - Determinação da resistência à tração por compressão diametral de corpos de prova cilíndricos"
     }
   },
   "type": "object",
@@ -319,6 +362,116 @@
                 "BS 1881-116",
                 "BS 1881-121",
                 "ASTM C512/C512M"
+              ]
+            }
+          },
+          "required": [
+            "parameters"
+          ]
+        },
+        "splitting_tension": {
+          "type": "object",
+          "description": "Approved scientific definition: CIVITA-ADR-EDB-0019 (ST-00 to ST-16), 2026-12-27.",
+          "properties": {
+            "parameters": {
+              "type": "object",
+              "additionalProperties": false,
+              "$comment": "loading_axis and load_line_axis must differ (ST-06, 6a); the remaining axis is the derived nominal tensile axis and is not a parameter.",
+              "properties": {
+                "loading_axis": {
+                  "type": "string",
+                  "description": "Unoriented axis of the two opposing nominal compressive line loads, in the coordinate system of the associated Geometry; no default.",
+                  "enum": [
+                    "x",
+                    "y",
+                    "z"
+                  ]
+                },
+                "load_line_axis": {
+                  "type": "string",
+                  "description": "Unoriented axis along which both loaded strips extend over the full specimen dimension, in the coordinate system of the associated Geometry; differs from loading_axis; no default. The loaded plane, spanned by loading_axis and load_line_axis, passes through the specimen centroid.",
+                  "enum": [
+                    "x",
+                    "y",
+                    "z"
+                  ]
+                },
+                "loaded_width_mm": {
+                  "type": "number",
+                  "description": "Nominal (as-specified, unloaded) width of each of the two loaded strips, measured along the axis perpendicular to loading_axis and load_line_axis: width of the bearing or packing strip, of the flat face of a loading piece, or of a machined flat; not the contact footprint developing under load. Report only when both strips have the same nominal width; omit when the widths differ or no nominal width is defined. Omission means unknown or not applicable; never inferred from a standard.",
+                  "exclusiveMinimum": 0,
+                  "x-civita-unit": "mm"
+                }
+              },
+              "required": [
+                "loading_axis",
+                "load_line_axis"
+              ],
+              "not": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "loading_axis": {
+                        "const": "x"
+                      },
+                      "load_line_axis": {
+                        "const": "x"
+                      }
+                    },
+                    "required": [
+                      "loading_axis",
+                      "load_line_axis"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "loading_axis": {
+                        "const": "y"
+                      },
+                      "load_line_axis": {
+                        "const": "y"
+                      }
+                    },
+                    "required": [
+                      "loading_axis",
+                      "load_line_axis"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "loading_axis": {
+                        "const": "z"
+                      },
+                      "load_line_axis": {
+                        "const": "z"
+                      }
+                    },
+                    "required": [
+                      "loading_axis",
+                      "load_line_axis"
+                    ]
+                  }
+                ]
+              }
+            },
+            "test_standard": {
+              "enum": [
+                "ASTM C496/C496M",
+                "ASTM C42/C42M",
+                "AASHTO T 198",
+                "AASHTO T 24M/T 24",
+                "EN 12390-6",
+                "BS 1881-117",
+                "ISO 1920-4",
+                "ISO 4108",
+                "JIS A 1113",
+                "AS 1012.10",
+                "IS 5816",
+                "IS 516 (Part 1/Sec 1)",
+                "ABNT NBR 7222"
               ]
             }
           },

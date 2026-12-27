@@ -50,9 +50,17 @@ const METADATA_KEYS = ["id", "title", "description", "type", "version", "status"
  * unconfined_compression (CIVITA-ADR-EDB-0015, UC-08): the approved local structural constraints are
  * complete; no intrinsic semantic rule is approved. Geometry, specimen, reinforcement and apparatus
  * compatibility (UC-03, UC-09) are deferred dataset-level checks.
+ *
+ * splitting_tension (CIVITA-ADR-EDB-0019, ST-06 and ST-09): the approved local constraints are
+ * structural, including loading_axis != load_line_axis, which the definition expresses with
+ * not/anyOf inside the parameters object; no intrinsic semantic rule is approved. Geometry-family
+ * axis compatibility, loaded width smaller than the extent along the tensile axis, specimen
+ * applicability (single material batch, no structural reinforcement, no notch) and consistency with
+ * the apparatus (ST-05, ST-06, ST-11) are deferred dataset-level checks.
  */
 export const testTypeSemanticValidators = Object.freeze({
   unconfined_compression: null,
+  splitting_tension: null,
 });
 
 export class TestsResourceError extends Error {

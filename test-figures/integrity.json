@@ -6,5 +6,13 @@
     "pdf_sha256": "077395636e3e776cfc0c1fa768c3de755e3a238e1f1679e7f39193964a9bbd4e",
     "svg": "test-figures/generated/unconfined_compression.svg",
     "svg_sha256": "da7b120a647f69d502b4ef9e3987d2c767d4de6931618b384c09ca0b34fe8c8c"
+  },
+  "splitting_tension": {
+    "source": "test-figures/tikz/splitting_tension.tex",
+    "source_sha256": "b7e666404f99c92b79d220ab0b6971afd19df896b2d0b4a2a4ef76bac59f90d8",
+    "pdf": "test-figures/generated/splitting_tension.pdf",
+    "pdf_sha256": "260ec95bc53384d2f8388abb75df63aa0f056b1de78819eb40c241b637002444",
+    "svg": "test-figures/generated/splitting_tension.svg",
+    "svg_sha256": "41f9d9aa92c77314887602260531b5212de3a7f8d248099b8075cb379cd4608c"
   }
 }
