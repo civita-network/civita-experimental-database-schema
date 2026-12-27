@@ -2,7 +2,7 @@
   "metadata": {
     "id": "civita.experimental.termination_criterion_types",
     "title": "CIVITA Termination Criterion Types",
-    "description": "Scientifically approved types of event-based stage termination criteria (CIVITA-ADR-EDB-0021; specification §16). Intrinsic termination is established through the temporal parametrization. Multiple criteria have implicit logical OR semantics; the actual stage terminates upon the earliest applicable intrinsic or event-based termination. Missing termination information does not establish indefinite loading.",
+    "description": "Scientifically approved types of event-based stage termination criteria (CIVITA-ADR-EDB-0021; specification section 16). Intrinsic termination is established through the temporal parametrization. Multiple criteria have implicit logical OR semantics; the actual stage terminates upon the earliest applicable intrinsic or event-based termination. Missing termination information does not establish indefinite loading.",
     "type": "vocabulary",
     "version": "1.0.0",
     "status": "draft",

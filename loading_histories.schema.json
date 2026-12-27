@@ -12,7 +12,7 @@
     "status": "draft",
     "repository": "https://github.com/civita-network/civita-experimental-database-schema"
   },
-  "$comment": "CIVITA-ADR-EDB-0021 (LH-D01 to LH-D21). One record per independently specified external physical quantity or coherent multicomponent quantity (specification §4). This source fails closed: vocabulary and unit fields admit no value until build_loading_histories_schema.mjs resolves the approved vocabularies and the CIVITA-wide Units Library (civita-schema libraries/units/units_types.json, CIVITA-ADR-0017). Run tools/validation/loading_histories.mjs for local mathematical and scientific validation. Dataset validation must establish identifier uniqueness and resolve test_id, boundary_interface_id and measurement_device_ids within the same source and Test. Downstream application-specific suitability is outside local validation.",
+  "$comment": "CIVITA-ADR-EDB-0021 (LH-D01 to LH-D21). One record per independently specified external physical quantity or coherent multicomponent quantity (specification section 4). This source fails closed: vocabulary and unit fields admit no value until build_loading_histories_schema.mjs resolves the approved vocabularies and the CIVITA-wide Units Library (civita-schema libraries/units/units_types.json, CIVITA-ADR-0017). Run tools/validation/loading_histories.mjs for local mathematical and scientific validation. Dataset validation must establish identifier uniqueness and resolve test_id, boundary_interface_id and measurement_device_ids within the same source and Test. Downstream application-specific suitability is outside local validation.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -79,7 +79,7 @@
     },
     "application_parameters": {
       "type": "object",
-      "description": "Quantity-specific conditional application parameters (specification §11). The parameters applicable to each quantity are listed in loading_quantities.json; reference descriptions, radiation and particle types are descriptive.",
+      "description": "Quantity-specific conditional application parameters (specification section 11). The parameters applicable to each quantity are listed in loading_quantities.json; reference descriptions, radiation and particle types are descriptive.",
       "additionalProperties": false,
       "properties": {
         "environmental_medium": {
@@ -199,7 +199,7 @@
     "boundary_interface_associations": {
       "type": "array",
       "minItems": 1,
-      "description": "Optional functional associations with Boundary Interfaces of the same Test (specification §12). A Boundary Interface identifier appears at most once. Missing associations do not establish absence of physical interfaces.",
+      "description": "Optional functional associations with Boundary Interfaces of the same Test (specification section 12). A Boundary Interface identifier appears at most once. Missing associations do not establish absence of physical interfaces.",
       "items": {
         "type": "object",
         "additionalProperties": false,
@@ -229,7 +229,7 @@
       "items": {
         "$ref": "#/$defs/stage"
       },
-      "description": "Unified temporal evolution: chronologically ordered stages in the common experimental test time (specification §14). The array order establishes chronology even when numerical times are unavailable; undocumented gaps are admissible and are not interpolated."
+      "description": "Unified temporal evolution: chronologically ordered stages in the common experimental test time (specification section 14). The array order establishes chronology even when numerical times are unavailable; undocumented gaps are admissible and are not interpolated."
     },
     "notes": {
       "type": "string",
@@ -325,7 +325,7 @@
         "scalar",
         "vector"
       ],
-      "description": "Mathematical value type (specification §9): scalar, or vector of exactly three Cartesian components in the coordinate system inherited from the specimen geometry and Boundary Interfaces. Tensor values are outside the initial scope."
+      "description": "Mathematical value type (specification section 9): scalar, or vector of exactly three Cartesian components in the coordinate system inherited from the specimen geometry and Boundary Interfaces. Tensor values are outside the initial scope."
     },
     "transition": {
       "type": "string",
@@ -357,7 +357,7 @@
     },
     "control": {
       "type": "object",
-      "description": "Control configuration (specification §13): the scientific relationship between the prescribed control target and the fundamental external loading quantity. Not a controller algorithm; gains, tolerances and implementation characteristics remain descriptive or are referenced through Measurement Devices. Contains no temporal evolution. A stage control object completely replaces the inherited configuration.",
+      "description": "Control configuration (specification section 13): the scientific relationship between the prescribed control target and the fundamental external loading quantity. Not a controller algorithm; gains, tolerances and implementation characteristics remain descriptive or are referenced through Measurement Devices. Contains no temporal evolution. A stage control object completely replaces the inherited configuration.",
       "additionalProperties": false,
       "required": [
         "mode"
@@ -463,7 +463,7 @@
     },
     "termination_criterion": {
       "type": "object",
-      "description": "Event-based termination criterion (specification §16). Intrinsic termination is established by the temporal parametrization. Multiple criteria have implicit logical OR semantics.",
+      "description": "Event-based termination criterion (specification section 16). Intrinsic termination is established by the temporal parametrization. Multiple criteria have implicit logical OR semantics.",
       "additionalProperties": false,
       "required": [
         "type"
@@ -966,7 +966,7 @@
     },
     "stage": {
       "type": "object",
-      "description": "Temporal stage of the unified temporal evolution (specification §14).",
+      "description": "Temporal stage of the unified temporal evolution (specification section 14).",
       "additionalProperties": false,
       "required": [
         "type"

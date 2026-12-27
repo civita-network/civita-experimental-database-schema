@@ -2,7 +2,7 @@
   "metadata": {
     "id": "civita.experimental.control_modes",
     "title": "CIVITA Loading Control Modes",
-    "description": "Scientifically approved scientific relationships between the prescribed control target and the fundamental external loading quantity of a Loading History (CIVITA-ADR-EDB-0021; specification §13). The modes describe scientific relationships, not controller algorithms; direct control may itself be implemented through closed-loop instrumentation, and not every closed-loop controller is feedback_loop.",
+    "description": "Scientifically approved scientific relationships between the prescribed control target and the fundamental external loading quantity of a Loading History (CIVITA-ADR-EDB-0021; specification section 13). The modes describe scientific relationships, not controller algorithms; direct control may itself be implemented through closed-loop instrumentation, and not every closed-loop controller is feedback_loop.",
     "type": "vocabulary",
     "version": "1.0.0",
     "status": "draft",

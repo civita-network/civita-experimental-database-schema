@@ -2,7 +2,7 @@
   "metadata": {
     "id": "civita.experimental.loading_history_qualifiers",
     "title": "CIVITA Loading History Qualifiers",
-    "description": "Scientifically approved qualifiers describing the character of the complete prescribed or reported history of a Loading History (CIVITA-ADR-EDB-0021; specification §10). Qualifiers are optional, unique, explicitly assigned and applicable to the complete history; they are never added automatically and there are no stage-level qualifiers.",
+    "description": "Scientifically approved qualifiers describing the character of the complete prescribed or reported history of a Loading History (CIVITA-ADR-EDB-0021; specification section 10). Qualifiers are optional, unique, explicitly assigned and applicable to the complete history; they are never added automatically and there are no stage-level qualifiers.",
     "type": "vocabulary",
     "version": "1.0.0",
     "status": "draft",

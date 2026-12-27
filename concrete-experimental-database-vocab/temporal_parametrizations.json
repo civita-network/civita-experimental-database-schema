@@ -2,7 +2,7 @@
   "metadata": {
     "id": "civita.experimental.temporal_parametrizations",
     "title": "CIVITA Temporal Parametrization Library",
-    "description": "The nine scientifically approved canonical temporal parametrizations of Loading History stages (CIVITA-ADR-EDB-0021; specification §14 and §15), with their mathematical definitions, parameters, relations and incomplete-information conventions. The executable parameter schemas are in loading_histories.schema.json; the numerical evaluation is implemented once in tools/loading_histories/temporal.mjs and shared with the CIVITA Browser.",
+    "description": "The nine scientifically approved canonical temporal parametrizations of Loading History stages (CIVITA-ADR-EDB-0021; specification sections 14 and 15), with their mathematical definitions, parameters, relations and incomplete-information conventions. The executable parameter schemas are in loading_histories.schema.json; the numerical evaluation is implemented once in tools/loading_histories/temporal.mjs and shared with the CIVITA Browser.",
     "type": "vocabulary",
     "version": "1.0.0",
     "status": "draft",

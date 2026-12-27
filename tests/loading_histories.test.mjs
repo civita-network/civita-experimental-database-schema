@@ -42,7 +42,7 @@ test("authoritative resources pass the resource consistency checks", () => {
   assert.deepEqual(checkLoadingHistoriesResources(resources), []);
 });
 
-test("approved vocabulary sizes (specification §7 to §16)", () => {
+test("approved vocabulary sizes (specification sections 7 to 16)", () => {
   for (const [key, spec] of Object.entries(VOCABULARIES)) {
     const vocab = read(`concrete-experimental-database-vocab/${spec.file}`);
     assert.equal(vocab.entries.length, spec.count, `${spec.file}`);

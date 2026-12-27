@@ -2,7 +2,7 @@
   "metadata": {
     "id": "civita.experimental.loading_categories",
     "title": "CIVITA Loading Categories",
-    "description": "Scientifically approved physical domains of the externally imposed action or external environmental condition described by a Loading History (CIVITA-ADR-EDB-0021; specification §7). Exactly one category is assigned to each Loading History according to the principal physical role of the external action; a single external action with several physical consequences is not represented redundantly. No aliases are defined.",
+    "description": "Scientifically approved physical domains of the externally imposed action or external environmental condition described by a Loading History (CIVITA-ADR-EDB-0021; specification section 7). Exactly one category is assigned to each Loading History according to the principal physical role of the external action; a single external action with several physical consequences is not represented redundantly. No aliases are defined.",
     "type": "vocabulary",
     "version": "1.0.0",
     "status": "draft",
@@ -12,7 +12,7 @@
   "field_name": "loading_category",
   "naming_convention": "lowercase_underscore_separated",
   "conventions": {
-    "classification": "Classify each Loading History according to the principal physical role of the external action (specification §7). Confining pressure is mechanical; pressure applied to drive permeability testing is fluid_transport; carbon dioxide partial pressure characterizing chemical exposure is chemical.",
+    "classification": "Classify each Loading History according to the principal physical role of the external action (specification section 7). Confining pressure is mechanical; pressure applied to drive permeability testing is fluid_transport; carbon dioxide partial pressure characterizing chemical exposure is chemical.",
     "scope": "The categories classify external actions and external environmental conditions during testing. Measured specimen responses, internal specimen state variables and pretest conditioning are excluded."
   },
   "entries": [
