@@ -1,6 +1,6 @@
 # Loading Histories entity
 
-This guide describes the Experimental Database Loading Histories entity, as approved by the project leader on 2026-12-27 (LH-D01 to LH-D21) and recorded in [CIVITA-ADR-EDB-0021](https://github.com/civita-network/civita-project-management/blob/main/decisions/ADR-EDB-0021-loading-histories-entity.md). The consolidated scientific specification, the decision traceability register and the acceptance register are kept in `civita-project-management`. References of the form "specification §n" in the schema, vocabularies and code cite sections of the [consolidated Loading Histories scientific specification](https://github.com/civita-network/civita-project-management/blob/main/workstreams/01-10-loading-histories/specification.md). The approval record cites decisions by range (LH-D01 to LH-D18, LH-D19a to LH-D19n, LH-D20 and LH-D21). Individual decision identifiers are cited only where the approval text names them, as for LH-D19n (`nominal_strain`), because the original decision transcript is not available. The entity and its vocabularies remain version `1.0.0`, status `draft`, under CIVITA-ADR-0004. Publication to `main` is not a formal release.
+This guide describes the Experimental Database Loading Histories entity, as approved by the project leader on 2026-12-27 (LH-D01 to LH-D21) and recorded in [CIVITA-ADR-EDB-0021](https://github.com/civita-network/civita-project-management/blob/main/decisions/ADR-EDB-0021-loading-histories-entity.md). The consolidated scientific specification, the decision traceability register and the acceptance register are kept in `civita-project-management`. References of the form "specification §n" in the schema, vocabularies and code cite sections of the [consolidated Loading Histories scientific specification](https://github.com/civita-network/civita-project-management/blob/main/workstreams/01-10-loading-histories/specification.md). The approval record cites decisions by range (LH-D01 to LH-D18, LH-D19a to LH-D19n, LH-D20 and LH-D21). Individual decision identifiers are cited only where an available record names them: LH-D17 (Units Library dependency, recorded in Workstream 08.09) and LH-D19n (`nominal_strain`). The original decision transcript is not available. The entity and its vocabularies remain version `1.0.0`, status `draft`, under CIVITA-ADR-0004. Publication to `main` is not a formal release.
 
 | Status | Content |
 | --- | --- |
@@ -98,13 +98,13 @@ The `loading_histories` sheet of `concrete_data_collection_template.xlsx` was re
 | Legacy column | Disposition |
 | --- | --- |
 | `loading_id`, `source_id`, `test_id`, `notes` | Retained unchanged. |
-| `device_id` | Superseded. Use `boundary_interface_associations` (`BIN`) for the interface through which the loading acts, and `measurement_device_ids` (`DEV`) in `control` or a termination criterion for instrumentation. A legacy device is not split automatically. |
+| `device_id` | The generic association is removed. It is migrated only when its scientific function is established: as a `boundary_interface_associations` entry (`BIN`) for the interface through which the loading acts, or as `measurement_device_ids` (`DEV`) in `control` or a termination criterion for instrumentation. A legacy device is not split automatically. |
 | `loading_mode` (`loading_mode_types.json`) | Superseded by `loading_category`, `qualifiers` and the temporal parametrization. Legacy terms are not mapped automatically, because `dynamic`, `impulsive` and `reversed_cyclic` have no one-to-one counterpart. The legacy vocabulary is retained for existing consumers. |
 | `loading_control_variable` | Becomes `loading_quantity` under direct control, or `control.target_quantity` under derived or feedback control. Which one applies is decided per record. |
 | `initial_control_variable_rate` | Becomes a stage `rate` (`linear`) or `ramp_rate` (`constant_with_initial_ramp`). |
 | `control_variable_rate_units` | Superseded by `unit`. Rate units are implied by `unit` per second and are not stored. |
 | `begin_time_sec`, `end_time_sec` | Become stage `begin_time` and `end_time` (s). |
-| `loading_history_file_name` | Not migrated. External numerical file references are excluded. Tabulated values are stored in `parameters.values`. |
+| `loading_history_file_name` | The numerical contents of a referenced file are preserved inline as `tabulated` values when they are available. The file reference itself is not a schema property, because external numerical file references are excluded. Referenced files are not discarded, and cases where the file contents are unavailable remain unresolved migration cases. |
 
 Recommendations for the workbook are reported for the project owner's review. The workbook is maintained manually.
 
