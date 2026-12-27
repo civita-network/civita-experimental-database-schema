@@ -581,6 +581,40 @@ test("invariant: histories classified monotonic-consistent are monotonic on a de
   assert.ok(checked >= 8, `${checked} monotonic-consistent cases checked`);
 });
 
+test("LH-F16 / LH-R05: the Browser samples of a fractional final repetition end at the executed terminal time", () => {
+  const end = (id) => {
+    const [stage] = resolveHistory(regressionCase(id).record);
+    const sample = sampleStage(stage, { tMin: stage.begin, tMax: stage.end });
+    return sample.segments.map((segment) => segment.at(-1)).sort((a, b) => a[0] - b[0]).at(-1);
+  };
+  assert.deepEqual(end("REG-J01"), [1, [4]], "half of the 0 -> 8 ramp ends at 4 N at 1 s");
+  assert.deepEqual(end("REG-J18"), [3, [1]], "the truncated constant constituent is drawn to 3 s");
+  assert.deepEqual(end("REG-K02"), [3, [4]]);
+});
+
+test("invariant: every sampled point lies within its stage domain and equals the stage law (right value or left limit)", () => {
+  let checked = 0;
+  for (const c of regression.cases) {
+    if (c.expected.error_codes.some((e) => e.startsWith("schema_"))) continue;
+    const stages = resolveHistory(c.record);
+    // The Browser draws nothing for a record with stage errors.
+    if (stages.some((stage) => (stage.issues ?? []).some((issue) => issue.severity === "error"))) continue;
+    for (const stage of stages) {
+      if (stage.begin === undefined || stage.end === undefined || stage.end - stage.begin > 1e6) continue;
+      const sample = sampleStage(stage, { tMin: stage.begin, tMax: stage.end, maxCycles: 200, maxPoints: 4000 });
+      for (const part of sample.parts ?? [sample]) {
+        for (const [t, v] of [...part.segments.flat(), ...part.points]) {
+          assert.ok(t >= stage.begin - 1e-9 && t <= stage.end + 1e-9, `${c.id}: sample at ${t} outside [${stage.begin}, ${stage.end}]`);
+          const same = (side) => { const w = stage.evaluate(t, side, { openEnded: true }); return w && w.every((x, k) => nearlyEqual(x, v[k], 0) || Math.abs(x - v[k]) < 1e-9); };
+          assert.ok(same("right") || same("left"), `${c.id}: sample ${JSON.stringify([t, v])}`);
+          checked += 1;
+        }
+      }
+    }
+  }
+  assert.ok(checked > 500, `${checked} samples checked`);
+});
+
 test("committed fixtures match the independent Python reference", { skip: !hasPython() && "python3 is unavailable" }, () => {
   execFileSync("python3", ["tests/reference/loading_histories_reference.py", "--check"], { cwd: root, stdio: "pipe" });
 });

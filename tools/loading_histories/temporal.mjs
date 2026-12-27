@@ -1758,14 +1758,22 @@ function sampleStageCore(resolved, options = {}) {
         reference.forEach((s, i) => {
           const part = partIndex[i];
           for (const sg of s.segments) {
-            const shifted = clipSegment(sg.map(([t, v]) => [t + shift, v]).filter(([t]) => t <= end + 1e-12), t0, Math.min(t1, end), (t) => ev(t, "right"), (t) => ev(t, "left"));
+            // Clipped at the end of the executed history: a segment truncated by a fractional final repetition ends
+            // with its left limit at the terminal time (LH-R05, LH-F16), as the evaluator gives.
+            const shifted = clipSegment(sg.map(([t, v]) => [t + shift, v]), t0, Math.min(t1, end ?? Infinity), (t) => ev(t, "right"), (t) => ev(t, "left"));
             if (!shifted.length) continue;
             // A supplied observation at an internal repetition boundary that does not govern the assembled
             // history (the incoming repetition does) is shown as an excluded endpoint (LH-R05).
-            if (shifted.length === 1 && internal(shifted[0][0]) && !governs(shifted[0][0], shifted[0][1])) { part.openMarkers.push(shifted[0]); continue; }
+            if (shifted.length === 1 && !governs(shifted[0][0], shifted[0][1])) {
+              // At the terminal time, a zero-length piece of a constituent that is not executed is not drawn.
+              if (internal(shifted[0][0])) part.openMarkers.push(shifted[0]);
+              continue;
+            }
             part.segments.push(shifted);
           }
-          for (const pt of clip(s.points)) (internal(pt[0]) && !governs(pt[0], pt[1]) ? part.openMarkers : part.points).push(pt);
+          // A supplied point that does not govern the assembled stage, at an internal repetition boundary or at an
+          // internal constituent boundary where the incoming constituent governs, is an excluded endpoint (LH-R05).
+          for (const pt of clip(s.points)) (!governs(pt[0], pt[1]) ? part.openMarkers : part.points).push(pt);
           // An excluded endpoint of a constituent at an internal repetition boundary is not excluded from the
           // assembled history when the incoming repetition governs with the same value (LH-R05).
           part.openMarkers.push(...clip(s.openMarkers).filter((pt) => !(internal(pt[0]) && governs(pt[0], pt[1]))));
