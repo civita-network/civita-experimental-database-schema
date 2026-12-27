@@ -1,0 +1,190 @@
+% CANDIDATE reference illustration of the boundary interface type platen
+% (status: candidate_pending_adoption). Not an adopted CIVITA figure: platen is
+% not an approved entry of the production Boundary Interface Types vocabulary.
+%
+% Scientific content: candidate decisions PL-D01 to PL-D12 and the approved
+% illustration and caption of PL-D12a (hidden edges dashed), from the candidate
+% package cusatis_2026_12_27_1_platen.zip (SHA-256
+% b132152ce2d97263585b9e586044cb57ba3b8a9dba726e8ab95e279bdcc12388), file
+% overlay/concrete-experimental-database-vocab/boundary_interface_types/platen/
+% platen_reference.tex (SHA-256
+% 7c6ce1bbe7054a595336a84b17c884333734c43eb52a79830f016008161672a4).
+% Contributor: the CIVITA project leader.
+%
+% Graphical revision under BI-T02.3 (CIVITA-ADR-EDB-0019, BIF-D15) to the CIVITA
+% Boundary Interface Figure Design Standard draft 1.0.0. Revisions are limited to
+% the conformity findings recorded in the README; panel organization, panel
+% titles, geometry, coordinates and scientific content are unchanged.
+% Representative specimen: cube, Geometry Library GLOB-GEO0002 (civita-schema
+% 92e94f07db167ffa8f2779a42e2611074d9aed20), origin O at a corner with the
+% positive axes along its edges.
+%
+% Build (from boundary-interface-figures/tikz/):
+%   SOURCE_DATE_EPOCH=0 pdflatex -halt-on-error -no-shell-escape
+%     -interaction=nonstopmode -output-directory=../generated platen.tex
+%   pdftocairo -svg ../generated/platen.pdf ../generated/platen.svg
+% License: CC0 1.0 Universal (BIF-D14).
+\documentclass[border=1pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{tikz}
+\usetikzlibrary{calc}
+\input{civita_geometry_style.tex}
+\input{civita_test_style.tex}
+\input{civita_boundary_interface_style.tex}
+\pdfmapfile{=lm.map}
+\pdfinfoomitdate=1
+\pdftrailerid{}
+
+% Local styles (BIF-D09), used only where no inherited or shared role exists.
+\tikzset{
+  % Panel frames of the approved original, retained (no inherited frame role).
+  platen/frame/.style={draw=CivitaGeometry!45,line width=.45pt},
+  % Hidden portions of the position vector c and of the normal n (approved
+  % original: dashed, in the axes color, distinct from physical edges).
+  platen/hidden reference/.style={draw=CivitaAxes,line width=.65pt,dashed},
+  % Second intermediate layer: the shared layer role with mirrored hatching, so
+  % that the two ordered layers of the approved original stay distinguishable.
+  platen/layer mirrored/.style={draw=CivitaGeometry,line width=.45pt,fill=white,
+    path picture={\PlatenMirroredHatchFill}}
+}
+% Mirror of \CivitaBIHatchFill (civita_boundary_interface_style.tex): same
+% spacing, stroke and color, hatching inclined in the opposite direction.
+\newcommand{\PlatenMirroredHatchFill}{%
+  \path (path picture bounding box.south west) coordinate (platen-sw)
+        (path picture bounding box.north east) coordinate (platen-ne);%
+  \pgfpointdiff{\pgfpointanchor{platen-sw}{center}}{\pgfpointanchor{platen-ne}{center}}%
+  \pgfgetlastxy{\Platenw}{\Platenh}%
+  \pgfmathtruncatemacro{\Platenn}{ceil((\Platenw+\Platenh)/2.5)}%
+  \foreach \platenI in {1,...,\Platenn}{%
+    \draw[draw=CivitaBILayerHatch,line width=.35pt,line cap=butt]
+      ([xshift=\platenI*2.5pt]platen-sw) -- ++(-\Platenh,\Platenh);}%
+}
+\newcommand{\PlatenPanelFrame}[4]{\draw[platen/frame] (#1,#2) rectangle ++(#3,#4);}
+
+\begin{document}
+\begin{tikzpicture}[civita/figure]
+\path[use as bounding box] (0,0) rectangle (516,338);
+\CivitaBICanvas{516}{338}
+\PlatenPanelFrame{1}{142}{249}{195}
+\PlatenPanelFrame{258}{142}{257}{195}
+\PlatenPanelFrame{1}{1}{514}{134}
+
+% (a) Position and orientation: isometric view; all body vertices and reference
+% coordinates are projected (coordinates unchanged from the approved original).
+\begin{CivitaBIPanel}{1}{142}{249}{195}{(a) Position and orientation}
+\begin{scope}[shift={(-1,-142)}]
+\begin{scope}[shift={(91,170)},x={(.65pt,.375pt)},y={(-.65pt,.375pt)},z={(0pt,.866pt)}]
+% Cube, 65 units per edge. O is the visible lower corner.
+\path[civita/edge,fill=CivitaSurface] (0,0,0)--(65,0,0)--(65,0,65)--(0,0,65)--cycle;
+\path[civita/edge,fill=CivitaSurface] (0,0,0)--(0,65,0)--(0,65,65)--(0,0,65)--cycle;
+\path[civita/edge,fill=CivitaSurface] (0,0,65)--(65,0,65)--(65,65,65)--(0,65,65)--cycle;
+% Rectangular platen (defined interface, emphasized), bearing plane at z=65.
+\path[civita/bi/interface body] (-1,-9,65)--(82,-9,65)--(82,-9,77)--(-1,-9,77)--cycle;
+\path[civita/bi/interface body] (-1,-9,65)--(-1,74,65)--(-1,74,77)--(-1,-9,77)--cycle;
+\path[civita/bi/interface body] (-1,-9,77)--(82,-9,77)--(82,74,77)--(-1,74,77)--cycle;
+% Hidden specimen edges (PL-D12a): rear bottom perimeter, rear vertical edge and
+% all upper specimen edges masked by the overhanging platen.
+\draw[civita/hidden]
+ (65,0,0)--(65,65,0)--(0,65,0)
+ (65,65,0)--(65,65,65)
+ (0,0,65)--(65,0,65)--(65,65,65)--(0,65,65)--cycle;
+% Hidden platen edges (PL-D12a): rear lower perimeter and rear vertical edge.
+\draw[civita/hidden]
+ (82,-9,65)--(82,74,65)--(-1,74,65)
+ (82,74,65)--(82,74,77);
+\coordinate (O) at (0,0,0);
+\coordinate (C) at (40.5,32.5,65);
+\coordinate (Ntop) at (40.5,32.5,77);
+\coordinate (Nend) at (40.5,32.5,98);
+\coordinate (Slabel) at (65,0,28);
+\coordinate (Plabel) at (82,-9,71);
+% Coordinate axes of the specimen geometry in their positive directions from O.
+\draw[civita/axis] (O)--(84,0,0) node[civita/axis label,anchor=west] {$x$};
+\draw[civita/axis] (O)--(0,84,0) node[civita/axis label,anchor=east] {$y$};
+\draw[civita/axis] (O)--(0,0,32) node[civita/axis label,anchor=east] {$z$};
+\end{scope}
+% Position vector c (hidden: it passes through the specimen) and the normal n:
+% hidden inside the platen body, then the orientation-vector role (BIF-D05).
+\draw[platen/hidden reference,arrows=-CivitaArrow] (O)--(C);
+\draw[platen/hidden reference] (C)--(Ntop);
+\draw[civita/bi/orientation] (Ntop)--(Nend);
+\CivitaOrigin{O}{north}
+\draw[draw=CivitaAxes,fill=white,line width=.65pt] (C) circle[radius=2pt];
+\node[civita/axis label,anchor=south east] at ($(C)+(-3,1)$) {$C$ (hidden)};
+\node[civita/axis label,anchor=west] at ($(O)!.78!(C)+(5,0)$) {\CivitaBIVector{c}};
+\node[civita/bi/orientation label,anchor=west] at ($(Nend)+(2,0)$) {\CivitaBIVector{n}};
+\draw[civita/extension] (Plabel)--(158,273)--(171,273);
+\node[civita/label,anchor=west] at (172,273) {Platen};
+\draw[civita/extension] (Slabel)--(158,219)--(170,219);
+\node[civita/label,anchor=west] at (171,219) {Specimen};
+\node[civita/label,anchor=west] at (158,192) {\CivitaParameter{center}};
+\node[civita/label,anchor=west] at (158,181) {$\mathbf{c}=(c_x,c_y,c_z)$};
+\node[civita/label,anchor=west] at (12,151) {\CivitaParameter{normal_direction} = \CivitaParameter{+z}};
+\end{scope}
+\end{CivitaBIPanel}
+
+% (b) Geometrical parametrization: plan and elevation of the two shapes, for the
+% representative normal +z (length along x, width along y; PL-D05).
+\begin{CivitaBIPanel}{258}{142}{257}{195}{(b) Geometrical parametrization}
+\begin{scope}[shift={(-258,-142)}]
+\node[civita/label,anchor=north] at (320,316) {Circular: plan};
+\node[civita/label,anchor=north] at (448,316) {Rectangular: plan};
+\draw[civita/bi/interface body] (320,263) circle[radius=29pt];
+\draw[civita/centerline] (285,263)--(355,263) (320,228)--(320,298);
+\draw[civita/dimension] (291,263)--(349,263);
+\node[civita/label,fill=CivitaApparatus] at (320,271) {\CivitaParameter{diameter}};
+\draw[civita/bi/interface body] (405,237) rectangle (491,289);
+\draw[civita/centerline] (400,263)--(496,263) (448,232)--(448,294);
+\draw[civita/extension] (405,292)--(405,305) (491,292)--(491,305);
+\draw[civita/dimension] (405,301)--(491,301);
+\node[civita/label,fill=white] at (448,302) {\CivitaParameter{length}};
+\draw[civita/extension] (402,237)--(391,237) (402,289)--(391,289);
+\draw[civita/dimension] (395,237)--(395,289);
+\node[civita/label,fill=white,rotate=90] at (394,263) {\CivitaParameter{width}};
+% Directions of the specimen axes in both plan views (detached from the plates,
+% so that no local coordinate system or origin at C is implied; BIF-D05).
+\draw[civita/axis] (362,240)--(381,240) node[civita/axis label,anchor=south] {$x$};
+\draw[civita/axis] (362,240)--(362,257) node[civita/axis label,anchor=west] {$y$};
+% Elevations at the plan scale; thickness between the two planes.
+\draw[civita/bi/interface body] (291,191) rectangle (349,207);
+\draw[civita/bi/interface body] (405,191) rectangle (491,207);
+\foreach \p in {349,491}{
+ \draw[civita/extension] (\p,191)--++(14,0) (\p,207)--++(14,0);
+ \draw[civita/dimension] (\p+10,191)--(\p+10,207);
+}
+\node[civita/label,anchor=north] at (320,187) {\CivitaParameter{thickness}};
+\node[civita/label,anchor=north] at (448,187) {\CivitaParameter{thickness}};
+\node[civita/label,anchor=north] at (320,173) {Elevation};
+\node[civita/label,anchor=north] at (448,173) {Elevation};
+\node[civita/label,anchor=south] at (387,147) {Representative orientation: normal along $+z$};
+\end{scope}
+\end{CivitaBIPanel}
+
+% (c) Contact configurations: three representative arrangements, distinguishable
+% in grayscale.
+\begin{CivitaBIPanel}{1}{1}{514}{134}{(c) Contact configurations}
+\begin{scope}[shift={(-1,-1)}]
+\foreach \X in {32,203,374}{
+ \draw[civita/bi/interface body] (\X,88) rectangle ++(110,17);
+ \node[civita/label,anchor=south] at (\X+55,105) {Platen};
+}
+\draw[civita/edge,fill=CivitaSurface] (44,38) rectangle (130,88);
+\draw[civita/edge,fill=CivitaSurface] (215,38) rectangle (301,84);
+\draw[civita/edge,fill=CivitaSurface] (386,38) rectangle (472,74);
+% Lubricant film (approved original representation, retained).
+\draw[civita/edge,fill=white] (215,84) rectangle (301,88);
+\foreach \x in {218,224,...,296}{\fill[CivitaGeometry] (\x,86) circle[radius=.55pt];}
+% Two ordered intermediate layers (shared layer role; mirrored hatching for the
+% layer nearer the specimen, as in the approved original).
+\draw[civita/bi/layer] (386,82) rectangle (472,88);
+\draw[platen/layer mirrored] (386,74) rectangle (472,82);
+\foreach \X in {87,258,429}{\node[civita/label] at (\X,56) {Specimen};}
+\node[civita/label,anchor=north] at (87,32) {Direct contact};
+\node[civita/label,anchor=north] at (258,32) {Lubrication};
+\node[civita/label,anchor=north] at (429,32) {Intermediate layers};
+\node[civita/label,anchor=north] at (258,17) {Representative arrangements; layer thicknesses exaggerated for clarity.};
+\end{scope}
+\end{CivitaBIPanel}
+\end{tikzpicture}
+\end{document}

@@ -1,5 +1,15 @@
 {
-  "illustrations": {},
+  "illustrations": {
+    "platen": {
+      "status": "candidate_pending_adoption",
+      "source": "boundary-interface-figures/tikz/platen.tex",
+      "source_sha256": "adbaa7ad801fa3a4b6b0721610e29b86a2e7d31892b277b35b2a2190536ad967",
+      "pdf": "boundary-interface-figures/generated/platen.pdf",
+      "pdf_sha256": "0af202d20e2226543385958d63249b6e3e65dd927059632c208f12be26e0f136",
+      "svg": "boundary-interface-figures/generated/platen.svg",
+      "svg_sha256": "e0b6e871ce401c375b7f41178aa86b9b60429f009b63d418269316f0cc6d7152"
+    }
+  },
   "styles": {
     "tikz/civita_boundary_interface_style.tex": {
       "sha256": "3167a499f60ebc0ff1116d1934f4e36327a6cf623306469748291d55c4ed86a0",

@@ -2,15 +2,15 @@
 
 This folder holds the authoritative **CIVITA Boundary Interface Figure Design Standard** (draft 1.0.0), its shared TikZ style, the pinned inherited styles and, once prepared, the canonical reference illustrations of boundary interface types of the Experimental Database Boundary Interfaces entity. Its arrangement follows [`test-figures/`](../test-figures/README.md) (BIF-D12).
 
-The CIVITA project leader approved the standard on 2026-12-27 as decisions BIF-D01 to BIF-D16 (CIVITA-ADR-EDB-0019, Workstream 01.09, BI-T02). The decision record is in the CIVITA project-management repository. This folder implements BI-T02.2. Independent verification, scientific acceptance and closure of BI-T02 (BI-T02.4) are pending. Publication on `main` is not a formal release (CIVITA-ADR-0004).
+The CIVITA project leader approved the standard on 2026-12-27 as decisions BIF-D01 to BIF-D16 (CIVITA-ADR-EDB-0019, Workstream 01.09, BI-T02). The decision record is in the CIVITA project-management repository. This folder implements BI-T02.2 and records the platen pilot candidate of BI-T02.3. Independent verification, scientific acceptance and closure of BI-T02 (BI-T02.4) are pending. Publication on `main` is not a formal release (CIVITA-ADR-0004).
 
 ## Status
 
 | Item | Status |
 | --- | --- |
 | Standard, shared style, pinned styles, integrity record, automated checks | Implemented by the implementing agent (BI-T02.2); independent verification pending (BI-T02.4) |
-| Platen candidate illustration (`tikz/platen.tex`, `generated/platen.pdf`, `generated/platen.svg`) | **Not present.** BI-T02.3 is blocked because the original platen pilot package, its audit and its approval evidence were not available to the implementing agent (see Known limitations) |
-| Adopted canonical illustrations | None. No boundary interface type is approved; [Boundary Interface Types](../concrete-experimental-database-vocab/boundary_interface_types.json) is empty and admission remains fail-closed |
+| Platen candidate illustration (`tikz/platen.tex`, `generated/platen.pdf`, `generated/platen.svg`) | **Candidate pending adoption** (`candidate_pending_adoption`). Conformity audit, targeted graphical and technical revisions and implementer verification completed (BI-T02.3); independent verification and scientific acceptance pending (BI-T02.4). Not adopted, not in the production vocabulary, not deployed |
+| Adopted canonical illustrations | None. No boundary interface type is adopted; [Boundary Interface Types](../concrete-experimental-database-vocab/boundary_interface_types.json) is empty and admission remains fail-closed |
 
 ## Contents
 
@@ -20,9 +20,9 @@ The CIVITA project leader approved the standard on 2026-12-27 as decisions BIF-D
 | [`tikz/civita_boundary_interface_style.tex`](tikz/civita_boundary_interface_style.tex) | Authoritative shared style; adds the boundary interface roles in the `civita/bi/` namespace without redefining any inherited role |
 | [`tikz/civita_geometry_style.tex`](tikz/civita_geometry_style.tex) | Pinned, unmodified copy of the CIVITA geometry figure style (civita-schema) |
 | [`tikz/civita_test_style.tex`](tikz/civita_test_style.tex) | Pinned, unmodified copy of the CIVITA test figure style (`test-figures/` of this repository) |
-| `tikz/{term}.tex` | Authoritative TikZ source of the illustration of boundary interface type `{term}` (none yet) |
-| `generated/{term}.pdf` | PDF for the CIVITA scientific manual (none yet). The folder is created by the first build; it is absent while no illustration is recorded |
-| `generated/{term}.svg` | SVG for the CIVITA Browser (none yet) |
+| `tikz/{term}.tex` | Authoritative TikZ source of the illustration of boundary interface type `{term}`; currently only the candidate [`tikz/platen.tex`](tikz/platen.tex) |
+| `generated/{term}.pdf` | PDF for the CIVITA scientific manual; currently only the candidate [`generated/platen.pdf`](generated/platen.pdf) |
+| `generated/{term}.svg` | SVG for the CIVITA Browser; currently only the candidate [`generated/platen.svg`](generated/platen.svg) |
 | [`integrity.json`](integrity.json) | SHA-256 checksums and Git blobs of the styles, and per-term illustration records with their status |
 
 Related files outside this folder: the validator [`tools/validation/boundary_interface_figures.mjs`](../tools/validation/boundary_interface_figures.mjs), the tests [`tests/boundary_interface_figures.test.mjs`](../tests/boundary_interface_figures.test.mjs) and the synthetic style self-test [`tests/fixtures/boundary_interface_figure_style_selftest.tex`](../tests/fixtures/boundary_interface_figure_style_selftest.tex), which is not an illustration of any boundary interface type.
@@ -131,11 +131,14 @@ To record an illustration: build it, add its three files to the table below and 
 | `tikz/civita_boundary_interface_style.tex` | `3167a499f60ebc0ff1116d1934f4e36327a6cf623306469748291d55c4ed86a0` |
 | `tikz/civita_geometry_style.tex` | `e37a9da3a82c7c8c5b90fc5a074a0d56af1624015ce58494deb72859a151b205` |
 | `tikz/civita_test_style.tex` | `ad6b417f3811040f69830e28ce5d99ba0b0689446a5c5a10b75363a97f00d63a` |
+| `tikz/platen.tex` | `adbaa7ad801fa3a4b6b0721610e29b86a2e7d31892b277b35b2a2190536ad967` |
+| `generated/platen.pdf` | `0af202d20e2226543385958d63249b6e3e65dd927059632c208f12be26e0f136` |
+| `generated/platen.svg` | `e0b6e871ce401c375b7f41178aa86b9b60429f009b63d418269316f0cc6d7152` |
 <!-- checksums:end -->
 
 ## Candidate and adopted illustrations
 
-An illustration recorded with `status: candidate_pending_adoption` is a technical candidate reference asset. It is not adopted, not scientifically accepted, not referenced by the production vocabulary and not deployed; publishing it here is not adoption. Adoption follows independent verification and scientific acceptance (BI-T02.4) and integration of the approved type (BI-T06, BI-T07). No illustration is currently recorded.
+An illustration recorded with `status: candidate_pending_adoption` is a technical candidate reference asset. It is not adopted, not scientifically accepted, not referenced by the production vocabulary and not deployed; publishing it here is not adoption. Adoption follows independent verification and scientific acceptance (BI-T02.4) and integration of the approved type (BI-T06, BI-T07). The only recorded illustration is the platen candidate.
 
 ## Future interfaces (not implemented here)
 
@@ -157,11 +160,41 @@ Contributors must hold the necessary rights; third-party content is included onl
 
 ## Illustrations
 
-None recorded. See Known limitations for the platen pilot.
+### `platen` (candidate pending adoption)
+
+| Item | Record |
+| --- | --- |
+| Status | `candidate_pending_adoption`. Not adopted; not a production vocabulary entry; not deployed to the manual or the Browser. `platen` is not a canonical Boundary Interface Type until formal adoption |
+| Files | [`tikz/platen.tex`](tikz/platen.tex), [`generated/platen.pdf`](generated/platen.pdf), [`generated/platen.svg`](generated/platen.svg) (checksums above and in `integrity.json`) |
+| Contributor | The CIVITA project leader (package contributor); illustration authored for CIVITA with no third-party content. Publication rights: CC0 dedication under BIF-D14 by the contributor, who holds the rights |
+| Source package | `cusatis_2026_12_27_1_platen.zip`, SHA-256 `b132152ce2d97263585b9e586044cb57ba3b8a9dba726e8ab95e279bdcc12388` (321957 bytes; internal `SHA256SUMS.txt` verified for all 32 listed files). The package is a private contribution record and is not published in this repository |
+| Original source | `overlay/concrete-experimental-database-vocab/boundary_interface_types/platen/platen_reference.tex`, SHA-256 `7c6ce1bbe7054a595336a84b17c884333734c43eb52a79830f016008161672a4` (library revision 1) |
+| Package pinned revisions | this repository `3bd8bdb17b4ab9bcaab65d69ac016602b51f9f63`; civita-project-management `433ff23a7d7610c7fbfeaed27c66a9b0cd8e5d3e`; civita-schema `92e94f07db167ffa8f2779a42e2611074d9aed20` |
+| Approval evidence (package decision register) | PL-D01 to PL-D14 approved, including PL-D12a (revised illustration with dashed hidden edges, and caption) and PL-D13 (complete scientific catalog entry). PL-D15 (final package acceptance) is **pending**. No formal adoption. The package discussion record is a reconstructed record, not a raw transcript |
+| Conformity audit | BIF-D01 to BIF-D16 conformity audit and targeted revisions by the implementing agent (BI-T02.3); not an independent audit |
+| Scientific content | Unchanged: canonical identifier, parameters, units, required fields, conditional constraints, absence of aliases and limitations are those of the approved candidate definition |
+| PNG preview | Omitted. The original preview was rendered at about 180 dpi although its source comment states 220 dpi; PNG files are optional (BIF-D11) and are not admitted in `generated/` |
+| License | [CC0 1.0 Universal](../LICENSE-CC0) |
+
+**Revision register.** The three-panel organization, panel titles, coordinates, geometry, labels and approved hidden-edge convention (PL-D12a) are retained. Revisions are graphical and technical only.
+
+| ID | Revision | Decision |
+| --- | --- | --- |
+| R1 | Loads the pinned Geometry, Test and Boundary Interface styles in order; deterministic build preamble (`\pdfmapfile{=lm.map}`, `\pdfinfoomitdate=1`, `\pdftrailerid{}`); built with `SOURCE_DATE_EPOCH=0` | BIF-D09, BIF-D11, BIF-D12 |
+| R2 | Local colors and styles replaced by inherited roles (`civita/edge`, `CivitaSurface`, `civita/hidden`, `civita/axis`, `civita/dimension`, `civita/extension`, `civita/centerline`, `civita/label`, `civita/title`); schema identifiers set with `\CivitaParameter` instead of monospace text | BIF-D06, BIF-D09 |
+| R3 | Platen bodies drawn with `civita/bi/interface body` (emphasized outline) in all panels | BIF-D04 |
+| R4 | Visible part of **n** drawn with `civita/bi/orientation`; vector labels with `\CivitaBIVector`; origin with `\CivitaOrigin`; hidden parts of **c** and **n** remain dashed | BIF-D04, BIF-D05 |
+| R5 | Panel (b) x and y direction indicators detached from the rectangular plate, so that no local coordinate system or origin at C is implied | BIF-D05 |
+| R6 | Intermediate layers drawn with `civita/bi/layer` (northeast hatching) and a mirrored local variant (northwest hatching) to distinguish two layers without color; the TikZ `patterns` library and PDF tiling patterns removed | BIF-D04, BIF-D09, BIF-D11 |
+| R7 | Caption revised for BIF-D10 (symbol definitions, schema correspondence, optional status, not-prescribed list, schematic qualification), preserving the approved meaning | BIF-D06, BIF-D08, BIF-D10 |
+
+Retained as approved local representations: the panel frames (local style `platen/frame`) and the lubricant film (white band with dots). Whether a lubricant film should use the treated-surface role is left to independent verification.
+
+**Caption (candidate, pending adoption; revised from the PL-D12a caption without change of meaning).** Illustrative geometrical and physical configurations of the Boundary Interface Type `platen`. (a) Position and orientation relative to the specimen coordinate system, with origin O and axes x, y and z: C is the center of the specimen-facing bearing surface, its position vector **c** = (c<sub>x</sub>, c<sub>y</sub>, c<sub>z</sub>) corresponds to `center` (mm), and the unit normal **n**, directed from the bearing surface toward the platen body, corresponds to `normal_direction` (here +z); hidden edges are dashed. (b) Geometrical parametrization (`shape`) of circular and rectangular platens of uniform thickness: diameter D (`diameter`), length L (`length`), width W (`width`) and thickness h (`thickness`), in mm; for a normal along z, length is measured along x and width along y. (c) Representative direct, lubricated and intermediate-layer contact configurations (`contact_condition`, `lubricant`, `intermediate_layers`); intermediate layers are ordered from the specimen toward the platen body and are characterized within the platen record. Only `normal_direction` is required; all other parameters are optional. The cube specimen (Geometry Library configuration GLOB-GEO0002), the relative dimensions, the platen offset, the positive z orientation, the number and materials of layers, and full-area loading are representative and do not constitute requirements of the canonical type. The figure prescribes no rigidity, seating arrangement, motion, loading function or control, friction or bonding idealization, and implies no computational contact law. Layer and film thicknesses are exaggerated for clarity.
 
 ## Known limitations
 
-- **Platen pilot (BI-T02.3) blocked.** The original platen pilot package `cusatis_2026_12_27_1_platen.zip`, its approved scientific specification, its editable TikZ source, its independent audit and the approval evidence were not available to the implementing agent in any accessible CIVITA repository. As required, the platen conformity audit, revisions and asset generation were not performed and no platen asset was reconstructed. `tikz/platen.tex`, `generated/platen.pdf` and `generated/platen.svg` are therefore absent.
-- The extension roles are not yet qualified by a reviewed illustration (see Qualification).
+- **Platen pilot pending acceptance.** The platen candidate has implementer verification only. Independent verification, scientific acceptance of the revised illustration and caption, final package acceptance (PL-D15) and formal adoption are pending (BI-T02.4 and later integration). An earlier revision of this README recorded BI-T02.3 as blocked because the package was then unavailable; the package was supplied afterward.
+- The extension roles are not yet qualified by a reviewed illustration (see Qualification). The platen candidate uses the interface body, orientation and layer roles; its review is pending.
 - Automated graphical and scientific recognition is deferred (BIF-D13); compilation of individual illustrations is verified when they are built.
 - Manual and Browser publication verification is deferred to BI-T07.
