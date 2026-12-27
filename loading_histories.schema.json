@@ -345,7 +345,29 @@
         "value": {
           "type": "number",
           "exclusiveMinimum": 0,
-          "description": "Positive value of the reference parameter of the actual experimental prescription."
+          "description": "Strictly positive value of the geometric reference parameter of the actual experimental prescription (LH-R02); never inferred from specimen geometry."
+        },
+        "unit": {
+          "type": "string",
+          "description": "Unit of the reference parameter, an identifier of the CIVITA-wide Units Library. Reference parameters have independent units.",
+          "x-civita-units-library": "libraries/units/units_types.json",
+          "not": {}
+        }
+      }
+    },
+    "signed_reference_parameter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "value"
+      ],
+      "properties": {
+        "value": {
+          "type": "number",
+          "not": {
+            "const": 0
+          },
+          "description": "Nonzero conversion coefficient Cf, with dimensions of area, of the actual experimental prescription (LH-R02). Its sign may represent the experimental force and nominal flexural stress conventions; it is never replaced by its absolute value or corrected."
         },
         "unit": {
           "type": "string",
@@ -392,7 +414,7 @@
         },
         "reference_parameters": {
           "type": "object",
-          "description": "Reference parameters of the actual experimental prescription (derived and feedback_loop only); never inferred from nominal specimen geometry. reference_area and reference_length are approved field names; reference_section_modulus and flexural_conversion_coefficient are implementation identifiers.",
+          "description": "Reference parameters of the actual experimental prescription (derived and feedback_loop only); never inferred from nominal specimen geometry. reference_area and reference_length are approved field names; reference_section_modulus and flexural_conversion_coefficient are implementation identifiers. reference_area, reference_length and reference_section_modulus are strictly positive; flexural_conversion_coefficient is nonzero and may be positive or negative (LH-R02).",
           "additionalProperties": false,
           "properties": {
             "reference_area": {
@@ -405,7 +427,7 @@
               "$ref": "#/$defs/reference_parameter"
             },
             "flexural_conversion_coefficient": {
-              "$ref": "#/$defs/reference_parameter"
+              "$ref": "#/$defs/signed_reference_parameter"
             }
           },
           "minProperties": 1
@@ -939,6 +961,10 @@
             "number_of_cycles": {
               "type": "number",
               "exclusiveMinimum": 0
+            },
+            "reference_extent_complete": {
+              "type": "boolean",
+              "description": "Optional (LH-R04). true: the first and last constituent temporal boundaries delimit the complete reference cycle; false: they do not establish the complete reference extent; omitted: completeness is unspecified. Completeness is never inferred from the presence of an ordered constituent sequence, and a complete reference extent does not imply complete loading information."
             },
             "cycle_transition": {
               "$ref": "#/$defs/transition"

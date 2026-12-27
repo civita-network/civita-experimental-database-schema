@@ -12,8 +12,8 @@ import {
   createLoadingHistoriesValidator, loadAuthoritativeLoadingHistoriesResources,
 } from "../tools/validation/loading_histories.mjs";
 import {
-  BREAKPOINT_TOLERANCE, RELATIVE_TOLERANCE, TEMPORAL_PARAMETRIZATIONS, decimate, evaluateHistory, nearlyEqual, resolveHistory,
-  resolveStage, sampleStage, waveform,
+  BREAKPOINT_TOLERANCE, RELATIVE_TOLERANCE, TEMPORAL_PARAMETRIZATIONS, decimate, evaluateHistory, evaluationExtent, evolutionEvidence,
+  locateHistory, nearlyEqual, residualConsistent, resolveHistory, resolveStage, sampleStage, waveform,
 } from "../tools/loading_histories/temporal.mjs";
 
 const root = new URL("../", import.meta.url);
@@ -22,8 +22,9 @@ const source = read("loading_histories.schema.json");
 const scenarios = read("tests/fixtures/loading_histories_reference_scenarios.json");
 const numerical = read("tests/fixtures/loading_histories_numerical_references.json");
 const cases = read("tests/fixtures/loading_histories_validation_cases.json");
+const regression = read("tests/fixtures/loading_histories_regression_cases.json");
 const resources = loadAuthoritativeLoadingHistoriesResources();
-const { validateLoadingHistory, schema } = createLoadingHistoriesValidator({ resources });
+const { validateLoadingHistory, classifyLoadingHistoryQualifiers, schema } = createLoadingHistoriesValidator({ resources });
 
 const codes = (list) => [...new Set(list.map((e) => e.code))].sort();
 const base = (extra = {}) => ({ loading_id: "LDG0001", source_id: "SRC0001", test_id: "TST0001", loading_category: "mechanical", ...extra });
@@ -78,7 +79,7 @@ test("additional control quantities are not admissible loading quantities", () =
 test("units missing from the Units Library are recorded as dependencies, not invented", () => {
   const quantities = read("concrete-experimental-database-vocab/loading_quantities.json").entries;
   const missing = quantities.filter((q) => q.si_reference_unit && q.si_reference_unit.units_library_term === null).map((q) => q.term).sort();
-  assert.deepEqual(missing, ["angular_acceleration", "body_force_density", "chemical_potential", "electric_field", "magnetic_field_strength",
+  assert.deepEqual(missing, ["angular_acceleration", "body_force_density", "chemical_potential", "curvature", "electric_field", "magnetic_field_strength",
     "molar_flux", "particle_fluence", "particle_flux", "volumetric_heat_source"]);
   const units = new Set(resources.unitsLibrary.entries);
   for (const q of quantities) if (q.si_reference_unit && q.si_reference_unit.units_library_term) assert.ok(units.has(q.si_reference_unit.units_library_term), q.term);
@@ -193,7 +194,7 @@ for (const c of cases.cases) {
 }
 
 test("every semantic error and warning code is exercised by at least one case", () => {
-  const exercised = new Set(cases.cases.flatMap((c) => [...c.expected.error_codes, ...c.expected.warning_codes]));
+  const exercised = new Set([...cases.cases, ...regression.cases].flatMap((c) => [...c.expected.error_codes, ...c.expected.warning_codes]));
   const sourceText = readFileSync(new URL("tools/validation/loading_histories.mjs", root), "utf8") + readFileSync(new URL("tools/loading_histories/temporal.mjs", root), "utf8");
   const declared = new Set([...sourceText.matchAll(/(?:err|issue)\((?:"(?:error|warning)", )?"([a-z_]+)"/g)].map((m) => m[1]));
   // Defensive codes not reachable through schema-valid records are exercised directly below.
@@ -212,7 +213,7 @@ test("defensive check: inconsistent tabulated row lengths in a directly resolved
 
 test("the minimal record has no diagnostics and no assumed values", () => {
   const result = validateLoadingHistory(base());
-  assert.deepEqual(result, { valid: true, errors: [], warnings: [], unverified: [], derived: result.derived });
+  assert.deepEqual(result, { valid: true, errors: [], warnings: [], unverified: [], limitations: [], derived: result.derived });
   assert.deepEqual(result.derived, []);
 });
 
@@ -294,7 +295,8 @@ test("numerical tolerance is computational and symmetric", () => {
 // ------------------------------------------------------------------------------------------- sampling
 
 test("large-cycle histories are sampled as an envelope band for display", () => {
-  const record = scenarios.scenarios.find((s) => s.id === "LH-EX05").records[0];
+  const record = structuredClone(scenarios.scenarios.find((s) => s.id === "LH-EX05").records[0]);
+  delete record.temporal_evolution[0].termination_criteria; // an established intrinsic duration (LH-R07a)
   const [stage] = resolveHistory(record);
   const sample = sampleStage(stage, { tMin: 0, tMax: 400000 });
   assert.ok(sample.band, "two million cycles are displayed as a band");
@@ -327,6 +329,114 @@ test("decimation keeps the extrema of every bucket", () => {
   const reduced = decimate(points, 500);
   assert.ok(reduced.length <= 1000);
   assert.ok(reduced.some((p) => p[1][0] > 9));
+});
+
+// ------------------------------------------------------------------------- corrective regression cases (LH-T08.1d)
+
+test("corrective regression lists A to I are present and traceable", () => {
+  const lists = new Set(regression.cases.map((c) => c.id.split("-")[1][0]));
+  assert.deepEqual([...lists].sort(), ["A", "B", "C", "D", "E", "F", "G", "H", "I"]);
+  for (const c of regression.cases) {
+    assert.ok(c.traces.length > 0 && c.traces.every((x) => /^LH-(R0[1-8]a?|F[01][0-9]|II[01][0-9]|AC[01][0-9])$/.test(x)), c.id);
+    assert.equal(c.synthetic, true, c.id);
+  }
+  assert.equal(regression.metadata.synthetic, true);
+});
+
+for (const c of regression.cases) {
+  test(`regression ${c.id}: ${c.description.slice(0, 70)}`, () => {
+    const before = structuredClone(c.record);
+    const result = validateLoadingHistory(c.record);
+    const errors = codes(result.errors);
+    if (c.expected.error_codes.some((e) => e.startsWith("schema_"))) {
+      assert.equal(result.valid, false);
+      assert.ok(c.expected.error_codes.every((e) => errors.includes(e)), `${JSON.stringify(errors)} lacks ${JSON.stringify(c.expected.error_codes)}`);
+    } else {
+      assert.equal(result.valid, c.expected.valid, JSON.stringify(result.errors));
+      assert.deepEqual(errors, c.expected.error_codes);
+      assert.deepEqual(codes(result.warnings), c.expected.warning_codes);
+    }
+    if (c.expected.qualifier_classification) assert.deepEqual(classifyLoadingHistoryQualifiers(c.record), c.expected.qualifier_classification);
+    for (const e of c.evaluations) {
+      const label = `t=${e.t} ${e.side}${e.open_ended ? " openEnded" : ""}`;
+      const located = locateHistory(c.record, e.t, e.side, { openEnded: e.open_ended });
+      assert.ok(close(located?.value, e.expected), `${label}: got ${JSON.stringify(located?.value)}, expected ${JSON.stringify(e.expected)}`);
+      if ("governing" in e) {
+        if (e.governing === null) assert.equal(located, undefined, `${label}: no stage governs`);
+        else {
+          assert.ok(located, `${label}: a governing stage is expected`);
+          assert.deepEqual([located.stageIndex, located.constituentIndex ?? null], e.governing, label);
+        }
+      }
+      for (const [key, prop] of [["quantity", "quantity"], ["unit", "unit"], ["value_type", "valueType"]]) {
+        if (key in e) assert.equal(located?.[prop] ?? null, e[key], `${label}: ${key}`);
+      }
+      const evaluated = evaluateHistory(c.record, e.t, e.side, { openEnded: e.open_ended });
+      assert.ok(close(evaluated?.value, e.expected), `${label}: evaluateHistory`);
+    }
+    assert.deepEqual(c.record, before, "records are never modified");
+  });
+}
+
+test("LH-R01: value types and SI reference units of the 20 additional control quantities", () => {
+  const quantities = Object.fromEntries(read("concrete-experimental-database-vocab/loading_quantities.json").entries.map((q) => [q.term, q]));
+  const expected = regression.additional_control_quantities;
+  assert.equal(Object.keys(expected).length, ADDITIONAL_CONTROL_QUANTITY_COUNT);
+  for (const [term, [valueTypes, symbol]] of Object.entries(expected)) {
+    assert.equal(quantities[term].quantity_class, "additional_control", term);
+    assert.deepEqual(quantities[term].value_types, valueTypes, term);
+    assert.equal(quantities[term].si_reference_unit.symbol, symbol, term);
+  }
+  for (const q of Object.values(quantities)) {
+    assert.ok(Array.isArray(q.value_types) && q.value_types.length > 0, `${q.term}: value types`);
+    assert.ok(q.si_reference_unit && typeof q.si_reference_unit.symbol === "string", `${q.term}: SI reference unit`);
+  }
+  assert.equal(quantities.curvature.si_reference_unit.units_library_term, null, "m⁻¹ is absent from the Units Library: a recorded dependency");
+});
+
+test("LH-R03: residuals are compared with the largest participating magnitude", () => {
+  assert.ok(residualConsistent(1e-10, 1));
+  assert.ok(!residualConsistent(1e-8, 1));
+  assert.ok(residualConsistent(0.4, 1e9));
+  assert.ok(residualConsistent(0, 0));
+});
+
+test("LH-R07a: evaluation extent of event-dependent and unknown-duration stages", () => {
+  const [event] = resolveHistory(base({ loading_quantity: "force", temporal_evolution: [{ type: "linear", begin_time: 0, end_time: 10, parameters: { initial_value: 0, rate: 1 }, termination_criteria: [{ type: "specimen_failure" }] }] }));
+  assert.deepEqual(evaluationExtent(event), { begin: 0, end: 0, point: true, restricted: true });
+  assert.equal(evaluationExtent(event, { openEnded: true }).end, 10);
+  assert.equal(evaluationExtent(event, { openEnded: true }).point, false);
+  const [unknownBegin] = resolveHistory(base({ loading_quantity: "force", temporal_evolution: [{ type: "constant", parameters: { value: 1 } }] }));
+  assert.equal(evaluationExtent(unknownBegin), undefined);
+});
+
+test("LH-R07a: sampling of an event-dependent stage shows the initial point only, with an explanatory note", () => {
+  const record = scenarios.scenarios.find((s) => s.id === "LH-EX05").records[0];
+  const [stage] = resolveHistory(record);
+  const sample = sampleStage(stage, { tMin: 0, tMax: 400000 });
+  assert.equal(sample.band, undefined);
+  assert.equal(sample.points.length, 1);
+  assert.equal(sample.points[0][1][0], -400);
+  assert.match(sample.note, /actual stage duration is not established/);
+});
+
+test("LH-R05: repeated-sequence samples are split by constituent effective quantity", () => {
+  const c = regression.cases.find((x) => x.id === "REG-D02");
+  const [stage] = resolveHistory(c.record);
+  const sample = sampleStage(stage, { tMin: 0, tMax: 20 });
+  assert.ok(Array.isArray(sample.parts) && sample.parts.length === 2);
+  const quantities = sample.parts.map((p) => p.temporal.quantity).sort();
+  assert.deepEqual(quantities, ["crack_mouth_opening_displacement", "force"]);
+});
+
+test("LH-R08: established values 1, 3, 2 across gaps demonstrate a reversal; 1, 2, 3 do not establish monotonicity", () => {
+  const evidence = (values) => evolutionEvidence(resolveHistory(base({ loading_quantity: "force", temporal_evolution: values.map((v, i) => ({ type: "constant", begin_time: 2 * i, end_time: 2 * i + 1, parameters: { value: v } })) })),
+    () => ({ kind: "numeric", factor: 1, key: "external" }));
+  const a = evidence([1, 3, 2]);
+  assert.deepEqual([...a.directions].sort(), [-1, 1]);
+  const b = evidence([1, 2, 3]);
+  assert.deepEqual([...b.directions], [1]);
+  assert.equal(b.complete, false);
 });
 
 test("committed fixtures match the independent Python reference", { skip: !hasPython() && "python3 is unavailable" }, () => {

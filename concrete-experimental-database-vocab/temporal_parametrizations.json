@@ -739,6 +739,14 @@
           "definition": "Prescribed number of repetitions. A partial final repetition executes the corresponding initial temporal fraction of the reference sequence."
         },
         {
+          "name": "reference_extent_complete",
+          "symbol": "",
+          "dimension": "boolean",
+          "representation": "scalar",
+          "admissible_values": "true, false or omitted (unspecified)",
+          "definition": "true when the first and last constituent temporal boundaries delimit the complete reference cycle; false when they do not establish it; omitted when completeness is unspecified (LH-R04). Completeness is never inferred and does not imply complete loading information."
+        },
+        {
           "name": "cycle_transition",
           "symbol": "",
           "dimension": "enumeration",
@@ -750,15 +758,19 @@
       "relations": [
         "f·T = 1",
         "t_e - t_b = N·T when known",
+        "T = t_last,e - t_first,b only when reference_extent_complete is true and both constituent boundaries are established",
+        "with a complete reference extent, a supplied stage begin_time coincides with the first constituent begin_time",
         "known constituent interiors do not overlap",
         "known constituent domains lie within [t_b, t_b + T]",
         "recursive repeated_sequence constituents are prohibited",
         "termination criteria apply to the complete repeated sequence and are prohibited within constituents"
       ],
       "equivalent_parameter_combinations": [
-        "period or frequency"
+        "period or frequency",
+        "intrinsic duration and number_of_cycles",
+        "complete reference extent (reference_extent_complete true)"
       ],
-      "incomplete_information": "Gaps in the reference sequence repeat as unspecified intervals. No independent phase parameter exists. The period is not derived from constituent times by the implementation (see the decision traceability register). At internal repetition boundaries the right-continuous convention applies; at the terminal boundary no additional repetition is introduced and the final executed constituent is evaluated according to its own terminal convention.",
+      "incomplete_information": "Gaps in the reference sequence repeat as unspecified intervals. No independent phase parameter exists. The period is established from an explicit period, an explicit frequency, the intrinsic duration with the prescribed repetition count, or an explicitly complete reference extent (LH-R04); it is never inferred from an ordered constituent sequence alone, nor from actual event-dependent termination times. Redundant period specifications that disagree are warnings and are not reconciled (LH-R03). At internal repetition boundaries the incoming repetition governs, and missing constituent coverage there is not filled from the outgoing repetition; at the terminal boundary no additional repetition is introduced and the final executed constituent applies its own terminal convention, including fractional final repetitions (LH-R05). Each constituent carries its own effective control configuration (LH-R08).",
       "schema": "loading_histories.schema.json#/$defs/temporal_parametrizations/$defs/repeated_sequence"
     },
     {
@@ -789,12 +801,14 @@
         }
       ],
       "relations": [
-        "begin and end times may be derived from the first and last coordinates",
-        "explicitly supplied endpoints bound the coordinates",
-        "a single row establishes a point domain, not an interval"
+        "the first and last tabulated times establish the bounding temporal domain",
+        "explicit begin_time and end_time coincide with the first and last tabulated times; endpoints are derived from them when omitted",
+        "explicitly reported endpoints without tabulated values remain admissible",
+        "a single row establishes a point domain, not an interval or a sustained value",
+        "at an individual terminal coordinate the final explicitly supplied value applies, which may differ from the left limit"
       ],
       "equivalent_parameter_combinations": [],
-      "incomplete_information": "When interpolation is missing, points are not connected. Values are never sorted, rounded, resampled or deduplicated; external file references are prohibited; no maximum row count is imposed. Irregular sampling does not establish undocumented gaps; known undocumented intervals are represented by separate stages.",
+      "incomplete_information": "When interpolation is missing, points are not connected. Values are never sorted, rounded, resampled or deduplicated; external file references are prohibited; no maximum row count is imposed. Irregular sampling does not establish undocumented gaps; known undocumented intervals lie outside the tabulated domain and are represented by separate stages. Explicit endpoints that disagree with the tabulated times are a redundant discrepancy (warning, LH-R03): no domain is selected silently and the stage is not evaluated (LH-R05). With previous interpolation q(t) = q_i for t_i ≤ t < t_(i+1) and q(t_n) = q_n. At a shared boundary the incoming stage governs the assembled history; the supplied observations are preserved regardless of boundary ownership.",
       "schema": "loading_histories.schema.json#/$defs/temporal_parametrizations/$defs/tabulated"
     }
   ]

@@ -28,6 +28,8 @@ Use a unit identifier from the CIVITA Units Library (for example `kN`, `mm`, `de
 
 Under derived and feedback control, the temporal evolution describes the target. For example, a CMOD rate of 0.0002 mm/s goes in the stage, not the actuator rate. Measured environmental histories (`condition_basis: "measured"`) have no control.
 
+A stage, or a constituent of a repeated sequence, can carry its own `control`. It replaces the inherited control completely, so repeat every property that still applies, such as `target_unit`. Geometric reference parameters (`reference_area`, `reference_length`, `reference_section_modulus`) are strictly positive. `flexural_conversion_coefficient` may be positive or negative, but not zero; report its sign as published.
+
 ## 4. Describe the temporal evolution
 
 Divide the history into stages, in chronological order:
@@ -44,7 +46,11 @@ Divide the history into stages, in chronological order:
 
 Times are experimental times in seconds from the beginning of the test. Rates are in the record unit per second. Give either `frequency` or `period`. Supplying both is allowed only if they agree. A zero sinusoidal phase starts at the minimum.
 
-If a stage ends on an event, such as specimen failure, a force threshold or the operator stopping the test, add `termination_criteria` and leave out `end_time`. The next stage then needs no `begin_time`. Use `transition: "continuous"` or `"discontinuous"` only when the source states it.
+If a stage ends on an event, such as specimen failure, a force threshold or the operator stopping the test, add `termination_criteria`. You may keep a prescribed `end_time` when the source gives one; the stage is still shown and evaluated only at its beginning unless the prescribed law is requested explicitly. The next stage then needs no `begin_time`. Use `transition: "continuous"` or `"discontinuous"` only when the source states it: a transition means the stages are adjacent, so it cannot be combined with a documented interval between them.
+
+For a tabulated stage, the first and last rows define its domain; leave out `begin_time` and `end_time`, or give exactly those times. The last row is the final value of the stage. For a repeated sequence, give `period` or `frequency` when known. Set `reference_extent_complete: true` only when the constituents cover the complete reference cycle from its first beginning to its last end; the period is then derived from them.
+
+Use one representation throughout: if the history is scalar, every stage is scalar, even when `value_type` is omitted.
 
 ## 5. Check the record
 
@@ -56,7 +62,7 @@ import("./tools/validation/loading_histories.mjs").then(({ createLoadingHistorie
 });' record.json
 ```
 
-Errors must be fixed. Warnings point to possible inconsistencies worth checking. The `unit_dimension_unverified` notice is expected, because unit dimensions cannot be verified yet. Derived values, such as a period computed from the frequency, are reported for checking and are not added to the record.
+Errors must be fixed. Warnings point to possible inconsistencies worth checking, such as redundant parameters that disagree beyond the computational tolerance of $10^{-9}$ (relative); the record keeps the values as reported and the affected stage is not reconstructed. Qualifiers such as `monotonic` are checked against the established history and are an error only when contradicted. The `unit_dimension_unverified` notice is expected, because unit dimensions cannot be verified yet. Derived values, such as a period computed from the frequency, are reported for checking and are not added to the record.
 
 ## 6. Ask when unsure
 

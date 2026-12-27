@@ -2,7 +2,7 @@
   "metadata": {
     "id": "civita.experimental.loading_quantities",
     "title": "CIVITA Loading Quantities",
-    "description": "Physical quantities of the Loading Histories entity (CIVITA-ADR-EDB-0021): the 41 fundamental external loading quantities (specification section 8), admissible as loading_quantity, and the 20 additional experimental quantities (specification section 13.2; nominal_strain added under LH-D19n), admissible only as control targets and termination thresholds. The 61 quantities form the combined initial resource of the entity. It is a component-specific resource, not a CIVITA-wide Physical Quantities Library. Specimen stress, strain, crack opening, saturation, damage and other internal specimen response quantities are not fundamental external loading quantities.",
+    "description": "Physical quantities of the Loading Histories entity (CIVITA-ADR-EDB-0021): the 41 fundamental external loading quantities (specification section 8), admissible as loading_quantity, and the 20 additional experimental quantities (specification section 13.2; nominal_strain added under LH-D19n), admissible only as control targets and termination thresholds. Every quantity has admissible mathematical representations and an SI reference unit (LH-R01): the Units Library identifier when one exists, otherwise null with the scientific SI symbol preserved as an unresolved Units Library dependency. SI reference units do not establish mandatory submission units. The 61 quantities form the combined initial resource of the entity. It is a component-specific resource, not a CIVITA-wide Physical Quantities Library. Specimen stress, strain, crack opening, saturation, damage and other internal specimen response quantities are not fundamental external loading quantities.",
     "type": "vocabulary",
     "version": "1.0.0",
     "status": "draft",
@@ -1046,8 +1046,13 @@
       "definition": "Force divided by a reference area prescribed by the experimental protocol (σn = F/A0); a derived control quantity, not a measured stress field.",
       "quantity_class": "additional_control",
       "loading_categories": [],
-      "value_types": null,
-      "si_reference_unit": null,
+      "value_types": [
+        "scalar"
+      ],
+      "si_reference_unit": {
+        "symbol": "Pa",
+        "units_library_term": "Pa"
+      },
       "application_parameters": [],
       "boundary_interface_roles": [],
       "aliases": []
@@ -1058,8 +1063,13 @@
       "definition": "External displacement divided by an applicable reference length (en = u/L0) (LH-D19n). It is distinct from directly measured specimen strain.",
       "quantity_class": "additional_control",
       "loading_categories": [],
-      "value_types": null,
-      "si_reference_unit": null,
+      "value_types": [
+        "scalar"
+      ],
+      "si_reference_unit": {
+        "symbol": "1",
+        "units_library_term": "dimensionless"
+      },
       "application_parameters": [],
       "boundary_interface_roles": [],
       "aliases": []
@@ -1070,8 +1080,13 @@
       "definition": "Nominal bending stress related to the applied moment through a reference section modulus or to the applied force through a conversion coefficient with dimensions of area.",
       "quantity_class": "additional_control",
       "loading_categories": [],
-      "value_types": null,
-      "si_reference_unit": null,
+      "value_types": [
+        "scalar"
+      ],
+      "si_reference_unit": {
+        "symbol": "Pa",
+        "units_library_term": "Pa"
+      },
       "application_parameters": [],
       "boundary_interface_roles": [],
       "aliases": []
@@ -1079,11 +1094,16 @@
     {
       "term": "normal_strain",
       "display_name": "Normal Strain",
-      "definition": "Normal strain of the specimen, measured or estimated over a reported gauge.",
+      "definition": "Normal strain of the specimen, measured or estimated over a reported gauge. A scalar strain component; tensor representations are deferred (LH-R01).",
       "quantity_class": "additional_control",
       "loading_categories": [],
-      "value_types": null,
-      "si_reference_unit": null,
+      "value_types": [
+        "scalar"
+      ],
+      "si_reference_unit": {
+        "symbol": "1",
+        "units_library_term": "dimensionless"
+      },
       "application_parameters": [],
       "boundary_interface_roles": [],
       "aliases": []
@@ -1091,11 +1111,16 @@
     {
       "term": "shear_strain",
       "display_name": "Shear Strain",
-      "definition": "Shear strain of the specimen, measured or estimated over a reported gauge.",
+      "definition": "Shear strain of the specimen, measured or estimated over a reported gauge. A scalar strain component; tensor representations are deferred (LH-R01).",
       "quantity_class": "additional_control",
       "loading_categories": [],
-      "value_types": null,
-      "si_reference_unit": null,
+      "value_types": [
+        "scalar"
+      ],
+      "si_reference_unit": {
+        "symbol": "1",
+        "units_library_term": "dimensionless"
+      },
       "application_parameters": [],
       "boundary_interface_roles": [],
       "aliases": []
@@ -1103,11 +1128,16 @@
     {
       "term": "volumetric_strain",
       "display_name": "Volumetric Strain",
-      "definition": "Relative change of specimen volume, measured or estimated.",
+      "definition": "Relative change of specimen volume, measured or estimated. A scalar quantity; tensor representations are deferred (LH-R01).",
       "quantity_class": "additional_control",
       "loading_categories": [],
-      "value_types": null,
-      "si_reference_unit": null,
+      "value_types": [
+        "scalar"
+      ],
+      "si_reference_unit": {
+        "symbol": "1",
+        "units_library_term": "dimensionless"
+      },
       "application_parameters": [],
       "boundary_interface_roles": [],
       "aliases": []
@@ -1115,11 +1145,17 @@
     {
       "term": "specimen_displacement",
       "display_name": "Specimen Displacement",
-      "definition": "Displacement of a point or surface of the specimen measured on the specimen, as distinct from the external loading displacement.",
+      "definition": "Displacement of a point or surface of the specimen measured on the specimen, as distinct from the external loading displacement. A scalar representation may describe an explicitly directional displacement; a vector representation has three Cartesian components (LH-R01).",
       "quantity_class": "additional_control",
       "loading_categories": [],
-      "value_types": null,
-      "si_reference_unit": null,
+      "value_types": [
+        "scalar",
+        "vector"
+      ],
+      "si_reference_unit": {
+        "symbol": "m",
+        "units_library_term": "m"
+      },
       "application_parameters": [],
       "boundary_interface_roles": [],
       "aliases": []
@@ -1127,11 +1163,17 @@
     {
       "term": "relative_displacement",
       "display_name": "Relative Displacement",
-      "definition": "Displacement of one specimen point relative to another, such as over a gauge length.",
+      "definition": "Displacement of one specimen point relative to another, such as over a gauge length. A scalar representation may describe an explicitly directional displacement; a vector representation has three Cartesian components (LH-R01).",
       "quantity_class": "additional_control",
       "loading_categories": [],
-      "value_types": null,
-      "si_reference_unit": null,
+      "value_types": [
+        "scalar",
+        "vector"
+      ],
+      "si_reference_unit": {
+        "symbol": "m",
+        "units_library_term": "m"
+      },
       "application_parameters": [],
       "boundary_interface_roles": [],
       "aliases": []
@@ -1139,11 +1181,17 @@
     {
       "term": "crack_opening_displacement",
       "display_name": "Crack Opening Displacement",
-      "definition": "Opening of a crack or notch measured between two points across it.",
+      "definition": "Opening of a crack or notch measured between two points across it. It may represent the displacement jump vector (three Cartesian components) or its scalar normal component (LH-R01).",
       "quantity_class": "additional_control",
       "loading_categories": [],
-      "value_types": null,
-      "si_reference_unit": null,
+      "value_types": [
+        "scalar",
+        "vector"
+      ],
+      "si_reference_unit": {
+        "symbol": "m",
+        "units_library_term": "m"
+      },
       "application_parameters": [],
       "boundary_interface_roles": [],
       "aliases": []
@@ -1154,8 +1202,13 @@
       "definition": "Opening of a crack or notch measured at its mouth (CMOD).",
       "quantity_class": "additional_control",
       "loading_categories": [],
-      "value_types": null,
-      "si_reference_unit": null,
+      "value_types": [
+        "scalar"
+      ],
+      "si_reference_unit": {
+        "symbol": "m",
+        "units_library_term": "m"
+      },
       "application_parameters": [],
       "boundary_interface_roles": [],
       "aliases": []
@@ -1166,8 +1219,13 @@
       "definition": "Opening of a crack measured at or near its tip (CTOD).",
       "quantity_class": "additional_control",
       "loading_categories": [],
-      "value_types": null,
-      "si_reference_unit": null,
+      "value_types": [
+        "scalar"
+      ],
+      "si_reference_unit": {
+        "symbol": "m",
+        "units_library_term": "m"
+      },
       "application_parameters": [],
       "boundary_interface_roles": [],
       "aliases": []
@@ -1178,8 +1236,13 @@
       "definition": "Transverse displacement of a flexural specimen at a reported location relative to its supports.",
       "quantity_class": "additional_control",
       "loading_categories": [],
-      "value_types": null,
-      "si_reference_unit": null,
+      "value_types": [
+        "scalar"
+      ],
+      "si_reference_unit": {
+        "symbol": "m",
+        "units_library_term": "m"
+      },
       "application_parameters": [],
       "boundary_interface_roles": [],
       "aliases": []
@@ -1187,11 +1250,16 @@
     {
       "term": "curvature",
       "display_name": "Curvature",
-      "definition": "Curvature of a flexural specimen; related to rotation over a reference length under the uniform-curvature interpretation.",
+      "definition": "Curvature of a flexural specimen; related to rotation over a reference length under the uniform-curvature interpretation. Within the current scope it is the scalar flexural curvature (LH-R01).",
       "quantity_class": "additional_control",
       "loading_categories": [],
-      "value_types": null,
-      "si_reference_unit": null,
+      "value_types": [
+        "scalar"
+      ],
+      "si_reference_unit": {
+        "symbol": "m⁻¹",
+        "units_library_term": null
+      },
       "application_parameters": [],
       "boundary_interface_roles": [],
       "aliases": []
@@ -1199,11 +1267,17 @@
     {
       "term": "slip",
       "display_name": "Slip",
-      "definition": "Relative displacement between reinforcement and the surrounding material, or across an interface.",
+      "definition": "Relative displacement between reinforcement and the surrounding material, or across an interface. It may represent a tangential displacement vector (three Cartesian components) or a scalar tangential quantity (LH-R01).",
       "quantity_class": "additional_control",
       "loading_categories": [],
-      "value_types": null,
-      "si_reference_unit": null,
+      "value_types": [
+        "scalar",
+        "vector"
+      ],
+      "si_reference_unit": {
+        "symbol": "m",
+        "units_library_term": "m"
+      },
       "application_parameters": [],
       "boundary_interface_roles": [],
       "aliases": []
@@ -1214,8 +1288,13 @@
       "definition": "Temperature in or on the specimen. As a measured response it belongs to Data; it appears here only as a control or termination quantity.",
       "quantity_class": "additional_control",
       "loading_categories": [],
-      "value_types": null,
-      "si_reference_unit": null,
+      "value_types": [
+        "scalar"
+      ],
+      "si_reference_unit": {
+        "symbol": "K",
+        "units_library_term": "K"
+      },
       "application_parameters": [],
       "boundary_interface_roles": [],
       "aliases": []
@@ -1226,8 +1305,13 @@
       "definition": "Internal relative humidity of the specimen pore system.",
       "quantity_class": "additional_control",
       "loading_categories": [],
-      "value_types": null,
-      "si_reference_unit": null,
+      "value_types": [
+        "scalar"
+      ],
+      "si_reference_unit": {
+        "symbol": "1",
+        "units_library_term": "dimensionless"
+      },
       "application_parameters": [],
       "boundary_interface_roles": [],
       "aliases": []
@@ -1238,8 +1322,13 @@
       "definition": "Pressure of the pore fluid within the specimen.",
       "quantity_class": "additional_control",
       "loading_categories": [],
-      "value_types": null,
-      "si_reference_unit": null,
+      "value_types": [
+        "scalar"
+      ],
+      "si_reference_unit": {
+        "symbol": "Pa",
+        "units_library_term": "Pa"
+      },
       "application_parameters": [],
       "boundary_interface_roles": [],
       "aliases": []
@@ -1250,8 +1339,13 @@
       "definition": "Fraction of the specimen pore volume filled with liquid.",
       "quantity_class": "additional_control",
       "loading_categories": [],
-      "value_types": null,
-      "si_reference_unit": null,
+      "value_types": [
+        "scalar"
+      ],
+      "si_reference_unit": {
+        "symbol": "1",
+        "units_library_term": "dimensionless"
+      },
       "application_parameters": [],
       "boundary_interface_roles": [],
       "aliases": []
@@ -1262,8 +1356,13 @@
       "definition": "Mass of the specimen.",
       "quantity_class": "additional_control",
       "loading_categories": [],
-      "value_types": null,
-      "si_reference_unit": null,
+      "value_types": [
+        "scalar"
+      ],
+      "si_reference_unit": {
+        "symbol": "kg",
+        "units_library_term": "kg"
+      },
       "application_parameters": [],
       "boundary_interface_roles": [],
       "aliases": []
@@ -1274,8 +1373,13 @@
       "definition": "Electrical resistance of the specimen between reported terminals.",
       "quantity_class": "additional_control",
       "loading_categories": [],
-      "value_types": null,
-      "si_reference_unit": null,
+      "value_types": [
+        "scalar"
+      ],
+      "si_reference_unit": {
+        "symbol": "Ω",
+        "units_library_term": "ohm"
+      },
       "application_parameters": [],
       "boundary_interface_roles": [],
       "aliases": []

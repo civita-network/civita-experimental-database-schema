@@ -184,7 +184,11 @@ r = rec(5, "mechanical", loading_quantity="force", value_type="scalar", unit="kN
 E5 = 2000000 / 5
 scenario("LH-EX05", "Sinusoidal compressive fatigue",
          "Two million sinusoidal cycles at 5 Hz between -400 kN and -40 kN (R = q_min/q_max = 10 with the signed values), zero phase, terminated by failure if earlier.",
-         [r], [ev("LDG0005", t, periodic(g, -220, 180, 0.2, 0, 0, t, end=E5)) for t in (0, 0.05, 0.1, 0.15, 123456.789)] + [ev("LDG0005", E5, periodic(g, -220, 180, 0.2, 0, 0, E5, end=E5))])
+         [r], [ev("LDG0005", 0, periodic(g, -220, 180, 0.2, 0, 0, 0, end=E5))]
+         + [ev("LDG0005", t, periodic(g, -220, 180, 0.2, 0, 0, t, end=E5), open_ended=True) for t in (0, 0.05, 0.1, 0.15, 123456.789)]
+         + [ev("LDG0005", E5, periodic(g, -220, 180, 0.2, 0, 0, E5, end=E5), open_ended=True)]
+         # LH-R07a: a stage with a termination criterion is evaluated at its beginning only by default.
+         + [ev("LDG0005", t, None) for t in (0.05, 123456.789, E5)])
 
 
 def ex06(t, side="right"):
@@ -361,7 +365,8 @@ r = rec(27, "mechanical", loading_quantity="displacement", value_type="scalar", 
                                  {"type": "operator_intervention"}]}])
 scenario("LH-EX26", "Multiple alternative termination criteria",
          "Four alternative criteria with implicit OR semantics; the prescribed intrinsic end at 2000 s applies if no event occurs earlier.",
-         [r], [ev("LDG0027", 50, lin(0, 0.01, 0, 50))])
+         [r], [ev("LDG0027", 0, lin(0, 0.01, 0, 0)), ev("LDG0027", 50, lin(0, 0.01, 0, 50), open_ended=True), ev("LDG0027", 2000, lin(0, 0.01, 0, 2000), open_ended=True),
+               ev("LDG0027", 50, None), ev("LDG0027", 2000, None), ev("LDG0027", 2001, None, open_ended=True)])
 
 
 def ex27(t, side="right"):
@@ -559,7 +564,6 @@ OK = [
     ("POS-BI-NOROLE", "Boundary Interface association without role.", mech(boundary_interface_associations=[{"boundary_interface_id": "BIN0001"}])),
     ("POS-BI-SHARED-ROLE", "Multiple interfaces sharing a role; incomplete pair.", base(loading_category="fluid_transport", loading_quantity="volumetric_flow_rate", boundary_interface_associations=[{"boundary_interface_id": "BIN0001", "role": "inlet"}, {"boundary_interface_id": "BIN0002", "role": "inlet"}])),
     ("POS-BI-POSREF-NO-PRESSREF", "Positive reference without reported pressure reference.", base(loading_category="fluid_transport", loading_quantity="pressure", boundary_interface_associations=[{"boundary_interface_id": "BIN0001", "role": "positive_reference"}])),
-    ("POS-BI-ROLE-NO-QUANTITY", "Role checked only when the quantity is reported.", base(boundary_interface_associations=[{"boundary_interface_id": "BIN0001", "role": "outlet"}])),
     ("POS-SPECIES-OTHER", "Other species with name and formula.", base(loading_category="chemical", loading_quantity="molar_concentration", application_parameters={"chemical_species": "other", "chemical_species_name": "Ammonium nitrate", "chemical_formula": "NH4NO3"})),
     ("POS-MEDIUM-OTHER", "Other medium with description.", base(loading_category="thermal", loading_quantity="temperature", application_parameters={"environmental_medium": "other", "environmental_medium_description": "Silica sand bath"})),
     ("POS-MEDIUM-DESC", "Description with a canonical medium.", base(loading_category="chemical", loading_quantity="ph", application_parameters={"environmental_medium": "aqueous_solution", "environmental_medium_description": "Saturated lime solution"})),
@@ -587,7 +591,6 @@ OK = [
     ("POS-TRAP-RATES", "Trapezoidal rates consistent.", mech(temporal_evolution=[per("trapezoidal", minimum_value=0, maximum_value=10, rise_duration=2, fall_duration=5, rise_rate=5, fall_rate=-2)])),
     ("POS-TAB-NOINTERP", "Tabulated without interpolation.", mech(temporal_evolution=[st("tabulated", parameters={"values": [[0, 1], [0.5, 1.5], [3, 1.2]]})])),
     ("POS-TAB-POINT", "Single-row point domain with equal endpoints.", mech(temporal_evolution=[st("tabulated", begin_time=4, end_time=4, parameters={"values": [[4, 1]]})])),
-    ("POS-TAB-BOUNDS", "Explicit endpoints bounding the coordinates.", mech(temporal_evolution=[st("tabulated", begin_time=0, end_time=10, parameters={"values": [[1, 1], [9, 2]], "interpolation": "linear"})])),
     ("POS-TAB-OMITTED", "Tabulated stage without values (omission admissible).", mech(temporal_evolution=[st("tabulated", begin_time=0)])),
     ("POS-TAB-IRREGULAR", "Irregular sampling does not establish gaps.", mech(temporal_evolution=[st("tabulated", parameters={"values": [[0, 1], [0.001, 1.1], [100, 3]], "interpolation": "linear"})])),
     ("POS-SEQ-MIN", "Repeated sequence with one constituent and nothing else.", mech(temporal_evolution=[st("repeated_sequence", parameters={"sequence": [st("constant", parameters={"value": 1})]})])),
@@ -610,6 +613,7 @@ OK = [
     ("POS-AFFINE-TEMP", "degC history: amplitude and rates are differences; no affine conversion is applied.", base(loading_category="thermal", loading_quantity="temperature", unit="degC", temporal_evolution=[per("sinusoidal", midpoint_value=20, amplitude=5, period=86400, phase=0, number_of_cycles=2)])),
     ("POS-UNIT-FAHRENHEIT", "Reported non-SI units are preserved.", base(loading_category="thermal", loading_quantity="temperature", unit="F")),
     ("POS-HOLD-EVENT-STAGE", "Event-dependent stage without numerical begin time.", mech(temporal_evolution=[st("linear", begin_time=0, parameters={"initial_value": 0, "rate": 1}, termination_criteria=[{"type": "specimen_failure"}]), st("constant", parameters={"value": 0})])),
+        ("POS-QUAL-MONO-SIN", "monotonic with a sinusoid without established extent: undetermined, the identifier alone establishes no reversal (LH-R08; formerly SEM-QUAL-MONO-SIN).", mech(qualifiers=["monotonic"], temporal_evolution=[st("sinusoidal", parameters={"minimum_value": 1, "maximum_value": 2})])),
 ]
 for cid, d, rr in OK:
     case(cid, d, rr, True)
@@ -713,7 +717,6 @@ SEM = [
     ("SEM-QUAL-CONST-LIN", "constant with a varying linear stage.", mech(qualifiers=["constant"], temporal_evolution=[st("linear", parameters={"rate": 1})]), ["qualifier_constant_violated"]),
     ("SEM-QUAL-CONST-LEVELS", "constant with different levels.", mech(qualifiers=["constant"], temporal_evolution=[st("constant", parameters={"value": 1}), st("constant", parameters={"value": 2})]), ["qualifier_constant_violated"]),
     ("SEM-QUAL-CONST-SIN", "constant with a periodic range.", mech(qualifiers=["constant"], temporal_evolution=[st("sinusoidal", parameters={"minimum_value": 1, "maximum_value": 2})]), ["qualifier_constant_violated"]),
-    ("SEM-QUAL-MONO-SIN", "monotonic with a sinusoid.", mech(qualifiers=["monotonic"], temporal_evolution=[st("sinusoidal", parameters={"minimum_value": 1, "maximum_value": 2})]), ["qualifier_monotonic_violated"]),
     ("SEM-QUAL-MONO-RATES", "monotonic with opposite rates.", mech(qualifiers=["monotonic"], temporal_evolution=[st("linear", parameters={"rate": 1}), st("linear", parameters={"rate": -1})]), ["qualifier_monotonic_violated"]),
     ("SEM-CONTROL-MEASURED", "Measured environmental history with control.", base(loading_category="thermal", loading_quantity="temperature", condition_basis="measured", control={"mode": "direct"}), ["measured_condition_with_control"]),
     ("SEM-CONTROL-MEASURED-STAGE", "Measured environmental history with stage control.", base(loading_category="thermal", loading_quantity="temperature", condition_basis="measured", temporal_evolution=[st("constant", control={"mode": "direct"})]), ["measured_condition_with_control"]),
@@ -781,16 +784,432 @@ SEM = [
     ("SEM-SEQ-CONTINUITY", "Continuous constituent transition with a jump.", mech(temporal_evolution=[st("repeated_sequence", begin_time=0, parameters={"period": 10, "sequence": [st("constant", begin_time=0, end_time=5, parameters={"value": 1}), st("constant", begin_time=5, end_time=10, transition="continuous", parameters={"value": 2})]})]), ["transition_continuity_violated"]),
     ("SEM-SEQ-LIN", "Inconsistent linear constituent.", mech(temporal_evolution=[st("repeated_sequence", parameters={"sequence": [st("linear", begin_time=0, end_time=1, parameters={"initial_value": 0, "final_value": 5, "rate": 1})]})]), ["linear_relation_inconsistent"]),
     ("SEM-SEQ-LOADRATIO", "Load ratio in a constituent of a thermal history.", base(loading_category="thermal", loading_quantity="temperature", temporal_evolution=[st("repeated_sequence", parameters={"sequence": [st("sinusoidal", parameters={"load_ratio": 0.5})]})]), ["load_ratio_not_applicable"]),
+        ("SEM-BI-ROLE-NO-QUANTITY", "Without a quantity, a role incompatible with every quantity of the category is an error (LH-F12; formerly POS-BI-ROLE-NO-QUANTITY).", base(boundary_interface_associations=[{"boundary_interface_id": "BIN0001", "role": "outlet"}]), ["boundary_interface_role_not_admissible"]),
 ]
+# LH-R03 and LH-R06: redundant numerical discrepancies and continuity discrepancies are warnings with the
+# discrepancy quantified; a semantic case whose only expected codes become warnings is reported under WRN-.
+REDUNDANCY_WARNINGS = {"linear_zero_rate_change", "linear_relation_inconsistent", "ramp_zero_rate_change", "ramp_relation_inconsistent",
+                       "periodic_duration_inconsistent", "periodic_relation_inconsistent", "tabulated_endpoint_inconsistent",
+                       "sequence_duration_inconsistent", "sequence_relation_inconsistent", "transition_continuity_discrepancy"}
+RENAMED = {"transition_continuity_violated": "transition_continuity_discrepancy"}
 for cid, d, rr, codes in SEM:
-    case(cid, d, rr, False, codes)
+    codes = [RENAMED.get(x, x) for x in codes]
+    errs = [x for x in codes if x not in REDUNDANCY_WARNINGS]
+    warns = [x for x in codes if x in REDUNDANCY_WARNINGS]
+    if not errs:
+        d = f"{d} Redundancy or continuity discrepancy reported as a warning (LH-R03, LH-R06; formerly {cid})."
+        cid = "WRN-" + cid[4:]
+    case(cid, d, rr, not errs, errs, warns)
 
 WARN = [
     ("WRN-GAP-TRANSITION", "Transition stated across a documented interval.", mech(temporal_evolution=[st("constant", begin_time=0, end_time=1, parameters={"value": 1}), st("constant", begin_time=3, end_time=4, transition="discontinuous", parameters={"value": 2})]), ["transition_across_gap"]),
     ("WRN-MONO-TAB", "Monotonic history with tabulated reversals.", mech(qualifiers=["monotonic"], temporal_evolution=[st("tabulated", parameters={"values": [[0, 1], [1, 2], [2, 1.9], [3, 3]]})]), ["qualifier_monotonic_tabulated_reversal"]),
+        ("WRN-TAB-BOUNDS", "Explicit endpoints differing from the first and last coordinates: quantified warning (LH-R05; formerly POS-TAB-BOUNDS).", mech(temporal_evolution=[st("tabulated", begin_time=0, end_time=10, parameters={"values": [[1, 1], [9, 2]], "interpolation": "linear"})]), ["tabulated_endpoint_inconsistent"]),
 ]
+# LH-R06 and LH-R08: a transition across a known interval and an established reversal under a monotonic
+# declaration are definite contradictions, reported as errors under SEM-.
+DEFINITE_ERRORS = {"transition_across_gap", "qualifier_monotonic_violated"}
+RENAMED_W = {"qualifier_monotonic_tabulated_reversal": "qualifier_monotonic_violated"}
 for cid, d, rr, codes in WARN:
-    case(cid, d, rr, True, (), codes)
+    codes = [RENAMED_W.get(x, x) for x in codes]
+    errs = [x for x in codes if x in DEFINITE_ERRORS]
+    warns = [x for x in codes if x not in DEFINITE_ERRORS]
+    if errs:
+        d = f"{d} Definite contradiction reported as an error (LH-R06, LH-R08; formerly {cid})."
+        cid = "SEM-" + cid[4:]
+    case(cid, d, rr, not errs, errs, warns)
+
+# ----------------------------------------------------------------------------- corrective regression cases (LH-T08.1d)
+#
+# Regression lists A to I of the LH-T08.1 corrective specification. Every expected value below is derived
+# analytically from the approved conventions (LH-R01 to LH-R08, LH-R07a) with the independent helpers of this
+# file; none is obtained by executing the JavaScript implementation under test. "governing" gives the
+# expected governing stage index and repeated-sequence constituent index ([stage, constituent or None]), or
+# None when no stage governs; quantity, unit and value_type give the expected effective metadata of the value.
+
+G = []
+NOT_GIVEN = object()
+
+
+def reg(rid, traces, description, record, evaluations=(), valid=True, errors=(), warnings=(), qualifier=None):
+    item = {"id": rid, "traces": list(traces), "synthetic": True, "description": description, "record": record,
+            "expected": {"valid": valid, "error_codes": sorted(set(errors)), "warning_codes": sorted(set(warnings))},
+            "evaluations": list(evaluations)}
+    if qualifier is not None:
+        item["expected"]["qualifier_classification"] = qualifier
+    G.append(item)
+
+
+def at(t, expected, side="right", open_ended=False, governing=NOT_GIVEN, quantity=NOT_GIVEN, unit=NOT_GIVEN, value_type=NOT_GIVEN):
+    e = {"t": t, "side": side, "open_ended": open_ended, "expected": scalarize(expected)}
+    if governing is not NOT_GIVEN:
+        e["governing"] = governing
+    for key, value in (("quantity", quantity), ("unit", unit), ("value_type", value_type)):
+        if value is not NOT_GIVEN:
+            e[key] = value
+    return e
+
+
+def hrec(**kw):
+    r = {"loading_id": "LDG0201", "source_id": "SRC0001", "test_id": "TST0201", "loading_category": "mechanical",
+         "loading_quantity": "force", "unit": "kN", "value_type": "scalar", "notes": SYNTHETIC}
+    r.update(kw)
+    return {k: v for k, v in r.items() if v is not None}
+
+
+def cst(b, e, v, **kw):
+    s = {"type": "constant", "parameters": {"value": v} if v is not None else {}}
+    if b is not None:
+        s["begin_time"] = b
+    if e is not None:
+        s["end_time"] = e
+    s.update(kw)
+    return s
+
+
+FAIL = [{"type": "specimen_failure"}]
+
+# A. Boundary ownership (LH-R05, LH-R06; LH-F01, LH-F03, LH-F10)
+reg("REG-A01", ["LH-R05", "LH-F01", "LH-F10"], "Known outgoing value and unknown incoming value at a shared boundary: the incoming stage governs and its unknown value is not replaced by the outgoing value.",
+    hrec(temporal_evolution=[cst(0, 1, 1), {"type": "linear", "begin_time": 1, "end_time": 2, "parameters": {"rate": 1}}]),
+    [at(1, None, governing=[1, None]), at(1, 1, "left", governing=[0, None]), at(1.5, None, governing=[1, None]), at(0.5, 1, governing=[0, None])])
+reg("REG-A02", ["LH-R05", "LH-F01"], "Unknown incoming value with established ownership: an incomplete sinusoidal stage owns its domain although no value is established.",
+    hrec(temporal_evolution=[cst(0, 1, 1), {"type": "sinusoidal", "begin_time": 1, "end_time": 3, "parameters": {"period": 1}}]),
+    [at(2, None, governing=[1, None]), at(3, None, governing=[1, None]), at(1, None, governing=[1, None])])
+reg("REG-A03", ["LH-R05", "LH-R06"], "Known incoming value at a discontinuity: right value from the incoming stage, left limit from the outgoing stage.",
+    hrec(temporal_evolution=[cst(0, 1, 1), cst(1, 2, 2, transition="discontinuous")]),
+    [at(1, 2, governing=[1, None]), at(1, 1, "left", governing=[0, None]), at(2, 2, governing=[1, None])])
+reg("REG-A04", ["LH-R05"], "Shared boundary with a single-row tabulated point domain as incoming stage.",
+    hrec(temporal_evolution=[cst(0, 1, 1), {"type": "tabulated", "parameters": {"values": [[1, 4]]}}]),
+    [at(1, 4, governing=[1, None]), at(1, 1, "left", governing=[0, None]), at(1.1, None, governing=None)])
+reg("REG-A05", ["LH-R05"], "A single-row tabulated point domain as outgoing stage: the incoming stage governs the shared coordinate.",
+    hrec(temporal_evolution=[{"type": "tabulated", "parameters": {"values": [[0, 2]]}}, {"type": "linear", "begin_time": 0, "end_time": 1, "parameters": {"initial_value": 5, "rate": 1}}]),
+    [at(0, 5, governing=[1, None]), at(0.5, lin(5, 1, 0, 0.5), governing=[1, None])])
+reg("REG-A06", ["LH-R05", "LH-R07a", "LH-F01"], "No fallback to an outgoing stage: a stage without established end is evaluated at its beginning only (its ownership beyond is not established); the next stage with an unknown value governs from its beginning.",
+    hrec(temporal_evolution=[cst(0, None, 1), cst(1, 2, None)]),
+    [at(0, 1, governing=[0, None]), at(0.5, None, governing=None), at(1, None, governing=[1, None]), at(1.5, None, governing=[1, None])])
+reg("REG-A07", ["LH-R06"], "No evaluation within an undocumented interval between stages.",
+    hrec(temporal_evolution=[cst(0, 1, 1), cst(3, 4, 2)]),
+    [at(1, 1, governing=[0, None]), at(2, None, governing=None), at(3, 2, governing=[1, None]), at(2, None, "left", governing=None)])
+
+# B. Event-dependent termination (LH-R07, LH-R07a; LH-F02)
+LB = {"type": "linear", "begin_time": 0, "end_time": 10, "parameters": {"initial_value": 0, "rate": 1}, "termination_criteria": FAIL}
+reg("REG-B01", ["LH-R07", "LH-R07a", "LH-F02"], "Known intrinsic duration with a specimen-failure criterion: conservative default evaluation at the initial point only (the actual duration, hence ownership of interior and terminal nominal times, is not established); explicit open-ended evaluation within the intrinsic domain.",
+    hrec(temporal_evolution=[LB]),
+    [at(0, 0, governing=[0, None], quantity="force", unit="kN", value_type="scalar"), at(5, None, governing=None), at(10, None, governing=None),
+     at(5, lin(0, 1, 0, 5), open_ended=True, governing=[0, None]), at(10, lin(0, 1, 0, 10), open_ended=True, governing=[0, None]),
+     at(10.5, None, open_ended=True, governing=None)])
+reg("REG-B02", ["LH-R07", "LH-R07a"], "Unknown intrinsic duration: the initial point by default; open-ended evaluation within the mathematical domain of the law.",
+    hrec(temporal_evolution=[{"type": "linear", "begin_time": 0, "parameters": {"initial_value": 2, "rate": 0.5}, "termination_criteria": FAIL}]),
+    [at(0, 2, governing=[0, None]), at(4, None, governing=None), at(4, lin(2, 0.5, 0, 4), open_ended=True, governing=[0, None]), at(1000, lin(2, 0.5, 0, 1000), open_ended=True)])
+reg("REG-B03", ["LH-R07a"], "Unknown initial value: no value is established, the stage still governs its beginning.",
+    hrec(temporal_evolution=[{"type": "linear", "begin_time": 0, "parameters": {"rate": 1}, "termination_criteria": FAIL}]),
+    [at(0, None, governing=[0, None]), at(3, None, open_ended=True, governing=[0, None])])
+reg("REG-B04", ["LH-R07a", "LH-R06"], "A subsequent stage with an unknown event-dependent beginning time is never evaluated in absolute time.",
+    hrec(temporal_evolution=[{"type": "linear", "begin_time": 0, "parameters": {"initial_value": 0, "rate": 1}, "termination_criteria": FAIL}, cst(None, None, 3)]),
+    [at(0, 0, governing=[0, None]), at(5, lin(0, 1, 0, 5), open_ended=True, governing=[0, None]), at(5, None, governing=None)])
+reg("REG-B05", ["LH-R06", "LH-R07a"], "Nominal overlap compatible with event-dependent termination: the later stage governs from its documented beginning.",
+    hrec(temporal_evolution=[LB, cst(5, 20, 3)]),
+    [at(0, 0, governing=[0, None]), at(4, None, governing=None), at(4, 4, open_ended=True, governing=[0, None]), at(5, 3, governing=[1, None]), at(6, 3, governing=[1, None])])
+reg("REG-B06", ["LH-R06"], "Definite chronological contradiction: overlap of a stage with a known intrinsic end and no termination criterion.",
+    hrec(temporal_evolution=[cst(0, 10, 1), cst(5, 20, 3)]), valid=False, errors=["stage_overlap"])
+reg("REG-B07", ["LH-R06", "LH-R07a"], "Definite chronological contradiction: an event-dependent stage cannot be followed by a stage beginning before it.",
+    hrec(temporal_evolution=[dict(LB, begin_time=5, end_time=15), cst(2, 20, 3)]), valid=False, errors=["stage_order_violated"])
+
+# C. Repeated sequences (LH-R04, LH-R05; LH-F09, LH-F10)
+TAB2 = {"type": "tabulated", "begin_time": 0, "end_time": 2, "parameters": {"values": [[0, 0], [2, 8]], "interpolation": "previous"}}
+reg("REG-C01", ["LH-R05", "LH-F10", "LH-F15"], "Reference rows [0,0] and [2,8] with previous interpolation, period 2 s, two cycles: the internal repetition boundary at 2 s belongs to the incoming repetition (0); the terminal value at 4 s is the final supplied observation (8).",
+    hrec(temporal_evolution=[{"type": "repeated_sequence", "begin_time": 0, "parameters": {"period": 2, "number_of_cycles": 2, "sequence": [TAB2]}}]),
+    [at(1, tab([[0, 0], [2, 8]], "previous", 1)), at(2, 0, governing=[0, 0]), at(2, 0, "left"), at(3, 0), at(4, 8, governing=[0, 0]), at(4, 0, "left"), at(4.1, None, governing=None)])
+TAB3 = {"type": "tabulated", "begin_time": 0, "end_time": 2, "parameters": {"values": [[0, 0], [1, 4], [2, 8]], "interpolation": "linear"}}
+reg("REG-C02", ["LH-R05"], "Fractional final repetition terminating at a tabulated coordinate (1.5 repetitions end at reference coordinate 1).",
+    hrec(temporal_evolution=[{"type": "repeated_sequence", "begin_time": 0, "parameters": {"period": 2, "number_of_cycles": 1.5, "sequence": [TAB3]}}]),
+    [at(3, tab([[0, 0], [1, 4], [2, 8]], "linear", 1)), at(2.5, tab([[0, 0], [1, 4], [2, 8]], "linear", 0.5)), at(3.1, None)])
+reg("REG-C03", ["LH-R05"], "Fractional final repetition terminating between tabulated coordinates: the left limit of the truncated constituent.",
+    hrec(temporal_evolution=[{"type": "repeated_sequence", "begin_time": 0, "parameters": {"period": 2, "number_of_cycles": 1.25, "sequence": [TAB3]}}]),
+    [at(2.5, tab([[0, 0], [1, 4], [2, 8]], "linear", 0.5, "left")), at(2.25, tab([[0, 0], [1, 4], [2, 8]], "linear", 0.25))])
+reg("REG-C04", ["LH-R04", "LH-R05"], "Nonzero reference beginning time with previous-interpolated tabulated constituent.",
+    hrec(temporal_evolution=[{"type": "repeated_sequence", "begin_time": 100, "parameters": {"period": 2, "number_of_cycles": 3, "sequence": [
+        {"type": "tabulated", "begin_time": 100, "end_time": 102, "parameters": {"values": [[100, 1], [101, 5], [102, 9]], "interpolation": "previous"}}]}}]),
+    [at(100, 1), at(103, 5), at(104, 1), at(106, 9), at(106, 5, "left"), at(99, None, governing=None)])
+SEQ_GAP = [cst(0, 1, 1), cst(2, 3, 2)]
+reg("REG-C05", ["LH-R05", "LH-R06"], "Internal undocumented interval between constituents: the repeated sequence owns the interval but no constituent governs and no value is established; the terminal boundary within the interval is unspecified.",
+    hrec(temporal_evolution=[{"type": "repeated_sequence", "begin_time": 0, "parameters": {"period": 4, "number_of_cycles": 1.375, "sequence": SEQ_GAP}}]),
+    [at(0.5, 1), at(1.5, None, governing=[0, None]), at(2.5, 2), at(4.5, 1), at(5.5, None, governing=[0, None]), at(5.6, None, governing=None)])
+reg("REG-C06", ["LH-R05"], "Missing boundary constituent coverage: the repetition boundary at 4 s is not covered by any constituent beginning at the reference beginning.",
+    hrec(temporal_evolution=[{"type": "repeated_sequence", "begin_time": 0, "parameters": {"period": 4, "number_of_cycles": 2, "sequence": [cst(1, 4, 3)]}}]),
+    [at(4, None), at(5, 3), at(4, 3, "left"), at(8, 3)])
+reg("REG-C07", ["LH-R04", "LH-F09"], "Complete reference extent with derived period: T = 3 - 0 from the constituent boundaries when reference_extent_complete is true.",
+    hrec(temporal_evolution=[{"type": "repeated_sequence", "begin_time": 0, "parameters": {"number_of_cycles": 2, "reference_extent_complete": True, "sequence": [cst(0, 1, 1), cst(1, 3, 2)]}}]),
+    [at(3, 1), at(4.5, 2), at(6, 2), at(6.5, None, governing=None)])
+reg("REG-C08", ["LH-R04", "LH-F09"], "Incomplete reference extent: without completeness the constituent boundaries never establish the period; only the first repetition's beginning is evaluated.",
+    hrec(temporal_evolution=[{"type": "repeated_sequence", "begin_time": 0, "parameters": {"number_of_cycles": 2, "sequence": [cst(0, 1, 1), cst(1, 3, 2)]}}]),
+    [at(0, None), at(3, None)])
+reg("REG-C09", ["LH-R04", "LH-F09"], "Explicit false completeness: identical to omitted completeness.",
+    hrec(temporal_evolution=[{"type": "repeated_sequence", "begin_time": 0, "parameters": {"number_of_cycles": 2, "reference_extent_complete": False, "sequence": [cst(0, 1, 1), cst(1, 3, 2)]}}]),
+    [at(0, None), at(3, None)])
+reg("REG-C10", ["LH-R04"], "Period derived from the frequency.",
+    hrec(temporal_evolution=[{"type": "repeated_sequence", "begin_time": 0, "parameters": {"frequency": 0.25, "number_of_cycles": 2, "sequence": [cst(0, 4, 7)]}}]),
+    [at(4, 7), at(8, 7), at(8.1, None)])
+reg("REG-C11", ["LH-R04"], "Period derived from the intrinsic stage duration and the number of repetitions.",
+    hrec(temporal_evolution=[{"type": "repeated_sequence", "begin_time": 0, "end_time": 12, "parameters": {"number_of_cycles": 3, "sequence": [cst(0, 2, 1), cst(2, 4, 2)]}}]),
+    [at(4, 1), at(6, 2), at(12, 2), at(11.5, 2)])
+reg("REG-C12", ["LH-R03", "LH-R04"], "Inconsistent redundant period specifications: a quantified warning and no reconstruction (no silent selection).",
+    hrec(temporal_evolution=[{"type": "repeated_sequence", "begin_time": 0, "parameters": {"period": 3, "number_of_cycles": 2, "reference_extent_complete": True, "sequence": [cst(0, 1, 1), cst(1, 4, 2)]}}]),
+    [at(0, None), at(2, None)], warnings=["sequence_reference_extent_inconsistent"])
+reg("REG-C13", ["LH-R03", "LH-R04"], "Stage beginning inconsistent with the first constituent of a complete reference extent: warning.",
+    hrec(temporal_evolution=[{"type": "repeated_sequence", "begin_time": 1, "parameters": {"number_of_cycles": 2, "reference_extent_complete": True, "sequence": [cst(0, 1, 1), cst(1, 3, 2)]}}]),
+    warnings=["sequence_reference_begin_inconsistent"])
+reg("REG-C14", ["LH-R04"], "A complete reference extent requires a positive extent.",
+    hrec(temporal_evolution=[{"type": "repeated_sequence", "parameters": {"reference_extent_complete": True, "sequence": [{"type": "tabulated", "parameters": {"values": [[3, 1]]}}]}}]),
+    valid=False, errors=["sequence_reference_extent_nonpositive"])
+reg("REG-C15", ["LH-R04", "LH-R05"], "Large repetition counts without expansion: ten million repetitions evaluated directly at interior, internal-boundary and terminal times.",
+    hrec(temporal_evolution=[{"type": "repeated_sequence", "begin_time": 0, "parameters": {"period": 2, "number_of_cycles": 10000000, "sequence": [TAB2]}}]),
+    [at(19999999, 0), at(19999998, 0), at(20000000, 8), at(20000000, 0, "left")])
+
+# D. Effective control metadata (LH-R08; LH-F04, LH-F05)
+CMOD = {"mode": "feedback_loop", "target_quantity": "crack_mouth_opening_displacement", "target_unit": "mm", "target_value_type": "scalar"}
+reg("REG-D01", ["LH-R08", "LH-F04"], "Direct force 8 N followed by CMOD feedback control 0.2 mm: each value carries its own quantity, unit and representation.",
+    hrec(unit="N", control={"mode": "direct"}, temporal_evolution=[cst(0, 10, 8), cst(10, 20, 0.2, control=CMOD)]),
+    [at(5, 8, governing=[0, None], quantity="force", unit="N", value_type="scalar"), at(10, 0.2, governing=[1, None], quantity="crack_mouth_opening_displacement", unit="mm", value_type="scalar"),
+     at(10, 8, "left", quantity="force", unit="N"), at(15, 0.2, quantity="crack_mouth_opening_displacement", unit="mm"), at(20, 0.2, quantity="crack_mouth_opening_displacement")])
+reg("REG-D02", ["LH-R08", "LH-F04"], "Mixed-control repeated-sequence constituents: direct force constituent followed by a CMOD feedback constituent.",
+    hrec(unit="N", control={"mode": "direct"}, temporal_evolution=[{"type": "repeated_sequence", "begin_time": 0, "parameters": {"period": 10, "number_of_cycles": 2, "sequence": [cst(0, 5, 8), cst(5, 10, 0.2, control=CMOD)]}}]),
+    [at(12, 8, governing=[0, 0], quantity="force", unit="N", value_type="scalar"), at(17, 0.2, governing=[0, 1], quantity="crack_mouth_opening_displacement", unit="mm"),
+     at(10, 8, governing=[0, 0], quantity="force"), at(10, 0.2, "left", quantity="crack_mouth_opening_displacement"), at(20, 0.2, governing=[0, 1], quantity="crack_mouth_opening_displacement", unit="mm")])
+reg("REG-D03", ["LH-R08", "LH-F04"], "Complete control replacement: a stage feedback control without target unit does not inherit the history-level target unit.",
+    hrec(control={"mode": "derived", "target_quantity": "nominal_stress", "target_unit": "MPa", "transformation": "nominal_stress_to_force", "reference_parameters": {"reference_area": {"value": 7854, "unit": "mm2"}}},
+         temporal_evolution=[cst(0, 1, 2), cst(1, 2, 0.1, control={"mode": "feedback_loop", "target_quantity": "crack_mouth_opening_displacement"}), cst(2, 3, 50, control={"mode": "direct"})]),
+    [at(0.5, 2, quantity="nominal_stress", unit="MPa"), at(1.5, 0.1, quantity="crack_mouth_opening_displacement", unit=None), at(2.5, 50, quantity="force", unit="kN")])
+reg("REG-D04", ["LH-R08"], "Unknown control metadata: values describe the record quantity; absence of control does not imply direct control.",
+    hrec(temporal_evolution=[cst(0, 1, 3)]), [at(0.5, 3, quantity="force", unit="kN", value_type="scalar")])
+reg("REG-D05", ["LH-R08", "LH-R06"], "Comparable direct and derived quantities through an established transformation with SI-coherent units: continuity verified (0.5 MPa x 0.01 m2 = 5000 N).",
+    hrec(unit="N", temporal_evolution=[cst(0, 1, 5000, control={"mode": "direct"}),
+                                       cst(1, 2, 0.6e6, transition="continuous", control={"mode": "derived", "target_quantity": "nominal_stress", "target_unit": "Pa", "transformation": "nominal_stress_to_force", "reference_parameters": {"reference_area": {"value": 0.01, "unit": "m2"}}})]),
+    [at(1, 0.6e6, quantity="nominal_stress", unit="Pa")], warnings=["transition_continuity_discrepancy"])
+reg("REG-D06", ["LH-R08", "LH-R06"], "Comparable direct and derived quantities in continuity (0.5 MPa x 0.01 m2 = 5000 N): no diagnostic.",
+    hrec(unit="N", temporal_evolution=[cst(0, 1, 5000, control={"mode": "direct"}),
+                                       cst(1, 2, 0.5e6, transition="continuous", control={"mode": "derived", "target_quantity": "nominal_stress", "target_unit": "Pa", "transformation": "nominal_stress_to_force", "reference_parameters": {"reference_area": {"value": 0.01, "unit": "m2"}}})]))
+reg("REG-D07", ["LH-R08", "LH-R06"], "Incomparable direct and feedback quantities: continuity is not verifiable, no diagnostic, no joined values.",
+    hrec(unit="N", temporal_evolution=[cst(0, 10, 8, control={"mode": "direct"}), cst(10, 20, 0.2, transition="continuous", control=CMOD)]),
+    [at(10, 0.2, quantity="crack_mouth_opening_displacement"), at(10, 8, "left", quantity="force")])
+reg("REG-D08", ["LH-F05", "LH-R08"], "Derived control with an omitted transformation and no approved transformation for the (target, external) combination: force with nominal_strain.",
+    hrec(control={"mode": "derived", "target_quantity": "nominal_strain"}), valid=False, errors=["control_derived_combination_not_approved"])
+reg("REG-D09", ["LH-F05", "LH-R08"], "Derived control with an omitted transformation and an approved combination (displacement with nominal_strain): admissible.",
+    hrec(loading_quantity="displacement", unit="mm", control={"mode": "derived", "target_quantity": "nominal_strain"}))
+
+# E. Qualifier verification (LH-R08; LH-F06)
+def q(rid, description, qualifiers, stages, classification, errors=(), warnings=(), traces=("LH-R08", "LH-F06"), **kw):
+    reg(rid, list(traces), description, hrec(qualifiers=qualifiers, temporal_evolution=stages, **kw), valid=not errors, errors=errors, warnings=warnings,
+        qualifier=classification)
+
+
+def lin_st(b, e, q0, r, **kw):
+    s = {"type": "linear", "parameters": {"initial_value": q0, "rate": r}}
+    if b is not None:
+        s["begin_time"] = b
+    if e is not None:
+        s["end_time"] = e
+    s.update(kw)
+    return s
+
+
+def sin_st(b, e, phase, n=None, lo=0, hi=2, T=4):
+    p = {"minimum_value": lo, "maximum_value": hi, "period": T, "phase": phase}
+    if n is not None:
+        p["number_of_cycles"] = n
+    s = {"type": "sinusoidal", "begin_time": b, "parameters": p}
+    if e is not None:
+        s["end_time"] = e
+    return s
+
+
+q("REG-E01", "Increasing linear history declared monotonic.", ["monotonic"], [lin_st(0, 10, 0, 1)], {"monotonic": "consistent"})
+q("REG-E02", "Decreasing linear history declared monotonic.", ["monotonic"], [lin_st(0, 10, 10, -1)], {"monotonic": "consistent"})
+q("REG-E03", "Plateau within a monotonic history.", ["monotonic"], [lin_st(0, 5, 0, 1), cst(5, 10, 5), lin_st(10, 15, 5, 1)], {"monotonic": "consistent"})
+q("REG-E04", "Monotonic stepwise history.", ["monotonic", "stepwise"], [cst(0, 1, 1), cst(1, 2, 2), cst(2, 3, 4)], {"monotonic": "consistent", "stepwise": "undetermined"})
+q("REG-E05", "Constant history declared monotonic: no change, contradiction.", ["monotonic"], [cst(0, 10, 3)], {"monotonic": "contradicted"}, ["qualifier_monotonic_violated"])
+q("REG-E06", "Increasing quarter-cycle sinusoid (phase 0, quarter period): monotonic.", ["monotonic"], [sin_st(0, None, 0, 0.25)], {"monotonic": "consistent"})
+q("REG-E07", "Decreasing partial sinusoid (phase pi, half period from the maximum): monotonic.", ["monotonic"], [sin_st(0, None, math.pi, 0.5)], {"monotonic": "consistent"})
+q("REG-E08", "Phase-dependent partial-cycle reversal: phase pi/2 for half a period passes the maximum.", ["monotonic"], [sin_st(0, None, math.pi / 2, 0.5)], {"monotonic": "contradicted"}, ["qualifier_monotonic_violated"])
+q("REG-E09", "Complete nonzero-amplitude sinusoidal cycle declared monotonic: contradiction.", ["monotonic"], [sin_st(0, None, 0, 1)], {"monotonic": "contradicted"}, ["qualifier_monotonic_violated"])
+q("REG-E10", "Complete sinusoidal cycle declared nonmonotonic: consistent.", ["nonmonotonic"], [sin_st(0, None, 0, 1)], {"nonmonotonic": "consistent"})
+q("REG-E11", "Triangular partial cycle within the rise (rise fraction 0.5, 0.4 period): monotonic.", ["monotonic"],
+  [{"type": "triangular", "begin_time": 0, "parameters": {"minimum_value": 0, "maximum_value": 2, "period": 10, "rise_fraction": 0.5, "phase": 0, "number_of_cycles": 0.4}}], {"monotonic": "consistent"})
+q("REG-E12", "Triangular partial cycle past the peak (0.7 period): reversal.", ["monotonic"],
+  [{"type": "triangular", "begin_time": 0, "parameters": {"minimum_value": 0, "maximum_value": 2, "period": 10, "rise_fraction": 0.5, "phase": 0, "number_of_cycles": 0.7}}], {"monotonic": "contradicted"}, ["qualifier_monotonic_violated"])
+q("REG-E13", "Rectangular discontinuities over 1.5 cycles from the upper level: downward jump at 1 s, upward jump at 2 s.", ["monotonic"],
+  [{"type": "rectangular", "begin_time": 0, "parameters": {"minimum_value": 0, "maximum_value": 1, "period": 2, "duty_cycle": 0.5, "phase": 0, "number_of_cycles": 1.5}}], {"monotonic": "contradicted"}, ["qualifier_monotonic_violated"])
+q("REG-E14", "Trapezoidal partial cycle ending in the upper dwell: rise and plateau, monotonic.", ["monotonic"],
+  [{"type": "trapezoidal", "begin_time": 0, "parameters": {"minimum_value": 0, "maximum_value": 1, "rise_duration": 1, "upper_dwell_duration": 2, "fall_duration": 1, "lower_dwell_duration": 2, "phase": 0, "number_of_cycles": 0.5}}], {"monotonic": "consistent"})
+q("REG-E15", "Trapezoidal partial cycle ending in the fall: reversal.", ["monotonic"],
+  [{"type": "trapezoidal", "begin_time": 0, "parameters": {"minimum_value": 0, "maximum_value": 1, "rise_duration": 1, "upper_dwell_duration": 2, "fall_duration": 1, "lower_dwell_duration": 2, "phase": 0, "number_of_cycles": 0.6}}], {"monotonic": "contradicted"}, ["qualifier_monotonic_violated"])
+q("REG-E16", "Repeated-sequence cycle reversal: an increasing ramp repeated twice drops at the internal repetition boundary.", ["monotonic"],
+  [{"type": "repeated_sequence", "begin_time": 0, "parameters": {"period": 2, "number_of_cycles": 2, "sequence": [lin_st(0, 2, 0, 1)]}}], {"monotonic": "contradicted"}, ["qualifier_monotonic_violated"])
+q("REG-E17", "Repeated-sequence constituent reversal within a single repetition.", ["monotonic"],
+  [{"type": "repeated_sequence", "begin_time": 0, "parameters": {"period": 4, "number_of_cycles": 1, "sequence": [lin_st(0, 2, 0, 1), lin_st(2, 4, 2, -1)]}}], {"monotonic": "contradicted"}, ["qualifier_monotonic_violated"])
+q("REG-E18", "Individually constant adjacent stages with values 1, 3, 2: reversal.", ["monotonic"], [cst(0, 1, 1), cst(1, 2, 3), cst(2, 3, 2)], {"monotonic": "contradicted"}, ["qualifier_monotonic_violated"])
+q("REG-E19", "Established values 1, 3, 2 separated by undocumented intervals: the established values demonstrate a reversal.", ["monotonic"], [cst(0, 1, 1), cst(2, 3, 3), cst(4, 5, 2)], {"monotonic": "contradicted"}, ["qualifier_monotonic_violated"])
+q("REG-E20", "Established values 1, 2, 3 separated by undocumented intervals: monotonicity undetermined (the intervals may contain reversals).", ["monotonic"], [cst(0, 1, 1), cst(2, 3, 2), cst(4, 5, 3)], {"monotonic": "undetermined"})
+q("REG-E21", "Established values 1, 2, 3 separated by undocumented intervals declared nonmonotonic: undetermined, not contradicted.", ["nonmonotonic"], [cst(0, 1, 1), cst(2, 3, 2), cst(4, 5, 3)], {"nonmonotonic": "undetermined"})
+q("REG-E22", "Adjacent increasing stages declared nonmonotonic: contradiction.", ["nonmonotonic"], [lin_st(0, 1, 0, 1), lin_st(1, 2, 1, 2)], {"nonmonotonic": "contradicted"}, ["qualifier_nonmonotonic_violated"])
+q("REG-E23", "Single-point observation declared monotonic: undetermined.", ["monotonic"], [{"type": "tabulated", "parameters": {"values": [[0, 1]]}}], {"monotonic": "undetermined"})
+q("REG-E24", "Vector history with a scalar-only qualifier.", ["monotonic"], [cst(0, 1, [1, 0, 0])], None, ["qualifier_vector_monotonicity"], value_type="vector")
+q("REG-E25", "Zero-amplitude periodic parametrization over complete cycles declared constant: consistent.", ["constant"],
+  [{"type": "sinusoidal", "begin_time": 0, "parameters": {"midpoint_value": 3, "amplitude": 0, "period": 1, "phase": 0, "number_of_cycles": 2}}], {"constant": "consistent"})
+q("REG-E26", "Zero-amplitude periodic parametrization declared monotonic: no change, contradiction.", ["monotonic"],
+  [{"type": "sinusoidal", "begin_time": 0, "parameters": {"midpoint_value": 3, "amplitude": 0, "period": 1, "phase": 0, "number_of_cycles": 2}}], {"monotonic": "contradicted"}, ["qualifier_monotonic_violated"])
+q("REG-E27", "External-quantity qualifier during feedback control: the external evolution is not established, undetermined.", ["monotonic"],
+  [cst(0, 1, 1, control=CMOD), cst(1, 2, 0.5, control=CMOD)], {"monotonic": "undetermined"})
+q("REG-E28", "Derived control with a positive reference area: a decreasing target is a decreasing force; the declared monotonic qualifier is consistent.", ["monotonic"],
+  [lin_st(0, 10, 10, -1)], {"monotonic": "consistent"},
+  control={"mode": "derived", "target_quantity": "nominal_stress", "transformation": "nominal_stress_to_force", "reference_parameters": {"reference_area": {"value": 100, "unit": "mm2"}}})
+q("REG-E29", "Signed flexural conversion coefficient: a negative coefficient reverses the direction of the force; the external force is monotonic.", ["monotonic"],
+  [lin_st(0, 10, 0, 1)], {"monotonic": "consistent"},
+  control={"mode": "derived", "target_quantity": "nominal_flexural_stress", "transformation": "nominal_flexural_stress_to_force", "reference_parameters": {"flexural_conversion_coefficient": {"value": -6667, "unit": "mm2"}}})
+q("REG-E30", "Derived-control direction across stages with different scales: a direct increasing force followed by a derived decreasing target (positive area) is a reversal.", ["monotonic"],
+  [lin_st(0, 1, 0, 1, control={"mode": "direct"}),
+   lin_st(1, 2, 5, -1, control={"mode": "derived", "target_quantity": "nominal_stress", "transformation": "nominal_stress_to_force", "reference_parameters": {"reference_area": {"value": 100, "unit": "mm2"}}})],
+  {"monotonic": "contradicted"}, ["qualifier_monotonic_violated"])
+q("REG-E31", "Sinusoid without established extent declared monotonic: the identifier alone does not establish a reversal.", ["monotonic"],
+  [{"type": "sinusoidal", "parameters": {"minimum_value": 1, "maximum_value": 2}}], {"monotonic": "undetermined"})
+q("REG-E32", "Sinusoid with positive amplitude declared constant: a nonconstant law on every interval, contradiction.", ["constant"],
+  [{"type": "sinusoidal", "parameters": {"minimum_value": 1, "maximum_value": 2}}], {"constant": "contradicted"}, ["qualifier_constant_violated"])
+
+# F. Mathematical representations (LH-R08; LH-F07)
+reg("REG-F01", ["LH-R08", "LH-F07"], "Scalar-to-vector inconsistency with an explicit root value type.",
+    hrec(temporal_evolution=[cst(0, 1, 1), cst(1, 2, [1, 0, 0])]), valid=False, errors=["value_representation_mismatch"])
+reg("REG-F02", ["LH-R08", "LH-F07"], "Scalar-to-vector inconsistency with an omitted root value type.",
+    hrec(value_type=None, temporal_evolution=[cst(0, 1, 1), cst(1, 2, [1, 0, 0])]), valid=False, errors=["value_representation_inconsistent"])
+reg("REG-F03", ["LH-R08", "LH-F07"], "Consistent inferred scalar representation.",
+    hrec(value_type=None, temporal_evolution=[cst(0, 1, 1), cst(1, 2, 2)]), [at(1.5, 2, value_type="scalar")])
+reg("REG-F04", ["LH-R08", "LH-F07"], "Consistent inferred vector representation.",
+    hrec(value_type=None, temporal_evolution=[cst(0, 1, [1, 0, 0]), cst(1, 2, [2, 0, 0])]), [at(1.5, [2, 0, 0], value_type="vector")])
+reg("REG-F05", ["LH-R08", "LH-F07"], "Vector external quantity with a scalar feedback target.",
+    hrec(value_type="vector", control={"mode": "feedback_loop", "target_quantity": "crack_mouth_opening_displacement", "target_unit": "mm", "target_value_type": "scalar"},
+         temporal_evolution=[lin_st(0, 10, 0, 0.01)]), [at(5, 0.05, value_type="scalar", quantity="crack_mouth_opening_displacement")])
+reg("REG-F06", ["LH-R08", "LH-F07"], "Incompatible derived-control representation: a vector external quantity with a scalar approved transformation.",
+    hrec(value_type="vector", control={"mode": "derived", "target_quantity": "nominal_stress", "transformation": "nominal_stress_to_force"}),
+    valid=False, errors=["control_transformation_representation_incompatible"])
+reg("REG-F07", ["LH-R08", "LH-F07"], "No automatic scalar-to-vector conversion: scalar values of a feedback target declared vector.",
+    hrec(control={"mode": "feedback_loop", "target_quantity": "slip", "target_value_type": "vector"}, temporal_evolution=[cst(0, 1, 0.1)]),
+    valid=False, errors=["value_representation_mismatch"])
+reg("REG-F08", ["LH-R08", "LH-F07"], "Feedback target with omitted target value type and both scalar and vector values: one representation applies to the target.",
+    hrec(control={"mode": "feedback_loop", "target_quantity": "slip"}, temporal_evolution=[cst(0, 1, 0.1), cst(1, 2, [0.1, 0, 0])]),
+    valid=False, errors=["control_target_representation_inconsistent"])
+reg("REG-F09", ["LH-R08", "LH-F07"], "A target quantity admitting only scalar values with a vector target value type.",
+    hrec(control={"mode": "feedback_loop", "target_quantity": "crack_mouth_opening_displacement", "target_value_type": "vector"}, temporal_evolution=[cst(0, 1, [0.1, 0, 0])]),
+    valid=False, errors=["value_type_not_admissible"])
+
+# G. Numerical consistency (LH-R03)
+reg("REG-G01", ["LH-R03"], "Independently reported rounded linear rate and final value within the computational tolerance: no diagnostic.",
+    hrec(temporal_evolution=[{"type": "linear", "begin_time": 0, "end_time": 3, "parameters": {"initial_value": 0, "final_value": 1.0, "rate": 0.3333333333333333}}]), [at(3, 1.0)])
+reg("REG-G02", ["LH-R03"], "Rounded values beyond the computational tolerance (rate 0.333 for 1/3): quantified warning, no reconstruction.",
+    hrec(temporal_evolution=[{"type": "linear", "begin_time": 0, "end_time": 3, "parameters": {"initial_value": 0, "final_value": 1, "rate": 0.333}}]),
+    [at(1, None, governing=[0, None])], warnings=["linear_relation_inconsistent"])
+reg("REG-G03", ["LH-R03"], "Inconsistent frequency and period.",
+    hrec(temporal_evolution=[{"type": "sinusoidal", "begin_time": 0, "parameters": {"minimum_value": 0, "maximum_value": 1, "frequency": 2, "period": 1, "phase": 0, "number_of_cycles": 1}}]),
+    [at(0.1, None)], warnings=["periodic_relation_inconsistent"])
+reg("REG-G04", ["LH-R03"], "Inconsistent extrema and amplitude.",
+    hrec(temporal_evolution=[{"type": "sinusoidal", "parameters": {"minimum_value": 0, "maximum_value": 10, "amplitude": 4}}]), warnings=["periodic_relation_inconsistent"])
+reg("REG-G05", ["LH-R03", "LH-II06"], "Inconsistent load ratio: warning.",
+    hrec(temporal_evolution=[{"type": "sinusoidal", "parameters": {"minimum_value": 1, "maximum_value": 10, "load_ratio": 0.2}}]), warnings=["periodic_relation_inconsistent"])
+reg("REG-G06", ["LH-R03"], "Near-zero quantities: relative tolerance with the largest participating magnitude as scale.",
+    hrec(temporal_evolution=[{"type": "linear", "begin_time": 0, "end_time": 1, "parameters": {"initial_value": 1e-15, "final_value": 3e-15, "rate": 2e-15}}]), [at(0.5, 2e-15)])
+reg("REG-G07", ["LH-R03"], "Near-zero quantities with a definite relative discrepancy.",
+    hrec(temporal_evolution=[{"type": "linear", "begin_time": 0, "end_time": 1, "parameters": {"initial_value": 1e-15, "final_value": 3e-15, "rate": 3e-15}}]), warnings=["linear_relation_inconsistent"])
+reg("REG-G08", ["LH-R03"], "Cancellation-sensitive residual: large equal initial and final values with a tiny rate (|R| <= tau S with S the largest magnitude).",
+    hrec(temporal_evolution=[{"type": "linear", "begin_time": 0, "end_time": 1, "parameters": {"initial_value": 1e9, "final_value": 1e9 + 0.5, "rate": 0.5}}]), [at(1, 1e9 + 0.5)])
+reg("REG-G09", ["LH-R03"], "Large numerical values with a relative deviation of 1e-6: warning.",
+    hrec(temporal_evolution=[{"type": "linear", "begin_time": 0, "end_time": 1e6, "parameters": {"initial_value": 1e12, "final_value": 1e12 + 3e12 * (1 + 1e-6), "rate": 3e6}}]), warnings=["linear_relation_inconsistent"])
+reg("REG-G10", ["LH-R03"], "Missing redundant parameters: no diagnostic and no assumed values.",
+    hrec(temporal_evolution=[{"type": "linear", "begin_time": 0, "parameters": {"rate": 1}}]), [at(0, None)])
+reg("REG-G11", ["LH-R03"], "No silent parameter reconciliation: inconsistent ramp parameters are not averaged or chosen.",
+    hrec(temporal_evolution=[{"type": "constant_with_initial_ramp", "begin_time": 0, "end_time": 10, "parameters": {"initial_value": 0, "constant_value": 10, "ramp_rate": 1, "ramp_duration": 5}}]),
+    [at(2, None, governing=[0, None]), at(8, None)], warnings=["ramp_relation_inconsistent"])
+reg("REG-G12", ["LH-R03", "LH-R05"], "Strict tabulated time ordering: a repeated coordinate is an error.",
+    hrec(temporal_evolution=[{"type": "tabulated", "parameters": {"values": [[0, 1], [0, 2]]}}]), valid=False, errors=["tabulated_times_not_increasing"])
+reg("REG-G13", ["LH-R03"], "Strict mathematical domain violation: a negative ramp rate toward a larger constant value implies a negative ramp duration.",
+    hrec(temporal_evolution=[{"type": "constant_with_initial_ramp", "parameters": {"initial_value": 0, "constant_value": 1, "ramp_rate": -1}}]), valid=False, errors=["ramp_duration_nonpositive"])
+reg("REG-G14", ["LH-R03"], "Strict mathematical domain violation: a negative rate toward a larger final value implies a negative duration.",
+    hrec(temporal_evolution=[{"type": "linear", "parameters": {"initial_value": 0, "final_value": 1, "rate": -1}}]), valid=False, errors=["linear_duration_nonpositive"])
+reg("REG-G15", ["LH-R03"], "Strict mathematical domain violation: zero ramp duration is a structural error.",
+    hrec(temporal_evolution=[{"type": "constant_with_initial_ramp", "parameters": {"initial_value": 0, "constant_value": 1, "ramp_duration": 0}}]), valid=False, errors=["schema_exclusiveMinimum"])
+
+# H. Tabulated domains and transitions (LH-R05, LH-R06; LH-F10, LH-F11)
+ROWS3 = [[1, 1.0], [3, 2.0], [5, 4.0]]
+reg("REG-H01", ["LH-R05"], "Matching explicit endpoints.", hrec(temporal_evolution=[{"type": "tabulated", "begin_time": 1, "end_time": 5, "parameters": {"values": ROWS3, "interpolation": "linear"}}]),
+    [at(2, tab(ROWS3, "linear", 2)), at(5, 4)])
+reg("REG-H02", ["LH-R05"], "Endpoints derived from the first and last coordinates.", hrec(temporal_evolution=[{"type": "tabulated", "parameters": {"values": ROWS3, "interpolation": "linear"}}]),
+    [at(1, 1), at(4, tab(ROWS3, "linear", 4)), at(5.5, None, governing=None)])
+reg("REG-H03", ["LH-R05"], "Explicit endpoints of a tabulated stage without numerical values are not admissible structurally; omitted endpoints are derived (see REG-H02). A stage with times but without rows is evaluated nowhere.",
+    hrec(temporal_evolution=[{"type": "tabulated", "begin_time": 0, "end_time": 2}]), [at(1, None, governing=[0, None])])
+reg("REG-H04", ["LH-R05", "LH-R03"], "Inconsistent explicit endpoint and coordinates: quantified warning without silent selection; the stage is not evaluated.",
+    hrec(temporal_evolution=[{"type": "tabulated", "begin_time": 0, "end_time": 5, "parameters": {"values": ROWS3, "interpolation": "linear"}}]),
+    [at(2, None)], warnings=["tabulated_endpoint_inconsistent"])
+reg("REG-H05", ["LH-R05"], "Single-row point domain.", hrec(temporal_evolution=[{"type": "tabulated", "begin_time": 4, "end_time": 4, "parameters": {"values": [[4, 9.5]]}}]),
+    [at(4, 9.5), at(4, None, "left"), at(4.1, None, governing=None)])
+reg("REG-H06", ["LH-R05", "LH-F15"], "Final tabulated value differing from its left limit under previous interpolation.",
+    hrec(temporal_evolution=[{"type": "tabulated", "parameters": {"values": [[0, 0], [2, 8]], "interpolation": "previous"}}]),
+    [at(2, 8), at(2, 0, "left"), at(1.999, 0)])
+reg("REG-H07", ["LH-R06"], "Continuous transition at an established shared boundary with equal values: no diagnostic.",
+    hrec(temporal_evolution=[lin_st(0, 10, 0, 1), cst(10, 20, 10, transition="continuous")]), [at(10, 10), at(10, 10, "left")])
+reg("REG-H08", ["LH-R06", "LH-R03"], "Continuous transition at an established shared boundary with a jump: quantified warning.",
+    hrec(temporal_evolution=[lin_st(0, 10, 0, 1), cst(10, 20, 5, transition="continuous")]), [at(10, 5), at(10, 10, "left")], warnings=["transition_continuity_discrepancy"])
+reg("REG-H09", ["LH-R06"], "Discontinuous transition at an established shared boundary.",
+    hrec(temporal_evolution=[lin_st(0, 10, 0, 1), cst(10, 20, 5, transition="discontinuous")]), [at(10, 5), at(10, 10, "left")])
+reg("REG-H10", ["LH-R06", "LH-F11"], "Continuous transition across a known gap: error.",
+    hrec(temporal_evolution=[cst(0, 1, 1), cst(3, 4, 1, transition="continuous")]), valid=False, errors=["transition_across_gap"])
+reg("REG-H11", ["LH-R06", "LH-F11"], "Discontinuous transition across a known gap: error.",
+    hrec(temporal_evolution=[cst(0, 1, 1), cst(3, 4, 2, transition="discontinuous")]), valid=False, errors=["transition_across_gap"])
+reg("REG-H12", ["LH-R06", "LH-F11"], "Unknown numerical transition time with explicit adjacency: the transition establishes the missing beginning (t = 10).",
+    hrec(temporal_evolution=[lin_st(0, 10, 0, 1), {"type": "constant", "end_time": 20, "transition": "continuous", "parameters": {"value": 10}}]), [at(10, 10, governing=[1, None]), at(15, 10)])
+reg("REG-H13", ["LH-R06", "LH-R07a"], "Event-dependent transition: the following stage begins at the unknown event time; no absolute-time evaluation and no continuity verdict.",
+    hrec(temporal_evolution=[{"type": "linear", "begin_time": 0, "parameters": {"initial_value": 0, "rate": 1}, "termination_criteria": FAIL}, cst(None, None, 3, transition="continuous")]),
+    [at(0, 0), at(5, None, governing=None)])
+reg("REG-H14", ["LH-R06", "LH-R08"], "Incomparable transition quantities: continuity not verifiable.",
+    hrec(unit="N", temporal_evolution=[cst(0, 1, 8, control={"mode": "direct"}), cst(1, 2, 0.2, transition="continuous", control=CMOD)]))
+reg("REG-H15", ["LH-R06"], "Cycle transition with missing boundary values: no verdict.",
+    hrec(temporal_evolution=[{"type": "repeated_sequence", "begin_time": 0, "parameters": {"period": 2, "number_of_cycles": 2, "cycle_transition": "continuous", "sequence": [{"type": "linear", "begin_time": 0, "end_time": 2, "parameters": {"rate": 1}}]}}]))
+reg("REG-H16", ["LH-R06", "LH-R03"], "Cycle transition declared continuous with established differing boundary values: quantified warning.",
+    hrec(temporal_evolution=[{"type": "repeated_sequence", "begin_time": 0, "parameters": {"period": 2, "number_of_cycles": 2, "cycle_transition": "continuous", "sequence": [lin_st(0, 2, 0, 1)]}}]),
+    warnings=["transition_continuity_discrepancy"])
+reg("REG-H17", ["LH-R06"], "A transition on the first stage is an error.", hrec(temporal_evolution=[cst(0, 1, 1, transition="continuous")]), valid=False, errors=["transition_without_preceding_stage"])
+
+# I. Vocabulary and applicability (LH-R01, LH-R02; LH-F08, LH-F12)
+FLEX = lambda v: {"mode": "derived", "target_quantity": "nominal_flexural_stress", "transformation": "nominal_flexural_stress_to_force",
+                  **({} if v is None else {"reference_parameters": {"flexural_conversion_coefficient": {"value": v, "unit": "mm2"}}})}
+reg("REG-I01", ["LH-R02"], "Positive flexural conversion coefficient.", hrec(control=FLEX(6667)))
+reg("REG-I02", ["LH-R02"], "Negative flexural conversion coefficient: admissible, no absolute value.", hrec(control=FLEX(-6667)))
+reg("REG-I03", ["LH-R02"], "Zero flexural conversion coefficient: structural error.", hrec(control=FLEX(0)), valid=False, errors=["schema_not"])
+reg("REG-I04", ["LH-R02"], "Missing flexural conversion coefficient: admissible.", hrec(control=FLEX(None)))
+for name, quantity, tq, tr in (("reference_area", "force", "nominal_stress", "nominal_stress_to_force"), ("reference_length", "displacement", "nominal_strain", "nominal_strain_to_displacement"),
+                               ("reference_section_modulus", "moment", "nominal_flexural_stress", "nominal_flexural_stress_to_moment")):
+    for label, v in (("POS", 2.5), ("NEG", -2.5), ("ZERO", 0)):
+        c = {"mode": "derived", "target_quantity": tq, "transformation": tr, "reference_parameters": {name: {"value": v}}}
+        reg(f"REG-I-{name.upper()}-{label}", ["LH-R02"], f"{name} {label.lower()}: strictly positive.", hrec(loading_quantity=quantity, unit=None, control=c),
+            valid=v > 0, errors=() if v > 0 else ["schema_exclusiveMinimum"])
+    reg(f"REG-I-{name.upper()}-MISSING", ["LH-R02"], f"{name} missing: admissible.", hrec(loading_quantity=quantity, unit=None, control={"mode": "derived", "target_quantity": tq, "transformation": tr}))
+reg("REG-I05", ["LH-F12", "LH-II01"], "Thermal category without quantity and the positive_terminal role, incompatible with every thermal quantity.",
+    hrec(loading_category="thermal", loading_quantity=None, unit=None, value_type=None, boundary_interface_associations=[{"boundary_interface_id": "BIN0001", "role": "positive_terminal"}]),
+    valid=False, errors=["boundary_interface_role_not_admissible"])
+reg("REG-I06", ["LH-F12", "LH-II01"], "Thermal category without quantity and an application parameter compatible with no thermal quantity.",
+    hrec(loading_category="thermal", loading_quantity=None, unit=None, value_type=None, application_parameters={"chemical_species": "sodium_chloride"}),
+    valid=False, errors=["application_parameter_not_applicable"])
+reg("REG-I07", ["LH-F12", "LH-II01"], "Electrical category without quantity and the positive_terminal role: admissible.",
+    hrec(loading_category="electrical", loading_quantity=None, unit=None, value_type=None, boundary_interface_associations=[{"boundary_interface_id": "BIN0001", "role": "positive_terminal"}]))
+
+# Vocabulary metadata expectations of LH-R01 (value types and SI reference units of the 20 additional control quantities).
+R01 = {
+    "nominal_stress": (["scalar"], "Pa"), "nominal_flexural_stress": (["scalar"], "Pa"),
+    "nominal_strain": (["scalar"], "1"), "normal_strain": (["scalar"], "1"), "shear_strain": (["scalar"], "1"), "volumetric_strain": (["scalar"], "1"),
+    "specimen_displacement": (["scalar", "vector"], "m"), "relative_displacement": (["scalar", "vector"], "m"), "crack_opening_displacement": (["scalar", "vector"], "m"),
+    "crack_mouth_opening_displacement": (["scalar"], "m"), "crack_tip_opening_displacement": (["scalar"], "m"), "slip": (["scalar", "vector"], "m"),
+    "deflection": (["scalar"], "m"), "curvature": (["scalar"], "m⁻¹"), "specimen_temperature": (["scalar"], "K"),
+    "specimen_relative_humidity": (["scalar"], "1"), "degree_of_saturation": (["scalar"], "1"), "pore_pressure": (["scalar"], "Pa"),
+    "specimen_mass": (["scalar"], "kg"), "electrical_resistance": (["scalar"], "Ω"),
+}
+
 
 # ----------------------------------------------------------------------------- output
 
@@ -804,6 +1223,8 @@ outputs = {
     "loading_histories_reference_scenarios.json": document("reference_scenarios", "The 28 approved Loading Histories reference scenarios LH-EX01 to LH-EX28 (LH-D20). " + SYNTHETIC, "scenarios", S),
     "loading_histories_numerical_references.json": document("numerical_references", "Independently calculated numerical reference values of the nine temporal parametrizations. " + SYNTHETIC, "cases", N),
     "loading_histories_validation_cases.json": document("validation_cases", "Focused positive, negative, boundary-case and incomplete-information validation cases with expected outcome codes. " + SYNTHETIC, "cases", C),
+    "loading_histories_regression_cases.json": dict(document("regression_cases", "Corrective regression cases A to I of LH-T08.1 (LH-R01 to LH-R08, LH-R07a; LH-F01 to LH-F15) with expected outcome codes, values, governing stages, effective metadata and qualifier classifications. " + SYNTHETIC, "cases", G),
+                                                    additional_control_quantities=R01),
 }
 
 
@@ -823,7 +1244,7 @@ if __name__ == "__main__":
                 status = 1
         else:
             path.write_text(text, encoding="utf-8")
-    ids = [c["id"] for c in C]
+    ids = [c["id"] for c in C] + [g["id"] for g in G]
     assert len(ids) == len(set(ids)), "duplicate case identifiers"
-    print(f"{len(S)} scenarios, {len(N)} numerical cases, {len(C)} validation cases" + (" checked" if check else " written"))
+    print(f"{len(S)} scenarios, {len(N)} numerical cases, {len(C)} validation cases, {len(G)} regression cases" + (" checked" if check else " written"))
     sys.exit(status)

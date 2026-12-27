@@ -338,38 +338,66 @@
     },
     {
      "loading_id": "LDG0005",
+     "t": 0,
+     "side": "right",
+     "open_ended": true,
+     "expected": -400.0
+    },
+    {
+     "loading_id": "LDG0005",
      "t": 0.05,
      "side": "right",
-     "open_ended": false,
+     "open_ended": true,
      "expected": -220.0
     },
     {
      "loading_id": "LDG0005",
      "t": 0.1,
      "side": "right",
-     "open_ended": false,
+     "open_ended": true,
      "expected": -40.0
     },
     {
      "loading_id": "LDG0005",
      "t": 0.15,
      "side": "right",
-     "open_ended": false,
+     "open_ended": true,
      "expected": -219.9999999999998
     },
     {
      "loading_id": "LDG0005",
      "t": 123456.789,
      "side": "right",
-     "open_ended": false,
+     "open_ended": true,
      "expected": -389.35853839213695
     },
     {
      "loading_id": "LDG0005",
      "t": 400000.0,
      "side": "right",
-     "open_ended": false,
+     "open_ended": true,
      "expected": -400.0
+    },
+    {
+     "loading_id": "LDG0005",
+     "t": 0.05,
+     "side": "right",
+     "open_ended": false,
+     "expected": null
+    },
+    {
+     "loading_id": "LDG0005",
+     "t": 123456.789,
+     "side": "right",
+     "open_ended": false,
+     "expected": null
+    },
+    {
+     "loading_id": "LDG0005",
+     "t": 400000.0,
+     "side": "right",
+     "open_ended": false,
+     "expected": null
     }
    ]
   },
@@ -1851,10 +1879,45 @@
    "evaluations": [
     {
      "loading_id": "LDG0027",
+     "t": 0,
+     "side": "right",
+     "open_ended": false,
+     "expected": 0.0
+    },
+    {
+     "loading_id": "LDG0027",
+     "t": 50,
+     "side": "right",
+     "open_ended": true,
+     "expected": 0.5
+    },
+    {
+     "loading_id": "LDG0027",
+     "t": 2000,
+     "side": "right",
+     "open_ended": true,
+     "expected": 20.0
+    },
+    {
+     "loading_id": "LDG0027",
      "t": 50,
      "side": "right",
      "open_ended": false,
-     "expected": 0.5
+     "expected": null
+    },
+    {
+     "loading_id": "LDG0027",
+     "t": 2000,
+     "side": "right",
+     "open_ended": false,
+     "expected": null
+    },
+    {
+     "loading_id": "LDG0027",
+     "t": 2001,
+     "side": "right",
+     "open_ended": true,
+     "expected": null
     }
    ]
   },

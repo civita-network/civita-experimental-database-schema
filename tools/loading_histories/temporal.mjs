@@ -7,18 +7,28 @@
 // validation and visualization share one definition. It is a dependency-free ECMAScript module that
 // runs unchanged in Node.js and in web browsers; it must not import anything.
 //
-// Conventions implemented here:
+// Conventions implemented here (corrected under LH-T08.1, decisions LH-R03 to LH-R08):
 // - Common experimental test time t in seconds; no local stage or cycle time coordinates.
 // - Values are numbers (scalar) or arrays of three numbers (vector). Internally every value is an
 //   array of components.
 // - Incomplete information: parameters are individually optional. Quantities are derived only from
 //   sufficient independent information, returned separately and never written back. Nothing is
 //   assumed: no zero initial value, zero phase, waveform symmetry, interpolation or extrapolation.
-// - A stage occupies [t_b, t_e]. Inside a stage the right-continuous convention applies; the value at
-//   the terminal boundary is the left limit. At shared stage boundaries the incoming stage governs.
-// - Redundant parameters are compared with |a - b| <= tau_rel * max(|a|, |b|, s), where s is the
-//   magnitude of the terms entering the comparison. tau_rel * s is a dimensionally consistent
-//   absolute tolerance; tau_rel is a computational floating-point tolerance only.
+// - A stage occupies [t_b, t_e]. Inside a stage the right-continuous convention applies. At its terminal
+//   boundary a stage gives its own terminal convention: the left limit, except that an individual
+//   tabulated stage gives its final explicitly supplied value (LH-R05). At shared boundaries the incoming
+//   stage governs; the governing stage is identified independently of whether its value is known, and an
+//   unknown incoming value never falls back to the outgoing stage (LH-F01).
+// - Conservative evaluation (LH-R07a): a stage with termination criteria, or without an established end,
+//   is evaluated only at its beginning unless { openEnded: true } explicitly requests inspection of the
+//   prescribed law, which still respects established intrinsic boundaries and never resolves unknown
+//   assembled-history chronology.
+// - Numerical consistency (LH-R03): comparable quantities agree when |a - b| <= tau_rel * max(|a|, |b|);
+//   a residual R of a relation agrees when |R| <= tau_rel * S, where S is the largest magnitude of the
+//   participating terms. tau_rel = 1e-9 is a computational floating-point tolerance only; it is neither an
+//   experimental reporting precision nor a physical acceptance tolerance. Independently reported redundant
+//   values that disagree are warnings with the discrepancy quantified; no value is recalculated, replaced,
+//   averaged or given undocumented precedence, and the affected stage is not numerically reconstructed.
 
 export const LIBRARY_VERSION = "1.0.0";
 export const RELATIVE_TOLERANCE = 1e-9;
@@ -40,10 +50,25 @@ export const QUANTITY_VALUED_PARAMETERS = Object.freeze([
 const isNumber = (x) => typeof x === "number" && Number.isFinite(x);
 const has = (object, key) => object !== null && typeof object === "object" && Object.prototype.hasOwnProperty.call(object, key);
 
-/** Documented comparison of comparable numerical quantities. */
+/** Documented comparison of comparable numerical quantities: |a - b| <= tau_rel * max(|a|, |b|, |scale|). */
 export function nearlyEqual(a, b, scale = 0, relative = RELATIVE_TOLERANCE) {
   const magnitude = Math.max(Math.abs(a), Math.abs(b), Math.abs(scale));
   return Math.abs(a - b) <= relative * magnitude;
+}
+
+/** Residual consistency of a relation (LH-R03): |R| <= tau_rel * S, S the largest participating magnitude. */
+export function residualConsistent(residual, scale, relative = RELATIVE_TOLERANCE) {
+  return Math.abs(residual) <= relative * Math.abs(scale);
+}
+
+/** Largest magnitude of the participating terms of a residual equation (dimensionally consistent scale). */
+export const maxAbs = (...xs) => xs.reduce((a, b) => Math.max(a, Math.abs(b)), 0);
+
+/** Quantified discrepancy of a redundant relation (LH-R03 warning details). */
+function discrepancy(relation, vars, known, residual, scale) {
+  const values = {};
+  for (const name of vars) values[name] = known[name];
+  return { relation, values, residual, scale, relative_discrepancy: scale > 0 ? Math.abs(residual) / scale : undefined };
 }
 
 /** Number of components of a value: 1 (scalar), 3 (vector), or undefined. */
@@ -63,7 +88,8 @@ function issue(severity, code, path, message, details) {
  * Representation of the quantity-valued parameters of a stage (recursively for repeated-sequence
  * constituents and tabulated rows): { valueType, mixed, paths }. The phase may be scalar for vectors.
  */
-export function stageRepresentation(stage, basePath = "") {
+export function stageRepresentation(stage, basePath = "", options = {}) {
+  const recursive = options.recursive !== false;
   const counts = new Set();
   const found = [];
   const visit = (s, path) => {
@@ -82,7 +108,7 @@ export function stageRepresentation(stage, basePath = "") {
         if (n) { counts.add(n); found.push({ path: `${path}/parameters/values/${i}`, components: n }); }
       });
     }
-    if (s.type === "repeated_sequence" && Array.isArray(p.sequence)) {
+    if (recursive && s.type === "repeated_sequence" && Array.isArray(p.sequence)) {
       p.sequence.forEach((c, i) => visit(c, `${path}/parameters/sequence/${i}`));
     }
   };
@@ -112,12 +138,22 @@ function propagate(known, equations) {
   for (const eq of equations) {
     if (!eq.vars.every((name) => name in known)) continue;
     const [lhs, rhs, scale] = eq.residual(known);
-    if (!nearlyEqual(lhs, rhs, scale)) violations.push({ relation: eq.id, vars: eq.vars, lhs, rhs });
+    const S = maxAbs(scale, lhs, rhs);
+    if (!residualConsistent(lhs - rhs, S)) violations.push(discrepancy(eq.id, eq.vars, known, lhs - rhs, S));
   }
   return { known, derived, violations };
 }
 
-const sum = (...xs) => xs.reduce((a, b) => a + Math.abs(b), 0);
+// Scale of a residual: the largest magnitude of its participating terms (LH-R03), not their sum.
+const sum = maxAbs;
+
+/** Records redundant-parameter discrepancies as warnings (LH-R03) and withholds numerical reconstruction. */
+function redundancyWarnings(resolved, violations, code, message) {
+  for (const v of violations) {
+    resolved.issues.push(issue("warning", code, `${resolved.path}/parameters`, `${message} (${v.relation}); the reported values are preserved and the stage is not numerically reconstructed.`, v));
+  }
+  if (violations.length) resolved.reconstructionLimited = true;
+}
 const indexName = (base, i) => `${base}.${i}`;
 
 // ---------------------------------------------------------------------------------------------
@@ -134,7 +170,9 @@ export function resolveStage(stage, options = {}) {
   const path = options.path ?? "";
   const p = (stage && typeof stage.parameters === "object" && stage.parameters) || {};
   const issues = [];
-  const representation = stageRepresentation(stage, path);
+  // A repeated sequence has no quantity-valued parameters of its own: each constituent is resolved with
+  // its own effective temporal quantity and representation (LH-R08).
+  const representation = stageRepresentation(stage, path, { recursive: stage.type !== "repeated_sequence" });
   const n = options.components ?? (representation.valueType === "vector" ? 3 : representation.valueType === "scalar" ? 1 : undefined);
   const resolved = {
     type: stage.type,
@@ -150,7 +188,13 @@ export function resolveStage(stage, options = {}) {
     path,
     transition: stage.transition,
     stageControl: stage.control,
+    // Event-dependent termination (specification section 16; LH-R07a): any termination criterion.
+    eventDependent: Array.isArray(stage.termination_criteria) && stage.termination_criteria.length > 0,
+    terminationCriteria: Array.isArray(stage.termination_criteria) ? stage.termination_criteria : [],
+    reconstructionLimited: false,
   };
+  // Terminal convention at the stage end (LH-R05): the left limit; tabulated stages override it.
+  resolved.terminal = (t) => resolved.evaluate(t, "left", { openEnded: true });
   const comp = (value, i) => (Array.isArray(value) ? value[i] : value);
   const C = n ?? 1;
   if ((options.components === undefined && representation.mixed) ||
@@ -158,6 +202,7 @@ export function resolveStage(stage, options = {}) {
     // Inconsistent value representation: reported by the validator; no numerical resolution.
     resolved.representationConflict = true;
     resolved.evaluate = () => undefined;
+    resolved.terminal = () => undefined;
     return resolved;
   }
 
@@ -183,6 +228,14 @@ export function resolveStage(stage, options = {}) {
     default: resolved.evaluate = () => undefined;
   }
   return resolved;
+}
+
+/** A stage whose redundant parameters disagree is not numerically reconstructed (LH-R03): no law, no derived values. */
+function limitReconstruction(resolved) {
+  resolved.law = undefined;
+  resolved.derived = {};
+  resolved.evaluate = () => undefined;
+  resolved.limitation = "Redundant reported parameters disagree; the stage is not numerically reconstructed and no value is selected.";
 }
 
 function stageDomainCheck(resolved) {
@@ -231,19 +284,20 @@ function resolveLinear(stage, p, resolved, C, comp) {
   }
   if (resolved.begin !== undefined && resolved.end !== undefined) known.D = resolved.end - resolved.begin;
   const supplied = new Set(Object.keys(known));
-  // A zero rate with different initial and final values is a definite inconsistency for any duration.
+  // A reported zero rate with different initial and final values is a redundant discrepancy for any
+  // duration (LH-R03): a rounded rate may have been reported as zero.
+  const zeroRate = [];
   for (let i = 0; i < C; i += 1) {
     const qb = known[indexName("qb", i)], qe = known[indexName("qe", i)], r = known[indexName("r", i)];
     if (r === 0 && isNumber(qb) && isNumber(qe) && !nearlyEqual(qb, qe, 0)) {
-      resolved.issues.push(issue("error", "linear_zero_rate_change", `${resolved.path}/parameters`,
-        `Component ${i}: a zero rate requires equal initial and final values.`));
+      zeroRate.push(discrepancy(`component ${i}: final_value - initial_value = rate * duration with rate = 0`, [indexName("qb", i), indexName("qe", i), indexName("r", i)], known, qe - qb, maxAbs(qe, qb)));
     }
   }
+  redundancyWarnings(resolved, zeroRate, "linear_zero_rate_change", "A reported zero rate disagrees with different initial and final values");
   const { derived, violations } = propagate(known, eqs);
-  for (const v of violations) {
-    resolved.issues.push(issue("error", "linear_relation_inconsistent", `${resolved.path}/parameters`,
-      "Inconsistent linear parameters: final_value - initial_value must equal rate * (end_time - begin_time).", v));
-  }
+  redundancyWarnings(resolved, violations, "linear_relation_inconsistent",
+    "Redundant linear parameters disagree beyond the computational tolerance: final_value - initial_value = rate * (end_time - begin_time)");
+  if (resolved.reconstructionLimited) { limitReconstruction(resolved); return; }
   if (derived.has("D") && !(known.D > 0)) {
     resolved.issues.push(issue("error", "linear_duration_nonpositive", `${resolved.path}/parameters`,
       "The linear parameters imply a nonpositive stage duration."));
@@ -284,15 +338,14 @@ function resolveRamp(stage, p, resolved, C, comp) {
       residual: (k) => [k[qc], k[qb] + k[rr] * k.tr, sum(k[qc], k[qb], k[rr] * k.tr)],
     });
     if (known[rr] === 0 && isNumber(known[qb]) && isNumber(known[qc]) && !nearlyEqual(known[qb], known[qc], 0)) {
-      resolved.issues.push(issue("error", "ramp_zero_rate_change", `${resolved.path}/parameters`,
-        `Component ${i}: a zero ramp rate requires equal initial and constant values.`));
+      redundancyWarnings(resolved, [discrepancy(`component ${i}: constant_value = initial_value + ramp_rate * ramp_duration with ramp_rate = 0`, [qb, qc, rr], known, known[qc] - known[qb], maxAbs(known[qc], known[qb]))],
+        "ramp_zero_rate_change", "A reported zero ramp rate disagrees with different initial and constant values");
     }
   }
   const { derived, violations } = propagate(known, eqs);
-  for (const v of violations) {
-    resolved.issues.push(issue("error", "ramp_relation_inconsistent", `${resolved.path}/parameters`,
-      "Inconsistent ramp parameters: constant_value must equal initial_value + ramp_rate * ramp_duration.", v));
-  }
+  redundancyWarnings(resolved, violations, "ramp_relation_inconsistent",
+    "Redundant ramp parameters disagree beyond the computational tolerance: constant_value = initial_value + ramp_rate * ramp_duration");
+  if (resolved.reconstructionLimited) { limitReconstruction(resolved); return; }
   if (derived.has("tr") && !(known.tr > 0)) {
     resolved.issues.push(issue("error", "ramp_duration_nonpositive", `${resolved.path}/parameters`,
       "The ramp parameters imply a nonpositive ramp duration."));
@@ -452,12 +505,18 @@ function resolvePeriodic(stage, p, resolved, C, comp) {
     }
   }
   const supplied = new Set(Object.keys(known));
-  const { derived, violations } = propagate(known, eqs);
-  for (const v of violations) {
-    const code = v.relation.startsWith("end_time") ? "periodic_duration_inconsistent" : "periodic_relation_inconsistent";
-    resolved.issues.push(issue("error", code, `${resolved.path}/parameters`, `Inconsistent parameters: ${v.relation}.`, v));
+  // A stated load ratio with a supplied zero maximum is a definite mathematical domain violation.
+  if (ratioSupplied && C === 1 && isNumber(p.maximum_value) && p.maximum_value === 0) {
+    resolved.issues.push(issue("error", "load_ratio_undefined", `${resolved.path}/parameters/load_ratio`,
+      "load_ratio = minimum_value / maximum_value requires a nonzero maximum_value."));
   }
-  if (ratioSupplied && C === 1 && known["qmax.0"] === 0) {
+  const { derived, violations } = propagate(known, eqs);
+  redundancyWarnings(resolved, violations.filter((v) => v.relation.startsWith("end_time")), "periodic_duration_inconsistent",
+    "Redundant duration, period and number of cycles disagree beyond the computational tolerance");
+  redundancyWarnings(resolved, violations.filter((v) => !v.relation.startsWith("end_time")), "periodic_relation_inconsistent",
+    "Redundant waveform parameters disagree beyond the computational tolerance");
+  if (resolved.reconstructionLimited) { limitReconstruction(resolved); return; }
+  if (ratioSupplied && C === 1 && known["qmax.0"] === 0 && !(isNumber(p.maximum_value) && p.maximum_value === 0)) {
     resolved.issues.push(issue("error", "load_ratio_undefined", `${resolved.path}/parameters/load_ratio`,
       "load_ratio = minimum_value / maximum_value requires a nonzero maximum_value."));
   }
@@ -557,23 +616,33 @@ function resolveTabulated(stage, p, resolved) {
   const last = rows[rows.length - 1][0];
   resolved.pointDomain = rows.length === 1;
   const b = resolved.begin, e = resolved.end;
-  if (b !== undefined && first < b) {
-    resolved.issues.push(issue("error", "tabulated_endpoint_inconsistent", `${resolved.path}/begin_time`,
-      "begin_time must not exceed the first tabulated time."));
+  if (b !== undefined && e !== undefined && (e < b || (e === b && rows.length > 1))) {
+    resolved.issues.push(issue("error", "stage_duration_nonpositive", `${resolved.path}/end_time`,
+      "end_time must exceed begin_time; only a single-row tabulated stage has a point domain."));
   }
-  if (e !== undefined && last > e) {
-    resolved.issues.push(issue("error", "tabulated_endpoint_inconsistent", `${resolved.path}/end_time`,
-      "end_time must not precede the last tabulated time."));
-  }
-  if (b !== undefined && e !== undefined) {
-    if (e < b || (e === b && !resolved.pointDomain)) {
-      resolved.issues.push(issue("error", "stage_duration_nonpositive", `${resolved.path}/end_time`,
-        "end_time must exceed begin_time; only a single-row tabulated stage may have a point domain."));
-    }
+  // The first and last tabulated times establish the bounding temporal domain; explicit endpoints coincide
+  // with them (LH-R05). Independently supplied endpoints that disagree are a redundant discrepancy (LH-R03):
+  // no domain is selected silently and the stage is not evaluated.
+  const endpoint = [];
+  if (b !== undefined && !nearlyEqual(b, first, 0)) endpoint.push({ ...discrepancy("begin_time = first tabulated time", ["begin_time", "first_time"], { begin_time: b, first_time: first }, b - first, maxAbs(b, first)), path: "begin_time" });
+  if (e !== undefined && !nearlyEqual(e, last, 0)) endpoint.push({ ...discrepancy("end_time = last tabulated time", ["end_time", "last_time"], { end_time: e, last_time: last }, e - last, maxAbs(e, last)), path: "end_time" });
+  for (const v of endpoint) {
+    resolved.issues.push(issue("warning", "tabulated_endpoint_inconsistent", `${resolved.path}/${v.path}`,
+      `The explicit ${v.path} differs from the corresponding tabulated time; the temporal domain is ambiguous and the stage is not evaluated.`, v));
   }
   if (b === undefined) { resolved.begin = first; resolved.beginDerived = true; }
   if (e === undefined) { resolved.end = last; resolved.endDerived = true; }
   resolved.table = { first, last, rows: rows.length, width };
+  if (endpoint.length) {
+    resolved.reconstructionLimited = true;
+    resolved.domainAmbiguous = true;
+    // Ownership spans the hull of both candidate domains; no value is evaluated there.
+    resolved.begin = Math.min(resolved.begin, first);
+    resolved.end = Math.max(resolved.end, last);
+    limitReconstruction(resolved);
+    resolved.terminal = () => undefined;
+    return;
+  }
   if (!ok) { resolved.law = undefined; resolved.evaluate = () => undefined; return; }
   const values = rows.map((row) => row.slice(1));
   const times = rows.map((row) => row[0]);
@@ -609,6 +678,13 @@ function resolveTabulated(stage, p, resolved) {
     const w = (t - t0) / (t1 - t0);
     return values[i].map((v, k) => v + (values[i + 1][k] - v) * w);
   };
+  // Individual terminal convention (LH-R05): at a tabulated coordinate the explicitly supplied value, in
+  // particular the final supplied value at the last coordinate, which may differ from the left limit.
+  resolved.terminal = (t) => {
+    if (!isNumber(t) || t < first || t > last) return undefined;
+    const i = locate(t);
+    return times[i] === t ? values[i].slice() : resolved.evaluate(t, "left");
+  };
   resolved.points = () => rows.map((row) => [row[0], row.slice(1)]);
 }
 
@@ -617,41 +693,79 @@ function resolveTabulated(stage, p, resolved) {
 function resolveRepeatedSequence(stage, p, resolved, options) {
   const path = resolved.path;
   const sequence = Array.isArray(p.sequence) ? p.sequence : [];
-  const C = options.components ?? (stageRepresentation(stage).valueType === "vector" ? 3 : stageRepresentation(stage).valueType === "scalar" ? 1 : undefined);
-  const constituents = sequence.map((c, i) => resolveStage(c, { path: `${path}/parameters/sequence/${i}`, components: C }));
+  // Each constituent is resolved with its own effective representation (LH-R08); options.constituentComponents
+  // gives it per constituent, otherwise every constituent infers its own from its values.
+  const constituents = sequence.map((c, i) => {
+    const components = Array.isArray(options.constituentComponents) ? options.constituentComponents[i] : options.components;
+    return resolveStage(c, { path: `${path}/parameters/sequence/${i}`, components });
+  });
   for (const c of constituents) resolved.issues.push(...c.issues);
   resolved.constituents = constituents;
   const known = {};
   if (isNumber(p.period)) known.T = p.period;
   if (isNumber(p.frequency)) known.f = p.frequency;
   if (isNumber(p.number_of_cycles)) known.N = p.number_of_cycles;
-  // Reference sequence begins at the stage begin_time; without it, at the first known constituent begin.
-  const firstConstituentBegin = constituents.length && constituents[0].begin !== undefined ? constituents[0].begin : undefined;
-  if (resolved.begin === undefined && firstConstituentBegin !== undefined) { resolved.begin = firstConstituentBegin; resolved.beginDerived = true; }
+  // Reference extent completeness (LH-R04): only an explicit true establishes that the first and last
+  // constituent boundaries delimit the complete reference cycle. Completeness is never inferred.
+  const complete = p.reference_extent_complete === true;
+  resolved.referenceExtentComplete = p.reference_extent_complete;
+  resolved.cycleTransition = p.cycle_transition;
+  const firstBegin = constituents.length ? constituents[0].begin : undefined;
+  const lastEnd = constituents.length ? constituents[constituents.length - 1].end : undefined;
+  const beginMismatch = [];
+  if (complete && firstBegin !== undefined) {
+    if (resolved.begin === undefined) { resolved.begin = firstBegin; resolved.beginDerived = true; }
+    else if (!nearlyEqual(resolved.begin, firstBegin, 0)) {
+      beginMismatch.push(discrepancy("begin_time = first constituent begin_time (complete reference extent)", ["begin_time", "first_constituent_begin_time"],
+        { begin_time: resolved.begin, first_constituent_begin_time: firstBegin }, resolved.begin - firstBegin, maxAbs(resolved.begin, firstBegin)));
+    }
+  }
+  if (complete && firstBegin !== undefined && lastEnd !== undefined) known.X = lastEnd - firstBegin;
+  // Intrinsic duration only from explicitly supplied stage times; event-dependent termination never
+  // establishes a prescribed period (LH-R04).
   if (resolved.begin !== undefined && resolved.end !== undefined && !resolved.endDerived && !resolved.beginDerived) known.D = resolved.end - resolved.begin;
   if (resolved.begin !== undefined && resolved.end !== undefined && !(resolved.end > resolved.begin)) {
     resolved.issues.push(issue("error", "stage_duration_nonpositive", `${path}/end_time`, "end_time must exceed begin_time."));
+  }
+  if (known.X !== undefined && !(known.X > 0)) {
+    resolved.issues.push(issue("error", "sequence_reference_extent_nonpositive", `${path}/parameters/reference_extent_complete`,
+      "A complete reference extent requires the last constituent end_time to exceed the first constituent begin_time."));
+    delete known.X;
   }
   const eqs = [
     { id: "frequency * period = 1", vars: ["f", "T"], solve: { f: (k) => 1 / k.T, T: (k) => 1 / k.f }, residual: (k) => [k.f * k.T, 1, 1] },
     { id: "end_time - begin_time = number_of_cycles * period", vars: ["D", "N", "T"],
       solve: { D: (k) => k.N * k.T, N: (k) => k.D / k.T, T: (k) => k.D / k.N }, residual: (k) => [k.D, k.N * k.T, sum(k.D, k.N * k.T)] },
+    { id: "period = last constituent end_time - first constituent begin_time (complete reference extent)", vars: ["X", "T"],
+      solve: { T: (k) => k.X, X: () => undefined }, residual: (k) => [k.T, k.X, sum(k.T, k.X)] },
   ];
   const supplied = new Set(Object.keys(known));
   const { derived, violations } = propagate(known, eqs);
-  for (const v of violations) {
-    resolved.issues.push(issue("error", v.relation.startsWith("end_time") ? "sequence_duration_inconsistent" : "sequence_relation_inconsistent",
-      `${path}/parameters`, `Inconsistent repeated-sequence parameters: ${v.relation}.`, v));
+  redundancyWarnings(resolved, beginMismatch, "sequence_reference_begin_inconsistent",
+    "The stage begin_time differs from the first constituent begin_time of a complete reference extent");
+  redundancyWarnings(resolved, violations.filter((v) => v.relation.startsWith("end_time")), "sequence_duration_inconsistent",
+    "Redundant duration, period and number of repetitions disagree beyond the computational tolerance");
+  redundancyWarnings(resolved, violations.filter((v) => v.relation.startsWith("period =")), "sequence_reference_extent_inconsistent",
+    "The period disagrees with the complete reference extent beyond the computational tolerance");
+  redundancyWarnings(resolved, violations.filter((v) => v.relation.startsWith("frequency")), "sequence_relation_inconsistent",
+    "Redundant period and frequency disagree beyond the computational tolerance");
+  if (resolved.reconstructionLimited) {
+    limitReconstruction(resolved);
+    resolved.terminal = () => undefined;
+    resolved.locateDetailed = () => undefined;
+    return;
   }
   if (known.D > 0 && !supplied.has("D") && resolved.begin !== undefined && resolved.end === undefined) { resolved.end = resolved.begin + known.D; resolved.endDerived = true; }
   resolved.derived = exportDerived(known, derived, 1, { T: "period", f: "frequency", N: "number_of_cycles", D: "duration" });
   const T = known.T;
   const tb = resolved.begin;
+  resolved.period = T;
+  resolved.cycles = known.N;
   // Constituent ordering, overlap and containment within the reference domain [t_b, t_b + T].
   let previous;
   constituents.forEach((c, i) => {
     const cPath = `${path}/parameters/sequence/${i}`;
-    if (tb !== undefined && c.begin !== undefined && c.begin < tb) {
+    if (tb !== undefined && c.begin !== undefined && c.begin < tb && !nearlyEqual(c.begin, tb, 0)) {
       resolved.issues.push(issue("error", "sequence_constituent_outside_reference", `${cPath}/begin_time`,
         "Constituent domains must lie within the reference sequence domain."));
     }
@@ -670,30 +784,83 @@ function resolveRepeatedSequence(stage, p, resolved, options) {
   });
   const lawKnown = T > 0 && tb !== undefined && constituents.length > 0;
   resolved.law = lawKnown ? { kind: "repeated_sequence", period: T, cycles: known.N } : undefined;
-  resolved.evaluate = (t, side = "right", opts = {}) => {
-    if (!lawKnown || !isNumber(t) || t < tb || (resolved.end !== undefined && t > resolved.end)) return undefined;
-    // Without a known end (unknown number of repetitions or event-based termination) only the
-    // beginning is established, unless the open-ended prescribed law is requested explicitly.
-    if (resolved.end === undefined && !opts.openEnded && !(t === tb && side !== "left")) return undefined;
-    if (side === "left" && t === tb) return undefined;
-    let s = side;
-    if (resolved.end !== undefined && t === resolved.end) s = "left"; // terminal boundary: no additional repetition
+  // Reference coordinate of t: repetition k and tau in [t_b, t_b + T); x snapped at repetition boundaries.
+  const reference = (t) => {
     let x = (t - tb) / T;
     x = snap(x, [Math.round(x)]);
-    let k = Math.floor(x);
-    let tau = tb + (x - k) * T;
-    if (s === "left" && x === k && k > 0) { k -= 1; tau = tb + T; }
-    if (x === k) tau = s === "left" ? tb + T : tb;
-    return evaluateStages(constituents, tau, s);
+    const k = Math.floor(x);
+    return { x, k, tau: tb + (x - k) * T, boundary: x === k };
   };
+  // Detailed evaluation within the stage domain: { value, constituent } (value may be undefined while the
+  // governing constituent is identified). Internal repetition boundaries: the incoming repetition governs;
+  // terminal boundary: the final executed constituent's terminal convention, without an additional
+  // repetition, including fractional final repetitions (LH-R05).
+  resolved.locateDetailed = (t, side = "right", opts = {}) => {
+    if (!lawKnown || !isNumber(t) || t < tb || (resolved.end !== undefined && t > resolved.end)) return undefined;
+    if (resolved.end === undefined && !opts.openEnded && !(t === tb && side !== "left")) return undefined;
+    if (side === "left" && t === tb) return undefined;
+    const r = reference(t);
+    if (resolved.end !== undefined && t === resolved.end && side !== "left" && t > tb) {
+      const tauEnd = r.boundary ? tb + T : r.tau;
+      return finalExecuted(constituents, tauEnd);
+    }
+    if (side === "left") {
+      const tau = r.boundary ? tb + T : r.tau;
+      return locateStage(constituents, tau, "left");
+    }
+    return locateStage(constituents, r.boundary ? tb : r.tau, "right");
+  };
+  resolved.evaluate = (t, side = "right", opts = {}) => {
+    const located = resolved.locateDetailed(t, side, opts);
+    return located ? located.value : undefined;
+  };
+  resolved.terminal = (t) => {
+    if (!lawKnown || !isNumber(t) || t <= tb) return undefined;
+    const r = reference(t);
+    const located = finalExecuted(constituents, r.boundary ? tb + T : r.tau);
+    return located ? located.value : undefined;
+  };
+}
+
+/**
+ * Terminal convention of a repeated sequence ending at reference time tauEnd (LH-R05): the final executed
+ * constituent is the last constituent that began before tauEnd. At its own end it applies its terminal
+ * convention (the final supplied value of a tabulated constituent); truncated within its domain it gives
+ * the supplied value at a tabulated coordinate and otherwise its left limit. Within an undocumented
+ * interval the value is unspecified.
+ */
+function finalExecuted(constituents, tauEnd) {
+  for (let i = constituents.length - 1; i >= 0; i -= 1) {
+    const c = constituents[i];
+    if (c.begin === undefined || !(c.begin < tauEnd)) continue;
+    if (c.end !== undefined && c.end < tauEnd && !nearlyEqual(c.end, tauEnd, 0)) return undefined; // undocumented interval
+    if (c.end === undefined) return { index: i, value: undefined };
+    return { index: i, value: c.terminal(c.end !== undefined && nearlyEqual(c.end, tauEnd, 0) ? c.end : tauEnd) };
+  }
+  return undefined;
 }
 
 // --------------------------------------------------------------------------------- assembly
 
 /**
- * Evaluates an ordered list of resolved stages at time t with the right-continuous convention at
- * shared boundaries (the incoming stage governs) and the left-limit terminal convention. Returns the
- * component array, or undefined in undocumented gaps and outside every established domain.
+ * Evaluation extent of a resolved stage under the conservative convention (LH-R07a):
+ * - established duration without termination criteria: [begin, end];
+ * - termination criteria, or no established end: the beginning only, unless options.openEnded requests
+ *   inspection of the prescribed law, which then extends to the intrinsic end when established and is
+ *   otherwise bounded only by the mathematical domain of the parametrization;
+ * - unknown beginning: no absolute-time evaluation (undefined).
+ */
+export function evaluationExtent(s, options = {}) {
+  if (!s || s.begin === undefined) return undefined;
+  if (s.pointDomain) return { begin: s.begin, end: s.begin, point: true, restricted: false };
+  if (!s.eventDependent && s.end !== undefined) return { begin: s.begin, end: s.end, point: false, restricted: false };
+  if (!options.openEnded) return { begin: s.begin, end: s.begin, point: true, restricted: true };
+  return { begin: s.begin, end: s.end, point: false, restricted: false, openEnded: true };
+}
+
+/**
+ * Evaluates an ordered list of resolved stages at time t. Returns the component array, or undefined when
+ * the value is unknown, in undocumented intervals and outside every established domain.
  */
 export function evaluateStages(resolvedStages, t, side = "right", options = {}) {
   const located = locateStage(resolvedStages, t, side, options);
@@ -701,62 +868,45 @@ export function evaluateStages(resolvedStages, t, side = "right", options = {}) 
 }
 
 /**
- * Locates the stage governing time t. Tabulated stages return their final observation at the last
- * tabulated time (the row is part of the documented domain); every other stage returns the left
- * limit at its terminal boundary. With options.openEnded, a prescribed law whose end is unknown
- * (event-based termination) is evaluated beyond its beginning; otherwise only its beginning is
- * established.
+ * Locates the stage governing time t: { index, value, openEnded, constituent }. The governing stage is
+ * identified from the established temporal domains alone (LH-F01): the latest stage whose established
+ * beginning does not follow t determines the result, because chronology requires every earlier stage to
+ * have terminated by then. If that stage's evaluation extent does not contain t (an undocumented interval,
+ * or the unestablished duration of an event-dependent stage), no stage governs. If it governs but its value
+ * is unknown, value is undefined: there is never a fallback to an outgoing stage. At the terminal boundary
+ * of the governing stage its own terminal convention applies.
  */
 export function locateStage(resolvedStages, t, side = "right", options = {}) {
-  if (side === "right") {
-    for (let i = resolvedStages.length - 1; i >= 0; i -= 1) {
-      const s = resolvedStages[i];
-      if (s.begin !== undefined && s.begin === t) {
-        const value = s.evaluate(t, "right");
-        if (value !== undefined) return { index: i, value };
-      }
-    }
-    for (let i = resolvedStages.length - 1; i >= 0; i -= 1) {
-      const s = resolvedStages[i];
-      if (s.begin !== undefined && s.end !== undefined && t > s.begin && t < s.end) {
-        const value = s.evaluate(t, "right");
-        if (value !== undefined) return { index: i, value };
-      }
-    }
-    for (let i = resolvedStages.length - 1; i >= 0; i -= 1) {
-      const s = resolvedStages[i];
-      if (s.end !== undefined && s.end === t) {
-        const value = s.evaluate(t, s.type === "tabulated" ? "right" : "left");
-        if (value !== undefined) return { index: i, value };
-      }
-    }
-    if (options.openEnded) {
-      for (let i = resolvedStages.length - 1; i >= 0; i -= 1) {
-        const s = resolvedStages[i];
-        if (s.begin !== undefined && s.end === undefined && t > s.begin) {
-          const value = s.evaluate(t, "right", { openEnded: true });
-          if (value !== undefined) return { index: i, value, openEnded: true };
-          return undefined;
-        }
-      }
-    }
-    return undefined;
-  }
+  if (!isNumber(t)) return undefined;
   for (let i = resolvedStages.length - 1; i >= 0; i -= 1) {
     const s = resolvedStages[i];
-    if (s.begin !== undefined && s.end !== undefined && t > s.begin && t <= s.end) {
-      const value = s.evaluate(t, "left");
-      if (value !== undefined) return { index: i, value };
-    }
-  }
-  if (options.openEnded) {
-    for (let i = resolvedStages.length - 1; i >= 0; i -= 1) {
-      const s = resolvedStages[i];
-      if (s.begin !== undefined && s.end === undefined && t > s.begin) {
-        const value = s.evaluate(t, "left", { openEnded: true });
-        return value !== undefined ? { index: i, value, openEnded: true } : undefined;
+    if (s.begin === undefined) continue;
+    if (side === "left" ? !(s.begin < t) : s.begin > t) continue;
+    const extent = evaluationExtent(s, options);
+    const openEnded = Boolean(extent.openEnded);
+    let value;
+    let detail;
+    if (side === "left") {
+      if (extent.point || (extent.end !== undefined && t > extent.end)) return undefined;
+      detail = s.locateDetailed ? s.locateDetailed(t, "left", { openEnded: true }) : undefined;
+      value = detail ? detail.value : s.evaluate(t, "left", { openEnded: true });
+    } else if (extent.point) {
+      if (t !== extent.begin) return undefined;
+      detail = s.locateDetailed ? s.locateDetailed(t, "right", { openEnded: true }) : undefined;
+      value = detail ? detail.value : s.evaluate(t, "right", { openEnded: true });
+    } else {
+      if (extent.end !== undefined && t > extent.end) return undefined;
+      if (extent.end !== undefined && t === extent.end && t > extent.begin) {
+        value = s.terminal(t);
+        detail = s.locateDetailed ? s.locateDetailed(t, "right", { openEnded: true }) : undefined;
+      } else {
+        detail = s.locateDetailed ? s.locateDetailed(t, "right", { openEnded: true }) : undefined;
+        value = detail ? detail.value : s.evaluate(t, "right", { openEnded: true });
       }
     }
+    const result = { index: i, value, openEnded: openEnded && t > s.begin };
+    if (detail && detail.index !== undefined) result.constituent = detail.index;
+    return result;
   }
   return undefined;
 }
@@ -782,90 +932,412 @@ function exportDerived(known, derived, C, names) {
 
 // --------------------------------------------------------------------------------- control
 
-/** Effective control configuration and temporal quantity of every stage (specification section 14 inheritance). */
+/** Effective temporal quantity of a control configuration (LH-R08): absence of control does not imply direct control. */
+function temporalOf(record, control) {
+  if (!control || control.mode === "direct") {
+    return { role: "loading_quantity", mode: control ? control.mode : undefined, quantity: record.loading_quantity, unit: record.unit, valueType: record.value_type };
+  }
+  return { role: "control_target", mode: control.mode, quantity: control.target_quantity, unit: control.target_unit, valueType: control.target_value_type };
+}
+
+/**
+ * Effective control configuration and temporal quantity of every stage and repeated-sequence constituent
+ * (specification section 14; LH-R08): history-level, then stage-level (repeated-sequence-level), then
+ * constituent-level control. An explicitly supplied control object completely replaces the inherited
+ * object; properties of different levels are never merged.
+ */
 export function effectiveStages(record) {
   const stages = Array.isArray(record.temporal_evolution) ? record.temporal_evolution : [];
-  const temporalOf = (control) => {
-    if (!control || control.mode === "direct") {
-      return { role: "loading_quantity", mode: control ? control.mode : undefined, quantity: record.loading_quantity, unit: record.unit, valueType: record.value_type };
-    }
-    return { role: "control_target", mode: control.mode, quantity: control.target_quantity, unit: control.target_unit, valueType: control.target_value_type };
-  };
   return stages.map((stage, index) => {
-    const control = stage.control !== undefined ? stage.control : record.control; // complete replacement, never merged
-    const entry = { index, stage, control, temporal: temporalOf(control) };
+    const control = stage.control !== undefined ? stage.control : record.control;
+    const entry = { index, stage, control, temporal: temporalOf(record, control) };
     if (stage.type === "repeated_sequence" && stage.parameters && Array.isArray(stage.parameters.sequence)) {
       entry.constituents = stage.parameters.sequence.map((c, j) => {
         const cc = c.control !== undefined ? c.control : control;
-        return { index: j, stage: c, control: cc, temporal: temporalOf(cc) };
+        return { index: j, stage: c, control: cc, temporal: temporalOf(record, cc) };
       });
     }
     return entry;
   });
 }
 
-/** Scientific comparability of two effective temporal quantities (specification sections 10 and 14). */
+/** Value representations observed in the stages and constituents of a record, grouped by effective quantity. */
+export function observedRepresentations(record, effective = effectiveStages(record)) {
+  const external = [];
+  const targets = new Map();
+  const add = (entry, path) => {
+    const rep = stageRepresentation(entry.stage, path, { recursive: false });
+    if (!rep.valueType) return;
+    const item = { path, valueType: rep.valueType, declared: entry.temporal.valueType };
+    if (entry.temporal.role === "loading_quantity") external.push(item);
+    else if (entry.temporal.quantity !== undefined) {
+      const list = targets.get(entry.temporal.quantity) ?? [];
+      list.push(item);
+      targets.set(entry.temporal.quantity, list);
+    }
+  };
+  effective.forEach((entry, i) => {
+    const path = `/temporal_evolution/${i}`;
+    if (entry.constituents) entry.constituents.forEach((c, j) => add(c, `${path}/parameters/sequence/${j}`));
+    else add(entry, path);
+  });
+  return { external, targets };
+}
+
+/**
+ * Representation of the fundamental external loading quantity throughout the history (LH-R08): the declared
+ * value_type, otherwise inferred only when every observation agrees. Omitting value_type never authorizes a
+ * change of representation; scalar and vector values are never converted into each other.
+ */
+export function externalRepresentation(record, effective = effectiveStages(record)) {
+  const { external } = observedRepresentations(record, effective);
+  const kinds = [...new Set(external.map((x) => x.valueType))];
+  const inferred = kinds.length === 1 ? kinds[0] : undefined;
+  return { declared: record.value_type, inferred, consistent: kinds.length <= 1 && (record.value_type === undefined || kinds.every((k) => k === record.value_type)), observed: external };
+}
+
+const componentsOf = (valueType) => (valueType === "vector" ? 3 : valueType === "scalar" ? 1 : undefined);
+
+/** Scientific comparability of two effective temporal quantities (specification sections 10 and 14; LH-R08). */
 export function comparable(a, b) {
   if (!a || !b) return false;
-  if (a.role === "loading_quantity" && b.role === "loading_quantity") return true; // same quantity, same unit field
+  if (a.valueType !== undefined && b.valueType !== undefined && a.valueType !== b.valueType) return false;
+  if (a.role === "loading_quantity" && b.role === "loading_quantity") return true; // the same record quantity and unit
   if (a.role !== b.role) return false;
   return a.quantity !== undefined && a.quantity === b.quantity && a.unit !== undefined && a.unit === b.unit;
 }
 
-/** Resolves every stage of a record with its effective temporal quantity. */
+/**
+ * Relation of an effective temporal quantity to the fundamental external loading quantity (LH-R08), for
+ * qualifier and continuity verification. context = { loadingQuantity, unit, transformations (vocabulary
+ * entries), siUnitOf(quantity) -> Units Library identifier or null }. Returns
+ * - { kind: "numeric", factor, key: "external" }: values convert to the external quantity in the record unit;
+ * - { kind: "direction", sign, key }: only the direction of change is established (key identifies one scale);
+ * - undefined: the external evolution is not established (feedback control, or insufficient information).
+ * Numerical conversion through an approved transformation is used only when every unit is the SI reference
+ * unit of its quantity, so that no unit conversion is performed (no local conversion engine); the
+ * geometric reference parameters are strictly positive, so their sign is known even when their value is not.
+ */
+export function externalMapping(temporal, control, context = {}) {
+  if (!temporal) return undefined;
+  if (temporal.role === "loading_quantity") return { kind: "numeric", factor: 1, key: "external" };
+  if (!control || control.mode !== "derived" || !Array.isArray(context.transformations)) return undefined;
+  const transformation = control.transformation !== undefined
+    ? context.transformations.find((x) => x.term === control.transformation)
+    : (() => {
+      const candidates = context.transformations.filter((x) => x.target_quantity === control.target_quantity && x.loading_quantity === context.loadingQuantity);
+      return candidates.length === 1 ? candidates[0] : undefined;
+    })();
+  if (!transformation || transformation.loading_quantity !== context.loadingQuantity || transformation.target_quantity !== control.target_quantity) return undefined;
+  const name = transformation.reference_parameter.name;
+  const parameter = control.reference_parameters ? control.reference_parameters[name] : undefined;
+  const value = parameter && isNumber(parameter.value) ? parameter.value : undefined;
+  const sign = value !== undefined ? Math.sign(value) : name !== "flexural_conversion_coefficient" ? 1 : undefined;
+  if (!sign) return undefined;
+  const siRef = { area: "m2", length: "m", "length³": "m3" }[transformation.reference_parameter.dimension];
+  const siUnitOf = context.siUnitOf ?? (() => undefined);
+  const coherent = value !== undefined && parameter.unit !== undefined && parameter.unit === siRef && control.target_unit !== undefined &&
+    control.target_unit === siUnitOf(control.target_quantity) && context.unit !== undefined && context.unit === siUnitOf(context.loadingQuantity);
+  if (coherent) return { kind: "numeric", factor: value, key: "external" };
+  return { kind: "direction", sign, key: `derived:${JSON.stringify(control)}` };
+}
+
+/**
+ * Resolves every stage of a record with its effective temporal quantity, unit and representation; every
+ * repeated-sequence constituent carries its own effective control metadata (LH-F04).
+ */
 export function resolveHistory(record) {
   const effective = effectiveStages(record);
-  return effective.map((entry) => {
-    const declared = entry.temporal.valueType;
-    const components = declared === "vector" ? 3 : declared === "scalar" ? 1 : undefined;
-    const rep = stageRepresentation(entry.stage);
-    const use = components ?? (rep.valueType === "vector" ? 3 : rep.valueType === "scalar" ? 1 : undefined);
-    const resolved = resolveStage(entry.stage, { path: `/temporal_evolution/${entry.index}`, components: rep.mixed ? undefined : use });
-    resolved.temporal = entry.temporal;
+  const external = externalRepresentation(record, effective);
+  const externalComponents = componentsOf(external.declared) ?? (external.consistent ? componentsOf(external.inferred) : undefined);
+  const componentsFor = (entry) => {
+    if (entry.temporal.role === "loading_quantity") return externalComponents;
+    return componentsOf(entry.temporal.valueType);
+  };
+  const withType = (temporal, components) => ({ ...temporal, valueType: temporal.valueType ?? (components === 3 ? "vector" : components === 1 ? "scalar" : undefined) });
+  const optionsOf = (entry) => {
+    const options = { path: `/temporal_evolution/${entry.index}` };
+    if (entry.constituents) options.constituentComponents = entry.constituents.map(componentsFor);
+    else options.components = componentsFor(entry);
+    return options;
+  };
+  const stages = effective.map((entry) => resolveStage(entry.stage, optionsOf(entry)));
+  // Explicit adjacency (LH-R06): a transition establishes one missing shared boundary from the other, never
+  // across event-dependent termination and never from an ambiguous domain. The stage is then resolved with
+  // the established boundary, which is reported as derived.
+  for (let k = 1; k < stages.length; k += 1) {
+    if (effective[k].stage.transition === undefined) continue;
+    const prev = stages[k - 1];
+    const s = stages[k];
+    if (s.begin === undefined && prev.end !== undefined && !prev.eventDependent && !prev.domainAmbiguous && !prev.reconstructionLimited) {
+      const again = resolveStage({ ...effective[k].stage, begin_time: prev.end }, optionsOf(effective[k]));
+      again.beginDerived = true;
+      again.adjacencyDerived = true;
+      stages[k] = again;
+    } else if (prev.end === undefined && s.begin !== undefined && !prev.eventDependent && prev.begin !== undefined && s.begin > prev.begin) {
+      const again = resolveStage({ ...effective[k - 1].stage, end_time: s.begin }, optionsOf(effective[k - 1]));
+      again.endDerived = true;
+      again.adjacencyDerived = true;
+      stages[k - 1] = again;
+    }
+  }
+  return effective.map((entry, k) => {
+    const resolved = stages[k];
     resolved.control = entry.control;
-    resolved.terminationCriteria = Array.isArray(entry.stage.termination_criteria) ? entry.stage.termination_criteria : [];
+    resolved.temporal = withType(entry.temporal, resolved.components);
     resolved.transition = entry.stage.transition;
+    if (entry.constituents && resolved.constituents) {
+      resolved.constituents.forEach((c, j) => {
+        c.control = entry.constituents[j].control;
+        c.temporal = withType(entry.constituents[j].temporal, c.components);
+      });
+    }
     return resolved;
   });
 }
 
 /**
- * Evaluates a complete Loading History at time t: the governing stage and its value, or undefined
- * in undocumented intervals. The returned quantity identifies the effective temporal quantity, so
- * values of incomparable quantities are never joined.
+ * Locates the stage (and repeated-sequence constituent) governing time t in a complete Loading History:
+ * { stageIndex, constituentIndex, value, temporal, openEnded }, with value undefined when the governing
+ * stage is identified but its value is not established; undefined when no stage governs.
  */
-export function evaluateHistory(record, t, side = "right", options = {}) {
+export function locateHistory(record, t, side = "right", options = {}) {
   const stages = resolveHistory(record);
   const located = locateStage(stages, t, side, options);
   if (!located) return undefined;
   const s = stages[located.index];
-  return { value: s.components === 1 ? located.value[0] : located.value, stageIndex: located.index, temporal: s.temporal, openEnded: Boolean(located.openEnded) };
+  const c = located.constituent !== undefined && s.constituents ? s.constituents[located.constituent] : undefined;
+  const temporal = c ? c.temporal : s.temporal;
+  const components = c ? c.components : s.components;
+  const value = located.value === undefined ? undefined : components === 1 || (components === undefined && located.value.length === 1) ? located.value[0] : located.value;
+  return { value, stageIndex: located.index, constituentIndex: located.constituent, temporal, quantity: temporal.quantity, unit: temporal.unit,
+    valueType: temporal.valueType, openEnded: Boolean(located.openEnded) };
+}
+
+/**
+ * Evaluates a complete Loading History at time t: the governing stage, its value and the effective quantity,
+ * unit and representation of that value (of the governing constituent within a repeated sequence), or
+ * undefined when no value is established. Values of incomparable quantities are never joined.
+ */
+export function evaluateHistory(record, t, side = "right", options = {}) {
+  const located = locateHistory(record, t, side, options);
+  return located && located.value !== undefined ? located : undefined;
+}
+
+// --------------------------------------------------------------------------------- qualifier evidence
+
+/**
+ * Established evidence on the evolution of the fundamental external loading quantity (LH-R08), component
+ * `component`: { directions: Set of +1/-1 changes, changed, complete }. Directions come from analytically
+ * determined turning points, discontinuities and endpoints of the prescribed temporal domain (phase,
+ * fractional cycles, constant intervals, intrastage and interstage changes, repeated-sequence constituent and
+ * cycle transitions and fractional terminal repetitions), never from graphical sampling or the
+ * parametrization identifier. Chronologically ordered established values of one scale may establish a change
+ * across undocumented intervals; values inside such intervals are never inferred. complete is true only when
+ * the whole history is covered by adjacent established values of one scale.
+ */
+export function evolutionEvidence(resolvedStages, mappingOf, component = 0) {
+  const pieces = [];
+  for (const s of resolvedStages) {
+    if (s.type === "repeated_sequence") pieces.push(...sequencePieces(s, mappingOf, component));
+    else pieces.push(stagePiece(s, mappingOf(s), s.begin, s.end, component));
+  }
+  const directions = new Set();
+  let changed = false;
+  let complete = pieces.length > 0;
+  const last = new Map();
+  let previous;
+  const step = (a, b) => { if (!nearlyEqual(a, b, 0)) directions.add(Math.sign(b - a)); };
+  for (const piece of pieces) {
+    if (!piece || piece.unknown) { complete = false; previous = undefined; continue; }
+    const f = piece.mapping.kind === "numeric" ? piece.mapping.factor : piece.mapping.sign;
+    const pts = piece.points.map(([t, v]) => [t, v * f]);
+    for (const d of piece.directions) if (d) directions.add(Math.sign(d * f));
+    if (piece.changed) changed = true;
+    for (let i = 1; i < pts.length; i += 1) step(pts[i - 1][1], pts[i][1]);
+    const before = last.get(piece.mapping.key);
+    if (before && pts.length) step(before[1], pts[0][1]);
+    if (!piece.complete) complete = false;
+    if (previous) {
+      const adjacent = previous.end !== undefined && piece.begin !== undefined && nearlyEqual(previous.end, piece.begin, 0);
+      if (!adjacent || previous.mapping.key !== piece.mapping.key) complete = false;
+    } else if (pieces[0] !== piece) complete = false;
+    if (pts.length) last.set(piece.mapping.key, pts[pts.length - 1]);
+    previous = piece;
+  }
+  return { directions, changed: changed || directions.size > 0, complete };
+}
+
+function stagePiece(s, mapping, b, e, comp, law = s.law) {
+  const unknown = { unknown: true };
+  if (!mapping || s.representationConflict || s.reconstructionLimited) return unknown;
+  // Unplaced stages keep the chronology of the array order: their established values and directions are
+  // evidence, but they never establish complete coverage.
+  const placed = b !== undefined;
+  const piece = { mapping, begin: b, end: e, points: [], directions: [], changed: false, complete: placed };
+  const at = (t, side) => { const v = s.evaluate(t, side, { openEnded: true }); return v ? v[comp] : undefined; };
+  const nonconstantEverywhere = s.type === "sinusoidal" || s.type === "triangular";
+  if (!law) {
+    piece.complete = false;
+    const rates = s.suppliedRates;
+    if ((s.type === "linear" || s.type === "constant_with_initial_ramp") && rates && isNumber(rates[comp])) {
+      piece.directions.push(Math.sign(rates[comp]));
+      if (s.type === "linear") piece.complete = placed;
+      return piece;
+    }
+    const band = s.periodic && s.periodic.band;
+    const amplitude = band && isNumber(band.max[comp]) && isNumber(band.min[comp]) ? (band.max[comp] - band.min[comp]) / 2 : s.derived && isNumber([].concat(s.derived.amplitude ?? [])[comp]) ? [].concat(s.derived.amplitude)[comp] : undefined;
+    if (amplitude !== undefined) {
+      if (amplitude === 0) { piece.complete = placed && e !== undefined; return piece; } // zero amplitude: no change
+      // A sinusoidal or triangular waveform with positive amplitude changes over every positive interval; a
+      // complete period contains both directions. Shorter or unknown extents establish no direction.
+      if (nonconstantEverywhere) piece.changed = true;
+      const T = s.periodic ? s.periodic.period : undefined;
+      const N = s.periodic ? s.periodic.cycles : undefined;
+      if ((T > 0 && placed && e !== undefined && e - b >= T) || N >= 1) { piece.directions.push(1, -1); piece.changed = true; }
+      return piece;
+    }
+    return unknown;
+  }
+  if (!placed) {
+    switch (law.kind) {
+      case "constant": piece.points = [[NaN, law.value[comp]]]; return piece;
+      case "linear": piece.points = [[NaN, law.initial[comp]]]; piece.directions.push(Math.sign(law.rate[comp])); return piece;
+      case "constant_with_initial_ramp": piece.points = [[NaN, law.initial[comp]], [NaN, law.constant[comp]]]; return piece;
+      case "periodic":
+        if (law.amplitude[comp] > 0 && nonconstantEverywhere) piece.changed = true;
+        if (law.amplitude[comp] > 0 && s.periodic && s.periodic.cycles >= 1) piece.directions.push(1, -1);
+        return piece;
+      default: return unknown;
+    }
+  }
+  switch (law.kind) {
+    case "constant": piece.points = e !== undefined ? [[b, law.value[comp]], [e, law.value[comp]]] : [[b, law.value[comp]]]; return piece;
+    case "linear":
+      piece.points = [[b, law.initial[comp]]];
+      if (e !== undefined) piece.points.push([e, law.initial[comp] + law.rate[comp] * (e - b)]);
+      else piece.directions.push(Math.sign(law.rate[comp]));
+      return piece;
+    case "constant_with_initial_ramp": {
+      const tr = b + law.rampDuration;
+      piece.points = [[b, law.initial[comp]], [e !== undefined ? Math.min(tr, e) : tr, e !== undefined && e < tr ? law.initial[comp] + law.rate[comp] * (e - b) : law.constant[comp]]];
+      if (e !== undefined && e > tr) piece.points.push([e, law.constant[comp]]);
+      return piece;
+    }
+    case "periodic": {
+      if (e === undefined) {
+        piece.points = [[b, at(b, "right")]].filter(([, v]) => isNumber(v));
+        if (law.amplitude[comp] > 0 && nonconstantEverywhere) piece.changed = true;
+        piece.complete = false;
+        return piece;
+      }
+      const T = law.period;
+      if (law.amplitude[comp] === 0) { piece.points = [[b, law.midpoint[comp]], [e, law.midpoint[comp]]]; return piece; }
+      const turning = { sinusoidal: [0, 0.5], triangular: [0, law.shape.alpha], rectangular: [0, law.shape.duty],
+        trapezoidal: [0, law.shape.a, law.shape.a + law.shape.b, law.shape.a + law.shape.b + law.shape.c] }[law.type];
+      const offset = law.phase[comp] / (2 * Math.PI);
+      const times = [];
+      for (let k = Math.floor(offset) - 1; times.length < 8; k += 1) {
+        for (const u of turning) {
+          const t = b + (k + u - offset) * T;
+          if (t > b && t < e && !nearlyEqual(t, b, T) && !nearlyEqual(t, e, T)) times.push(t);
+        }
+        if (b + (k - offset) * T > e) break;
+      }
+      times.sort((x, y) => x - y);
+      piece.points.push([b, at(b, "right")]);
+      for (const t of times.slice(0, 8)) { piece.points.push([t, at(t, "left")]); piece.points.push([t, at(t, "right")]); }
+      piece.points.push([e, at(e, "left")]);
+      piece.points = piece.points.filter(([, v]) => isNumber(v));
+      return piece;
+    }
+    case "tabulated": {
+      piece.points = s.points().map(([t, v]) => [t, v[comp]]);
+      piece.begin = piece.points[0][0];
+      piece.end = piece.points[piece.points.length - 1][0];
+      piece.complete = law.interpolation !== undefined && piece.points.length > 1;
+      return piece;
+    }
+    default: return unknown;
+  }
+}
+
+function sequencePieces(s, mappingOf, comp) {
+  if (!s.law || s.begin === undefined) return [{ unknown: true }];
+  const T = s.law.period;
+  const tb = s.begin;
+  if (s.end === undefined) return [{ unknown: true }];
+  const total = (s.end - tb) / T;
+  const repetitions = Math.min(Math.ceil(total - BREAKPOINT_TOLERANCE), 3);
+  const pieces = [];
+  for (let k = 0; k < repetitions; k += 1) {
+    const limit = k === repetitions - 1 && repetitions === Math.ceil(total - BREAKPOINT_TOLERANCE) ? tb + (total - k) * T : tb + T;
+    let cursor = tb;
+    for (const c of s.constituents) {
+      if (c.begin === undefined || c.begin >= limit) { if (c.begin === undefined) pieces.push({ unknown: true }); continue; }
+      if (c.begin > cursor && !nearlyEqual(c.begin, cursor, T)) pieces.push({ unknown: true });
+      const end = c.end === undefined ? undefined : Math.min(c.end, limit);
+      const piece = stagePiece(c, mappingOf(c), c.begin, end, comp);
+      if (!piece.unknown) {
+        piece.begin += k * T;
+        if (piece.end !== undefined) piece.end = Math.min(piece.end, limit) + k * T;
+        if (c.law && c.law.kind === "tabulated") piece.points = piece.points.filter(([t]) => t <= limit);
+        piece.points = piece.points.map(([t, v]) => [t + k * T, v]);
+      }
+      pieces.push(piece);
+      cursor = end ?? cursor;
+    }
+    if (cursor < limit && !nearlyEqual(cursor, limit, T)) pieces.push({ unknown: true });
+  }
+  return pieces;
 }
 
 // --------------------------------------------------------------------------------- sampling
 
 /**
  * Display samples of a resolved stage over [tMin, tMax], for visualization only; the original values
- * are never modified. Returns { segments, points, openMarkers, band, openEnded, cycles, note }:
+ * are never modified. Returns { segments, points, openMarkers, band, openEnded, cycles, note, parts }:
  * - segments: polylines [[t, components], ...] that never cross a discontinuity or gap;
  * - points: discrete tabulated values (no interpolation unless specified);
- * - openMarkers: excluded endpoints at discontinuities;
+ * - openMarkers: excluded endpoints at discontinuities, and supplied observations that do not govern the
+ *   assembled history at an internal repetition boundary;
  * - band: {t0, t1, min, max} when only the range is established or the cycles are too many to draw;
- * - openEnded: prescribed law continuing to an unknown (event-based) termination.
+ * - openEnded: the stage duration is not established (event-dependent or unknown end);
+ * - parts: the same samples grouped by effective temporal quantity ({ temporal, constituent, segments,
+ *   points, openMarkers, band }), so that a repeated sequence whose constituents change control is never
+ *   drawn as one curve (LH-R08).
+ * Conservative visualization (LH-R07a): a stage with termination criteria or without an established end
+ * shows only its initial value, when established; no stage time or value is invented.
  */
 export function sampleStage(resolved, options = {}) {
+  const out = sampleStageCore(resolved, options);
+  if (!out.parts) out.parts = [{ temporal: resolved.temporal, segments: out.segments, points: out.points, openMarkers: out.openMarkers, band: out.band }];
+  return out;
+}
+
+function sampleStageCore(resolved, options = {}) {
   const maxCycles = options.maxCycles ?? 200;
   const perCycle = options.pointsPerCycle ?? 48;
   const maxPoints = options.maxPoints ?? 4000;
   const out = { segments: [], points: [], openMarkers: [], band: undefined, openEnded: false, cycles: undefined, note: undefined };
   const begin = resolved.begin;
   if (begin === undefined) { out.note = "Stage not placed on the time axis: beginning time unknown."; return out; }
-  let end = resolved.end;
-  const openEnd = end === undefined;
-  if (openEnd) {
-    end = options.openEndedExtent !== undefined ? begin + options.openEndedExtent : undefined;
-    out.openEnded = true;
+  if (resolved.domainAmbiguous || resolved.reconstructionLimited) {
+    out.note = "Redundant reported parameters disagree; the stage is not numerically reconstructed and no value is selected.";
+    return out;
   }
+  let end = resolved.end;
+  if (resolved.eventDependent || end === undefined) {
+    out.openEnded = true;
+    const initial = resolved.evaluate(begin, "right", { openEnded: true });
+    if (initial && (options.tMin === undefined || begin >= options.tMin) && (options.tMax === undefined || begin <= options.tMax)) out.points.push([begin, initial]);
+    out.note = resolved.law
+      ? "The prescribed law is available, but the actual stage duration is not established; only the initial value is shown."
+      : "The actual stage duration is not established.";
+    if (!initial) out.note += " The initial value is not established.";
+    return out;
+  }
+  const openEnd = false;
   const t0 = Math.max(begin, options.tMin ?? begin);
   const t1 = end === undefined ? t0 : Math.min(end, options.tMax ?? end);
   const law = resolved.law;
@@ -974,34 +1446,53 @@ export function sampleStage(resolved, options = {}) {
       const T = law.period;
       const cycles = (t1 - t0) / T;
       out.cycles = cycles;
+      const constituents = resolved.constituents;
+      // One part per effective temporal quantity of the constituents (LH-R08).
+      const parts = [];
+      const partOf = (c, i) => {
+        let part = parts.find((x) => comparable(x.temporal, c.temporal) || (!x.temporal && !c.temporal));
+        if (!part) { part = { temporal: c.temporal, constituents: [], segments: [], points: [], openMarkers: [], band: undefined }; parts.push(part); }
+        part.constituents.push(i);
+        return part;
+      };
+      const partIndex = constituents.map((c, i) => partOf(c, i));
+      out.parts = parts;
       if (cycles > maxCycles) {
-        let min, max;
-        for (const c of resolved.constituents) {
+        constituents.forEach((c, i) => {
           const s = sampleStage(c, { maxCycles, pointsPerCycle: 8 });
-          for (const seg of [...s.segments, s.points]) for (const [, v] of seg) {
-            min = min ? min.map((m, i) => Math.min(m, v[i])) : v.slice();
-            max = max ? max.map((m, i) => Math.max(m, v[i])) : v.slice();
+          const part = partIndex[i];
+          for (const segment of [...s.segments, s.points]) for (const [, v] of segment) {
+            part.band = part.band ? { t0, t1, min: part.band.min.map((m, k) => Math.min(m, v[k])), max: part.band.max.map((m, k) => Math.max(m, v[k])) } : { t0, t1, min: v.slice(), max: v.slice() };
           }
-        }
-        if (min) out.band = { t0, t1, min, max };
+        });
+        const bands = parts.map((x) => x.band).filter(Boolean);
+        if (bands.length === 1) out.band = bands[0];
         out.note = `${Math.round(cycles * 100) / 100} repetitions in view: drawn as their envelope; zoom in to resolve individual repetitions.`;
         return out;
       }
-      const kStart = Math.floor((t0 - begin) / T);
+      const kStart = Math.max(0, Math.floor((t0 - begin) / T));
       const kEnd = Math.ceil((t1 - begin) / T);
-      const reference = resolved.constituents.map((c) => sampleStage(c, { maxCycles, pointsPerCycle: perCycle }));
+      const reference = constituents.map((c) => sampleStage(c, { maxCycles, pointsPerCycle: perCycle }));
+      const internal = (t) => t > begin && t < end && Math.abs((t - begin) / T - Math.round((t - begin) / T)) <= BREAKPOINT_TOLERANCE;
+      const governs = (t, v) => { const g = ev(t, "right"); return g && g.every((x, k) => nearlyEqual(x, v[k], 0)); };
       for (let k = kStart; k <= kEnd; k += 1) {
         const shift = k * T;
-        const clip = (pts) => pts.map(([t, v]) => [t + shift, v]).filter(([t]) => t >= t0 - 1e-12 && t <= t1 + 1e-12);
-        reference.forEach((s) => {
-          for (const seg of s.segments) {
-            const shifted = clipSegment(seg.map(([t, v]) => [t + shift, v]), t0, t1, (t) => ev(t, "right"), (t) => ev(t, "left"));
-            if (shifted.length) out.segments.push(shifted);
+        const clip = (pts) => pts.map(([t, v]) => [t + shift, v]).filter(([t]) => t >= t0 - 1e-12 && t <= t1 + 1e-12 && t <= end);
+        reference.forEach((s, i) => {
+          const part = partIndex[i];
+          for (const sg of s.segments) {
+            const shifted = clipSegment(sg.map(([t, v]) => [t + shift, v]).filter(([t]) => t <= end + 1e-12), t0, Math.min(t1, end), (t) => ev(t, "right"), (t) => ev(t, "left"));
+            if (!shifted.length) continue;
+            // A supplied observation at an internal repetition boundary that does not govern the assembled
+            // history (the incoming repetition does) is shown as an excluded endpoint (LH-R05).
+            if (shifted.length === 1 && internal(shifted[0][0]) && !governs(shifted[0][0], shifted[0][1])) { part.openMarkers.push(shifted[0]); continue; }
+            part.segments.push(shifted);
           }
-          out.points.push(...clip(s.points));
-          out.openMarkers.push(...clip(s.openMarkers));
+          for (const pt of clip(s.points)) (internal(pt[0]) && !governs(pt[0], pt[1]) ? part.openMarkers : part.points).push(pt);
+          part.openMarkers.push(...clip(s.openMarkers));
         });
       }
+      for (const part of parts) { out.segments.push(...part.segments); out.points.push(...part.points); out.openMarkers.push(...part.openMarkers); }
       return out;
     }
     default: return out;

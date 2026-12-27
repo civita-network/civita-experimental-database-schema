@@ -502,27 +502,6 @@
    }
   },
   {
-   "id": "POS-BI-ROLE-NO-QUANTITY",
-   "description": "Role checked only when the quantity is reported.",
-   "record": {
-    "loading_id": "LDG0101",
-    "source_id": "SRC0001",
-    "test_id": "TST0101",
-    "loading_category": "mechanical",
-    "boundary_interface_associations": [
-     {
-      "boundary_interface_id": "BIN0001",
-      "role": "outlet"
-     }
-    ]
-   },
-   "expected": {
-    "valid": true,
-    "error_codes": [],
-    "warning_codes": []
-   }
-  },
-  {
    "id": "POS-SPECIES-OTHER",
    "description": "Other species with name and formula.",
    "record": {
@@ -1256,43 +1235,6 @@
          1
         ]
        ]
-      }
-     }
-    ]
-   },
-   "expected": {
-    "valid": true,
-    "error_codes": [],
-    "warning_codes": []
-   }
-  },
-  {
-   "id": "POS-TAB-BOUNDS",
-   "description": "Explicit endpoints bounding the coordinates.",
-   "record": {
-    "loading_id": "LDG0101",
-    "source_id": "SRC0001",
-    "test_id": "TST0101",
-    "loading_category": "mechanical",
-    "loading_quantity": "force",
-    "unit": "kN",
-    "temporal_evolution": [
-     {
-      "type": "tabulated",
-      "begin_time": 0,
-      "end_time": 10,
-      "parameters": {
-       "values": [
-        [
-         1,
-         1
-        ],
-        [
-         9,
-         2
-        ]
-       ],
-       "interpolation": "linear"
       }
      }
     ]
@@ -2101,6 +2043,35 @@
       "type": "constant",
       "parameters": {
        "value": 0
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "POS-QUAL-MONO-SIN",
+   "description": "monotonic with a sinusoid without established extent: undetermined, the identifier alone establishes no reversal (LH-R08; formerly SEM-QUAL-MONO-SIN).",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "qualifiers": [
+     "monotonic"
+    ],
+    "temporal_evolution": [
+     {
+      "type": "sinusoidal",
+      "parameters": {
+       "minimum_value": 1,
+       "maximum_value": 2
       }
      }
     ]
@@ -4398,37 +4369,6 @@
    }
   },
   {
-   "id": "SEM-QUAL-MONO-SIN",
-   "description": "monotonic with a sinusoid.",
-   "record": {
-    "loading_id": "LDG0101",
-    "source_id": "SRC0001",
-    "test_id": "TST0101",
-    "loading_category": "mechanical",
-    "loading_quantity": "force",
-    "unit": "kN",
-    "qualifiers": [
-     "monotonic"
-    ],
-    "temporal_evolution": [
-     {
-      "type": "sinusoidal",
-      "parameters": {
-       "minimum_value": 1,
-       "maximum_value": 2
-      }
-     }
-    ]
-   },
-   "expected": {
-    "valid": false,
-    "error_codes": [
-     "qualifier_monotonic_violated"
-    ],
-    "warning_codes": []
-   }
-  },
-  {
    "id": "SEM-QUAL-MONO-RATES",
    "description": "monotonic with opposite rates.",
    "record": {
@@ -4838,8 +4778,8 @@
    }
   },
   {
-   "id": "SEM-LOADRATIO-INCONS",
-   "description": "Load ratio inconsistent with the extrema.",
+   "id": "WRN-LOADRATIO-INCONS",
+   "description": "Load ratio inconsistent with the extrema. Redundancy or continuity discrepancy reported as a warning (LH-R03, LH-R06; formerly SEM-LOADRATIO-INCONS).",
    "record": {
     "loading_id": "LDG0101",
     "source_id": "SRC0001",
@@ -4859,11 +4799,11 @@
     ]
    },
    "expected": {
-    "valid": false,
-    "error_codes": [
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": [
      "periodic_relation_inconsistent"
-    ],
-    "warning_codes": []
+    ]
    }
   },
   {
@@ -5000,8 +4940,8 @@
    }
   },
   {
-   "id": "SEM-LIN-INCONS",
-   "description": "Linear relation violated.",
+   "id": "WRN-LIN-INCONS",
+   "description": "Linear relation violated. Redundancy or continuity discrepancy reported as a warning (LH-R03, LH-R06; formerly SEM-LIN-INCONS).",
    "record": {
     "loading_id": "LDG0101",
     "source_id": "SRC0001",
@@ -5023,16 +4963,16 @@
     ]
    },
    "expected": {
-    "valid": false,
-    "error_codes": [
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": [
      "linear_relation_inconsistent"
-    ],
-    "warning_codes": []
+    ]
    }
   },
   {
-   "id": "SEM-LIN-INCONS-SMALL",
-   "description": "A relative deviation of 1e-6 exceeds the computational tolerance.",
+   "id": "WRN-LIN-INCONS-SMALL",
+   "description": "A relative deviation of 1e-6 exceeds the computational tolerance. Redundancy or continuity discrepancy reported as a warning (LH-R03, LH-R06; formerly SEM-LIN-INCONS-SMALL).",
    "record": {
     "loading_id": "LDG0101",
     "source_id": "SRC0001",
@@ -5054,11 +4994,11 @@
     ]
    },
    "expected": {
-    "valid": false,
-    "error_codes": [
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": [
      "linear_relation_inconsistent"
-    ],
-    "warning_codes": []
+    ]
    }
   },
   {
@@ -5120,8 +5060,8 @@
    }
   },
   {
-   "id": "SEM-LIN-ZERORATE",
-   "description": "Zero rate with different values.",
+   "id": "WRN-LIN-ZERORATE",
+   "description": "Zero rate with different values. Redundancy or continuity discrepancy reported as a warning (LH-R03, LH-R06; formerly SEM-LIN-ZERORATE).",
    "record": {
     "loading_id": "LDG0101",
     "source_id": "SRC0001",
@@ -5141,16 +5081,16 @@
     ]
    },
    "expected": {
-    "valid": false,
-    "error_codes": [
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": [
      "linear_zero_rate_change"
-    ],
-    "warning_codes": []
+    ]
    }
   },
   {
-   "id": "SEM-LIN-VEC-DUR",
-   "description": "Vector rates implying different durations.",
+   "id": "WRN-LIN-VEC-DUR",
+   "description": "Vector rates implying different durations. Redundancy or continuity discrepancy reported as a warning (LH-R03, LH-R06; formerly SEM-LIN-VEC-DUR).",
    "record": {
     "loading_id": "LDG0101",
     "source_id": "SRC0001",
@@ -5183,16 +5123,16 @@
     ]
    },
    "expected": {
-    "valid": false,
-    "error_codes": [
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": [
      "linear_relation_inconsistent"
-    ],
-    "warning_codes": []
+    ]
    }
   },
   {
-   "id": "SEM-LIN-VEC-ZERO",
-   "description": "Vector zero-rate component with unequal values.",
+   "id": "WRN-LIN-VEC-ZERO",
+   "description": "Vector zero-rate component with unequal values. Redundancy or continuity discrepancy reported as a warning (LH-R03, LH-R06; formerly SEM-LIN-VEC-ZERO).",
    "record": {
     "loading_id": "LDG0101",
     "source_id": "SRC0001",
@@ -5225,12 +5165,12 @@
     ]
    },
    "expected": {
-    "valid": false,
-    "error_codes": [
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": [
      "linear_relation_inconsistent",
      "linear_zero_rate_change"
-    ],
-    "warning_codes": []
+    ]
    }
   },
   {
@@ -5286,8 +5226,8 @@
    }
   },
   {
-   "id": "SEM-RAMP-INCONS",
-   "description": "Ramp relation violated.",
+   "id": "WRN-RAMP-INCONS",
+   "description": "Ramp relation violated. Redundancy or continuity discrepancy reported as a warning (LH-R03, LH-R06; formerly SEM-RAMP-INCONS).",
    "record": {
     "loading_id": "LDG0101",
     "source_id": "SRC0001",
@@ -5308,11 +5248,11 @@
     ]
    },
    "expected": {
-    "valid": false,
-    "error_codes": [
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": [
      "ramp_relation_inconsistent"
-    ],
-    "warning_codes": []
+    ]
    }
   },
   {
@@ -5374,8 +5314,8 @@
    }
   },
   {
-   "id": "SEM-RAMP-ZERORATE",
-   "description": "Zero ramp rate with different values.",
+   "id": "WRN-RAMP-ZERORATE",
+   "description": "Zero ramp rate with different values. Redundancy or continuity discrepancy reported as a warning (LH-R03, LH-R06; formerly SEM-RAMP-ZERORATE).",
    "record": {
     "loading_id": "LDG0101",
     "source_id": "SRC0001",
@@ -5395,16 +5335,16 @@
     ]
    },
    "expected": {
-    "valid": false,
-    "error_codes": [
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": [
      "ramp_zero_rate_change"
-    ],
-    "warning_codes": []
+    ]
    }
   },
   {
-   "id": "SEM-PER-MID",
-   "description": "Midpoint inconsistent with the extrema.",
+   "id": "WRN-PER-MID",
+   "description": "Midpoint inconsistent with the extrema. Redundancy or continuity discrepancy reported as a warning (LH-R03, LH-R06; formerly SEM-PER-MID).",
    "record": {
     "loading_id": "LDG0101",
     "source_id": "SRC0001",
@@ -5424,16 +5364,16 @@
     ]
    },
    "expected": {
-    "valid": false,
-    "error_codes": [
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": [
      "periodic_relation_inconsistent"
-    ],
-    "warning_codes": []
+    ]
    }
   },
   {
-   "id": "SEM-PER-AMP",
-   "description": "Amplitude inconsistent with the extrema.",
+   "id": "WRN-PER-AMP",
+   "description": "Amplitude inconsistent with the extrema. Redundancy or continuity discrepancy reported as a warning (LH-R03, LH-R06; formerly SEM-PER-AMP).",
    "record": {
     "loading_id": "LDG0101",
     "source_id": "SRC0001",
@@ -5453,16 +5393,16 @@
     ]
    },
    "expected": {
-    "valid": false,
-    "error_codes": [
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": [
      "periodic_relation_inconsistent"
-    ],
-    "warning_codes": []
+    ]
    }
   },
   {
-   "id": "SEM-PER-FT",
-   "description": "Frequency inconsistent with the period.",
+   "id": "WRN-PER-FT",
+   "description": "Frequency inconsistent with the period. Redundancy or continuity discrepancy reported as a warning (LH-R03, LH-R06; formerly SEM-PER-FT).",
    "record": {
     "loading_id": "LDG0101",
     "source_id": "SRC0001",
@@ -5481,11 +5421,11 @@
     ]
    },
    "expected": {
-    "valid": false,
-    "error_codes": [
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": [
      "periodic_relation_inconsistent"
-    ],
-    "warning_codes": []
+    ]
    }
   },
   {
@@ -5517,8 +5457,8 @@
    }
   },
   {
-   "id": "SEM-PER-DUR",
-   "description": "N times T inconsistent with the stage times.",
+   "id": "WRN-PER-DUR",
+   "description": "N times T inconsistent with the stage times. Redundancy or continuity discrepancy reported as a warning (LH-R03, LH-R06; formerly SEM-PER-DUR).",
    "record": {
     "loading_id": "LDG0101",
     "source_id": "SRC0001",
@@ -5539,11 +5479,11 @@
     ]
    },
    "expected": {
-    "valid": false,
-    "error_codes": [
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": [
      "periodic_duration_inconsistent"
-    ],
-    "warning_codes": []
+    ]
    }
   },
   {
@@ -5584,8 +5524,8 @@
    }
   },
   {
-   "id": "SEM-TRI-DUR",
-   "description": "Triangular rise duration inconsistent with the rise fraction.",
+   "id": "WRN-TRI-DUR",
+   "description": "Triangular rise duration inconsistent with the rise fraction. Redundancy or continuity discrepancy reported as a warning (LH-R03, LH-R06; formerly SEM-TRI-DUR).",
    "record": {
     "loading_id": "LDG0101",
     "source_id": "SRC0001",
@@ -5605,16 +5545,16 @@
     ]
    },
    "expected": {
-    "valid": false,
-    "error_codes": [
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": [
      "periodic_relation_inconsistent"
-    ],
-    "warning_codes": []
+    ]
    }
   },
   {
-   "id": "SEM-TRI-RATE",
-   "description": "Triangular rise rate inconsistent.",
+   "id": "WRN-TRI-RATE",
+   "description": "Triangular rise rate inconsistent. Redundancy or continuity discrepancy reported as a warning (LH-R03, LH-R06; formerly SEM-TRI-RATE).",
    "record": {
     "loading_id": "LDG0101",
     "source_id": "SRC0001",
@@ -5635,11 +5575,11 @@
     ]
    },
    "expected": {
-    "valid": false,
-    "error_codes": [
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": [
      "periodic_relation_inconsistent"
-    ],
-    "warning_codes": []
+    ]
    }
   },
   {
@@ -5671,8 +5611,8 @@
    }
   },
   {
-   "id": "SEM-RECT-DUR",
-   "description": "Rectangular durations inconsistent with the duty cycle.",
+   "id": "WRN-RECT-DUR",
+   "description": "Rectangular durations inconsistent with the duty cycle. Redundancy or continuity discrepancy reported as a warning (LH-R03, LH-R06; formerly SEM-RECT-DUR).",
    "record": {
     "loading_id": "LDG0101",
     "source_id": "SRC0001",
@@ -5692,16 +5632,16 @@
     ]
    },
    "expected": {
-    "valid": false,
-    "error_codes": [
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": [
      "periodic_relation_inconsistent"
-    ],
-    "warning_codes": []
+    ]
    }
   },
   {
-   "id": "SEM-TRAP-SUM",
-   "description": "Trapezoidal durations not summing to the period.",
+   "id": "WRN-TRAP-SUM",
+   "description": "Trapezoidal durations not summing to the period. Redundancy or continuity discrepancy reported as a warning (LH-R03, LH-R06; formerly SEM-TRAP-SUM).",
    "record": {
     "loading_id": "LDG0101",
     "source_id": "SRC0001",
@@ -5723,11 +5663,11 @@
     ]
    },
    "expected": {
-    "valid": false,
-    "error_codes": [
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": [
      "periodic_relation_inconsistent"
-    ],
-    "warning_codes": []
+    ]
    }
   },
   {
@@ -5761,8 +5701,8 @@
    }
   },
   {
-   "id": "SEM-TRAP-RATE",
-   "description": "Trapezoidal fall rate inconsistent.",
+   "id": "WRN-TRAP-RATE",
+   "description": "Trapezoidal fall rate inconsistent. Redundancy or continuity discrepancy reported as a warning (LH-R03, LH-R06; formerly SEM-TRAP-RATE).",
    "record": {
     "loading_id": "LDG0101",
     "source_id": "SRC0001",
@@ -5782,11 +5722,11 @@
     ]
    },
    "expected": {
-    "valid": false,
-    "error_codes": [
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": [
      "periodic_relation_inconsistent"
-    ],
-    "warning_codes": []
+    ]
    }
   },
   {
@@ -5906,8 +5846,8 @@
    }
   },
   {
-   "id": "SEM-TAB-BEGIN",
-   "description": "begin_time after the first row.",
+   "id": "WRN-TAB-BEGIN",
+   "description": "begin_time after the first row. Redundancy or continuity discrepancy reported as a warning (LH-R03, LH-R06; formerly SEM-TAB-BEGIN).",
    "record": {
     "loading_id": "LDG0101",
     "source_id": "SRC0001",
@@ -5935,16 +5875,16 @@
     ]
    },
    "expected": {
-    "valid": false,
-    "error_codes": [
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": [
      "tabulated_endpoint_inconsistent"
-    ],
-    "warning_codes": []
+    ]
    }
   },
   {
-   "id": "SEM-TAB-END",
-   "description": "end_time before the last row.",
+   "id": "WRN-TAB-END",
+   "description": "end_time before the last row. Redundancy or continuity discrepancy reported as a warning (LH-R03, LH-R06; formerly SEM-TAB-END).",
    "record": {
     "loading_id": "LDG0101",
     "source_id": "SRC0001",
@@ -5972,11 +5912,11 @@
     ]
    },
    "expected": {
-    "valid": false,
-    "error_codes": [
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": [
      "tabulated_endpoint_inconsistent"
-    ],
-    "warning_codes": []
+    ]
    }
   },
   {
@@ -6012,10 +5952,11 @@
    "expected": {
     "valid": false,
     "error_codes": [
-     "stage_duration_nonpositive",
-     "tabulated_endpoint_inconsistent"
+     "stage_duration_nonpositive"
     ],
-    "warning_codes": []
+    "warning_codes": [
+     "tabulated_endpoint_inconsistent"
+    ]
    }
   },
   {
@@ -6140,8 +6081,8 @@
    }
   },
   {
-   "id": "SEM-CONTINUITY",
-   "description": "Continuous transition with a jump.",
+   "id": "WRN-CONTINUITY",
+   "description": "Continuous transition with a jump. Redundancy or continuity discrepancy reported as a warning (LH-R03, LH-R06; formerly SEM-CONTINUITY).",
    "record": {
     "loading_id": "LDG0101",
     "source_id": "SRC0001",
@@ -6171,16 +6112,16 @@
     ]
    },
    "expected": {
-    "valid": false,
-    "error_codes": [
-     "transition_continuity_violated"
-    ],
-    "warning_codes": []
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": [
+     "transition_continuity_discrepancy"
+    ]
    }
   },
   {
-   "id": "SEM-CONTINUITY-PERIODIC",
-   "description": "Continuous transition from a rectangular stage ending on its lower level.",
+   "id": "WRN-CONTINUITY-PERIODIC",
+   "description": "Continuous transition from a rectangular stage ending on its lower level. Redundancy or continuity discrepancy reported as a warning (LH-R03, LH-R06; formerly SEM-CONTINUITY-PERIODIC).",
    "record": {
     "loading_id": "LDG0101",
     "source_id": "SRC0001",
@@ -6213,11 +6154,11 @@
     ]
    },
    "expected": {
-    "valid": false,
-    "error_codes": [
-     "transition_continuity_violated"
-    ],
-    "warning_codes": []
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": [
+     "transition_continuity_discrepancy"
+    ]
    }
   },
   {
@@ -6331,8 +6272,8 @@
    }
   },
   {
-   "id": "SEM-SEQ-DUR",
-   "description": "Repetition count inconsistent with the stage times.",
+   "id": "WRN-SEQ-DUR",
+   "description": "Repetition count inconsistent with the stage times. Redundancy or continuity discrepancy reported as a warning (LH-R03, LH-R06; formerly SEM-SEQ-DUR).",
    "record": {
     "loading_id": "LDG0101",
     "source_id": "SRC0001",
@@ -6358,16 +6299,16 @@
     ]
    },
    "expected": {
-    "valid": false,
-    "error_codes": [
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": [
      "sequence_duration_inconsistent"
-    ],
-    "warning_codes": []
+    ]
    }
   },
   {
-   "id": "SEM-SEQ-FT",
-   "description": "Repetition frequency inconsistent with the period.",
+   "id": "WRN-SEQ-FT",
+   "description": "Repetition frequency inconsistent with the period. Redundancy or continuity discrepancy reported as a warning (LH-R03, LH-R06; formerly SEM-SEQ-FT).",
    "record": {
     "loading_id": "LDG0101",
     "source_id": "SRC0001",
@@ -6391,11 +6332,11 @@
     ]
    },
    "expected": {
-    "valid": false,
-    "error_codes": [
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": [
      "sequence_relation_inconsistent"
-    ],
-    "warning_codes": []
+    ]
    }
   },
   {
@@ -6439,8 +6380,8 @@
    }
   },
   {
-   "id": "SEM-SEQ-CONTINUITY",
-   "description": "Continuous constituent transition with a jump.",
+   "id": "WRN-SEQ-CONTINUITY",
+   "description": "Continuous constituent transition with a jump. Redundancy or continuity discrepancy reported as a warning (LH-R03, LH-R06; formerly SEM-SEQ-CONTINUITY).",
    "record": {
     "loading_id": "LDG0101",
     "source_id": "SRC0001",
@@ -6478,16 +6419,16 @@
     ]
    },
    "expected": {
-    "valid": false,
-    "error_codes": [
-     "transition_continuity_violated"
-    ],
-    "warning_codes": []
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": [
+     "transition_continuity_discrepancy"
+    ]
    }
   },
   {
-   "id": "SEM-SEQ-LIN",
-   "description": "Inconsistent linear constituent.",
+   "id": "WRN-SEQ-LIN",
+   "description": "Inconsistent linear constituent. Redundancy or continuity discrepancy reported as a warning (LH-R03, LH-R06; formerly SEM-SEQ-LIN).",
    "record": {
     "loading_id": "LDG0101",
     "source_id": "SRC0001",
@@ -6516,11 +6457,11 @@
     ]
    },
    "expected": {
-    "valid": false,
-    "error_codes": [
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": [
      "linear_relation_inconsistent"
-    ],
-    "warning_codes": []
+    ]
    }
   },
   {
@@ -6557,8 +6498,31 @@
    }
   },
   {
-   "id": "WRN-GAP-TRANSITION",
-   "description": "Transition stated across a documented interval.",
+   "id": "SEM-BI-ROLE-NO-QUANTITY",
+   "description": "Without a quantity, a role incompatible with every quantity of the category is an error (LH-F12; formerly POS-BI-ROLE-NO-QUANTITY).",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "boundary_interface_associations": [
+     {
+      "boundary_interface_id": "BIN0001",
+      "role": "outlet"
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "boundary_interface_role_not_admissible"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "SEM-GAP-TRANSITION",
+   "description": "Transition stated across a documented interval. Definite contradiction reported as an error (LH-R06, LH-R08; formerly WRN-GAP-TRANSITION).",
    "record": {
     "loading_id": "LDG0101",
     "source_id": "SRC0001",
@@ -6587,16 +6551,16 @@
     ]
    },
    "expected": {
-    "valid": true,
-    "error_codes": [],
-    "warning_codes": [
+    "valid": false,
+    "error_codes": [
      "transition_across_gap"
-    ]
+    ],
+    "warning_codes": []
    }
   },
   {
-   "id": "WRN-MONO-TAB",
-   "description": "Monotonic history with tabulated reversals.",
+   "id": "SEM-MONO-TAB",
+   "description": "Monotonic history with tabulated reversals. Definite contradiction reported as an error (LH-R06, LH-R08; formerly WRN-MONO-TAB).",
    "record": {
     "loading_id": "LDG0101",
     "source_id": "SRC0001",
@@ -6634,10 +6598,49 @@
     ]
    },
    "expected": {
+    "valid": false,
+    "error_codes": [
+     "qualifier_monotonic_violated"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "WRN-TAB-BOUNDS",
+   "description": "Explicit endpoints differing from the first and last coordinates: quantified warning (LH-R05; formerly POS-TAB-BOUNDS).",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "tabulated",
+      "begin_time": 0,
+      "end_time": 10,
+      "parameters": {
+       "values": [
+        [
+         1,
+         1
+        ],
+        [
+         9,
+         2
+        ]
+       ],
+       "interpolation": "linear"
+      }
+     }
+    ]
+   },
+   "expected": {
     "valid": true,
     "error_codes": [],
     "warning_codes": [
-     "qualifier_monotonic_tabulated_reversal"
+     "tabulated_endpoint_inconsistent"
     ]
    }
   }
