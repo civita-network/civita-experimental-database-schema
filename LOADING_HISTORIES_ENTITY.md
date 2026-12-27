@@ -23,11 +23,21 @@ This guide describes the Experimental Database Loading Histories entity, as appr
 | [`tests/loading_histories.test.mjs`](tests/loading_histories.test.mjs) | Regression tests. |
 | [`tests/reference/loading_histories_reference.py`](tests/reference/loading_histories_reference.py) | Independent Python implementation of the approved formulas. It generates the four fixtures in `tests/fixtures/loading_histories_*.json` (reference scenarios, numerical references, validation cases and corrective regression cases), and `--check` verifies them. |
 
-Run the tests with Ajv 8 and a checkout of `civita-schema`:
+Run the tests with Ajv 8 and a checkout of `civita-schema`. The repository has no `package.json`, so install Ajv without saving it (do not run `npm ci` here):
+
+```bash
+npm install --no-save --no-package-lock ajv@8.20.0
+```
 
 ```bash
 CIVITA_COMMON_SCHEMA_DIR=../civita-schema node --test tests/loading_histories.test.mjs
 ```
+
+```bash
+python3 tests/reference/loading_histories_reference.py --check
+```
+
+The full suite (`node --test tests/*.test.mjs`) also needs the dependencies of the `civita-schema` checkout (`npm ci` in that checkout).
 
 ## Record structure
 
