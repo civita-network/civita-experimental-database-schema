@@ -2,7 +2,7 @@
   "metadata": {
     "id": "civita.experimental.environmental_media",
     "title": "CIVITA Environmental Media",
-    "description": "Scientifically approved media of an external environmental condition during testing (CIVITA-ADR-EDB-0021, LH-D19f).",
+    "description": "Scientifically approved media of an external environmental condition during testing (CIVITA-ADR-EDB-0021; specification §11).",
     "type": "vocabulary",
     "version": "1.0.0",
     "status": "draft",

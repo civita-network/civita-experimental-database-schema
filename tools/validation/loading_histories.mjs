@@ -1,7 +1,7 @@
 // Loading Histories entity (CIVITA-ADR-EDB-0021, LH-D01 to LH-D21): resource integrity, validation
 // schema generation, structural validation and local mathematical and scientific validation.
 //
-// Validation levels (LH-D18): (1) structural validation against the generated Draft 2020-12 schema;
+// Validation levels (specification §18): (1) structural validation against the generated Draft 2020-12 schema;
 // (2) local scientific validation of one record, implemented here; (3) dataset-level reference
 // validation (identifier uniqueness, same-source and same-Test resolution of test_id,
 // boundary_interface_id and measurement_device_ids), deferred to ingestion; (4) downstream
@@ -179,8 +179,8 @@ export function checkLoadingHistoriesResources(resources) {
     const documented = e.parameters.map((x) => x.name);
     if (JSON.stringify([...schemaParams].sort()) !== JSON.stringify([...documented].sort())) problems.push(`${e.term}: documented parameters differ from the schema`);
   }
-  if (JSON.stringify(terms(resources.terminationCriterionTypes)) !== JSON.stringify(["specimen_failure", "quantity_threshold", "operator_intervention", "other"])) problems.push("termination criterion types differ from LH-D19l");
-  if (JSON.stringify(terms(resources.controlModes)) !== JSON.stringify(["direct", "derived", "feedback_loop"])) problems.push("control modes differ from LH-D19h");
+  if (JSON.stringify(terms(resources.terminationCriterionTypes)) !== JSON.stringify(["specimen_failure", "quantity_threshold", "operator_intervention", "other"])) problems.push("termination criterion types differ from specification §16");
+  if (JSON.stringify(terms(resources.controlModes)) !== JSON.stringify(["direct", "derived", "feedback_loop"])) problems.push("control modes differ from specification §13");
   // Every vocabulary annotation resolves to an entity vocabulary file.
   const files = new Set(Object.values(VOCABULARIES).map((v) => `${VOCABULARY_DIR}/${v.file}`));
   walk(schema, (node, ptr) => {
@@ -244,7 +244,7 @@ export function checkLoadingHistorySemantics(record, index) {
   const quantity = record.loading_quantity !== undefined ? index.quantities.get(record.loading_quantity) : undefined;
   const qName = record.loading_quantity;
 
-  // Category, value type and quantity (LH-D04, LH-D05, LH-D07).
+  // Category, value type and quantity (specification §7 to §9).
   if (quantity && !quantity.loading_categories.includes(record.loading_category)) {
     errors.push(err("category_quantity_mismatch", "/loading_category",
       `${qName} is admissible only in the categories ${quantity.loading_categories.join(", ")}.`));
@@ -253,7 +253,7 @@ export function checkLoadingHistorySemantics(record, index) {
     errors.push(err("value_type_not_admissible", "/value_type", `${qName} admits only scalar values.`));
   }
 
-  // Application parameters (LH-D19f).
+  // Application parameters (specification §11).
   if (record.application_parameters && quantity) {
     for (const name of Object.keys(record.application_parameters)) {
       if (!quantity.application_parameters.includes(name)) {
@@ -262,7 +262,7 @@ export function checkLoadingHistorySemantics(record, index) {
     }
   }
 
-  // Boundary Interface associations (LH-D19g).
+  // Boundary Interface associations (specification §12).
   if (Array.isArray(record.boundary_interface_associations)) {
     const seen = new Map();
     record.boundary_interface_associations.forEach((a, i) => {
@@ -282,14 +282,14 @@ export function checkLoadingHistorySemantics(record, index) {
     });
   }
 
-  // Qualifiers (LH-D08).
+  // Qualifiers (specification §10).
   const qualifiers = Array.isArray(record.qualifiers) ? record.qualifiers : [];
   const exclusive = qualifiers.filter((x) => ["constant", "monotonic", "nonmonotonic"].includes(x));
   if (exclusive.length > 1) {
     errors.push(err("qualifiers_mutually_exclusive", "/qualifiers", `${exclusive.join(", ")} are mutually exclusive.`));
   }
 
-  // Controls (LH-D19h, LH-D19i) at record level and in every stage.
+  // Controls (specification §13) at record level and in every stage.
   const controls = [];
   if (record.control) controls.push({ control: record.control, path: "/control" });
   (record.temporal_evolution ?? []).forEach((s, i) => {
@@ -303,7 +303,7 @@ export function checkLoadingHistorySemantics(record, index) {
     for (const { path } of controls) errors.push(err("measured_condition_with_control", path, "Measured environmental histories must not contain prescribed control configurations."));
   }
 
-  // Termination criteria (LH-D19l).
+  // Termination criteria (specification §16).
   (record.temporal_evolution ?? []).forEach((s, i) => {
     (s.termination_criteria ?? []).forEach((c, j) => {
       if (c.type !== "quantity_threshold") return;
@@ -315,7 +315,7 @@ export function checkLoadingHistorySemantics(record, index) {
     });
   });
 
-  // Temporal evolution (LH-D19j, LH-D19k).
+  // Temporal evolution (specification §14 and §15).
   const effective = effectiveStages(record);
   const resolved = resolveHistory(record);
   effective.forEach((entry, i) => {
@@ -497,7 +497,7 @@ function checkQualifierConsistency(record, resolved, qualifiers, errors, warning
     return;
   }
   if (!resolved.length) return;
-  // Only one scientifically comparable quantity across all stages (LH-D08).
+  // Only one scientifically comparable quantity across all stages (specification §10).
   if (!resolved.every((s) => comparable(resolved[0].temporal, s.temporal))) return;
   if (qualifiers.includes("constant")) {
     const levels = [];

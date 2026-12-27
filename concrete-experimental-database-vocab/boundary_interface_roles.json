@@ -2,7 +2,7 @@
   "metadata": {
     "id": "civita.experimental.boundary_interface_roles",
     "title": "CIVITA Boundary Interface Association Roles",
-    "description": "Scientifically approved functional roles of an optional Boundary Interface association of a Loading History (CIVITA-ADR-EDB-0021, LH-D19g). Associations are functional, not hierarchical; all spatial application characteristics remain authoritative in Boundary Interfaces. Missing associations do not establish absence of physical interfaces.",
+    "description": "Scientifically approved functional roles of an optional Boundary Interface association of a Loading History (CIVITA-ADR-EDB-0021; specification §12). Associations are functional, not hierarchical; all spatial application characteristics remain authoritative in Boundary Interfaces. Missing associations do not establish absence of physical interfaces.",
     "type": "vocabulary",
     "version": "1.0.0",
     "status": "draft",

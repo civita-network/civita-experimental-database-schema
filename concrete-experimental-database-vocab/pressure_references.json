@@ -2,7 +2,7 @@
   "metadata": {
     "id": "civita.experimental.pressure_references",
     "title": "CIVITA Pressure References",
-    "description": "Scientifically approved references of a pressure (CIVITA-ADR-EDB-0021, LH-D19f). No pressure reference is assumed when it is missing.",
+    "description": "Scientifically approved references of a pressure (CIVITA-ADR-EDB-0021; specification §11). No pressure reference is assumed when it is missing.",
     "type": "vocabulary",
     "version": "1.0.0",
     "status": "draft",

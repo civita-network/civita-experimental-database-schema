@@ -1,5 +1,5 @@
 // CIVITA Temporal Parametrization Library: numerical resolution and evaluation (CIVITA-ADR-EDB-0021,
-// LH-D19j, LH-D19k, LH-D16).
+// specification §14, §15 and §19).
 //
 // This module is the single implementation of the mathematical definitions of the nine canonical
 // temporal parametrizations of Loading History stages. The scientific validator
@@ -782,7 +782,7 @@ function exportDerived(known, derived, C, names) {
 
 // --------------------------------------------------------------------------------- control
 
-/** Effective control configuration and temporal quantity of every stage (LH-D19j inheritance). */
+/** Effective control configuration and temporal quantity of every stage (specification §14 inheritance). */
 export function effectiveStages(record) {
   const stages = Array.isArray(record.temporal_evolution) ? record.temporal_evolution : [];
   const temporalOf = (control) => {
@@ -804,7 +804,7 @@ export function effectiveStages(record) {
   });
 }
 
-/** Scientific comparability of two effective temporal quantities (LH-D08, LH-D19j). */
+/** Scientific comparability of two effective temporal quantities (specification §10 and §14). */
 export function comparable(a, b) {
   if (!a || !b) return false;
   if (a.role === "loading_quantity" && b.role === "loading_quantity") return true; // same quantity, same unit field

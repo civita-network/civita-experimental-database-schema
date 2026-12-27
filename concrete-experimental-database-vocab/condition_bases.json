@@ -2,7 +2,7 @@
   "metadata": {
     "id": "civita.experimental.condition_bases",
     "title": "CIVITA Condition Bases",
-    "description": "Scientifically approved bases of an external environmental condition during testing (CIVITA-ADR-EDB-0021, LH-D11). The property applies to external environmental conditions. Pretest exposure belongs to Tests conditioning; measured temperature, moisture and other quantities in or on the specimen belong to Data.",
+    "description": "Scientifically approved bases of an external environmental condition during testing (CIVITA-ADR-EDB-0021; specification §11.1). The property applies to external environmental conditions. Pretest exposure belongs to Tests conditioning; measured temperature, moisture and other quantities in or on the specimen belong to Data.",
     "type": "vocabulary",
     "version": "1.0.0",
     "status": "draft",

@@ -2,7 +2,7 @@
   "metadata": {
     "id": "civita.experimental.control_transformations",
     "title": "CIVITA Loading Control Transformations",
-    "description": "The five scientifically approved control transformations relating a derived control target to the fundamental external loading quantity (CIVITA-ADR-EDB-0021, LH-D19i). Arbitrary executable transformation expressions are not admissible.",
+    "description": "The five scientifically approved control transformations relating a derived control target to the fundamental external loading quantity (CIVITA-ADR-EDB-0021; specification §13.3). Arbitrary executable transformation expressions are not admissible.",
     "type": "vocabulary",
     "version": "1.0.0",
     "status": "draft",

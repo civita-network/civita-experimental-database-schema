@@ -2,7 +2,7 @@
   "metadata": {
     "id": "civita.experimental.chemical_species",
     "title": "CIVITA Chemical Species",
-    "description": "Scientifically approved initial canonical chemical species and compounds of Loading Histories (CIVITA-ADR-EDB-0021, LH-D19f): 24 species or compounds and the structured extension term other.",
+    "description": "Scientifically approved initial canonical chemical species and compounds of Loading Histories (CIVITA-ADR-EDB-0021; specification §11): 24 species or compounds and the structured extension term other.",
     "type": "vocabulary",
     "version": "1.0.0",
     "status": "draft",
