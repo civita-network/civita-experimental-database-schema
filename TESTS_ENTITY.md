@@ -8,7 +8,7 @@ This document describes the common infrastructure of the Experimental Database T
 | Implemented and tested | `tests.schema.json`, `test_types.json` and `conditioning_types.json` infrastructure, the schema generator, the local validator and 55 regression tests using an isolated synthetic fixture. TST-17 to TST-21 are implemented and verified. |
 | Approved and implemented (ADR-EDB-0015) | `unconfined_compression`: vocabulary entry, definition, 17 standards, validator registration and 88 regression tests, including the 79 approved synthetic validation cases. See [Approved test types](#approved-test-types). |
 | Approved and implemented (ADR-EDB-0016) | Conditioning Types (`air_exposure`, `sealed_storage`, `water_immersion`, `surface_wetting`, `unspecified`) and Conditioning Purposes (nine terms), the ten-property conditioning stage, type-specific parameters and conditioning standards derived from the vocabulary, alias rejection, and the regression tests in `tests/conditioning.test.mjs`. See [Conditioning stages](#conditioning-stages). |
-| Pending scientific approval | The seven remaining initial test definitions (TST-14). Each test is developed in a separate discussion. Further conditioning types, purposes, parameters or standards require new scientific approval (CT-D14, CT-D31). |
+| Pending scientific approval | Further canonical test types, including those identified provisionally in TST-14, added incrementally as needed; each is developed in a separate discussion. Completeness of the Test Types vocabulary is not required ([ADR-EDB-0012 amendment](https://github.com/civita-network/civita-project-management/blob/main/decisions/ADR-EDB-0012-tests-entity.md), 2026-12-27). Further conditioning types, purposes, parameters or standards require new scientific approval (CT-D14, CT-D31). |
 | Technical proposal, not a scientific decision | The definition format below. The positive-duration chronology (TST-17), omission of empty `parameters` (TST-18), supporting file arrays (TST-19), strict alias naming (TST-20) and silent omission of optional information (TST-21) are approved. |
 
 ## Files
@@ -236,7 +236,7 @@ TST-10a approves a database-wide policy, verified at dataset ingestion, that lim
 
 ## Current limitations
 
-- `unconfined_compression` is the only admissible test type; the seven other initial definitions are pending.
+- `unconfined_compression` is the only admissible test type; further types are added incrementally after separate scientific approval.
 - Five conditioning types and nine purposes are admissible. Steam, autoclave, fog, cyclic and other thermal types, quantitative sealed area, immersion depth, wetting liquid composition and regime, and the deferred standards (ASTM C171, C309, C157/C157M, C512/C512M, C1856/C1856M, AASHTO R 39M/R 39 and T 23) require separate scientific approval.
 - The titles of the five conditioning standards are not recorded: they were not verified from the issuers in this implementation, and the catalogue holds designation, status, edition at verification and evidence only.
 - `temperature_degC` has no bounds, as approved.
