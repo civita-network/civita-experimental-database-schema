@@ -1,0 +1,50 @@
+% SYNTHETIC STYLE SELF-TEST. Not a canonical illustration, not a candidate
+% illustration and not a boundary interface type. It depicts no approved or
+% candidate definition. It only exercises every role of
+% boundary-interface-figures/tikz/civita_boundary_interface_style.tex together
+% with representative inherited roles, so that compilation, PDF/SVG conversion
+% and grayscale distinguishability of the styles can be checked
+% (tests/boundary_interface_figures.test.mjs; BIF-D04, BIF-D05, BIF-D09, BIF-D13).
+% Build from boundary-interface-figures/tikz/ (TEXINPUTS resolves the styles).
+\documentclass[border=1pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{tikz}
+\input{civita_geometry_style.tex}
+\input{civita_test_style.tex}
+\input{civita_boundary_interface_style.tex}
+\pdfmapfile{=lm.map}
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\begin{document}
+\begin{tikzpicture}[civita/figure]
+  \CivitaBICanvas{372}{150}
+  % Multipanel arrangement with unequal panel widths (BIF-D03).
+  \begin{CivitaBIPanel}{0}{0}{220}{150}{(a) Style Roles}
+    \fill[civita/bi/medium] (10,14) rectangle (210,124);
+    \draw[civita/bi/medium boundary] (10,14) rectangle (210,124);
+    \draw[civita/bi/context] (20,104) rectangle (90,116);
+    \draw[civita/bi/interface body] (30,88) rectangle (80,100);
+    \draw[civita/bi/layer] (30,84) rectangle (80,88);
+    \draw[civita/edge,fill=CivitaSurface] (35,30) rectangle (75,84);
+    \draw[civita/hidden] (45,30)--(45,84);
+    \draw[civita/bi/contact surface] (35,84)--(75,84);
+    \draw[civita/bi/treated surface] (75,30)--(75,84);
+    \draw[civita/bi/orientation] (55,100)--(55,120)
+      node[civita/bi/orientation label,anchor=west,xshift=2pt] {\CivitaBIVector{n}};
+    \draw[civita/action] (110,110)--(110,90) node[civita/action label,anchor=north] {$F$};
+    \draw[civita/kinematic] (124,110)--(124,90) node[civita/kinematic label,anchor=north] {$u$};
+    \draw[civita/environment] (140,60)--(170,60) node[civita/environment label,anchor=west] {$T$};
+    \CivitaOrigin{150,24}{north east}
+    \CivitaAxis{150,24}{175,24}{west}{x}
+    \CivitaAxis{150,24}{150,49}{south}{z}
+  \end{CivitaBIPanel}
+  \begin{CivitaBIPanel}{232}{0}{140}{150}{(b) Dimensions}
+    \coordinate (p1) at (30,60);
+    \coordinate (p2) at (110,60);
+    \draw[civita/bi/interface body] (30,60) rectangle (110,72);
+    \CivitaHorizontalDimension{p1}{p2}{48}{$b$}
+    \node[civita/label,anchor=west] at (10,24) {\CivitaParameter{example_identifier}};
+  \end{CivitaBIPanel}
+\end{tikzpicture}
+\end{document}

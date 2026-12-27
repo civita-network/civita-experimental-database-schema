@@ -1,0 +1,97 @@
+% CIVITA Test Figure Design Standard: shared TikZ style for canonical test-type
+% illustrations (test_figure_design_standard.json, draft 1.0.0; T-03, TF-D07,
+% TF-D14). Load after civita_geometry_style.tex, which is used unchanged.
+% Every test-specific role has a cue that does not depend on color (TF-D07).
+\usetikzlibrary{arrows.meta,decorations.pathmorphing,decorations.markings}
+
+% Role colors (approved pilot colors retained; environmental color added).
+\definecolor{CivitaApparatus}{HTML}{ADB5BD}
+\definecolor{CivitaAction}{HTML}{963E32}
+\definecolor{CivitaKinematic}{HTML}{37805C}
+\definecolor{CivitaEnvironment}{HTML}{6A4C93}
+\definecolor{CivitaMeasurement}{HTML}{96752F}
+\colorlet{CivitaSubdued}{CivitaGeometry!45!white}
+
+\tikzset{
+  CivitaOpenArrow/.tip={Latex[open,length=4.6pt,width=3.6pt]},
+  % Apparatus bodies: solid outline with flat gray fill.
+  civita/apparatus/.style={civita/edge,fill=CivitaApparatus},
+  % Schematic apparatus in panel (c): outline only, no realistic rendering.
+  civita/apparatus schematic/.style={civita/edge,fill=white},
+  % Applied mechanical action and reaction: solid arrow, filled head.
+  civita/action/.style={draw=CivitaAction,line width=.8pt,arrows=-CivitaArrow},
+  civita/reaction/.style={civita/action},
+  civita/action label/.style={civita/label,text=CivitaAction},
+  % Prescribed displacement or rotation: open arrowhead.
+  civita/kinematic/.style={draw=CivitaKinematic,line width=.8pt,arrows=-CivitaOpenArrow},
+  civita/kinematic label/.style={civita/label,text=CivitaKinematic},
+  % Environmental action (heat, moisture exchange): wavy arrow.
+  civita/environment/.style={draw=CivitaEnvironment,line width=.7pt,arrows=-CivitaArrow,
+    decorate,decoration={snake,amplitude=1.1pt,segment length=5pt,post length=5pt}},
+  civita/environment label/.style={civita/label,text=CivitaEnvironment},
+  % Boundary interface or contact surface: thick line with short perpendicular ticks.
+  civita/interface/.style={draw=CivitaGeometry,line width=1.2pt,
+    postaction={decorate,decoration={markings,
+      mark=between positions 0.08 and 0.92 step 5pt with
+        {\draw[line width=.4pt,draw=CivitaGeometry] (0,-2.2pt)--(0,2.2pt);}}}},
+  % Measurement locations and gauge lengths (optional, panel (d)).
+  civita/measurement/.style={draw=CivitaMeasurement,line width=.85pt},
+  civita/measurement hidden/.style={civita/measurement,line width=.45pt,dash pattern=on 2pt off 2pt},
+  civita/measurement label/.style={civita/label,text=CivitaMeasurement},
+  % Illustrative content belonging to other entities (e.g., reinforcement).
+  civita/subdued/.style={draw=CivitaSubdued,line width=.45pt},
+  % Leaders from labels to features.
+  civita/leader/.style={civita/extension},
+  % Line of action (idealization) and support hatch strokes.
+  civita/line of action/.style={civita/centerline},
+  civita/hatch/.style={draw=CivitaGeometry,line width=.35pt}
+}
+
+% Fixed support: horizontal base line from x=#1 to x=#2 at height #3 (current
+% coordinates, pt), with ground hatch below at about 6 pt spacing.
+\newcommand{\CivitaFixedSupport}[3]{%
+  \draw[civita/edge] (#1,#3)--(#2,#3);%
+  \pgfmathtruncatemacro{\CivitaHatchCount}{max(1,round((#2-#1)/6))}%
+  \foreach \civitai in {0,...,\CivitaHatchCount}{%
+    \pgfmathsetmacro{\civitahx}{#1+(#2-#1)*\civitai/\CivitaHatchCount}%
+    \draw[civita/hatch] (\civitahx,#3)--++(-3,-4);}%
+}
+
+% Pin support at point #1 (triangle below the point, hatched base).
+\newcommand{\CivitaPinSupport}[1]{%
+  \draw[civita/edge,fill=white] (#1)--++(-4.5pt,-7pt)--++(9pt,0)--cycle;%
+  \foreach \civitai in {-6,-3,0,3,6}{\draw[civita/hatch] ([xshift=\civitai pt,yshift=-7pt]#1)--++(-3pt,-3.5pt);}%
+}
+
+% Roller support at point #1 (triangle on two rollers).
+\newcommand{\CivitaRollerSupport}[1]{%
+  \draw[civita/edge,fill=white] (#1)--++(-4.5pt,-6pt)--++(9pt,0)--cycle;%
+  \draw[civita/edge] ([xshift=-2.6pt,yshift=-7.6pt]#1) circle[radius=1.5pt]
+                     ([xshift=2.6pt,yshift=-7.6pt]#1) circle[radius=1.5pt];%
+  \draw[civita/edge] ([xshift=-6pt,yshift=-9.2pt]#1)--([xshift=6pt,yshift=-9.2pt]#1);%
+}
+
+% Out-of-plane direction: toward the viewer (dot) or away (cross), color #2.
+\newcommand{\CivitaOutOfPlaneToward}[2]{%
+  \draw[#2,line width=.6pt,fill=white] (#1) circle[radius=2.6pt];%
+  \fill[#2] (#1) circle[radius=.9pt];%
+}
+\newcommand{\CivitaOutOfPlaneAway}[2]{%
+  \draw[#2,line width=.6pt,fill=white] (#1) circle[radius=2.6pt];%
+  \draw[#2,line width=.6pt] ([shift={(-1.7pt,-1.7pt)}]#1)--([shift={(1.7pt,1.7pt)}]#1)
+                            ([shift={(-1.7pt,1.7pt)}]#1)--([shift={(1.7pt,-1.7pt)}]#1);%
+}
+
+% Measurement point.
+\newcommand{\CivitaMeasurementPoint}[1]{\fill[CivitaMeasurement] (#1) circle[radius=1.1pt];}
+
+% Schematic diagram axes (TF-D12): origin #1, lengths #2 and #3 (pt), labels #4, #5.
+% No ticks, numbers, or data points; tagged "Schematic".
+\newcommand{\CivitaSchematicAxes}[5]{%
+  \draw[draw=CivitaText,line width=.45pt,arrows=-CivitaArrow] (#1)--++(#2,0)
+    node[civita/label,anchor=north east,yshift=-1pt] {#4};%
+  \draw[draw=CivitaText,line width=.45pt,arrows=-CivitaArrow] (#1)--++(0,#3)
+    node[civita/label,anchor=south west,xshift=1pt] {#5};%
+  \node[civita/label,anchor=north east,font=\sffamily\itshape\fontsize{7}{8}\selectfont]
+    at ([shift={(#2,#3)}]#1) {Schematic};%
+}

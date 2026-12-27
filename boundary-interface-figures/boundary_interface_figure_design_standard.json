@@ -1,0 +1,363 @@
+{
+  "metadata": {
+    "id": "civita.experimental.boundary_interface_figure_design_standard",
+    "title": "CIVITA Boundary Interface Figure Design Standard",
+    "description": "Defines the applicability, scientific content categories, flexible panel organization, graphical roles, spatial references, parameter notation, interaction symbols, captions, LaTeX/TikZ implementation, asset and integrity requirements, acceptance criteria, licensing and maintenance of the canonical reference illustrations of CIVITA Experimental Database boundary interface types.",
+    "type": "model_definition",
+    "version": "1.0.0",
+    "status": "draft",
+    "repository": "https://github.com/civita-network/civita-experimental-database-schema",
+    "decision_record": "CIVITA-ADR-EDB-0019",
+    "approval": "Decisions BIF-D01 to BIF-D16, individually and then collectively approved by the CIVITA project leader on 2026-12-27 (Workstream 01.09, BI-T02). See the CIVITA project-management decision record CIVITA-ADR-EDB-0019."
+  },
+  "references": {
+    "decision_record": {
+      "id": "CIVITA-ADR-EDB-0019",
+      "repository": "https://github.com/civita-network/civita-project-management",
+      "path": "decisions/ADR-EDB-0019-boundary-interface-figure-design-standard.md"
+    },
+    "related_decisions": ["CIVITA-ADR-EDB-0014", "CIVITA-ADR-EDB-0017", "CIVITA-ADR-EDB-0018", "CIVITA-ADR-DOC-0001", "CIVITA-ADR-0004"],
+    "boundary_interface_types_vocabulary": "../concrete-experimental-database-vocab/boundary_interface_types.json",
+    "boundary_interfaces_schema": "../boundary_interfaces.schema.json",
+    "inherited_standards": {
+      "geometry": {
+        "id": "civita.common.geometry_figure_design_standard",
+        "repository": "https://github.com/civita-network/civita-schema",
+        "path": "libraries/geometry/geometry_figure_design_standard.json",
+        "revision": "92e94f07db167ffa8f2779a42e2611074d9aed20",
+        "sha256": "adb8bc21b7dd2bee4f7b0c1ee1cbd0a532988c3ec1eb4b7d9bde21fa632a26af"
+      },
+      "test": {
+        "id": "civita.experimental.test_figure_design_standard",
+        "repository": "https://github.com/civita-network/civita-experimental-database-schema",
+        "path": "test-figures/test_figure_design_standard.json",
+        "revision": "3e86abdd0039592fe1e20ee1fe24cc9eca50cb97",
+        "sha256": "0e0d40c9db31add7bd1982ffbc73a13e668e698d69f822f0ee1e0def7f754efa"
+      }
+    },
+    "guidance": "README.md",
+    "integrity_record": "integrity.json"
+  },
+  "scope": {
+    "applies_to": "Canonical reference illustrations of boundary interface types of the Experimental Database Boundary Interfaces entity (BIF-D01, BIF-D12).",
+    "does_not_apply_to": [
+      "contributor_photographs",
+      "experimental_setup_drawings",
+      "supporting_files_of_individual_records",
+      "experimental_record_graphical_reconstruction",
+      "geometry_library_figures",
+      "test_type_figures",
+      "measurement_device_type_figures"
+    ],
+    "experimental_record_reconstruction": "Programmatic graphical reconstruction of experimental records is a separate dataset-level verification activity under BI-15 (CIVITA-ADR-EDB-0014, CIVITA-ADR-EDB-0018). It is not governed by this standard, and BIF-D11 does not apply to it.",
+    "normative_force": "The rules of this standard govern the production of canonical boundary interface illustrations. The illustrations remain illustrative: they introduce no requirement or restriction absent from the approved boundary interface definition, and captions are not an independent source of requirements (BIF-D08, BIF-D10).",
+    "extension": "Controlled reusable extensions require review and approval and preserve existing meanings unless explicitly revised (BIF-D16)."
+  },
+  "applicability": {
+    "illustration_required": "conditional",
+    "condition": "A canonical illustration is required when text and parameter definitions cannot communicate the configuration unambiguously (BI-F02, CIVITA-ADR-EDB-0018).",
+    "authoring": "Authoring assesses and records whether an illustration is necessary.",
+    "auditing": "Auditing independently assesses the justification of an omitted illustration (BIF-D13).",
+    "definitions_without_illustrations": "Documentation, schema, contribution packages and the Browser support definitions with or without illustrations (BI-F02)."
+  },
+  "inheritance": {
+    "rule": "The applicable conventions of the inherited Geometry and Test Figure Design Standards apply at the pinned revisions. A later revision of an inherited standard or style takes effect only when this standard and its pinned copies are updated to reference it, after assessment of the effects on existing illustrations (BIF-D01, BIF-D09, BIF-D16).",
+    "inherited": {
+      "typography": {"source": "geometry", "keys": ["graphical_style.roles.labels", "graphical_style.roles.panel_titles"], "implementation": "civita/label, civita/title (civita_geometry_style.tex)"},
+      "mathematical_notation": {"source": "test", "keys": ["notation.symbols", "notation.identifiers", "notation.default_symbols", "notation.precedence", "notation.same_quantity_in_several_roles", "notation.prohibited"], "implementation": "\\CivitaParameter (civita_geometry_style.tex)"},
+      "parameter_identifier_formatting": {"source": "geometry", "keys": ["parameter_labels.identifier", "parameter_labels.latex_formatting_preserves_identifier"]},
+      "palette_and_meanings": {"source": "geometry and test", "keys": ["graphical_style.colors", "roles.colors"], "implementation": "Civita* colors of both pinned styles"},
+      "line_weights_and_line_roles": {"source": "geometry", "keys": ["graphical_style.roles"], "implementation": "civita/edge, civita/hidden, civita/centerline, civita/construction"},
+      "hidden_edges": {"source": "geometry", "keys": ["graphical_style.roles.hidden_edges"], "requirement": "Hidden edges are dashed (BIF-D04).", "implementation": "civita/hidden"},
+      "dimensioning": {"source": "geometry", "keys": ["dimensioning"], "implementation": "\\CivitaHorizontalDimension, \\CivitaVerticalDimension"},
+      "coordinate_axes_and_origin": {"source": "geometry", "keys": ["coordinate_system", "graphical_style.roles.coordinate_axes", "graphical_style.roles.origin_markers"], "implementation": "\\CivitaAxis, \\CivitaOrigin"},
+      "out_of_plane_directions": {"source": "test", "keys": ["roles.test_roles.out_of_plane_direction"], "implementation": "\\CivitaOutOfPlaneToward, \\CivitaOutOfPlaneAway"},
+      "specimen_bodies": {"source": "geometry", "keys": ["graphical_style.roles.geometry_surfaces", "graphical_style.roles.visible_edges"], "implementation": "civita/edge with CivitaSurface fill"},
+      "apparatus_bodies": {"source": "test", "keys": ["roles.test_roles.apparatus_body", "roles.test_roles.apparatus_schematic"], "implementation": "civita/apparatus, civita/apparatus schematic"},
+      "mechanical_actions": {"source": "test", "keys": ["roles.test_roles.applied_mechanical_action", "roles.test_roles.reaction"], "implementation": "civita/action, civita/reaction"},
+      "prescribed_kinematic_quantities": {"source": "test", "keys": ["roles.test_roles.prescribed_kinematic_quantity"], "implementation": "civita/kinematic (open head)"},
+      "environmental_actions": {"source": "test", "keys": ["roles.test_roles.environmental_action"], "implementation": "civita/environment (wavy arrow)"},
+      "boundary_interface_marking": {"source": "test", "keys": ["roles.test_roles.boundary_interface"], "implementation": "civita/interface (thick line with ticks)"},
+      "supports_and_restraints": {"source": "test", "keys": ["roles.test_roles.support_or_restraint"], "implementation": "\\CivitaPinSupport, \\CivitaRollerSupport, \\CivitaFixedSupport"},
+      "line_of_action": {"source": "test", "keys": ["roles.test_roles.line_of_action"], "implementation": "civita/line of action"},
+      "measurement": {"source": "test", "keys": ["roles.test_roles.measurement", "interpretation_rules.measurement"], "implementation": "civita/measurement, \\CivitaMeasurementPoint"},
+      "subdued_content": {"source": "test", "keys": ["roles.test_roles.subdued_other_entity_content"], "implementation": "civita/subdued"},
+      "color_independence": {"source": "test", "keys": ["roles.color_independence"]},
+      "decorative_effects_allowed": {"source": "geometry", "keys": ["graphical_style.decorative_effects_allowed"], "value": false},
+      "format_roles": {"source": "geometry and test", "keys": ["tikz_implementation.format_roles"]},
+      "build_toolchain": {"source": "test", "keys": ["tikz_implementation.build"]}
+    },
+    "not_inherited": {
+      "geometry.views": "The four mandatory projection views do not apply; views are chosen per panel (BIF-D03).",
+      "geometry.layout": "The fixed 2 x 2 layout does not apply (BIF-D01, BIF-D03).",
+      "test.layout": "The fixed 2 x 2 layout does not apply (BIF-D01).",
+      "test.panels": "The fixed test panel titles and functions do not apply (BIF-D01, BIF-D03).",
+      "test.captions.template": "The fixed test caption template does not apply; the caption elements of this standard apply (BIF-D10).",
+      "test.interpretation_rules.boundary_interfaces": "TF-D10 governs generic interface marking in test illustrations; in a boundary interface illustration the defined interface is the subject and is emphasized (BIF-D04).",
+      "geometry.validation_rules.geometry_only": "Not applicable; boundary interface illustrations show interfaces, layers, media and interactions."
+    }
+  },
+  "scientific_content": {
+    "decision": "BIF-D02",
+    "categories": {
+      "physical_configuration": "The physical arrangement of the defined interface relative to the specimen and, where needed, other components.",
+      "geometrical_reference": "The specimen coordinate system and the reference points, orientations and extents used by the definition.",
+      "geometrical_and_physical_parametrization": "The geometrical and physical parameters of the definition, illustrated selectively.",
+      "physical_interactions": "Schematic mechanical, thermal, hygral, hydraulic or other interactions across the interface, when they are part of the definition.",
+      "configuration_alternatives": "Scientifically relevant alternative configurations admitted by the definition."
+    },
+    "each_category_conditional": true,
+    "categories_may_be_combined": true,
+    "unnecessary_content_omitted": true,
+    "every_category_required": false,
+    "every_schema_parameter_required_graphically": false,
+    "additional_scientific_restrictions": "none"
+  },
+  "panel_organization": {
+    "decision": "BIF-D03",
+    "panel_count": "flexible",
+    "fixed_layout": false,
+    "arrangement": "flexible",
+    "relative_dimensions": "flexible",
+    "independent_scales_permitted": true,
+    "single_panel": {"identifier": "none required", "title": "optional"},
+    "multiple_panels": {
+      "identifiers": "sequential lowercase letters in parentheses: (a), (b), (c), ...",
+      "titles": "concise and descriptive, in the form (<identifier>) <Title>",
+      "order": "left to right, then top to bottom",
+      "alignment_and_spacing": "consistent",
+      "title_position": "top left of the panel at the inherited panel padding, inherited panel-title role"
+    },
+    "avoid": ["empty_panels", "artificial_subdivisions", "redundant_views", "unnecessary_elements"],
+    "legibility": "Preserve legibility at publication size; every panel serves a scientific purpose (BI-F03).",
+    "implementation": "CivitaBIPanel environment and \\CivitaBICanvas (civita_boundary_interface_style.tex)"
+  },
+  "roles": {
+    "decision": ["BIF-D04", "BIF-D09"],
+    "inherited_roles": "Geometry specimen roles and Test apparatus, action, kinematic, environmental, interface, support, measurement and subdued roles keep their meanings and implementations unchanged.",
+    "color_independence": "Every scientifically relevant distinction is identifiable without color. Rendered figures are inspected in grayscale.",
+    "boundary_interface_roles": {
+      "specimen": {"cue": "inherited geometry surface fill (light) and visible edges", "style": "civita/edge with CivitaSurface fill", "origin": "inherited"},
+      "defined_interface_component": {"cue": "inherited neutral gray apparatus fill with a heavier 1.1 pt outline (emphasis)", "style": "civita/bi/interface body", "origin": "extension"},
+      "defined_interface_component_schematic": {"cue": "white fill with a heavier 1.1 pt outline", "style": "civita/bi/interface body schematic", "origin": "extension"},
+      "contact_surface": {"cue": "inherited thick line with short perpendicular ticks", "style": "civita/bi/contact surface (alias of civita/interface)", "origin": "inherited"},
+      "intermediate_layer": {"cue": "thin outline, white background, diagonal line hatching", "style": "civita/bi/layer", "origin": "extension"},
+      "surrounding_medium": {"cue": "very light tint with a staggered dot grid; optional dashed boundary", "style": "civita/bi/medium, civita/bi/medium boundary", "origin": "extension"},
+      "treated_or_exposed_surface": {"cue": "small open circles centered on the actual surface line, without artificial thickness", "style": "civita/bi/treated surface", "origin": "extension"},
+      "contextual_component": {"cue": "inherited thin light subdued stroke, white fill", "style": "civita/bi/context", "origin": "extension of the inherited subdued role"},
+      "orientation_vector": {"cue": "double shaft with an open stealth head in the axes color; upright bold symbol", "style": "civita/bi/orientation", "macros": ["\\CivitaBIVector"], "origin": "extension"},
+      "hidden_edges": {"cue": "dashed", "style": "civita/hidden", "origin": "inherited"}
+    },
+    "local_styles": "Local styles are permitted when justified in the illustration source and README and compliant with this standard; they do not redefine inherited roles (BIF-D09).",
+    "qualification": {
+      "exercised_by_style_self_test": ["defined_interface_component", "contact_surface", "intermediate_layer", "surrounding_medium", "treated_or_exposed_surface", "contextual_component", "orientation_vector", "hidden_edges"],
+      "qualified_by_an_adopted_illustration": [],
+      "limitation": "No canonical illustration has been adopted. The extension roles are verified for compilation, PDF/SVG conversion and grayscale distinguishability by the synthetic style self-test only. Qualification of environmental and nonmechanical roles is expected through future contributions and is not a closure prerequisite (BIF-D16)."
+    }
+  },
+  "spatial_reference": {
+    "decision": "BIF-D05",
+    "coordinate_system": "Inherit the specimen geometry coordinate system (origin, axis meanings and positive directions of the Geometry Library definition).",
+    "show_when_needed": ["axes", "origins", "reference_points", "signed_orientations", "normals", "extents"],
+    "condition": "Shown when needed to interpret the parametrization.",
+    "axis_conventions": "Established inherited axis and out-of-plane conventions.",
+    "local_coordinate_systems": "Only when supported by the approved definition and unambiguously related to the specimen coordinates.",
+    "orientation_versus_action": "Orientation vectors (civita/bi/orientation) are distinguished from action and kinematic arrows."
+  },
+  "parameter_notation": {
+    "decision": "BIF-D06",
+    "selective_illustration": "Parameters are illustrated selectively when useful.",
+    "symbols": "Conventional italic mathematical symbols (inherited notation); vectors in upright bold.",
+    "identifier_correspondence": "Every illustrated parameter has an explicit correspondence to its authoritative schema identifier, in the caption or accompanying definitions, using the exact identifier.",
+    "dimensions": "Symbolic dimensions preferred; numerical values only when scientifically necessary and supported by the definition.",
+    "units": "Consistent with the authoritative definition.",
+    "distinguish": ["optional_parameters", "conditional_parameters", "derived_quantities"],
+    "proportions": "Illustrative proportions do not prescribe relationships."
+  },
+  "interactions": {
+    "decision": "BIF-D07",
+    "primary_content": "physical configuration",
+    "interaction_symbols": "conditional",
+    "interaction_types": ["mechanical", "thermal", "hygral", "hydraulic", "other"],
+    "inherited_symbols": "Force and moment arrows (filled head), open-head kinematic arrows and environmental conventions of the Test style, where applicable.",
+    "distinguish_when_supported": ["contact_directions", "restrictions", "coupled_interactions"],
+    "must_not_imply_absent_from_definition": ["loading_control", "loading_history", "magnitude", "restraints", "rigidity", "bonding", "frictionlessness", "insulation"],
+    "physical_versus_computational": "Distinguish physical interfaces from computational idealizations.",
+    "measurement_and_responses": "Measurement configurations or responses only if needed for context, without implying requirements."
+  },
+  "representative_configurations": {
+    "decision": "BIF-D08",
+    "representative": "Representative configurations and selective scientifically relevant alternatives; exhaustive combinations are not required.",
+    "specimen_shapes": "Use approved Geometry Library configurations when a specific specimen shape is shown; generic schematics when the shape is irrelevant.",
+    "context": "Only necessary context.",
+    "caption": "The caption identifies representative arrangements and relevant aspects that are not prescribed.",
+    "non_restriction": "Illustrations do not restrict the applicability of the definition."
+  },
+  "captions": {
+    "decision": "BIF-D10",
+    "legend_inside_figure": "not required; role conventions are documented in this standard",
+    "mandatory_elements": {
+      "scientific_description": "Scientific purpose of the illustration.",
+      "panel_descriptions": "One description per panel, required for multipanel figures."
+    },
+    "conditional_elements": {
+      "representative_configuration_explanation": "When representative configurations are shown.",
+      "symbol_definitions": "When symbols are shown.",
+      "schema_correspondence": "Required for every illustrated parameter: symbol to exact authoritative identifier.",
+      "not_prescribed_clarification": "When restrictions could be inferred.",
+      "schematic_qualification": "When quantitative misinterpretation is possible."
+    },
+    "independent_source_of_requirements": false,
+    "candidate_caption_location": "README.md of this directory until adoption; adopted captions are stored as decided under BI-T06/BI-T07."
+  },
+  "tikz_implementation": {
+    "decision": ["BIF-D11", "BIF-D12"],
+    "status": "implemented",
+    "authoritative_source_format": "latex_tikz",
+    "latex_tikz_mandatory": true,
+    "supersedes": "The canonical illustration generation flexibility of BI-F04 only (CIVITA-ADR-EDB-0018).",
+    "not_applicable_to": ["experimental_supporting_files", "experimental_record_reconstruction"],
+    "sources_per_boundary_interface_type": 1,
+    "term_naming": "Canonical name of the boundary interface type (lowercase, underscore separated).",
+    "source_path": "boundary-interface-figures/tikz/{term}.tex",
+    "shared_style_path": "boundary-interface-figures/tikz/civita_boundary_interface_style.tex",
+    "pinned_styles": {
+      "geometry": {
+        "path": "boundary-interface-figures/tikz/civita_geometry_style.tex",
+        "upstream_repository": "https://github.com/civita-network/civita-schema",
+        "upstream_path": "libraries/geometry/figures/tikz/civita_geometry_style.tex",
+        "upstream_revision": "92e94f07db167ffa8f2779a42e2611074d9aed20",
+        "git_blob": "5bd03f43ed332b6575a8906b1a6acc4666cb551f",
+        "sha256": "e37a9da3a82c7c8c5b90fc5a074a0d56af1624015ce58494deb72859a151b205",
+        "modification": "none"
+      },
+      "test": {
+        "path": "boundary-interface-figures/tikz/civita_test_style.tex",
+        "upstream_repository": "https://github.com/civita-network/civita-experimental-database-schema",
+        "upstream_path": "test-figures/tikz/civita_test_style.tex",
+        "upstream_revision": "3e86abdd0039592fe1e20ee1fe24cc9eca50cb97",
+        "git_blob": "37893c9e5b2fc8214102a2061d1adb4eddb1cd99",
+        "sha256": "ad6b417f3811040f69830e28ce5d99ba0b0689446a5c5a10b75363a97f00d63a",
+        "modification": "none"
+      }
+    },
+    "load_order": ["civita_geometry_style.tex", "civita_test_style.tex", "civita_boundary_interface_style.tex"],
+    "generated_outputs": {
+      "pdf": "boundary-interface-figures/generated/{term}.pdf",
+      "svg": "boundary-interface-figures/generated/{term}.svg",
+      "png": "optional preview, not part of the distribution; if retained, its resolution is documented and verified"
+    },
+    "integrity_record": "boundary-interface-figures/integrity.json",
+    "format_roles": {
+      "tex": "Authoritative, editable LaTeX TikZ source.",
+      "pdf": "Format for the CIVITA scientific manual, consumed as a derived copy with source revision and checksum traceability.",
+      "svg": "Authoritative format for the CIVITA Browser, read from this repository."
+    },
+    "build": {
+      "working_directory": "boundary-interface-figures/tikz",
+      "commands": [
+        "SOURCE_DATE_EPOCH=0 pdflatex -halt-on-error -no-shell-escape -interaction=nonstopmode -output-directory=../generated {term}.tex",
+        "pdftocairo -svg ../generated/{term}.pdf ../generated/{term}.svg",
+        "rm -f ../generated/{term}.aux ../generated/{term}.log"
+      ],
+      "shell_escape": false,
+      "required_packages": ["standalone", "tikz", "lmodern"],
+      "tikz_libraries": ["arrows.meta", "decorations.pathmorphing", "decorations.markings"],
+      "pdf_tiling_patterns": "Not used; hatching and dot fills are explicit strokes so that the SVG remains compact.",
+      "source_preamble": ["\\pdfmapfile{=lm.map}", "\\pdfinfoomitdate=1", "\\pdftrailerid{}"],
+      "absolute_paths": false,
+      "toolchain_recorded_in": "README.md"
+    },
+    "reproducibility": "Established by recorded SHA-256 checksums of sources and outputs and a documented clean rebuild. With the recorded toolchain the rebuild is expected to be byte-identical; across TeX or Poppler versions, nonsemantic differences are admissible if graphical equivalence is shown by controlled rasterization and the new checksums are recorded after review (BIF-D13)."
+  },
+  "asset_status": {
+    "decision": ["BIF-D12", "BIF-D15", "BIF-D16"],
+    "values": {
+      "candidate_pending_adoption": "Technical candidate reference asset prepared under this standard. Not adopted, not a production resource, not referenced by the production Boundary Interface Types vocabulary and not deployed.",
+      "adopted": "Canonical illustration adopted after independent verification and scientific acceptance, together with an approved boundary interface type present in the production vocabulary."
+    },
+    "rules": [
+      "Every illustration recorded in integrity.json carries one status value.",
+      "A candidate term is absent from the production Boundary Interface Types vocabulary, and no vocabulary entry references a file of this directory while it is a candidate.",
+      "An adopted term is present in the production Boundary Interface Types vocabulary.",
+      "Publishing candidate assets in this directory does not constitute adoption, scientific approval or deployment."
+    ]
+  },
+  "acceptance_criteria": {
+    "decision": "BIF-D13",
+    "technical": [
+      {"id": "compilation", "methods": ["automated"], "requirement": "The source compiles with the documented build commands, without shell escape."},
+      {"id": "assets_present", "methods": ["automated"], "requirement": "Every recorded illustration has exactly its TikZ source, PDF and SVG; every file present is a recorded illustration file or an authorized shared or pinned style."},
+      {"id": "filenames_and_references", "methods": ["automated"], "requirement": "Filenames follow {term}.tex, {term}.pdf and {term}.svg; integrity.json paths are exact; sources load the styles in the recorded order."},
+      {"id": "checksums", "methods": ["automated"], "requirement": "README.md and integrity.json record identical SHA-256 checksums that match the files; pinned styles match their recorded Git blobs."},
+      {"id": "reproducibility", "methods": ["automated"], "requirement": "A clean rebuild reproduces the assets, allowing nonsemantic metadata differences demonstrated by controlled rasterization."},
+      {"id": "synchronization", "methods": ["automated"], "requirement": "PDF and SVG are generated from the same source and represent identical content; asset status is consistent with the production vocabulary."}
+    ],
+    "graphical": [
+      {"id": "style_conformity", "methods": ["graphical_review"], "requirement": "Inherited and extension roles are used with their documented meanings."},
+      {"id": "organization", "methods": ["graphical_review"], "requirement": "Panel identifiers, titles, order, alignment and spacing follow BIF-D03; no empty or redundant panels."},
+      {"id": "legibility", "methods": ["graphical_review"], "requirement": "Legible at publication and reduced display sizes, including grayscale; no clipping or overlapping labels."},
+      {"id": "geometric_and_spatial_correctness", "methods": ["graphical_review"], "requirement": "Coordinate systems, orientations, normals, dimensions and hidden edges are correct and consistent across panels."}
+    ],
+    "scientific": [
+      {"id": "definition_consistency", "methods": ["scientific_review"], "requirement": "Consistent with the approved definition; no requirement or restriction is introduced."},
+      {"id": "parameter_correspondence", "methods": ["scientific_review"], "requirement": "Every illustrated parameter corresponds to its exact authoritative identifier."},
+      {"id": "physical_correctness", "methods": ["scientific_review"], "requirement": "Depicted configurations and interactions are physically correct."},
+      {"id": "non_prescription", "methods": ["scientific_review"], "requirement": "Representative content is identified and nothing absent from the definition is implied (BIF-D07, BIF-D08)."},
+      {"id": "completeness", "methods": ["scientific_review"], "requirement": "The illustration and caption convey what is needed to interpret the definition; omitted illustrations are independently justified."}
+    ],
+    "publication": [
+      {"id": "scientific_manual", "methods": ["publication_verification"], "requirement": "The derived PDF renders correctly in the CIVITA scientific manual with revision and checksum traceability."},
+      {"id": "browser_display", "methods": ["publication_verification"], "requirement": "The SVG displays correctly in the CIVITA Browser on desktop and mobile devices."}
+    ],
+    "review_authority": "AI assistance is permitted; the authorized scientific reviewer retains acceptance. Mandatory failures are resolved before adoption.",
+    "deferred": ["automated_graphical_recognition", "automated_scientific_recognition"],
+    "experimental_record_reconstruction": "separate activity (BI-15)"
+  },
+  "licensing": {
+    "decision": "BIF-D14",
+    "mit": ["boundary_interface_figure_design_standard.json", "tikz/civita_boundary_interface_style.tex", "validation scripts and automated tests", "technical infrastructure"],
+    "mit_upstream_terms_retained": ["tikz/civita_geometry_style.tex", "tikz/civita_test_style.tex"],
+    "cc0_1_0": ["tikz/{term}.tex", "generated/{term}.pdf", "generated/{term}.svg", "optional PNG previews"],
+    "contributor_rights": "Contributors must have the necessary rights; third-party content only with compatible rights.",
+    "provenance": "Contributor identity and scientific provenance are retained in the README.",
+    "not_governed": ["experimental_supporting_files", "datasets"]
+  },
+  "reference_implementation": {
+    "decision": "BIF-D15",
+    "pilot": "platen",
+    "baseline": "The existing project-leader platen pilot package is the baseline; audit conformity and revise only necessary graphical and technical aspects.",
+    "preserve": ["approved scientific definition", "schema", "parametrization"],
+    "panel_organization": "Retain the three-panel organization unless a nonconformity is identified.",
+    "status": "pending: no candidate asset is present in this directory (see README.md, Known limitations).",
+    "on_adoption": "First authoritative reference implementation of this standard."
+  },
+  "versioning": {
+    "decision": "BIF-D16",
+    "standard_version": "metadata.version",
+    "pre_release": "Draft 1.0.0; Git history tracks pre-release changes without formal version increments (CIVITA-ADR-0004).",
+    "formal_release": "Follows existing policy; no formal release.",
+    "extensions": "Controlled reusable extensions require review and approval; existing meanings are preserved unless explicitly revised.",
+    "impact_assessment": ["existing_illustrations", "scientific_manual", "browser", "skills"],
+    "initial_qualification": "Limited to the platen pilot; environmental and nonmechanical qualification through future contributions, not a closure prerequisite.",
+    "published_figures_pin": ["standard_revision", "definition_revision", "source", "shared_and_pinned_styles", "build_configuration"]
+  },
+  "decision_traceability": {
+    "BIF-D01": ["scope", "inheritance"],
+    "BIF-D02": ["scientific_content"],
+    "BIF-D03": ["panel_organization"],
+    "BIF-D04": ["roles", "inheritance.inherited.hidden_edges"],
+    "BIF-D05": ["spatial_reference", "roles.boundary_interface_roles.orientation_vector"],
+    "BIF-D06": ["parameter_notation"],
+    "BIF-D07": ["interactions"],
+    "BIF-D08": ["representative_configurations"],
+    "BIF-D09": ["inheritance", "roles"],
+    "BIF-D10": ["captions"],
+    "BIF-D11": ["tikz_implementation", "scope.experimental_record_reconstruction"],
+    "BIF-D12": ["tikz_implementation", "asset_status"],
+    "BIF-D13": ["acceptance_criteria", "applicability.auditing"],
+    "BIF-D14": ["licensing"],
+    "BIF-D15": ["reference_implementation"],
+    "BIF-D16": ["versioning", "roles.qualification", "scope.extension"]
+  }
+}

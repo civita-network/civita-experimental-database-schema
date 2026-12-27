@@ -1,0 +1,22 @@
+{
+  "illustrations": {},
+  "styles": {
+    "tikz/civita_boundary_interface_style.tex": {
+      "sha256": "3167a499f60ebc0ff1116d1934f4e36327a6cf623306469748291d55c4ed86a0",
+      "git_blob": "bdb9d276e0c3ca4846f3edab48b74634c1d5e5aa",
+      "role": "shared boundary interface style"
+    },
+    "tikz/civita_geometry_style.tex": {
+      "sha256": "e37a9da3a82c7c8c5b90fc5a074a0d56af1624015ce58494deb72859a151b205",
+      "git_blob": "5bd03f43ed332b6575a8906b1a6acc4666cb551f",
+      "role": "pinned inherited style",
+      "upstream": "civita-network/civita-schema@92e94f07db167ffa8f2779a42e2611074d9aed20:libraries/geometry/figures/tikz/civita_geometry_style.tex"
+    },
+    "tikz/civita_test_style.tex": {
+      "sha256": "ad6b417f3811040f69830e28ce5d99ba0b0689446a5c5a10b75363a97f00d63a",
+      "git_blob": "37893c9e5b2fc8214102a2061d1adb4eddb1cd99",
+      "role": "pinned inherited style",
+      "upstream": "civita-network/civita-experimental-database-schema@3e86abdd0039592fe1e20ee1fe24cc9eca50cb97:test-figures/tikz/civita_test_style.tex"
+    }
+  }
+}

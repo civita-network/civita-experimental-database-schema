@@ -1,0 +1,106 @@
+% CIVITA Boundary Interface Figure Design Standard: shared TikZ style for canonical
+% boundary interface type illustrations (boundary_interface_figure_design_standard.json,
+% draft 1.0.0; CIVITA-ADR-EDB-0019, BIF-D04, BIF-D05, BIF-D09, BIF-D12).
+%
+% Load order (each file unchanged):
+%   \input{civita_geometry_style.tex}            % pinned, civita-schema 92e94f07
+%   \input{civita_test_style.tex}                % pinned, this repository 3e86abdd
+%   \input{civita_boundary_interface_style.tex}  % this file
+%
+% This file only adds styles and macros in the civita/bi/ namespace and the
+% CivitaBI prefix. It does not redefine any inherited color, style, tip or macro,
+% so every inherited role keeps its meaning (BIF-D09). Every extension has a cue
+% that does not depend on color (BIF-D04, BIF-D09).
+\usetikzlibrary{decorations.markings}
+
+% Extension colors: derived from inherited colors only; no new hue is introduced.
+\colorlet{CivitaBILayerHatch}{CivitaGeometry!80!white}
+\colorlet{CivitaBIMediumDots}{CivitaEnvironment}
+\colorlet{CivitaBIMediumFill}{CivitaEnvironment!8!white}
+
+\tikzset{
+  % Defined boundary interface component (the subject of the illustration):
+  % inherited apparatus fill with a heavier outline (1.1 pt instead of 0.7 pt).
+  civita/bi/interface body/.style={civita/apparatus,line width=1.1pt},
+  % Defined interface component drawn in outline only (schematic panels).
+  civita/bi/interface body schematic/.style={civita/apparatus schematic,line width=1.1pt},
+  % Contact surface between the defined interface and the specimen: the
+  % inherited interface role (thick line with short perpendicular ticks), unchanged.
+  civita/bi/contact surface/.style={civita/interface},
+  % Intermediate material layer (e.g., capping, seating or friction-reducing
+  % layer) when it is part of the definition: thin outline, white background
+  % and diagonal line hatching at 2.5 pt spacing. Hatching distinguishes it from
+  % the gray interface body and the light specimen surface without color.
+  % Hatching and dots are drawn as explicit clipped strokes, not PDF tiling
+  % patterns, so that pdftocairo produces a compact SVG.
+  civita/bi/layer/.style={draw=CivitaGeometry,line width=.45pt,fill=white,
+    path picture={\CivitaBIHatchFill}},
+  % Surrounding environmental medium (e.g., air, water, sealing environment):
+  % no outline by default, very light tint with a staggered dot grid at 6 pt.
+  civita/bi/medium/.style={fill=CivitaBIMediumFill,path picture={\CivitaBIDotFill}},
+  civita/bi/medium boundary/.style={draw=CivitaEnvironment,line width=.45pt,
+    dash pattern=on 4pt off 2pt},
+  % Treated or exposed specimen surface: a marking on the actual surface line,
+  % without artificial thickness: small open circles centered on the line at
+  % 6 pt spacing (open, unlike filled measurement points).
+  civita/bi/treated surface/.style={draw=CivitaGeometry,line width=.7pt,
+    postaction={decorate,decoration={markings,
+      mark=between positions 3pt and -3pt step 6pt with
+        {\draw[line width=.4pt,draw=CivitaGeometry,fill=white] (0,0) circle[radius=1.1pt];}}}},
+  % Contextual component (testing machine parts, frames, adjacent apparatus not
+  % part of the definition): inherited subdued stroke, white fill.
+  civita/bi/context/.style={civita/subdued,fill=white},
+  civita/bi/context label/.style={civita/label,text=CivitaSubdued},
+  % Orientation vector (signed normal or other definitional direction): geometric
+  % reference color with a double shaft and an open stealth head. Single-shaft
+  % arrows remain reserved for axes (blue, filled head), actions (filled head),
+  % prescribed kinematic quantities (open Latex head) and environmental actions
+  % (wavy), so the double shaft identifies an orientation without color (BIF-D05).
+  CivitaBIOrientationTip/.tip={Stealth[open,length=5.2pt,width=4.2pt,inset=1.4pt,line width=.55pt]},
+  civita/bi/orientation/.style={draw=CivitaAxes,line width=.4pt,double=white,
+    double distance=1.1pt,arrows=-CivitaBIOrientationTip,shorten >=.6pt},
+  civita/bi/orientation label/.style={civita/label,text=CivitaAxes}
+}
+
+% Fill helpers for path picture (bounding box of the current path, clipped).
+\newcommand{\CivitaBIHatchFill}{%
+  \path (path picture bounding box.south west) coordinate (civita-bi-sw)
+        (path picture bounding box.north east) coordinate (civita-bi-ne);%
+  \pgfpointdiff{\pgfpointanchor{civita-bi-sw}{center}}{\pgfpointanchor{civita-bi-ne}{center}}%
+  \pgfgetlastxy{\CivitaBIw}{\CivitaBIh}%
+  \pgfmathtruncatemacro{\CivitaBIn}{ceil((\CivitaBIw+\CivitaBIh)/2.5)}%
+  \foreach \civitai in {1,...,\CivitaBIn}{%
+    \draw[draw=CivitaBILayerHatch,line width=.35pt,line cap=butt]
+      ([xshift=\civitai*2.5pt-\CivitaBIh]civita-bi-sw) -- ++(\CivitaBIh,\CivitaBIh);}%
+}
+\newcommand{\CivitaBIDotFill}{%
+  \path (path picture bounding box.south west) coordinate (civita-bi-sw)
+        (path picture bounding box.north east) coordinate (civita-bi-ne);%
+  \pgfpointdiff{\pgfpointanchor{civita-bi-sw}{center}}{\pgfpointanchor{civita-bi-ne}{center}}%
+  \pgfgetlastxy{\CivitaBIw}{\CivitaBIh}%
+  \pgfmathtruncatemacro{\CivitaBIn}{max(0,floor((\CivitaBIh-3)/6))}%
+  \foreach \civitai in {0,...,\CivitaBIn}{%
+    \pgfmathsetmacro{\CivitaBIphase}{mod(\civitai,2)*3}%
+    \draw[draw=CivitaBIMediumDots,line width=.9pt,line cap=round,
+      dash pattern=on 0pt off 6pt,dash phase=\CivitaBIphase pt]
+      ([shift={(1.5pt,\civitai*6pt+3pt)}]civita-bi-sw) -- ++(\CivitaBIw-3pt,0);}%
+}
+
+% Orientation vector symbol for labels: upright bold vector notation, e.g. n.
+\newcommand{\CivitaBIVector}[1]{\ensuremath{\mathbf{#1}}}
+
+% Flexible canvas (BIF-D03): white background of width #1 and height #2 (pt).
+\newcommand{\CivitaBICanvas}[2]{\fill[white] (0,0) rectangle (#1,#2);}
+
+% Flexible panel (BIF-D03). Arguments: #1 lower-left x, #2 lower-left y,
+% #3 width (pt; documents the panel extent), #4 height (pt; positions the
+% title), #5 title. Panels have no frame, as in the inherited figures. The
+% title, when given, uses the inherited panel-title role at the inherited
+% padding; for a single-panel figure leave #5 empty (no identifier). Content is
+% drawn in panel-local coordinates.
+\newenvironment{CivitaBIPanel}[5]{%
+  \begin{scope}[shift={(#1,#2)}]%
+    \if\relax\detokenize{#5}\relax\else
+      \node[civita/title] at (\CivitaPanelPadding,{#4-\CivitaPanelPadding}) {#5};%
+    \fi
+}{\end{scope}}
