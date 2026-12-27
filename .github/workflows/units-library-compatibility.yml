@@ -1,0 +1,53 @@
+name: Units Library compatibility copy
+
+# concrete-experimental-database-vocab/units_types.json is a nonauthoritative, byte-identical
+# compatibility copy of the CIVITA-wide Units Library, libraries/units/units_types.json in
+# civita-network/civita-schema (CIVITA-ADR-0017; Task 08.09, UL-T00). This workflow fails when
+# the copy was edited by hand or no longer matches the authoritative file on civita-schema main.
+# Regenerate it with: node tools/units/sync_units_library.mjs
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - concrete-experimental-database-vocab/units_types.json
+      - tools/units/**
+      - tests/units_library_compatibility.test.mjs
+      - .github/workflows/units-library-compatibility.yml
+  pull_request:
+    branches: [main]
+    paths:
+      - concrete-experimental-database-vocab/units_types.json
+      - tools/units/**
+      - tests/units_library_compatibility.test.mjs
+      - .github/workflows/units-library-compatibility.yml
+  schedule:
+    - cron: '17 5 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Check out civita-schema main
+        uses: actions/checkout@v6
+        with:
+          repository: civita-network/civita-schema
+          ref: main
+          path: .civita-schema
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - name: Verify the compatibility copy
+        run: node tools/units/sync_units_library.mjs --check --schema-dir .civita-schema
+      - name: Run the compatibility tests
+        env:
+          CIVITA_COMMON_SCHEMA_DIR: ${{ github.workspace }}/.civita-schema
+        run: node --test tests/units_library_compatibility.test.mjs

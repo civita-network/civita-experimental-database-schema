@@ -51,6 +51,19 @@ The [experimental reinforcement components schema](../reinforcement_components.s
 
 [Reinforcement material types](reinforcement_material_types.json) remain a local vocabulary of the Reinforcement Materials entity. The assessment of December 15, 2026 found no superseded standalone reinforcement component vocabulary file in this folder or in `OLD/`, so no file was archived.
 
+## Units Library compatibility copy
+
+The units vocabulary is no longer an Experimental Database resource. It is the **CIVITA-wide Units Library**, a global controlled vocabulary whose single authoritative implementation is [`libraries/units/units_types.json`](https://github.com/civita-network/civita-schema/blob/main/libraries/units/units_types.json) in civita-schema ([CIVITA-ADR-0017](https://github.com/civita-network/civita-project-management/blob/main/decisions/ADR-0017-civita-wide-units-library.md), Workstream 08, Task 08.09). The Experimental Database is a consumer of the library, not its owner. The initial library is this folder's former vocabulary, transferred byte for byte without scientific change.
+
+[`units_types.json`](units_types.json) in this folder is a **nonauthoritative compatibility copy**, kept byte-identical to the authoritative file because existing consumers still read this path, notably the Appendix C vocabulary catalog generator of civita-documentation. JSON cannot carry a notice without changing its bytes, so the notice, the pinned authoritative commit and the checksum are recorded in [`tools/units/units_library_compatibility.json`](../tools/units/units_library_compatibility.json).
+
+- Do not edit the copy. Propose changes to the library in civita-schema under Task 08.09.
+- Regenerate it only with `node tools/units/sync_units_library.mjs` (civita-schema checkout from `--schema-dir`, `CIVITA_COMMON_SCHEMA_DIR` or `../civita-schema`). The script copies the committed authoritative file and updates the pin.
+- `node tools/units/sync_units_library.mjs --check`, `tests/units_library_compatibility.test.mjs` and the [Units Library compatibility workflow](../.github/workflows/units-library-compatibility.yml) fail when the copy has been edited by hand or differs from civita-schema `main`.
+- **Retirement.** Remove the copy, its pin record and the script once no consumer reads this path, in particular once the civita-documentation catalog generator documents the Units Library from civita-schema. Record the retirement under Task 08.09. Existing datasets are unaffected because unit identifiers are unchanged.
+
+New tools and schemas should reference the authoritative civita-schema file, pinned to an immutable commit for published work, rather than this copy.
+
 ## Purpose
 
 Controlled vocabularies provide standardized terms for database fields that would otherwise be difficult to interpret consistently across contributors, laboratories, publications, and experimental traditions.

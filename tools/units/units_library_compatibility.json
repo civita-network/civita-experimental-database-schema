@@ -1,0 +1,11 @@
+{
+  "notice": "concrete-experimental-database-vocab/units_types.json is a NONAUTHORITATIVE compatibility copy of the CIVITA-wide Units Library. The authoritative file is libraries/units/units_types.json in civita-network/civita-schema (CIVITA-ADR-0017). Do not edit the copy; regenerate it with node tools/units/sync_units_library.mjs.",
+  "authoritative_repository": "https://github.com/civita-network/civita-schema",
+  "authoritative_path": "libraries/units/units_types.json",
+  "compatibility_path": "concrete-experimental-database-vocab/units_types.json",
+  "authoritative_commit": "1c508a2da4687f05cbdbbdce1645eb113d9298d7",
+  "sha256": "a132c6d71fac98cb696b85910e5931967ee12824b820ce2c97e8a27c555a1a90",
+  "bytes": 3844,
+  "entries": 285,
+  "retirement": "Remove the copy, this record and tools/units/sync_units_library.mjs once no consumer reads the original path: in particular after civita-documentation scripts/generate_vocabulary_catalog.py no longer classifies concrete-experimental-database-vocab/units_types.json and documents the Units Library from civita-schema. Retirement is recorded under Workstream 08, Task 08.09."
+}

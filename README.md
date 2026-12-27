@@ -2,6 +2,8 @@
 
 This repository defines the experimental database hierarchy, record schemas, and [controlled vocabularies](concrete-experimental-database-vocab/README.md).
 
+Units are not defined here. The CIVITA-wide Units Library is a global resource maintained in [civita-schema](https://github.com/civita-network/civita-schema/blob/main/libraries/units/README.md) (CIVITA-ADR-0017); the Experimental Database consumes it. `concrete-experimental-database-vocab/units_types.json` is only a nonauthoritative, automatically verified [compatibility copy](concrete-experimental-database-vocab/README.md#units-library-compatibility-copy).
+
 ## Tests and experimental apparatus architecture
 
 The current draft [database hierarchy](database_hierarchy.json) follows [CIVITA-ADR-EDB-0011](https://github.com/civita-network/civita-project-management/blob/main/decisions/ADR-EDB-0011-experimental-test-and-apparatus-architecture.md). It replaces the former `devices_and_supports` entity with `boundary_interfaces` (`boundary_interface_id`, BIN0001) and `measurement_devices` (`measurement_device_id`, DEV0001), each associated with a test and its literature source. Boundary Interfaces describe physical interfaces through which interactions between the specimen and its external environment are established, controlled or restricted during testing, under the revised definition of [CIVITA-ADR-EDB-0014](https://github.com/civita-network/civita-project-management/blob/main/decisions/ADR-EDB-0014-boundary-interfaces-entity.md) (BI-01); Measurement Devices describe instrumentation used to measure quantities. A multifunctional apparatus may have separate records for its functions.
