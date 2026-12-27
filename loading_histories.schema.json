@@ -433,7 +433,10 @@
               "mode": {
                 "const": "direct"
               }
-            }
+            },
+            "required": [
+              "mode"
+            ]
           },
           "then": {
             "properties": {
@@ -451,7 +454,10 @@
               "mode": {
                 "const": "feedback_loop"
               }
-            }
+            },
+            "required": [
+              "mode"
+            ]
           },
           "then": {
             "properties": {
@@ -543,7 +549,10 @@
               "type": {
                 "const": "quantity_threshold"
               }
-            }
+            },
+            "required": [
+              "type"
+            ]
           },
           "then": {
             "required": [
@@ -572,7 +581,10 @@
                   "other"
                 ]
               }
-            }
+            },
+            "required": [
+              "type"
+            ]
           },
           "then": {
             "properties": {
@@ -586,7 +598,10 @@
               "type": {
                 "const": "other"
               }
-            }
+            },
+            "required": [
+              "type"
+            ]
           },
           "then": {
             "required": [
