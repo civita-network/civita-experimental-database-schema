@@ -436,6 +436,8 @@ test("LH-R05: repetition-boundary markers of a previous-interpolated tabulated r
   const key = (points) => points.map(([t, v]) => `${t}:${v[0]}`).sort();
   assert.deepEqual(key(sample.openMarkers), ["2:8", "4:0"], "excluded: the non-governing observation at 2 s and the left limit at 4 s");
   assert.ok(key(sample.segments.flat()).includes("4:8"), "the final observation at 4 s belongs to the history");
+  assert.equal(sample.segments.filter((segment) => segment.length === 1 && segment[0][0] === 4 && segment[0][1][0] === 0).length, 0,
+    "the terminal boundary starts no additional repetition");
 });
 
 test("LH-R08: established values 1, 3, 2 across gaps demonstrate a reversal; 1, 2, 3 do not establish monotonicity", () => {

@@ -1477,6 +1477,8 @@ function sampleStageCore(resolved, options = {}) {
       const governs = (t, v) => { const g = ev(t, "right"); return g && g.every((x, k) => nearlyEqual(x, v[k], 0)); };
       for (let k = kStart; k <= kEnd; k += 1) {
         const shift = k * T;
+        // The terminal boundary never starts an additional repetition (LH-R05).
+        if (end !== undefined && k > 0 && (begin + shift > end || nearlyEqual(begin + shift, end, T))) break;
         const clip = (pts) => pts.map(([t, v]) => [t + shift, v]).filter(([t]) => t >= t0 - 1e-12 && t <= t1 + 1e-12 && t <= end);
         reference.forEach((s, i) => {
           const part = partIndex[i];
