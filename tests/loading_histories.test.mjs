@@ -429,6 +429,15 @@ test("LH-R05: repeated-sequence samples are split by constituent effective quant
   assert.deepEqual(quantities, ["crack_mouth_opening_displacement", "force"]);
 });
 
+test("LH-R05: repetition-boundary markers of a previous-interpolated tabulated reference sequence", () => {
+  const c = regression.cases.find((x) => x.id === "REG-C01");
+  const [stage] = resolveHistory(c.record);
+  const sample = sampleStage(stage, { tMin: 0, tMax: 4 });
+  const key = (points) => points.map(([t, v]) => `${t}:${v[0]}`).sort();
+  assert.deepEqual(key(sample.openMarkers), ["2:8", "4:0"], "excluded: the non-governing observation at 2 s and the left limit at 4 s");
+  assert.ok(key(sample.segments.flat()).includes("4:8"), "the final observation at 4 s belongs to the history");
+});
+
 test("LH-R08: established values 1, 3, 2 across gaps demonstrate a reversal; 1, 2, 3 do not establish monotonicity", () => {
   const evidence = (values) => evolutionEvidence(resolveHistory(base({ loading_quantity: "force", temporal_evolution: values.map((v, i) => ({ type: "constant", begin_time: 2 * i, end_time: 2 * i + 1, parameters: { value: v } })) })),
     () => ({ kind: "numeric", factor: 1, key: "external" }));

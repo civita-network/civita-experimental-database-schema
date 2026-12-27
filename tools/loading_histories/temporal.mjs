@@ -1489,7 +1489,9 @@ function sampleStageCore(resolved, options = {}) {
             part.segments.push(shifted);
           }
           for (const pt of clip(s.points)) (internal(pt[0]) && !governs(pt[0], pt[1]) ? part.openMarkers : part.points).push(pt);
-          part.openMarkers.push(...clip(s.openMarkers));
+          // An excluded endpoint of a constituent at an internal repetition boundary is not excluded from the
+          // assembled history when the incoming repetition governs with the same value (LH-R05).
+          part.openMarkers.push(...clip(s.openMarkers).filter((pt) => !(internal(pt[0]) && governs(pt[0], pt[1]))));
         });
       }
       for (const part of parts) { out.segments.push(...part.segments); out.points.push(...part.points); out.openMarkers.push(...part.openMarkers); }
