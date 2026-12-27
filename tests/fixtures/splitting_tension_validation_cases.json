@@ -2,8 +2,8 @@
   "metadata": {
     "synthetic": true,
     "title": "Approved splitting_tension validation cases (synthetic test records)",
-    "description": "Synthetic test records, not experimental data. The 71 approved candidate validation cases of splitting_tension (CIVITA-ADR-EDB-0019, ST-06 and ST-09): 30 parameter-fragment cases with expected Ajv (keyword, JSON Pointer) signatures and 41 complete-record cases with expected official validator (code, JSON Pointer) signatures. The identifiers TST9201, TST9202, SRC9201, SPC9201 and SPC9202 are synthetic. Every property below metadata is reproduced verbatim from validation_examples.json of the approved candidate; the candidate metadata is kept verbatim under candidate_metadata.",
-    "decision": "CIVITA-ADR-EDB-0019",
+    "description": "Synthetic test records, not experimental data. The 71 approved candidate validation cases of splitting_tension (CIVITA-ADR-EDB-0020, ST-06 and ST-09): 30 parameter-fragment cases with expected Ajv (keyword, JSON Pointer) signatures and 41 complete-record cases with expected official validator (code, JSON Pointer) signatures. The identifiers TST9201, TST9202, SRC9201, SPC9201 and SPC9202 are synthetic. Every property below metadata is reproduced verbatim from validation_examples.json of the approved candidate; the candidate metadata is kept verbatim under candidate_metadata.",
+    "decision": "CIVITA-ADR-EDB-0020",
     "candidate_archive": "cusatis_2026_12_27_2_splitting_tension.zip",
     "candidate_archive_sha256": "154fb18a273e64f43b569a89be20f7d5b3e3d5ec57311cfc75d701f2b1ab117f",
     "candidate_file": "validation_examples.json",

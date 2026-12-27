@@ -1,4 +1,4 @@
-// Regression tests for the approved splitting_tension test type (CIVITA-ADR-EDB-0019, ST-00 to ST-16).
+// Regression tests for the approved splitting_tension test type (CIVITA-ADR-EDB-0020, ST-00 to ST-16).
 // The 71 approved candidate validation cases are replayed from tests/fixtures/splitting_tension_validation_cases.json,
 // whose records are synthetic (TST9201, TST9202, SRC9201, SPC9201, SPC9202) and are not experimental data.
 // The expected vocabulary entry, parameter definition and standards below are the approved candidate content of
@@ -25,7 +25,7 @@ const validateFragment = ajv.compile(definition);
 const validateGenerated = ajv.compile(generated);
 
 const TERM = "splitting_tension";
-const APPROVAL = "Approved scientific definition: CIVITA-ADR-EDB-0019 (ST-00 to ST-16), 2026-12-27.";
+const APPROVAL = "Approved scientific definition: CIVITA-ADR-EDB-0020 (ST-00 to ST-16), 2026-12-27.";
 const APPROVED_ENTRY = {
   "term": "splitting_tension",
   "definition": "Characterization of the tensile behavior of concrete and other cementitious materials by indirect tension, in which two opposing compressive loads applied along narrow, parallel strips on opposite sides of a specimen are intended to induce tensile stress normal to the nominal splitting plane containing the strips and splitting along that plane, including elastic response, splitting tensile strength, cracking and post-cracking response, and cyclic, fatigue or high-rate response. Specimens with an intentionally introduced notch or crack, wedge loading, punch loading, and tests intended to characterize bond at a predetermined interface between separately produced materials are excluded.",
@@ -227,7 +227,7 @@ const generatedSignature = (item) => item.expected_errors.map(({ keyword, path }
 test("fixture holds the 71 approved synthetic cases", () => {
   assert.equal(cases.metadata.synthetic, true);
   assert.equal(cases.metadata.candidate_metadata.synthetic, true);
-  assert.equal(cases.metadata.decision, "CIVITA-ADR-EDB-0019");
+  assert.equal(cases.metadata.decision, "CIVITA-ADR-EDB-0020");
   assert.equal(cases.metadata.candidate_file_sha256, "262285b293527aecde500a51e2837297d6601a0563d23f661913a5868f1deae4");
   assert.equal(cases.fragment_cases.length, 30);
   assert.equal(cases.complete_record_examples.length, 41);

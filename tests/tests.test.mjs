@@ -559,13 +559,13 @@ test("TST-20 nonconforming record values are not resolved to aliases or canonica
 
 // 15.6 Integration and regression
 
-// Approved canonical test types, in vocabulary order: CIVITA-ADR-EDB-0015, CIVITA-ADR-EDB-0019.
+// Approved canonical test types, in vocabulary order: CIVITA-ADR-EDB-0015, CIVITA-ADR-EDB-0020.
 const APPROVED_TEST_TYPES = ["unconfined_compression", "splitting_tension"];
 
 test("authoritative resources are consistent, admit only approved types and contain no synthetic definitions", () => {
   const resources = loadAuthoritativeTestsResources();
   assert.deepEqual(checkTestsResources(resources), []);
-  // CIVITA-ADR-EDB-0015 and CIVITA-ADR-EDB-0019: unconfined_compression and splitting_tension are the approved test types.
+  // CIVITA-ADR-EDB-0015 and CIVITA-ADR-EDB-0020: unconfined_compression and splitting_tension are the approved test types.
   // CIVITA-ADR-EDB-0016: exactly five conditioning types and nine conditioning purposes are approved.
   assert.deepEqual(resources.testTypes.entries.map(({ term }) => term), APPROVED_TEST_TYPES);
   assert.deepEqual(resources.conditioningTypes.entries.map(({ term }) => term),

@@ -371,7 +371,7 @@
         },
         "splitting_tension": {
           "type": "object",
-          "description": "Approved scientific definition: CIVITA-ADR-EDB-0019 (ST-00 to ST-16), 2026-12-27.",
+          "description": "Approved scientific definition: CIVITA-ADR-EDB-0020 (ST-00 to ST-16), 2026-12-27.",
           "properties": {
             "parameters": {
               "type": "object",

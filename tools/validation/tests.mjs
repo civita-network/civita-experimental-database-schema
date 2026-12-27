@@ -51,7 +51,7 @@ const METADATA_KEYS = ["id", "title", "description", "type", "version", "status"
  * complete; no intrinsic semantic rule is approved. Geometry, specimen, reinforcement and apparatus
  * compatibility (UC-03, UC-09) are deferred dataset-level checks.
  *
- * splitting_tension (CIVITA-ADR-EDB-0019, ST-06 and ST-09): the approved local constraints are
+ * splitting_tension (CIVITA-ADR-EDB-0020, ST-06 and ST-09): the approved local constraints are
  * structural, including loading_axis != load_line_axis, which the definition expresses with
  * not/anyOf inside the parameters object; no intrinsic semantic rule is approved. Geometry-family
  * axis compatibility, loaded width smaller than the extent along the tensile axis, specimen

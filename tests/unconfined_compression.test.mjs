@@ -107,7 +107,7 @@ for (const item of cases.complete_record_examples) test(`candidate record case $
 });
 
 test("approved Test Types entry: canonical identifier, definition, alias and definition pointer", () => {
-  // CIVITA-ADR-EDB-0019 added splitting_tension; the unconfined_compression entry is unchanged.
+  // CIVITA-ADR-EDB-0020 added splitting_tension; the unconfined_compression entry is unchanged.
   assert.deepEqual(testTypes.entries.filter(({ term }) => term === TERM), [{
     term: TERM,
     definition: "Characterization of the mechanical behavior of concrete and other cementitious materials subjected to " +
@@ -150,7 +150,7 @@ test("mandatory compression_axis: x, y or z, no default, closed parameters", () 
 
 test("17 approved standards with their external lifecycle status", () => {
   const catalogue = source["x-civita-test-standards"];
-  // The catalogue is shared by all approved types (CIVITA-ADR-EDB-0019 added the splitting_tension entries);
+  // The catalogue is shared by all approved types (CIVITA-ADR-EDB-0020 added the splitting_tension entries);
   // the 17 unconfined_compression entries are the first 17, unchanged.
   assert.deepEqual(Object.keys(catalogue).slice(0, 17), Object.keys(STANDARDS));
   for (const [designation, status] of Object.entries(STANDARDS)) {
