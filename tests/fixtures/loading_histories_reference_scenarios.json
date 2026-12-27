@@ -1,0 +1,2121 @@
+{
+ "metadata": {
+  "id": "civita.experimental.loading_histories.reference_scenarios",
+  "description": "The 28 approved Loading Histories reference scenarios LH-EX01 to LH-EX28 (LH-D20). Synthetic record for CIVITA regression testing; not a published experimental measurement.",
+  "synthetic": true,
+  "decision": "CIVITA-ADR-EDB-0021",
+  "generator": "tests/reference/loading_histories_reference.py"
+ },
+ "scenarios": [
+  {
+   "id": "LH-EX01",
+   "title": "Unconfined compression at constant displacement rate",
+   "synthetic": true,
+   "description": "Direct control of the actuator displacement at 0.005 mm/s from zero until specimen failure, applied through one interface and referenced to another.",
+   "records": [
+    {
+     "loading_id": "LDG0001",
+     "source_id": "SRC0001",
+     "test_id": "TST0001",
+     "loading_category": "mechanical",
+     "loading_quantity": "displacement",
+     "value_type": "scalar",
+     "unit": "mm",
+     "qualifiers": [
+      "monotonic"
+     ],
+     "boundary_interface_associations": [
+      {
+       "boundary_interface_id": "BIN0001",
+       "role": "application"
+      },
+      {
+       "boundary_interface_id": "BIN0002",
+       "role": "reference"
+      }
+     ],
+     "control": {
+      "mode": "direct"
+     },
+     "temporal_evolution": [
+      {
+       "type": "linear",
+       "begin_time": 0,
+       "parameters": {
+        "initial_value": 0,
+        "rate": 0.005
+       },
+       "termination_criteria": [
+        {
+         "type": "specimen_failure"
+        }
+       ]
+      }
+     ],
+     "notes": "Synthetic record for CIVITA regression testing; not a published experimental measurement."
+    }
+   ],
+   "expected": {
+    "LDG0001": {
+     "valid": true,
+     "error_codes": [],
+     "warning_codes": []
+    }
+   },
+   "evaluations": [
+    {
+     "loading_id": "LDG0001",
+     "t": 0,
+     "side": "right",
+     "open_ended": false,
+     "expected": 0.0
+    },
+    {
+     "loading_id": "LDG0001",
+     "t": 100,
+     "side": "right",
+     "open_ended": true,
+     "expected": 0.5
+    },
+    {
+     "loading_id": "LDG0001",
+     "t": 100,
+     "side": "right",
+     "open_ended": false,
+     "expected": null
+    }
+   ]
+  },
+  {
+   "id": "LH-EX02",
+   "title": "Compression at constant nominal stress rate",
+   "synthetic": true,
+   "description": "Derived control: the prescribed nominal stress rises at 0.25 MPa/s; the force follows through F = A0 σn with the reference area of the actual prescription. Temporal values describe the nominal stress target.",
+   "records": [
+    {
+     "loading_id": "LDG0002",
+     "source_id": "SRC0001",
+     "test_id": "TST0002",
+     "loading_category": "mechanical",
+     "loading_quantity": "force",
+     "value_type": "scalar",
+     "unit": "kN",
+     "control": {
+      "mode": "derived",
+      "target_quantity": "nominal_stress",
+      "target_unit": "MPa",
+      "target_value_type": "scalar",
+      "transformation": "nominal_stress_to_force",
+      "reference_parameters": {
+       "reference_area": {
+        "value": 7854,
+        "unit": "mm2"
+       }
+      }
+     },
+     "temporal_evolution": [
+      {
+       "type": "linear",
+       "begin_time": 0,
+       "parameters": {
+        "initial_value": 0,
+        "rate": 0.25
+       },
+       "termination_criteria": [
+        {
+         "type": "specimen_failure"
+        }
+       ]
+      }
+     ],
+     "notes": "Synthetic record for CIVITA regression testing; not a published experimental measurement."
+    }
+   ],
+   "expected": {
+    "LDG0002": {
+     "valid": true,
+     "error_codes": [],
+     "warning_codes": []
+    }
+   },
+   "evaluations": [
+    {
+     "loading_id": "LDG0002",
+     "t": 40,
+     "side": "right",
+     "open_ended": true,
+     "expected": 10.0
+    }
+   ]
+  },
+  {
+   "id": "LH-EX03",
+   "title": "CMOD-controlled fracture experiment",
+   "synthetic": true,
+   "description": "Feedback-loop control: the actuator displacement is regulated so that the measured CMOD follows the prescribed linear target; the temporal evolution represents the CMOD target, not the actuator displacement.",
+   "records": [
+    {
+     "loading_id": "LDG0003",
+     "source_id": "SRC0001",
+     "test_id": "TST0003",
+     "loading_category": "mechanical",
+     "loading_quantity": "displacement",
+     "value_type": "scalar",
+     "control": {
+      "mode": "feedback_loop",
+      "target_quantity": "crack_mouth_opening_displacement",
+      "target_unit": "mm",
+      "measurement_device_ids": [
+       "DEV0001"
+      ]
+     },
+     "temporal_evolution": [
+      {
+       "type": "linear",
+       "begin_time": 0,
+       "parameters": {
+        "initial_value": 0,
+        "rate": 0.0002
+       },
+       "termination_criteria": [
+        {
+         "type": "quantity_threshold",
+         "quantity": "crack_mouth_opening_displacement",
+         "operator": "greater_than_or_equal",
+         "value": 2,
+         "unit": "mm",
+         "evaluation_basis": "measured",
+         "measurement_device_ids": [
+          "DEV0001"
+         ]
+        }
+       ]
+      }
+     ],
+     "notes": "Synthetic record for CIVITA regression testing; not a published experimental measurement."
+    }
+   ],
+   "expected": {
+    "LDG0003": {
+     "valid": true,
+     "error_codes": [],
+     "warning_codes": []
+    }
+   },
+   "evaluations": [
+    {
+     "loading_id": "LDG0003",
+     "t": 1000,
+     "side": "right",
+     "open_ended": true,
+     "expected": 0.2
+    }
+   ]
+  },
+  {
+   "id": "LH-EX04",
+   "title": "Sustained mechanical loading for creep testing",
+   "synthetic": true,
+   "description": "A 5 kN/s ramp to a sustained 300 kN force held for 90 days; the 60 s ramp duration is derived, not stored.",
+   "records": [
+    {
+     "loading_id": "LDG0004",
+     "source_id": "SRC0001",
+     "test_id": "TST0004",
+     "loading_category": "mechanical",
+     "loading_quantity": "force",
+     "value_type": "scalar",
+     "unit": "kN",
+     "control": {
+      "mode": "direct"
+     },
+     "qualifiers": [
+      "monotonic"
+     ],
+     "temporal_evolution": [
+      {
+       "type": "constant_with_initial_ramp",
+       "begin_time": 0,
+       "end_time": 7776000,
+       "parameters": {
+        "initial_value": 0,
+        "constant_value": 300,
+        "ramp_rate": 5
+       }
+      }
+     ],
+     "notes": "Synthetic record for CIVITA regression testing; not a published experimental measurement."
+    }
+   ],
+   "expected": {
+    "LDG0004": {
+     "valid": true,
+     "error_codes": [],
+     "warning_codes": []
+    }
+   },
+   "evaluations": [
+    {
+     "loading_id": "LDG0004",
+     "t": 30,
+     "side": "right",
+     "open_ended": false,
+     "expected": 150
+    },
+    {
+     "loading_id": "LDG0004",
+     "t": 60,
+     "side": "right",
+     "open_ended": false,
+     "expected": 300
+    },
+    {
+     "loading_id": "LDG0004",
+     "t": 1000000.0,
+     "side": "right",
+     "open_ended": false,
+     "expected": 300
+    }
+   ]
+  },
+  {
+   "id": "LH-EX05",
+   "title": "Sinusoidal compressive fatigue",
+   "synthetic": true,
+   "description": "Two million sinusoidal cycles at 5 Hz between -400 kN and -40 kN (R = q_min/q_max = 10 with the signed values), zero phase, terminated by failure if earlier.",
+   "records": [
+    {
+     "loading_id": "LDG0005",
+     "source_id": "SRC0001",
+     "test_id": "TST0005",
+     "loading_category": "mechanical",
+     "loading_quantity": "force",
+     "value_type": "scalar",
+     "unit": "kN",
+     "control": {
+      "mode": "direct"
+     },
+     "qualifiers": [
+      "cyclic",
+      "periodic"
+     ],
+     "temporal_evolution": [
+      {
+       "type": "sinusoidal",
+       "begin_time": 0,
+       "parameters": {
+        "minimum_value": -400,
+        "maximum_value": -40,
+        "frequency": 5,
+        "phase": 0,
+        "number_of_cycles": 2000000,
+        "load_ratio": 10
+       },
+       "termination_criteria": [
+        {
+         "type": "specimen_failure"
+        }
+       ]
+      }
+     ],
+     "notes": "Synthetic record for CIVITA regression testing; not a published experimental measurement."
+    }
+   ],
+   "expected": {
+    "LDG0005": {
+     "valid": true,
+     "error_codes": [],
+     "warning_codes": []
+    }
+   },
+   "evaluations": [
+    {
+     "loading_id": "LDG0005",
+     "t": 0,
+     "side": "right",
+     "open_ended": false,
+     "expected": -400.0
+    },
+    {
+     "loading_id": "LDG0005",
+     "t": 0.05,
+     "side": "right",
+     "open_ended": false,
+     "expected": -220.0
+    },
+    {
+     "loading_id": "LDG0005",
+     "t": 0.1,
+     "side": "right",
+     "open_ended": false,
+     "expected": -40.0
+    },
+    {
+     "loading_id": "LDG0005",
+     "t": 0.15,
+     "side": "right",
+     "open_ended": false,
+     "expected": -219.9999999999998
+    },
+    {
+     "loading_id": "LDG0005",
+     "t": 123456.789,
+     "side": "right",
+     "open_ended": false,
+     "expected": -389.35853839213695
+    },
+    {
+     "loading_id": "LDG0005",
+     "t": 400000.0,
+     "side": "right",
+     "open_ended": false,
+     "expected": -400.0
+    }
+   ]
+  },
+  {
+   "id": "LH-EX06",
+   "title": "Repeated loading and unloading",
+   "synthetic": true,
+   "description": "Ten repetitions of a linear loading to 100 kN and unloading to zero, stored once as a reference sequence and generated by temporal translation.",
+   "records": [
+    {
+     "loading_id": "LDG0006",
+     "source_id": "SRC0001",
+     "test_id": "TST0006",
+     "loading_category": "mechanical",
+     "loading_quantity": "force",
+     "value_type": "scalar",
+     "unit": "kN",
+     "control": {
+      "mode": "direct"
+     },
+     "qualifiers": [
+      "cyclic",
+      "periodic",
+      "nonmonotonic"
+     ],
+     "temporal_evolution": [
+      {
+       "type": "repeated_sequence",
+       "begin_time": 0,
+       "parameters": {
+        "period": 100,
+        "number_of_cycles": 10,
+        "cycle_transition": "continuous",
+        "sequence": [
+         {
+          "type": "linear",
+          "begin_time": 0,
+          "end_time": 50,
+          "parameters": {
+           "initial_value": 0,
+           "final_value": 100,
+           "rate": 2
+          }
+         },
+         {
+          "type": "linear",
+          "begin_time": 50,
+          "end_time": 100,
+          "transition": "continuous",
+          "parameters": {
+           "initial_value": 100,
+           "final_value": 0,
+           "rate": -2
+          }
+         }
+        ]
+       }
+      }
+     ],
+     "notes": "Synthetic record for CIVITA regression testing; not a published experimental measurement."
+    }
+   ],
+   "expected": {
+    "LDG0006": {
+     "valid": true,
+     "error_codes": [],
+     "warning_codes": []
+    }
+   },
+   "evaluations": [
+    {
+     "loading_id": "LDG0006",
+     "t": 25,
+     "side": "right",
+     "open_ended": false,
+     "expected": 50
+    },
+    {
+     "loading_id": "LDG0006",
+     "t": 75,
+     "side": "right",
+     "open_ended": false,
+     "expected": 50
+    },
+    {
+     "loading_id": "LDG0006",
+     "t": 125,
+     "side": "right",
+     "open_ended": false,
+     "expected": 50
+    },
+    {
+     "loading_id": "LDG0006",
+     "t": 150,
+     "side": "right",
+     "open_ended": false,
+     "expected": 100
+    },
+    {
+     "loading_id": "LDG0006",
+     "t": 999,
+     "side": "right",
+     "open_ended": false,
+     "expected": 2
+    },
+    {
+     "loading_id": "LDG0006",
+     "t": 1000,
+     "side": "right",
+     "open_ended": false,
+     "expected": 0
+    }
+   ]
+  },
+  {
+   "id": "LH-EX07",
+   "title": "High-rate mechanical loading",
+   "synthetic": true,
+   "description": "A displacement imposed at 1000 mm/s for 2 ms; the redundant final value is consistent with the rate and duration.",
+   "records": [
+    {
+     "loading_id": "LDG0007",
+     "source_id": "SRC0001",
+     "test_id": "TST0007",
+     "loading_category": "mechanical",
+     "loading_quantity": "displacement",
+     "value_type": "scalar",
+     "unit": "mm",
+     "control": {
+      "mode": "direct"
+     },
+     "temporal_evolution": [
+      {
+       "type": "linear",
+       "begin_time": 0,
+       "end_time": 0.002,
+       "parameters": {
+        "initial_value": 0,
+        "final_value": 2,
+        "rate": 1000
+       }
+      }
+     ],
+     "notes": "Synthetic record for CIVITA regression testing; not a published experimental measurement."
+    }
+   ],
+   "expected": {
+    "LDG0007": {
+     "valid": true,
+     "error_codes": [],
+     "warning_codes": []
+    }
+   },
+   "evaluations": [
+    {
+     "loading_id": "LDG0007",
+     "t": 0.001,
+     "side": "right",
+     "open_ended": false,
+     "expected": 1.0
+    },
+    {
+     "loading_id": "LDG0007",
+     "t": 0.002,
+     "side": "right",
+     "open_ended": false,
+     "expected": 2.0
+    }
+   ]
+  },
+  {
+   "id": "LH-EX08",
+   "title": "Transition from direct to feedback control",
+   "synthetic": true,
+   "description": "Direct displacement control until a measured force threshold, then CMOD feedback control; the stage control object completely replaces the inherited direct configuration.",
+   "records": [
+    {
+     "loading_id": "LDG0008",
+     "source_id": "SRC0001",
+     "test_id": "TST0008",
+     "loading_category": "mechanical",
+     "loading_quantity": "displacement",
+     "value_type": "scalar",
+     "unit": "mm",
+     "control": {
+      "mode": "direct"
+     },
+     "temporal_evolution": [
+      {
+       "type": "linear",
+       "begin_time": 0,
+       "parameters": {
+        "initial_value": 0,
+        "rate": 0.001
+       },
+       "termination_criteria": [
+        {
+         "type": "quantity_threshold",
+         "quantity": "force",
+         "operator": "greater_than_or_equal",
+         "value": 20,
+         "unit": "kN",
+         "evaluation_basis": "measured"
+        }
+       ]
+      },
+      {
+       "type": "linear",
+       "parameters": {
+        "rate": 0.0005
+       },
+       "control": {
+        "mode": "feedback_loop",
+        "target_quantity": "crack_mouth_opening_displacement",
+        "target_unit": "mm",
+        "measurement_device_ids": [
+         "DEV0001"
+        ]
+       },
+       "termination_criteria": [
+        {
+         "type": "specimen_failure"
+        }
+       ]
+      }
+     ],
+     "notes": "Synthetic record for CIVITA regression testing; not a published experimental measurement."
+    }
+   ],
+   "expected": {
+    "LDG0008": {
+     "valid": true,
+     "error_codes": [],
+     "warning_codes": []
+    }
+   },
+   "evaluations": [
+    {
+     "loading_id": "LDG0008",
+     "t": 0,
+     "side": "right",
+     "open_ended": false,
+     "expected": 0
+    },
+    {
+     "loading_id": "LDG0008",
+     "t": 100,
+     "side": "right",
+     "open_ended": true,
+     "expected": 0.1
+    }
+   ]
+  },
+  {
+   "id": "LH-EX09",
+   "title": "Constant laboratory temperature",
+   "synthetic": true,
+   "description": "A nominally reported laboratory air temperature of 20 degC during the test; a reported condition does not establish exact constancy.",
+   "records": [
+    {
+     "loading_id": "LDG0009",
+     "source_id": "SRC0001",
+     "test_id": "TST0009",
+     "loading_category": "thermal",
+     "loading_quantity": "temperature",
+     "value_type": "scalar",
+     "unit": "degC",
+     "condition_basis": "reported_condition",
+     "qualifiers": [
+      "constant"
+     ],
+     "application_parameters": {
+      "environmental_medium": "air"
+     },
+     "temporal_evolution": [
+      {
+       "type": "constant",
+       "begin_time": 0,
+       "end_time": 3600,
+       "parameters": {
+        "value": 20
+       }
+      }
+     ],
+     "notes": "Synthetic record for CIVITA regression testing; not a published experimental measurement."
+    }
+   ],
+   "expected": {
+    "LDG0009": {
+     "valid": true,
+     "error_codes": [],
+     "warning_codes": []
+    }
+   },
+   "evaluations": [
+    {
+     "loading_id": "LDG0009",
+     "t": 1800,
+     "side": "right",
+     "open_ended": false,
+     "expected": 20
+    }
+   ]
+  },
+  {
+   "id": "LH-EX10",
+   "title": "Controlled heating followed by sustained temperature",
+   "synthetic": true,
+   "description": "Heating at 5 degC/min (1/12 degC/s) from 20 to 300 degC, then 2 h at 300 degC; the continuous transition is verified.",
+   "records": [
+    {
+     "loading_id": "LDG0010",
+     "source_id": "SRC0001",
+     "test_id": "TST0010",
+     "loading_category": "thermal",
+     "loading_quantity": "temperature",
+     "value_type": "scalar",
+     "unit": "degC",
+     "condition_basis": "prescribed",
+     "application_parameters": {
+      "environmental_medium": "air"
+     },
+     "temporal_evolution": [
+      {
+       "type": "linear",
+       "begin_time": 0,
+       "end_time": 3360,
+       "parameters": {
+        "initial_value": 20,
+        "final_value": 300,
+        "rate": 0.08333333333333333
+       }
+      },
+      {
+       "type": "constant",
+       "begin_time": 3360,
+       "end_time": 10560,
+       "transition": "continuous",
+       "parameters": {
+        "value": 300
+       }
+      }
+     ],
+     "notes": "Synthetic record for CIVITA regression testing; not a published experimental measurement."
+    }
+   ],
+   "expected": {
+    "LDG0010": {
+     "valid": true,
+     "error_codes": [],
+     "warning_codes": []
+    }
+   },
+   "evaluations": [
+    {
+     "loading_id": "LDG0010",
+     "t": 1680,
+     "side": "right",
+     "open_ended": false,
+     "expected": 160.0
+    },
+    {
+     "loading_id": "LDG0010",
+     "t": 3360,
+     "side": "right",
+     "open_ended": false,
+     "expected": 300
+    },
+    {
+     "loading_id": "LDG0010",
+     "t": 3360,
+     "side": "left",
+     "open_ended": false,
+     "expected": 300.0
+    },
+    {
+     "loading_id": "LDG0010",
+     "t": 10560,
+     "side": "right",
+     "open_ended": false,
+     "expected": 300
+    }
+   ]
+  },
+  {
+   "id": "LH-EX11",
+   "title": "Measured laboratory temperature history",
+   "synthetic": true,
+   "description": "Measured laboratory air temperature at hourly observation times; without interpolation only the observations are established.",
+   "records": [
+    {
+     "loading_id": "LDG0011",
+     "source_id": "SRC0001",
+     "test_id": "TST0011",
+     "loading_category": "thermal",
+     "loading_quantity": "temperature",
+     "value_type": "scalar",
+     "unit": "degC",
+     "condition_basis": "measured",
+     "application_parameters": {
+      "environmental_medium": "air"
+     },
+     "temporal_evolution": [
+      {
+       "type": "tabulated",
+       "parameters": {
+        "values": [
+         [
+          0,
+          22.1
+         ],
+         [
+          3600,
+          22.8
+         ],
+         [
+          7200,
+          23.2
+         ],
+         [
+          10800,
+          22.9
+         ]
+        ]
+       }
+      }
+     ],
+     "notes": "Synthetic record for CIVITA regression testing; not a published experimental measurement."
+    }
+   ],
+   "expected": {
+    "LDG0011": {
+     "valid": true,
+     "error_codes": [],
+     "warning_codes": []
+    }
+   },
+   "evaluations": [
+    {
+     "loading_id": "LDG0011",
+     "t": 3600,
+     "side": "right",
+     "open_ended": false,
+     "expected": 22.8
+    },
+    {
+     "loading_id": "LDG0011",
+     "t": 1800,
+     "side": "right",
+     "open_ended": false,
+     "expected": null
+    }
+   ]
+  },
+  {
+   "id": "LH-EX12",
+   "title": "Cyclic wetting and drying",
+   "synthetic": true,
+   "description": "Ten two-day cycles alternating between 95 % and 50 % relative humidity (rectangular, duty cycle 0.5, beginning at the upper level).",
+   "records": [
+    {
+     "loading_id": "LDG0012",
+     "source_id": "SRC0001",
+     "test_id": "TST0012",
+     "loading_category": "hygral",
+     "loading_quantity": "relative_humidity",
+     "value_type": "scalar",
+     "unit": "%",
+     "condition_basis": "prescribed",
+     "qualifiers": [
+      "cyclic",
+      "periodic",
+      "stepwise"
+     ],
+     "application_parameters": {
+      "environmental_medium": "air"
+     },
+     "temporal_evolution": [
+      {
+       "type": "rectangular",
+       "begin_time": 0,
+       "parameters": {
+        "minimum_value": 50,
+        "maximum_value": 95,
+        "period": 172800,
+        "duty_cycle": 0.5,
+        "phase": 0,
+        "number_of_cycles": 10
+       }
+      }
+     ],
+     "notes": "Synthetic record for CIVITA regression testing; not a published experimental measurement."
+    }
+   ],
+   "expected": {
+    "LDG0012": {
+     "valid": true,
+     "error_codes": [],
+     "warning_codes": []
+    }
+   },
+   "evaluations": [
+    {
+     "loading_id": "LDG0012",
+     "t": 0,
+     "side": "right",
+     "open_ended": false,
+     "expected": 95.0
+    },
+    {
+     "loading_id": "LDG0012",
+     "t": 86400,
+     "side": "right",
+     "open_ended": false,
+     "expected": 50.0
+    },
+    {
+     "loading_id": "LDG0012",
+     "t": 86400,
+     "side": "left",
+     "open_ended": false,
+     "expected": 95.0
+    },
+    {
+     "loading_id": "LDG0012",
+     "t": 172800,
+     "side": "right",
+     "open_ended": false,
+     "expected": 95.0
+    },
+    {
+     "loading_id": "LDG0012",
+     "t": 1728000,
+     "side": "right",
+     "open_ended": false,
+     "expected": 50.0
+    }
+   ]
+  },
+  {
+   "id": "LH-EX13",
+   "title": "External chloride exposure",
+   "synthetic": true,
+   "description": "Exposure to a solution with a prescribed chloride ion concentration of 0.5 mol/L during a 30-day test; the reported chloride identity is preserved and not converted from a salt concentration.",
+   "records": [
+    {
+     "loading_id": "LDG0013",
+     "source_id": "SRC0001",
+     "test_id": "TST0013",
+     "loading_category": "chemical",
+     "loading_quantity": "molar_concentration",
+     "value_type": "scalar",
+     "unit": "mol_L",
+     "condition_basis": "prescribed",
+     "application_parameters": {
+      "environmental_medium": "aqueous_solution",
+      "environmental_medium_description": "Sodium chloride solution",
+      "chemical_species": "chloride_ion"
+     },
+     "temporal_evolution": [
+      {
+       "type": "constant",
+       "begin_time": 0,
+       "end_time": 2592000,
+       "parameters": {
+        "value": 0.5
+       }
+      }
+     ],
+     "notes": "Synthetic record for CIVITA regression testing; not a published experimental measurement."
+    }
+   ],
+   "expected": {
+    "LDG0013": {
+     "valid": true,
+     "error_codes": [],
+     "warning_codes": []
+    }
+   },
+   "evaluations": [
+    {
+     "loading_id": "LDG0013",
+     "t": 10,
+     "side": "right",
+     "open_ended": false,
+     "expected": 0.5
+    }
+   ]
+  },
+  {
+   "id": "LH-EX14",
+   "title": "Hydraulic pressure history",
+   "synthetic": true,
+   "description": "Stepwise gauge water pressure of 0.5, 1.0 and 1.5 MPa, one day each, driving fluid transport; at shared boundaries the incoming stage governs.",
+   "records": [
+    {
+     "loading_id": "LDG0014",
+     "source_id": "SRC0001",
+     "test_id": "TST0014",
+     "loading_category": "fluid_transport",
+     "loading_quantity": "pressure",
+     "value_type": "scalar",
+     "unit": "MPa",
+     "condition_basis": "prescribed",
+     "qualifiers": [
+      "stepwise",
+      "monotonic"
+     ],
+     "application_parameters": {
+      "environmental_medium": "water",
+      "pressure_reference": "gauge"
+     },
+     "boundary_interface_associations": [
+      {
+       "boundary_interface_id": "BIN0003",
+       "role": "application"
+      }
+     ],
+     "temporal_evolution": [
+      {
+       "type": "constant",
+       "begin_time": 0,
+       "end_time": 86400,
+       "parameters": {
+        "value": 0.5
+       }
+      },
+      {
+       "type": "constant",
+       "begin_time": 86400,
+       "end_time": 172800,
+       "transition": "discontinuous",
+       "parameters": {
+        "value": 1.0
+       }
+      },
+      {
+       "type": "constant",
+       "begin_time": 172800,
+       "end_time": 259200,
+       "transition": "discontinuous",
+       "parameters": {
+        "value": 1.5
+       }
+      }
+     ],
+     "notes": "Synthetic record for CIVITA regression testing; not a published experimental measurement."
+    }
+   ],
+   "expected": {
+    "LDG0014": {
+     "valid": true,
+     "error_codes": [],
+     "warning_codes": []
+    }
+   },
+   "evaluations": [
+    {
+     "loading_id": "LDG0014",
+     "t": 100000,
+     "side": "right",
+     "open_ended": false,
+     "expected": 1.0
+    },
+    {
+     "loading_id": "LDG0014",
+     "t": 86400,
+     "side": "right",
+     "open_ended": false,
+     "expected": 1.0
+    },
+    {
+     "loading_id": "LDG0014",
+     "t": 86400,
+     "side": "left",
+     "open_ended": false,
+     "expected": 0.5
+    },
+    {
+     "loading_id": "LDG0014",
+     "t": 259200,
+     "side": "right",
+     "open_ended": false,
+     "expected": 1.5
+    }
+   ]
+  },
+  {
+   "id": "LH-EX15",
+   "title": "Simultaneous mechanical loading and heating",
+   "synthetic": true,
+   "description": "Two overlapping Loading Histories of one Test: a sustained force and a heating ramp; their coupling is described in notes, without a dependency graph.",
+   "records": [
+    {
+     "loading_id": "LDG0015",
+     "source_id": "SRC0001",
+     "test_id": "TST0015",
+     "loading_category": "mechanical",
+     "loading_quantity": "force",
+     "value_type": "scalar",
+     "unit": "kN",
+     "control": {
+      "mode": "direct"
+     },
+     "temporal_evolution": [
+      {
+       "type": "constant_with_initial_ramp",
+       "begin_time": 0,
+       "end_time": 7260,
+       "parameters": {
+        "initial_value": 0,
+        "ramp_duration": 60,
+        "constant_value": 200
+       }
+      }
+     ],
+     "notes": "Synthetic record for CIVITA regression testing; not a published experimental measurement. Heating (LDG0016) starts when the sustained force is reached."
+    },
+    {
+     "loading_id": "LDG0016",
+     "source_id": "SRC0001",
+     "test_id": "TST0015",
+     "loading_category": "thermal",
+     "loading_quantity": "temperature",
+     "value_type": "scalar",
+     "unit": "degC",
+     "condition_basis": "prescribed",
+     "application_parameters": {
+      "environmental_medium": "air"
+     },
+     "temporal_evolution": [
+      {
+       "type": "linear",
+       "begin_time": 60,
+       "end_time": 3660,
+       "parameters": {
+        "initial_value": 20,
+        "final_value": 620,
+        "rate": 0.16666666666666666
+       }
+      }
+     ],
+     "notes": "Synthetic record for CIVITA regression testing; not a published experimental measurement."
+    }
+   ],
+   "expected": {
+    "LDG0015": {
+     "valid": true,
+     "error_codes": [],
+     "warning_codes": []
+    },
+    "LDG0016": {
+     "valid": true,
+     "error_codes": [],
+     "warning_codes": []
+    }
+   },
+   "evaluations": [
+    {
+     "loading_id": "LDG0015",
+     "t": 30,
+     "side": "right",
+     "open_ended": false,
+     "expected": 100.0
+    },
+    {
+     "loading_id": "LDG0016",
+     "t": 1860,
+     "side": "right",
+     "open_ended": false,
+     "expected": 320.0
+    }
+   ]
+  },
+  {
+   "id": "LH-EX16",
+   "title": "Electric potential difference",
+   "synthetic": true,
+   "description": "A constant 60 V potential difference between two terminal interfaces for 6 h.",
+   "records": [
+    {
+     "loading_id": "LDG0017",
+     "source_id": "SRC0001",
+     "test_id": "TST0017",
+     "loading_category": "electrical",
+     "loading_quantity": "electric_potential_difference",
+     "value_type": "scalar",
+     "unit": "V",
+     "boundary_interface_associations": [
+      {
+       "boundary_interface_id": "BIN0001",
+       "role": "positive_terminal"
+      },
+      {
+       "boundary_interface_id": "BIN0002",
+       "role": "negative_terminal"
+      }
+     ],
+     "control": {
+      "mode": "direct"
+     },
+     "temporal_evolution": [
+      {
+       "type": "constant",
+       "begin_time": 0,
+       "end_time": 21600,
+       "parameters": {
+        "value": 60
+       }
+      }
+     ],
+     "notes": "Synthetic record for CIVITA regression testing; not a published experimental measurement."
+    }
+   ],
+   "expected": {
+    "LDG0017": {
+     "valid": true,
+     "error_codes": [],
+     "warning_codes": []
+    }
+   },
+   "evaluations": [
+    {
+     "loading_id": "LDG0017",
+     "t": 100,
+     "side": "right",
+     "open_ended": false,
+     "expected": 60
+    }
+   ]
+  },
+  {
+   "id": "LH-EX17",
+   "title": "Magnetic field history",
+   "synthetic": true,
+   "description": "A 50 Hz alternating magnetic flux density with component-specific amplitudes and phases, common period and waveform.",
+   "records": [
+    {
+     "loading_id": "LDG0018",
+     "source_id": "SRC0001",
+     "test_id": "TST0018",
+     "loading_category": "magnetic",
+     "loading_quantity": "magnetic_flux_density",
+     "value_type": "vector",
+     "unit": "mT",
+     "temporal_evolution": [
+      {
+       "type": "sinusoidal",
+       "begin_time": 0,
+       "parameters": {
+        "midpoint_value": [
+         0,
+         0,
+         0
+        ],
+        "amplitude": [
+         0,
+         10,
+         50
+        ],
+        "frequency": 50,
+        "phase": [
+         0,
+         0,
+         1.5707963267948966
+        ],
+        "number_of_cycles": 100
+       }
+      }
+     ],
+     "notes": "Synthetic record for CIVITA regression testing; not a published experimental measurement."
+    }
+   ],
+   "expected": {
+    "LDG0018": {
+     "valid": true,
+     "error_codes": [],
+     "warning_codes": []
+    }
+   },
+   "evaluations": [
+    {
+     "loading_id": "LDG0018",
+     "t": 0,
+     "side": "right",
+     "open_ended": false,
+     "expected": [
+      0.0,
+      -10.0,
+      -3.061616997868383e-15
+     ]
+    },
+    {
+     "loading_id": "LDG0018",
+     "t": 0.005,
+     "side": "right",
+     "open_ended": false,
+     "expected": [
+      0.0,
+      -6.123233995736766e-16,
+      50.0
+     ]
+    },
+    {
+     "loading_id": "LDG0018",
+     "t": 0.0123,
+     "side": "right",
+     "open_ended": false,
+     "expected": [
+      0.0,
+      7.501110696304597,
+      -33.065593266182596
+     ]
+    }
+   ]
+  },
+  {
+   "id": "LH-EX18",
+   "title": "Incident radiation history",
+   "synthetic": true,
+   "description": "Seven daily trapezoidal irradiance cycles between 0 and 800 W/m2 with six-hour rise, dwell, fall and dark periods.",
+   "records": [
+    {
+     "loading_id": "LDG0019",
+     "source_id": "SRC0001",
+     "test_id": "TST0019",
+     "loading_category": "radiative",
+     "loading_quantity": "irradiance",
+     "value_type": "scalar",
+     "unit": "W_m2",
+     "condition_basis": "prescribed",
+     "qualifiers": [
+      "cyclic",
+      "periodic"
+     ],
+     "application_parameters": {
+      "environmental_medium": "air",
+      "radiation_type": "Ultraviolet-A radiation"
+     },
+     "temporal_evolution": [
+      {
+       "type": "trapezoidal",
+       "begin_time": 0,
+       "parameters": {
+        "minimum_value": 0,
+        "maximum_value": 800,
+        "period": 86400,
+        "rise_duration": 21600,
+        "upper_dwell_duration": 21600,
+        "fall_duration": 21600,
+        "lower_dwell_duration": 21600,
+        "phase": 0,
+        "number_of_cycles": 7
+       }
+      }
+     ],
+     "notes": "Synthetic record for CIVITA regression testing; not a published experimental measurement."
+    }
+   ],
+   "expected": {
+    "LDG0019": {
+     "valid": true,
+     "error_codes": [],
+     "warning_codes": []
+    }
+   },
+   "evaluations": [
+    {
+     "loading_id": "LDG0019",
+     "t": 10800,
+     "side": "right",
+     "open_ended": false,
+     "expected": 400.0
+    },
+    {
+     "loading_id": "LDG0019",
+     "t": 32400,
+     "side": "right",
+     "open_ended": false,
+     "expected": 800.0
+    },
+    {
+     "loading_id": "LDG0019",
+     "t": 54000,
+     "side": "right",
+     "open_ended": false,
+     "expected": 400.0
+    },
+    {
+     "loading_id": "LDG0019",
+     "t": 75600,
+     "side": "right",
+     "open_ended": false,
+     "expected": 0.0
+    },
+    {
+     "loading_id": "LDG0019",
+     "t": 604800,
+     "side": "right",
+     "open_ended": false,
+     "expected": 0.0
+    }
+   ]
+  },
+  {
+   "id": "LH-EX19",
+   "title": "Three-component acceleration history",
+   "synthetic": true,
+   "description": "A prescribed base acceleration with three Cartesian components, tabulated with linear interpolation.",
+   "records": [
+    {
+     "loading_id": "LDG0020",
+     "source_id": "SRC0001",
+     "test_id": "TST0020",
+     "loading_category": "mechanical",
+     "loading_quantity": "acceleration",
+     "value_type": "vector",
+     "unit": "m_s2",
+     "boundary_interface_associations": [
+      {
+       "boundary_interface_id": "BIN0001",
+       "role": "application"
+      }
+     ],
+     "temporal_evolution": [
+      {
+       "type": "tabulated",
+       "parameters": {
+        "values": [
+         [
+          0,
+          0,
+          0,
+          0
+         ],
+         [
+          0.01,
+          2.0,
+          -1.0,
+          9.81
+         ],
+         [
+          0.02,
+          4.0,
+          -3.0,
+          9.81
+         ],
+         [
+          0.03,
+          0,
+          0,
+          0
+         ]
+        ],
+        "interpolation": "linear"
+       }
+      }
+     ],
+     "notes": "Synthetic record for CIVITA regression testing; not a published experimental measurement."
+    }
+   ],
+   "expected": {
+    "LDG0020": {
+     "valid": true,
+     "error_codes": [],
+     "warning_codes": []
+    }
+   },
+   "evaluations": [
+    {
+     "loading_id": "LDG0020",
+     "t": 0.015,
+     "side": "right",
+     "open_ended": false,
+     "expected": [
+      3.0,
+      -1.9999999999999998,
+      9.81
+     ]
+    },
+    {
+     "loading_id": "LDG0020",
+     "t": 0.03,
+     "side": "right",
+     "open_ended": false,
+     "expected": [
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "id": "LH-EX20",
+   "title": "Differential pressure with multiple Boundary Interface associations",
+   "synthetic": true,
+   "description": "A 200 kPa differential water pressure with two interfaces sharing the positive reference role and one negative reference.",
+   "records": [
+    {
+     "loading_id": "LDG0021",
+     "source_id": "SRC0001",
+     "test_id": "TST0021",
+     "loading_category": "fluid_transport",
+     "loading_quantity": "pressure",
+     "value_type": "scalar",
+     "unit": "kPa",
+     "condition_basis": "prescribed",
+     "application_parameters": {
+      "environmental_medium": "water",
+      "pressure_reference": "differential"
+     },
+     "boundary_interface_associations": [
+      {
+       "boundary_interface_id": "BIN0001",
+       "role": "positive_reference"
+      },
+      {
+       "boundary_interface_id": "BIN0002",
+       "role": "positive_reference"
+      },
+      {
+       "boundary_interface_id": "BIN0003",
+       "role": "negative_reference"
+      }
+     ],
+     "temporal_evolution": [
+      {
+       "type": "constant",
+       "begin_time": 0,
+       "end_time": 604800,
+       "parameters": {
+        "value": 200
+       }
+      }
+     ],
+     "notes": "Synthetic record for CIVITA regression testing; not a published experimental measurement."
+    }
+   ],
+   "expected": {
+    "LDG0021": {
+     "valid": true,
+     "error_codes": [],
+     "warning_codes": []
+    }
+   },
+   "evaluations": [
+    {
+     "loading_id": "LDG0021",
+     "t": 10,
+     "side": "right",
+     "open_ended": false,
+     "expected": 200
+    }
+   ]
+  },
+  {
+   "id": "LH-EX21",
+   "title": "Minimal legacy Loading History",
+   "synthetic": true,
+   "description": "The minimal admissible record: only the four universally required properties.",
+   "records": [
+    {
+     "loading_id": "LDG0022",
+     "source_id": "SRC0001",
+     "test_id": "TST0022",
+     "loading_category": "mechanical"
+    }
+   ],
+   "expected": {
+    "LDG0022": {
+     "valid": true,
+     "error_codes": [],
+     "warning_codes": []
+    }
+   },
+   "evaluations": []
+  },
+  {
+   "id": "LH-EX22",
+   "title": "Incomplete loading-rate information",
+   "synthetic": true,
+   "description": "Only a loading rate is reported. The record is admissible; no initial value, time, control mode or value type is assumed, and no value can be evaluated.",
+   "records": [
+    {
+     "loading_id": "LDG0023",
+     "source_id": "SRC0001",
+     "test_id": "TST0023",
+     "loading_category": "mechanical",
+     "loading_quantity": "force",
+     "unit": "kN",
+     "temporal_evolution": [
+      {
+       "type": "linear",
+       "parameters": {
+        "rate": 0.5
+       }
+      }
+     ],
+     "notes": "Synthetic record for CIVITA regression testing; not a published experimental measurement. Only the loading rate (0.5 kN/s) is reported; control, initial value and times are unknown."
+    }
+   ],
+   "expected": {
+    "LDG0023": {
+     "valid": true,
+     "error_codes": [],
+     "warning_codes": []
+    }
+   },
+   "evaluations": [
+    {
+     "loading_id": "LDG0023",
+     "t": 10,
+     "side": "right",
+     "open_ended": false,
+     "expected": null
+    }
+   ]
+  },
+  {
+   "id": "LH-EX23",
+   "title": "Undocumented interval between stages",
+   "synthetic": true,
+   "description": "Two documented stages separated by an undocumented interval, which is neither interpolated nor assumed to be at zero.",
+   "records": [
+    {
+     "loading_id": "LDG0024",
+     "source_id": "SRC0001",
+     "test_id": "TST0024",
+     "loading_category": "thermal",
+     "loading_quantity": "temperature",
+     "value_type": "scalar",
+     "unit": "degC",
+     "condition_basis": "prescribed",
+     "temporal_evolution": [
+      {
+       "type": "constant",
+       "begin_time": 0,
+       "end_time": 3600,
+       "parameters": {
+        "value": 20
+       }
+      },
+      {
+       "type": "constant",
+       "begin_time": 7200,
+       "end_time": 10800,
+       "parameters": {
+        "value": 40
+       }
+      }
+     ],
+     "notes": "Synthetic record for CIVITA regression testing; not a published experimental measurement."
+    }
+   ],
+   "expected": {
+    "LDG0024": {
+     "valid": true,
+     "error_codes": [],
+     "warning_codes": []
+    }
+   },
+   "evaluations": [
+    {
+     "loading_id": "LDG0024",
+     "t": 5000,
+     "side": "right",
+     "open_ended": false,
+     "expected": null
+    },
+    {
+     "loading_id": "LDG0024",
+     "t": 3600,
+     "side": "right",
+     "open_ended": false,
+     "expected": 20
+    },
+    {
+     "loading_id": "LDG0024",
+     "t": 7200,
+     "side": "right",
+     "open_ended": false,
+     "expected": 40
+    }
+   ]
+  },
+  {
+   "id": "LH-EX24",
+   "title": "Single-row tabulated point-domain representation",
+   "synthetic": true,
+   "description": "One measured relative humidity observation at the beginning of the test: a point domain, not an interval.",
+   "records": [
+    {
+     "loading_id": "LDG0025",
+     "source_id": "SRC0001",
+     "test_id": "TST0025",
+     "loading_category": "hygral",
+     "loading_quantity": "relative_humidity",
+     "value_type": "scalar",
+     "unit": "%",
+     "condition_basis": "measured",
+     "temporal_evolution": [
+      {
+       "type": "tabulated",
+       "begin_time": 0,
+       "end_time": 0,
+       "parameters": {
+        "values": [
+         [
+          0,
+          65
+         ]
+        ]
+       }
+      }
+     ],
+     "notes": "Synthetic record for CIVITA regression testing; not a published experimental measurement."
+    }
+   ],
+   "expected": {
+    "LDG0025": {
+     "valid": true,
+     "error_codes": [],
+     "warning_codes": []
+    }
+   },
+   "evaluations": [
+    {
+     "loading_id": "LDG0025",
+     "t": 0,
+     "side": "right",
+     "open_ended": false,
+     "expected": 65
+    },
+    {
+     "loading_id": "LDG0025",
+     "t": 1,
+     "side": "right",
+     "open_ended": false,
+     "expected": null
+    }
+   ]
+  },
+  {
+   "id": "LH-EX25",
+   "title": "Event-dependent transition with unknown numerical transition time",
+   "synthetic": true,
+   "description": "The hold stage begins when the measured force threshold terminates the loading stage; no numerical beginning time is invented.",
+   "records": [
+    {
+     "loading_id": "LDG0026",
+     "source_id": "SRC0001",
+     "test_id": "TST0026",
+     "loading_category": "mechanical",
+     "loading_quantity": "force",
+     "value_type": "scalar",
+     "unit": "kN",
+     "control": {
+      "mode": "direct"
+     },
+     "temporal_evolution": [
+      {
+       "type": "linear",
+       "begin_time": 0,
+       "parameters": {
+        "initial_value": 0,
+        "rate": 0.5
+       },
+       "termination_criteria": [
+        {
+         "type": "quantity_threshold",
+         "quantity": "force",
+         "operator": "greater_than_or_equal",
+         "value": 100,
+         "unit": "kN",
+         "evaluation_basis": "measured"
+        }
+       ]
+      },
+      {
+       "type": "constant",
+       "transition": "continuous",
+       "parameters": {
+        "value": 100
+       },
+       "termination_criteria": [
+        {
+         "type": "operator_intervention"
+        }
+       ]
+      }
+     ],
+     "notes": "Synthetic record for CIVITA regression testing; not a published experimental measurement."
+    }
+   ],
+   "expected": {
+    "LDG0026": {
+     "valid": true,
+     "error_codes": [],
+     "warning_codes": []
+    }
+   },
+   "evaluations": [
+    {
+     "loading_id": "LDG0026",
+     "t": 100,
+     "side": "right",
+     "open_ended": true,
+     "expected": 50.0
+    },
+    {
+     "loading_id": "LDG0026",
+     "t": 300,
+     "side": "right",
+     "open_ended": false,
+     "expected": null
+    }
+   ]
+  },
+  {
+   "id": "LH-EX26",
+   "title": "Multiple alternative termination criteria",
+   "synthetic": true,
+   "description": "Four alternative criteria with implicit OR semantics; the prescribed intrinsic end at 2000 s applies if no event occurs earlier.",
+   "records": [
+    {
+     "loading_id": "LDG0027",
+     "source_id": "SRC0001",
+     "test_id": "TST0027",
+     "loading_category": "mechanical",
+     "loading_quantity": "displacement",
+     "value_type": "scalar",
+     "unit": "mm",
+     "control": {
+      "mode": "direct"
+     },
+     "temporal_evolution": [
+      {
+       "type": "linear",
+       "begin_time": 0,
+       "end_time": 2000,
+       "parameters": {
+        "initial_value": 0,
+        "rate": 0.01
+       },
+       "termination_criteria": [
+        {
+         "type": "specimen_failure",
+         "description": "Loss of load-carrying capacity"
+        },
+        {
+         "type": "other",
+         "description": "Force reduced to 20 % of the peak force after the peak"
+        },
+        {
+         "type": "quantity_threshold",
+         "quantity": "deflection",
+         "operator": "greater_than",
+         "value": 10,
+         "unit": "mm",
+         "evaluation_basis": "measured"
+        },
+        {
+         "type": "operator_intervention"
+        }
+       ]
+      }
+     ],
+     "notes": "Synthetic record for CIVITA regression testing; not a published experimental measurement."
+    }
+   ],
+   "expected": {
+    "LDG0027": {
+     "valid": true,
+     "error_codes": [],
+     "warning_codes": []
+    }
+   },
+   "evaluations": [
+    {
+     "loading_id": "LDG0027",
+     "t": 50,
+     "side": "right",
+     "open_ended": false,
+     "expected": 0.5
+    }
+   ]
+  },
+  {
+   "id": "LH-EX27",
+   "title": "Partial final repetition of a repeated sequence",
+   "synthetic": true,
+   "description": "2.5 repetitions of a 40 s reference sequence with an undocumented 10 s interval; the final half repetition executes the initial 20 s of the reference, and its terminal value is the left limit of the hold constituent.",
+   "records": [
+    {
+     "loading_id": "LDG0028",
+     "source_id": "SRC0001",
+     "test_id": "TST0028",
+     "loading_category": "mechanical",
+     "loading_quantity": "force",
+     "value_type": "scalar",
+     "unit": "kN",
+     "control": {
+      "mode": "direct"
+     },
+     "temporal_evolution": [
+      {
+       "type": "repeated_sequence",
+       "begin_time": 0,
+       "parameters": {
+        "period": 40,
+        "number_of_cycles": 2.5,
+        "sequence": [
+         {
+          "type": "linear",
+          "begin_time": 0,
+          "end_time": 10,
+          "parameters": {
+           "initial_value": 0,
+           "rate": 5
+          }
+         },
+         {
+          "type": "constant",
+          "begin_time": 10,
+          "end_time": 20,
+          "transition": "continuous",
+          "parameters": {
+           "value": 50
+          }
+         },
+         {
+          "type": "linear",
+          "begin_time": 20,
+          "end_time": 30,
+          "transition": "continuous",
+          "parameters": {
+           "initial_value": 50,
+           "final_value": 0,
+           "rate": -5
+          }
+         }
+        ]
+       }
+      }
+     ],
+     "notes": "Synthetic record for CIVITA regression testing; not a published experimental measurement."
+    }
+   ],
+   "expected": {
+    "LDG0028": {
+     "valid": true,
+     "error_codes": [],
+     "warning_codes": []
+    }
+   },
+   "evaluations": [
+    {
+     "loading_id": "LDG0028",
+     "t": 35,
+     "side": "right",
+     "open_ended": false,
+     "expected": null
+    },
+    {
+     "loading_id": "LDG0028",
+     "t": 45,
+     "side": "right",
+     "open_ended": false,
+     "expected": 25
+    },
+    {
+     "loading_id": "LDG0028",
+     "t": 85,
+     "side": "right",
+     "open_ended": false,
+     "expected": 25
+    },
+    {
+     "loading_id": "LDG0028",
+     "t": 95,
+     "side": "right",
+     "open_ended": false,
+     "expected": 50.0
+    },
+    {
+     "loading_id": "LDG0028",
+     "t": 100,
+     "side": "right",
+     "open_ended": false,
+     "expected": 50.0
+    }
+   ]
+  },
+  {
+   "id": "LH-EX28",
+   "title": "Multiple measured environmental histories associated with a nominal Test",
+   "synthetic": true,
+   "description": "Three measured laboratory temperature histories of one nominal Test, one per repetition; no repetition-reference field is introduced.",
+   "records": [
+    {
+     "loading_id": "LDG0029",
+     "source_id": "SRC0001",
+     "test_id": "TST0029",
+     "loading_category": "thermal",
+     "loading_quantity": "temperature",
+     "value_type": "scalar",
+     "unit": "degC",
+     "condition_basis": "measured",
+     "application_parameters": {
+      "environmental_medium": "air"
+     },
+     "temporal_evolution": [
+      {
+       "type": "tabulated",
+       "parameters": {
+        "values": [
+         [
+          0,
+          21.8
+         ],
+         [
+          1800,
+          22.0
+         ],
+         [
+          3600,
+          22.3
+         ]
+        ]
+       }
+      }
+     ],
+     "notes": "Synthetic record for CIVITA regression testing; not a published experimental measurement. Measured laboratory temperature during repetition 1 of the nominal Test, identified in notes only."
+    },
+    {
+     "loading_id": "LDG0030",
+     "source_id": "SRC0001",
+     "test_id": "TST0029",
+     "loading_category": "thermal",
+     "loading_quantity": "temperature",
+     "value_type": "scalar",
+     "unit": "degC",
+     "condition_basis": "measured",
+     "application_parameters": {
+      "environmental_medium": "air"
+     },
+     "temporal_evolution": [
+      {
+       "type": "tabulated",
+       "parameters": {
+        "values": [
+         [
+          0,
+          23.1
+         ],
+         [
+          1800,
+          23.4
+         ],
+         [
+          3600,
+          23.0
+         ]
+        ]
+       }
+      }
+     ],
+     "notes": "Synthetic record for CIVITA regression testing; not a published experimental measurement. Measured laboratory temperature during repetition 2 of the nominal Test, identified in notes only."
+    },
+    {
+     "loading_id": "LDG0031",
+     "source_id": "SRC0001",
+     "test_id": "TST0029",
+     "loading_category": "thermal",
+     "loading_quantity": "temperature",
+     "value_type": "scalar",
+     "unit": "degC",
+     "condition_basis": "measured",
+     "application_parameters": {
+      "environmental_medium": "air"
+     },
+     "temporal_evolution": [
+      {
+       "type": "tabulated",
+       "parameters": {
+        "values": [
+         [
+          0,
+          20.9
+         ],
+         [
+          1800,
+          21.2
+         ],
+         [
+          3600,
+          21.6
+         ]
+        ]
+       }
+      }
+     ],
+     "notes": "Synthetic record for CIVITA regression testing; not a published experimental measurement. Measured laboratory temperature during repetition 3 of the nominal Test, identified in notes only."
+    }
+   ],
+   "expected": {
+    "LDG0029": {
+     "valid": true,
+     "error_codes": [],
+     "warning_codes": []
+    },
+    "LDG0030": {
+     "valid": true,
+     "error_codes": [],
+     "warning_codes": []
+    },
+    "LDG0031": {
+     "valid": true,
+     "error_codes": [],
+     "warning_codes": []
+    }
+   },
+   "evaluations": [
+    {
+     "loading_id": "LDG0029",
+     "t": 1800,
+     "side": "right",
+     "open_ended": false,
+     "expected": 22.0
+    },
+    {
+     "loading_id": "LDG0030",
+     "t": 1800,
+     "side": "right",
+     "open_ended": false,
+     "expected": 23.4
+    },
+    {
+     "loading_id": "LDG0031",
+     "t": 1800,
+     "side": "right",
+     "open_ended": false,
+     "expected": 21.2
+    }
+   ]
+  }
+ ]
+}

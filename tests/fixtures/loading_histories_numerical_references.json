@@ -1,0 +1,1478 @@
+{
+ "metadata": {
+  "id": "civita.experimental.loading_histories.numerical_references",
+  "description": "Independently calculated numerical reference values of the nine temporal parametrizations. Synthetic record for CIVITA regression testing; not a published experimental measurement.",
+  "synthetic": true,
+  "decision": "CIVITA-ADR-EDB-0021",
+  "generator": "tests/reference/loading_histories_reference.py"
+ },
+ "cases": [
+  {
+   "id": "NUM-CONST-01",
+   "description": "Constant scalar over [10, 20]; undefined before, terminal value at end, open beyond.",
+   "value_type": "scalar",
+   "stage": {
+    "type": "constant",
+    "begin_time": 10,
+    "end_time": 20,
+    "parameters": {
+     "value": -3.5
+    }
+   },
+   "open_ended": false,
+   "evaluations": [
+    {
+     "t": 10,
+     "side": "right",
+     "expected": -3.5
+    },
+    {
+     "t": 15,
+     "side": "right",
+     "expected": -3.5
+    },
+    {
+     "t": 20,
+     "side": "right",
+     "expected": -3.5
+    },
+    {
+     "t": 9.999,
+     "side": "right",
+     "expected": null
+    },
+    {
+     "t": 20.001,
+     "side": "right",
+     "expected": null
+    },
+    {
+     "t": 10,
+     "side": "left",
+     "expected": null
+    }
+   ]
+  },
+  {
+   "id": "NUM-CONST-02",
+   "description": "Constant vector.",
+   "value_type": "vector",
+   "stage": {
+    "type": "constant",
+    "begin_time": 0,
+    "end_time": 1,
+    "parameters": {
+     "value": [
+      1,
+      -2,
+      3
+     ]
+    }
+   },
+   "open_ended": false,
+   "evaluations": [
+    {
+     "t": 0.5,
+     "side": "right",
+     "expected": [
+      1,
+      -2,
+      3
+     ]
+    }
+   ]
+  },
+  {
+   "id": "NUM-CONST-03",
+   "description": "Constant without end time: only the beginning is established (no indefinite extension).",
+   "value_type": "scalar",
+   "stage": {
+    "type": "constant",
+    "begin_time": 5,
+    "parameters": {
+     "value": 7
+    }
+   },
+   "open_ended": false,
+   "evaluations": [
+    {
+     "t": 5,
+     "side": "right",
+     "expected": 7
+    },
+    {
+     "t": 6,
+     "side": "right",
+     "expected": null
+    }
+   ]
+  },
+  {
+   "id": "NUM-LIN-01",
+   "description": "Linear from initial value and rate, with end time.",
+   "value_type": "scalar",
+   "stage": {
+    "type": "linear",
+    "begin_time": 2,
+    "end_time": 12,
+    "parameters": {
+     "initial_value": 1,
+     "rate": -0.25
+    }
+   },
+   "open_ended": false,
+   "evaluations": [
+    {
+     "t": 2,
+     "side": "right",
+     "expected": 1.0
+    },
+    {
+     "t": 4.5,
+     "side": "right",
+     "expected": 0.375
+    },
+    {
+     "t": 12,
+     "side": "right",
+     "expected": -1.5
+    }
+   ]
+  },
+  {
+   "id": "NUM-LIN-02",
+   "description": "Linear from initial and final values with both times (rate derived).",
+   "value_type": "scalar",
+   "stage": {
+    "type": "linear",
+    "begin_time": 0,
+    "end_time": 8,
+    "parameters": {
+     "initial_value": 10,
+     "final_value": -6
+    }
+   },
+   "open_ended": false,
+   "evaluations": [
+    {
+     "t": 0,
+     "side": "right",
+     "expected": 10
+    },
+    {
+     "t": 3,
+     "side": "right",
+     "expected": 4
+    },
+    {
+     "t": 8,
+     "side": "right",
+     "expected": -6
+    }
+   ]
+  },
+  {
+   "id": "NUM-LIN-03",
+   "description": "Linear end derived from initial, final and rate.",
+   "value_type": "scalar",
+   "stage": {
+    "type": "linear",
+    "begin_time": 100,
+    "parameters": {
+     "initial_value": 0,
+     "final_value": 3,
+     "rate": 0.5
+    }
+   },
+   "open_ended": false,
+   "evaluations": [
+    {
+     "t": 106,
+     "side": "right",
+     "expected": 3.0
+    },
+    {
+     "t": 106.5,
+     "side": "right",
+     "expected": null
+    },
+    {
+     "t": 101,
+     "side": "right",
+     "expected": 0.5
+    }
+   ]
+  },
+  {
+   "id": "NUM-LIN-04",
+   "description": "Vector linear with a zero-rate component and a common derived duration.",
+   "value_type": "vector",
+   "stage": {
+    "type": "linear",
+    "begin_time": 0,
+    "parameters": {
+     "initial_value": [
+      0,
+      5,
+      1
+     ],
+     "final_value": [
+      10,
+      5,
+      -1
+     ],
+     "rate": [
+      2,
+      0,
+      -0.4
+     ]
+    }
+   },
+   "open_ended": false,
+   "evaluations": [
+    {
+     "t": 0,
+     "side": "right",
+     "expected": [
+      0,
+      5,
+      1.0
+     ]
+    },
+    {
+     "t": 2.5,
+     "side": "right",
+     "expected": [
+      5.0,
+      5,
+      0.0
+     ]
+    },
+    {
+     "t": 5,
+     "side": "right",
+     "expected": [
+      10,
+      5,
+      -1.0
+     ]
+    }
+   ]
+  },
+  {
+   "id": "NUM-LIN-05",
+   "description": "Large values (1e12) keep relative accuracy.",
+   "value_type": "scalar",
+   "stage": {
+    "type": "linear",
+    "begin_time": 0,
+    "end_time": 1000000.0,
+    "parameters": {
+     "initial_value": 1000000000000.0,
+     "rate": 3000000.0
+    }
+   },
+   "open_ended": false,
+   "evaluations": [
+    {
+     "t": 500000.0,
+     "side": "right",
+     "expected": 2500000000000.0
+    }
+   ]
+  },
+  {
+   "id": "NUM-LIN-06",
+   "description": "Near-zero values.",
+   "value_type": "scalar",
+   "stage": {
+    "type": "linear",
+    "begin_time": 0,
+    "end_time": 1,
+    "parameters": {
+     "initial_value": 1e-15,
+     "rate": -2e-15
+    }
+   },
+   "open_ended": false,
+   "evaluations": [
+    {
+     "t": 0.5,
+     "side": "right",
+     "expected": 0.0
+    }
+   ]
+  },
+  {
+   "id": "NUM-RAMP-01",
+   "description": "Ramp duration derived from the other three parameters; continuous at the ramp end.",
+   "value_type": "scalar",
+   "stage": {
+    "type": "constant_with_initial_ramp",
+    "begin_time": 10,
+    "end_time": 100,
+    "parameters": {
+     "initial_value": 2,
+     "constant_value": 12,
+     "ramp_rate": 0.5
+    }
+   },
+   "open_ended": false,
+   "evaluations": [
+    {
+     "t": 10,
+     "side": "right",
+     "expected": 2.0
+    },
+    {
+     "t": 20,
+     "side": "right",
+     "expected": 7.0
+    },
+    {
+     "t": 29.999,
+     "side": "right",
+     "expected": 11.9995
+    },
+    {
+     "t": 30,
+     "side": "right",
+     "expected": 12
+    },
+    {
+     "t": 50,
+     "side": "right",
+     "expected": 12
+    },
+    {
+     "t": 100,
+     "side": "right",
+     "expected": 12
+    },
+    {
+     "t": 30,
+     "side": "left",
+     "expected": 12.0
+    }
+   ]
+  },
+  {
+   "id": "NUM-RAMP-02",
+   "description": "Decreasing ramp, vector.",
+   "value_type": "vector",
+   "stage": {
+    "type": "constant_with_initial_ramp",
+    "begin_time": 0,
+    "end_time": 10,
+    "parameters": {
+     "initial_value": [
+      5,
+      0,
+      1
+     ],
+     "ramp_duration": 2,
+     "ramp_rate": [
+      -1,
+      0,
+      1
+     ]
+    }
+   },
+   "open_ended": false,
+   "evaluations": [
+    {
+     "t": 1,
+     "side": "right",
+     "expected": [
+      4,
+      0,
+      2
+     ]
+    },
+    {
+     "t": 5,
+     "side": "right",
+     "expected": [
+      3,
+      0,
+      3
+     ]
+    },
+    {
+     "t": 10,
+     "side": "right",
+     "expected": [
+      3,
+      0,
+      3
+     ]
+    }
+   ]
+  },
+  {
+   "id": "NUM-RAMP-03",
+   "description": "Ramp rate derived from initial and constant values and ramp duration.",
+   "value_type": "scalar",
+   "stage": {
+    "type": "constant_with_initial_ramp",
+    "begin_time": 0,
+    "end_time": 10,
+    "parameters": {
+     "initial_value": 0,
+     "constant_value": 4,
+     "ramp_duration": 2
+    }
+   },
+   "open_ended": false,
+   "evaluations": [
+    {
+     "t": 1,
+     "side": "right",
+     "expected": 2.0
+    },
+    {
+     "t": 2,
+     "side": "right",
+     "expected": 4.0
+    },
+    {
+     "t": 7,
+     "side": "right",
+     "expected": 4.0
+    }
+   ]
+  },
+  {
+   "id": "NUM-SIN-PHASE-0",
+   "description": "Sinusoidal phase convention: phase 0.0000 begins at the minimum.",
+   "value_type": "scalar",
+   "stage": {
+    "type": "sinusoidal",
+    "begin_time": 0,
+    "parameters": {
+     "midpoint_value": 0,
+     "amplitude": 1,
+     "period": 1,
+     "phase": 0,
+     "number_of_cycles": 3
+    }
+   },
+   "open_ended": false,
+   "evaluations": [
+    {
+     "t": 0,
+     "side": "right",
+     "expected": -1.0
+    },
+    {
+     "t": 0.01,
+     "side": "right",
+     "expected": -0.9980267284282716
+    },
+    {
+     "t": 0.25,
+     "side": "right",
+     "expected": -6.123233995736766e-17
+    },
+    {
+     "t": 0.5,
+     "side": "right",
+     "expected": 1.0
+    },
+    {
+     "t": 0.75,
+     "side": "right",
+     "expected": 1.8369701987210297e-16
+    }
+   ]
+  },
+  {
+   "id": "NUM-SIN-PHASE-1.5708",
+   "description": "Sinusoidal phase convention: phase 1.5708 begins at the midpoint increasing.",
+   "value_type": "scalar",
+   "stage": {
+    "type": "sinusoidal",
+    "begin_time": 0,
+    "parameters": {
+     "midpoint_value": 0,
+     "amplitude": 1,
+     "period": 1,
+     "phase": 1.5707963267948966,
+     "number_of_cycles": 3
+    }
+   },
+   "open_ended": false,
+   "evaluations": [
+    {
+     "t": 0,
+     "side": "right",
+     "expected": -6.123233995736766e-17
+    },
+    {
+     "t": 0.01,
+     "side": "right",
+     "expected": 0.0627905195293134
+    },
+    {
+     "t": 0.25,
+     "side": "right",
+     "expected": 1.0
+    },
+    {
+     "t": 0.5,
+     "side": "right",
+     "expected": 1.8369701987210297e-16
+    },
+    {
+     "t": 0.75,
+     "side": "right",
+     "expected": -1.0
+    }
+   ]
+  },
+  {
+   "id": "NUM-SIN-PHASE-3.1416",
+   "description": "Sinusoidal phase convention: phase 3.1416 begins at the maximum.",
+   "value_type": "scalar",
+   "stage": {
+    "type": "sinusoidal",
+    "begin_time": 0,
+    "parameters": {
+     "midpoint_value": 0,
+     "amplitude": 1,
+     "period": 1,
+     "phase": 3.141592653589793,
+     "number_of_cycles": 3
+    }
+   },
+   "open_ended": false,
+   "evaluations": [
+    {
+     "t": 0,
+     "side": "right",
+     "expected": 1.0
+    },
+    {
+     "t": 0.01,
+     "side": "right",
+     "expected": 0.9980267284282716
+    },
+    {
+     "t": 0.25,
+     "side": "right",
+     "expected": 1.8369701987210297e-16
+    },
+    {
+     "t": 0.5,
+     "side": "right",
+     "expected": -1.0
+    },
+    {
+     "t": 0.75,
+     "side": "right",
+     "expected": -6.123233995736766e-17
+    }
+   ]
+  },
+  {
+   "id": "NUM-SIN-01",
+   "description": "Sinusoidal from minimum, maximum and frequency with a nonzero beginning time and fractional cycles.",
+   "value_type": "scalar",
+   "stage": {
+    "type": "sinusoidal",
+    "begin_time": 30,
+    "parameters": {
+     "minimum_value": 2,
+     "maximum_value": 10,
+     "frequency": 0.5,
+     "phase": 0.3,
+     "number_of_cycles": 2.75
+    }
+   },
+   "open_ended": false,
+   "evaluations": [
+    {
+     "t": 30,
+     "side": "right",
+     "expected": 2.178654043497576
+    },
+    {
+     "t": 31.2,
+     "side": "right",
+     "expected": 8.396724143276622
+    },
+    {
+     "t": 33.9,
+     "side": "right",
+     "expected": 2.0004009628920314
+    },
+    {
+     "t": 35.5,
+     "side": "right",
+     "expected": 4.81791917335464
+    },
+    {
+     "t": 35.6,
+     "side": "right",
+     "expected": null
+    }
+   ]
+  },
+  {
+   "id": "NUM-SIN-02",
+   "description": "Zero amplitude: admissible degenerate parametrization.",
+   "value_type": "scalar",
+   "stage": {
+    "type": "sinusoidal",
+    "begin_time": 0,
+    "parameters": {
+     "midpoint_value": 4,
+     "amplitude": 0,
+     "period": 2,
+     "phase": 0,
+     "number_of_cycles": 1
+    }
+   },
+   "open_ended": false,
+   "evaluations": [
+    {
+     "t": 0.7,
+     "side": "right",
+     "expected": 4.0
+    }
+   ]
+  },
+  {
+   "id": "NUM-TRI-0.2",
+   "description": "Asymmetric triangular waveform, rise fraction 0.2; rise fraction is never assumed 0.5.",
+   "value_type": "scalar",
+   "stage": {
+    "type": "triangular",
+    "begin_time": 0,
+    "parameters": {
+     "minimum_value": -1,
+     "maximum_value": 3,
+     "period": 10,
+     "rise_fraction": 0.2,
+     "phase": 0,
+     "number_of_cycles": 2
+    }
+   },
+   "open_ended": false,
+   "evaluations": [
+    {
+     "t": 0,
+     "side": "right",
+     "expected": -1.0
+    },
+    {
+     "t": 1,
+     "side": "right",
+     "expected": 1.0
+    },
+    {
+     "t": 2.0,
+     "side": "right",
+     "expected": 3.0
+    },
+    {
+     "t": 5,
+     "side": "right",
+     "expected": 1.5000000000000002
+    },
+    {
+     "t": 9.99,
+     "side": "right",
+     "expected": -0.9949999999999997
+    },
+    {
+     "t": 10,
+     "side": "right",
+     "expected": -1.0
+    },
+    {
+     "t": 13,
+     "side": "right",
+     "expected": 2.5
+    },
+    {
+     "t": 20,
+     "side": "right",
+     "expected": -1.0
+    }
+   ]
+  },
+  {
+   "id": "NUM-TRI-0.75",
+   "description": "Asymmetric triangular waveform, rise fraction 0.75; rise fraction is never assumed 0.5.",
+   "value_type": "scalar",
+   "stage": {
+    "type": "triangular",
+    "begin_time": 0,
+    "parameters": {
+     "minimum_value": -1,
+     "maximum_value": 3,
+     "period": 10,
+     "rise_fraction": 0.75,
+     "phase": 0,
+     "number_of_cycles": 2
+    }
+   },
+   "open_ended": false,
+   "evaluations": [
+    {
+     "t": 0,
+     "side": "right",
+     "expected": -1.0
+    },
+    {
+     "t": 1,
+     "side": "right",
+     "expected": -0.4666666666666668
+    },
+    {
+     "t": 7.5,
+     "side": "right",
+     "expected": 3.0
+    },
+    {
+     "t": 5,
+     "side": "right",
+     "expected": 1.6666666666666665
+    },
+    {
+     "t": 9.99,
+     "side": "right",
+     "expected": -0.984
+    },
+    {
+     "t": 10,
+     "side": "right",
+     "expected": -1.0
+    },
+    {
+     "t": 13,
+     "side": "right",
+     "expected": 0.6000000000000003
+    },
+    {
+     "t": 20,
+     "side": "right",
+     "expected": -1.0
+    }
+   ]
+  },
+  {
+   "id": "NUM-TRI-RATES",
+   "description": "Triangular from rise and fall rates, amplitude and period (rise fraction derived).",
+   "value_type": "scalar",
+   "stage": {
+    "type": "triangular",
+    "begin_time": 0,
+    "parameters": {
+     "midpoint_value": 0,
+     "amplitude": 2,
+     "period": 8,
+     "rise_rate": 2,
+     "fall_rate": -0.6666666666666666,
+     "phase": 0,
+     "number_of_cycles": 1
+    }
+   },
+   "open_ended": false,
+   "evaluations": [
+    {
+     "t": 0,
+     "side": "right",
+     "expected": -2.0
+    },
+    {
+     "t": 1,
+     "side": "right",
+     "expected": 0.0
+    },
+    {
+     "t": 2,
+     "side": "right",
+     "expected": 2.0
+    },
+    {
+     "t": 5,
+     "side": "right",
+     "expected": 0.0
+    },
+    {
+     "t": 8,
+     "side": "right",
+     "expected": -2.0
+    }
+   ]
+  },
+  {
+   "id": "NUM-RECT-01",
+   "description": "Rectangular discontinuities: right-continuous values and left limits at the jumps; terminal left limit.",
+   "value_type": "scalar",
+   "stage": {
+    "type": "rectangular",
+    "begin_time": 0,
+    "parameters": {
+     "minimum_value": 0,
+     "maximum_value": 1,
+     "period": 10,
+     "duty_cycle": 0.3,
+     "phase": 0,
+     "number_of_cycles": 2
+    }
+   },
+   "open_ended": false,
+   "evaluations": [
+    {
+     "t": 0,
+     "side": "right",
+     "expected": 1.0
+    },
+    {
+     "t": 2.9,
+     "side": "right",
+     "expected": 1.0
+    },
+    {
+     "t": 3,
+     "side": "right",
+     "expected": 0.0
+    },
+    {
+     "t": 3,
+     "side": "left",
+     "expected": 1.0
+    },
+    {
+     "t": 9.99,
+     "side": "right",
+     "expected": 0.0
+    },
+    {
+     "t": 10,
+     "side": "right",
+     "expected": 1.0
+    },
+    {
+     "t": 10,
+     "side": "left",
+     "expected": 0.0
+    },
+    {
+     "t": 20,
+     "side": "right",
+     "expected": 0.0
+    }
+   ]
+  },
+  {
+   "id": "NUM-RECT-02",
+   "description": "Rectangular from upper and lower durations (duty cycle and period derived).",
+   "value_type": "scalar",
+   "stage": {
+    "type": "rectangular",
+    "begin_time": 0,
+    "parameters": {
+     "minimum_value": 0,
+     "maximum_value": 1,
+     "upper_duration": 3,
+     "lower_duration": 7,
+     "phase": 0,
+     "number_of_cycles": 1
+    }
+   },
+   "open_ended": false,
+   "evaluations": [
+    {
+     "t": 1,
+     "side": "right",
+     "expected": 1.0
+    },
+    {
+     "t": 3,
+     "side": "right",
+     "expected": 0.0
+    },
+    {
+     "t": 9,
+     "side": "right",
+     "expected": 0.0
+    },
+    {
+     "t": 10,
+     "side": "right",
+     "expected": 0.0
+    }
+   ]
+  },
+  {
+   "id": "NUM-TRAP-01",
+   "description": "Trapezoidal dwell intervals: rise 2 s, upper dwell 3 s, fall 1 s, lower dwell 4 s.",
+   "value_type": "scalar",
+   "stage": {
+    "type": "trapezoidal",
+    "begin_time": 0,
+    "parameters": {
+     "minimum_value": 0,
+     "maximum_value": 10,
+     "rise_duration": 2,
+     "upper_dwell_duration": 3,
+     "fall_duration": 1,
+     "lower_dwell_duration": 4,
+     "phase": 0,
+     "number_of_cycles": 2
+    }
+   },
+   "open_ended": false,
+   "evaluations": [
+    {
+     "t": 0,
+     "side": "right",
+     "expected": 0.0
+    },
+    {
+     "t": 1,
+     "side": "right",
+     "expected": 5.0
+    },
+    {
+     "t": 2,
+     "side": "right",
+     "expected": 10.0
+    },
+    {
+     "t": 4,
+     "side": "right",
+     "expected": 10.0
+    },
+    {
+     "t": 5,
+     "side": "right",
+     "expected": 10.0
+    },
+    {
+     "t": 5.5,
+     "side": "right",
+     "expected": 4.999999999999996
+    },
+    {
+     "t": 6,
+     "side": "right",
+     "expected": 0.0
+    },
+    {
+     "t": 8,
+     "side": "right",
+     "expected": 0.0
+    },
+    {
+     "t": 10,
+     "side": "right",
+     "expected": 0.0
+    },
+    {
+     "t": 20,
+     "side": "right",
+     "expected": 0.0
+    }
+   ]
+  },
+  {
+   "id": "NUM-TRAP-02",
+   "description": "Trapezoidal with both dwell durations zero: admissible degenerate triangular waveform (period derived from the durations).",
+   "value_type": "scalar",
+   "stage": {
+    "type": "trapezoidal",
+    "begin_time": 0,
+    "parameters": {
+     "minimum_value": 0,
+     "maximum_value": 10,
+     "rise_duration": 2,
+     "upper_dwell_duration": 0,
+     "fall_duration": 3,
+     "lower_dwell_duration": 0,
+     "phase": 0,
+     "number_of_cycles": 1
+    }
+   },
+   "open_ended": false,
+   "evaluations": [
+    {
+     "t": 1,
+     "side": "right",
+     "expected": 5.0
+    },
+    {
+     "t": 2,
+     "side": "right",
+     "expected": 10.0
+    },
+    {
+     "t": 3.5,
+     "side": "right",
+     "expected": 5.000000000000001
+    },
+    {
+     "t": 5,
+     "side": "right",
+     "expected": 0.0
+    }
+   ]
+  },
+  {
+   "id": "NUM-TAB-None",
+   "description": "Tabulated with interpolation None: no implicit interpolation or extrapolation.",
+   "value_type": "scalar",
+   "stage": {
+    "type": "tabulated",
+    "parameters": {
+     "values": [
+      [
+       0,
+       1.0
+      ],
+      [
+       2,
+       3.0
+      ],
+      [
+       5,
+       0.0
+      ]
+     ]
+    }
+   },
+   "open_ended": false,
+   "evaluations": [
+    {
+     "t": 0,
+     "side": "right",
+     "expected": 1.0
+    },
+    {
+     "t": 1,
+     "side": "right",
+     "expected": null
+    },
+    {
+     "t": 2,
+     "side": "right",
+     "expected": 3.0
+    },
+    {
+     "t": 2,
+     "side": "left",
+     "expected": null
+    },
+    {
+     "t": 3.5,
+     "side": "right",
+     "expected": null
+    },
+    {
+     "t": 5,
+     "side": "right",
+     "expected": 0.0
+    },
+    {
+     "t": 5.5,
+     "side": "right",
+     "expected": null
+    },
+    {
+     "t": -1,
+     "side": "right",
+     "expected": null
+    }
+   ]
+  },
+  {
+   "id": "NUM-TAB-linear",
+   "description": "Tabulated with interpolation linear: no implicit interpolation or extrapolation.",
+   "value_type": "scalar",
+   "stage": {
+    "type": "tabulated",
+    "parameters": {
+     "values": [
+      [
+       0,
+       1.0
+      ],
+      [
+       2,
+       3.0
+      ],
+      [
+       5,
+       0.0
+      ]
+     ],
+     "interpolation": "linear"
+    }
+   },
+   "open_ended": false,
+   "evaluations": [
+    {
+     "t": 0,
+     "side": "right",
+     "expected": 1.0
+    },
+    {
+     "t": 1,
+     "side": "right",
+     "expected": 2.0
+    },
+    {
+     "t": 2,
+     "side": "right",
+     "expected": 3.0
+    },
+    {
+     "t": 2,
+     "side": "left",
+     "expected": 3.0
+    },
+    {
+     "t": 3.5,
+     "side": "right",
+     "expected": 1.5
+    },
+    {
+     "t": 5,
+     "side": "right",
+     "expected": 0.0
+    },
+    {
+     "t": 5.5,
+     "side": "right",
+     "expected": null
+    },
+    {
+     "t": -1,
+     "side": "right",
+     "expected": null
+    }
+   ]
+  },
+  {
+   "id": "NUM-TAB-previous",
+   "description": "Tabulated with interpolation previous: no implicit interpolation or extrapolation.",
+   "value_type": "scalar",
+   "stage": {
+    "type": "tabulated",
+    "parameters": {
+     "values": [
+      [
+       0,
+       1.0
+      ],
+      [
+       2,
+       3.0
+      ],
+      [
+       5,
+       0.0
+      ]
+     ],
+     "interpolation": "previous"
+    }
+   },
+   "open_ended": false,
+   "evaluations": [
+    {
+     "t": 0,
+     "side": "right",
+     "expected": 1.0
+    },
+    {
+     "t": 1,
+     "side": "right",
+     "expected": 1.0
+    },
+    {
+     "t": 2,
+     "side": "right",
+     "expected": 3.0
+    },
+    {
+     "t": 2,
+     "side": "left",
+     "expected": 1.0
+    },
+    {
+     "t": 3.5,
+     "side": "right",
+     "expected": 3.0
+    },
+    {
+     "t": 5,
+     "side": "right",
+     "expected": 0.0
+    },
+    {
+     "t": 5.5,
+     "side": "right",
+     "expected": null
+    },
+    {
+     "t": -1,
+     "side": "right",
+     "expected": null
+    }
+   ]
+  },
+  {
+   "id": "NUM-TAB-VEC",
+   "description": "Tabulated vector rows with previous interpolation.",
+   "value_type": "vector",
+   "stage": {
+    "type": "tabulated",
+    "parameters": {
+     "values": [
+      [
+       0,
+       1,
+       2,
+       3
+      ],
+      [
+       1,
+       4,
+       5,
+       6
+      ]
+     ],
+     "interpolation": "previous"
+    }
+   },
+   "open_ended": false,
+   "evaluations": [
+    {
+     "t": 0.5,
+     "side": "right",
+     "expected": [
+      1,
+      2,
+      3
+     ]
+    },
+    {
+     "t": 1,
+     "side": "right",
+     "expected": [
+      4,
+      5,
+      6
+     ]
+    },
+    {
+     "t": 1,
+     "side": "left",
+     "expected": [
+      1,
+      2,
+      3
+     ]
+    }
+   ]
+  },
+  {
+   "id": "NUM-TAB-POINT",
+   "description": "Single-row tabulated point domain.",
+   "value_type": "scalar",
+   "stage": {
+    "type": "tabulated",
+    "parameters": {
+     "values": [
+      [
+       4,
+       9.5
+      ]
+     ],
+     "interpolation": "linear"
+    }
+   },
+   "open_ended": false,
+   "evaluations": [
+    {
+     "t": 4,
+     "side": "right",
+     "expected": 9.5
+    },
+    {
+     "t": 4,
+     "side": "left",
+     "expected": null
+    },
+    {
+     "t": 4.1,
+     "side": "right",
+     "expected": null
+    }
+   ]
+  },
+  {
+   "id": "NUM-SEQ-01",
+   "description": "Repeated sequence of a sinusoidal and a constant constituent with a nonzero beginning time; terminal boundary does not start a new repetition.",
+   "value_type": "scalar",
+   "stage": {
+    "type": "repeated_sequence",
+    "begin_time": 100,
+    "parameters": {
+     "frequency": 0.1,
+     "number_of_cycles": 3,
+     "sequence": [
+      {
+       "type": "sinusoidal",
+       "begin_time": 100,
+       "end_time": 105,
+       "parameters": {
+        "midpoint_value": 0,
+        "amplitude": 1,
+        "period": 5,
+        "phase": 0,
+        "number_of_cycles": 1
+       }
+      },
+      {
+       "type": "constant",
+       "begin_time": 105,
+       "end_time": 110,
+       "parameters": {
+        "value": 2
+       }
+      }
+     ]
+    }
+   },
+   "open_ended": false,
+   "evaluations": [
+    {
+     "t": 100,
+     "side": "right",
+     "expected": -1.0
+    },
+    {
+     "t": 101.25,
+     "side": "right",
+     "expected": -6.123233995736766e-17
+    },
+    {
+     "t": 105,
+     "side": "right",
+     "expected": 2.0
+    },
+    {
+     "t": 105,
+     "side": "left",
+     "expected": -1.0
+    },
+    {
+     "t": 110,
+     "side": "right",
+     "expected": -1.0
+    },
+    {
+     "t": 110,
+     "side": "left",
+     "expected": 2.0
+    },
+    {
+     "t": 122.5,
+     "side": "right",
+     "expected": 1.0
+    },
+    {
+     "t": 130,
+     "side": "right",
+     "expected": 2.0
+    },
+    {
+     "t": 130.1,
+     "side": "right",
+     "expected": null
+    }
+   ]
+  },
+  {
+   "id": "NUM-SEQ-02",
+   "description": "Repeated sequence without a known number of cycles or end: only the first repetition is established.",
+   "value_type": "scalar",
+   "stage": {
+    "type": "repeated_sequence",
+    "begin_time": 0,
+    "parameters": {
+     "period": 10,
+     "sequence": [
+      {
+       "type": "constant",
+       "begin_time": 0,
+       "end_time": 10,
+       "parameters": {
+        "value": 1
+       }
+      }
+     ]
+    }
+   },
+   "open_ended": false,
+   "evaluations": [
+    {
+     "t": 0,
+     "side": "right",
+     "expected": 1.0
+    },
+    {
+     "t": 5,
+     "side": "right",
+     "expected": null
+    }
+   ]
+  },
+  {
+   "id": "NUM-SEQ-03",
+   "description": "Open-ended evaluation of a repeated sequence with unknown number of repetitions (explicitly requested prescribed law).",
+   "value_type": "scalar",
+   "stage": {
+    "type": "repeated_sequence",
+    "begin_time": 0,
+    "parameters": {
+     "period": 10,
+     "sequence": [
+      {
+       "type": "linear",
+       "begin_time": 0,
+       "end_time": 10,
+       "parameters": {
+        "initial_value": 0,
+        "rate": 1
+       }
+      }
+     ]
+    }
+   },
+   "open_ended": true,
+   "evaluations": [
+    {
+     "t": 5,
+     "side": "right",
+     "expected": 5.0
+    },
+    {
+     "t": 25,
+     "side": "right",
+     "expected": 5.0
+    },
+    {
+     "t": 30,
+     "side": "right",
+     "expected": 0.0
+    }
+   ]
+  }
+ ]
+}

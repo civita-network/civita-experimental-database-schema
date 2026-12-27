@@ -1,0 +1,100 @@
+{
+  "metadata": {
+    "id": "civita.experimental.boundary_interface_roles",
+    "title": "CIVITA Boundary Interface Association Roles",
+    "description": "Scientifically approved functional roles of an optional Boundary Interface association of a Loading History (CIVITA-ADR-EDB-0021, LH-D19g). Associations are functional, not hierarchical; all spatial application characteristics remain authoritative in Boundary Interfaces. Missing associations do not establish absence of physical interfaces.",
+    "type": "vocabulary",
+    "version": "1.0.0",
+    "status": "draft",
+    "repository": "https://github.com/civita-network/civita-experimental-database-schema"
+  },
+  "vocabulary_name": "boundary_interface_roles",
+  "field_name": "role",
+  "naming_convention": "lowercase_underscore_separated",
+  "conventions": {
+    "associations": "Complete role pairs are not mandatory. Multiple interfaces may share a role. A Boundary Interface identifier appears at most once in one Loading History association array, and the same interface may have different roles in different histories. A role is checked against loading_quantity only when loading_quantity is reported."
+  },
+  "entries": [
+    {
+      "term": "application",
+      "display_name": "Application",
+      "definition": "Physical application of the external action or condition. Generally admissible, subject to physical compatibility.",
+      "admissible_quantities": "all"
+    },
+    {
+      "term": "reference",
+      "display_name": "Reference",
+      "definition": "Physical reference for the quantity.",
+      "admissible_quantities": [
+        "displacement",
+        "rotation",
+        "velocity",
+        "angular_velocity",
+        "acceleration",
+        "angular_acceleration",
+        "electric_potential",
+        "hydraulic_head"
+      ]
+    },
+    {
+      "term": "positive_terminal",
+      "display_name": "Positive Terminal",
+      "definition": "Positive electrical terminal.",
+      "admissible_quantities": [
+        "electric_potential_difference",
+        "electric_current"
+      ]
+    },
+    {
+      "term": "negative_terminal",
+      "display_name": "Negative Terminal",
+      "definition": "Negative electrical terminal.",
+      "admissible_quantities": [
+        "electric_potential_difference",
+        "electric_current"
+      ]
+    },
+    {
+      "term": "positive_reference",
+      "display_name": "Positive Reference",
+      "definition": "Positive reference for a difference quantity.",
+      "admissible_quantities": [
+        "pressure"
+      ],
+      "condition": "Differential pressure: admissible only when pressure_reference, if reported, is differential."
+    },
+    {
+      "term": "negative_reference",
+      "display_name": "Negative Reference",
+      "definition": "Negative reference for a difference quantity.",
+      "admissible_quantities": [
+        "pressure"
+      ],
+      "condition": "Differential pressure: admissible only when pressure_reference, if reported, is differential."
+    },
+    {
+      "term": "inlet",
+      "display_name": "Inlet",
+      "definition": "Designated transport inlet; identifies a designated physical interface, not necessarily instantaneous flow direction.",
+      "admissible_quantities": [
+        "volumetric_flow_rate",
+        "volumetric_flux",
+        "mass_flow_rate",
+        "mass_flux",
+        "molar_flux"
+      ]
+    },
+    {
+      "term": "outlet",
+      "display_name": "Outlet",
+      "definition": "Designated transport outlet; identifies a designated physical interface, not necessarily instantaneous flow direction.",
+      "admissible_quantities": [
+        "volumetric_flow_rate",
+        "volumetric_flux",
+        "mass_flow_rate",
+        "mass_flux",
+        "molar_flux"
+      ]
+    }
+  ]
+}

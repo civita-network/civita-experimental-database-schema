@@ -1,0 +1,338 @@
+// Loading Histories regression tests (CIVITA-ADR-EDB-0021, LH-D01 to LH-D21).
+// Every record exercised here is synthetic and is not a published experimental measurement.
+// Expected numerical values come from the independent Python reference in
+// tests/reference/loading_histories_reference.py, not from the implementation under test.
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
+import test from "node:test";
+import {
+  ADDITIONAL_CONTROL_QUANTITY_COUNT, FUNDAMENTAL_QUANTITY_COUNT, LoadingHistoriesDependencyError, LoadingHistoriesResourceError,
+  VOCABULARIES, buildLoadingHistoriesValidationSchema, checkLoadingHistoriesResources, createLoadingHistoriesAjv,
+  createLoadingHistoriesValidator, loadAuthoritativeLoadingHistoriesResources,
+} from "../tools/validation/loading_histories.mjs";
+import {
+  BREAKPOINT_TOLERANCE, RELATIVE_TOLERANCE, TEMPORAL_PARAMETRIZATIONS, decimate, evaluateHistory, nearlyEqual, resolveHistory,
+  resolveStage, sampleStage, waveform,
+} from "../tools/loading_histories/temporal.mjs";
+
+const root = new URL("../", import.meta.url);
+const read = (file) => JSON.parse(readFileSync(new URL(file, root), "utf8"));
+const source = read("loading_histories.schema.json");
+const scenarios = read("tests/fixtures/loading_histories_reference_scenarios.json");
+const numerical = read("tests/fixtures/loading_histories_numerical_references.json");
+const cases = read("tests/fixtures/loading_histories_validation_cases.json");
+const resources = loadAuthoritativeLoadingHistoriesResources();
+const { validateLoadingHistory, schema } = createLoadingHistoriesValidator({ resources });
+
+const codes = (list) => [...new Set(list.map((e) => e.code))].sort();
+const base = (extra = {}) => ({ loading_id: "LDG0001", source_id: "SRC0001", test_id: "TST0001", loading_category: "mechanical", ...extra });
+
+function close(actual, expected) {
+  if (expected === null) return actual === undefined;
+  if (actual === undefined) return false;
+  const near = (a, b) => nearlyEqual(a, b, 0, RELATIVE_TOLERANCE) || Math.abs(a - b) < 1e-12;
+  if (Array.isArray(expected)) return Array.isArray(actual) && actual.length === expected.length && actual.every((a, i) => near(a, expected[i]));
+  return typeof actual === "number" && near(actual, expected);
+}
+
+// ------------------------------------------------------------------------------------------- resources
+
+test("authoritative resources pass the resource consistency checks", () => {
+  assert.deepEqual(checkLoadingHistoriesResources(resources), []);
+});
+
+test("approved vocabulary sizes (LH-D02 to LH-D06, LH-D10, LH-D12, LH-D16, LH-D19)", () => {
+  for (const [key, spec] of Object.entries(VOCABULARIES)) {
+    const vocab = read(`concrete-experimental-database-vocab/${spec.file}`);
+    assert.equal(vocab.entries.length, spec.count, `${spec.file}`);
+    assert.equal(vocab.metadata.version, "1.0.0", key);
+    assert.equal(vocab.metadata.status, "draft", key);
+  }
+  const quantities = read("concrete-experimental-database-vocab/loading_quantities.json").entries;
+  assert.equal(quantities.filter((q) => q.quantity_class === "fundamental_external").length, FUNDAMENTAL_QUANTITY_COUNT);
+  assert.equal(quantities.filter((q) => q.quantity_class === "additional_control").length, ADDITIONAL_CONTROL_QUANTITY_COUNT);
+  assert.equal(quantities.length, 61);
+});
+
+test("loading categories use the approved identifiers (fluid_transport, not hydraulic)", () => {
+  const ids = read("concrete-experimental-database-vocab/loading_categories.json").entries.map((t) => t.term);
+  assert.deepEqual(ids.slice().sort(), ["chemical", "electrical", "fluid_transport", "hygral", "magnetic", "mechanical", "radiative", "thermal"]);
+});
+
+test("the nine approved temporal parametrizations are defined in schema, vocabulary and module", () => {
+  const vocab = read("concrete-experimental-database-vocab/temporal_parametrizations.json").entries.map((t) => t.term).sort();
+  assert.deepEqual(vocab, [...TEMPORAL_PARAMETRIZATIONS].sort());
+  assert.deepEqual(Object.keys(source.$defs.temporal_parametrizations.$defs).sort(), vocab);
+  assert.equal(vocab.length, 9);
+});
+
+test("additional control quantities are not admissible loading quantities", () => {
+  const additional = read("concrete-experimental-database-vocab/loading_quantities.json").entries.filter((q) => q.quantity_class === "additional_control");
+  for (const q of additional) {
+    const r = validateLoadingHistory(base({ loading_quantity: q.term }));
+    assert.equal(r.valid, false, q.term);
+  }
+});
+
+test("units missing from the Units Library are recorded as dependencies, not invented", () => {
+  const quantities = read("concrete-experimental-database-vocab/loading_quantities.json").entries;
+  const missing = quantities.filter((q) => q.si_reference_unit && q.si_reference_unit.units_library_term === null).map((q) => q.term).sort();
+  assert.deepEqual(missing, ["angular_acceleration", "body_force_density", "chemical_potential", "electric_field", "magnetic_field_strength",
+    "molar_flux", "particle_fluence", "particle_flux", "volumetric_heat_source"]);
+  const units = new Set(resources.unitsLibrary.entries);
+  for (const q of quantities) if (q.si_reference_unit && q.si_reference_unit.units_library_term) assert.ok(units.has(q.si_reference_unit.units_library_term), q.term);
+});
+
+test("the source schema fails closed and the builder resolves every vocabulary and unit", () => {
+  assert.deepEqual(source.properties.loading_category.not, {});
+  assert.deepEqual(source.properties.unit.not, {});
+  const built = buildLoadingHistoriesValidationSchema(resources);
+  assert.ok(Array.isArray(built.properties.loading_category.enum));
+  assert.equal(built.properties.loading_category.enum.length, 8);
+  assert.equal(built.properties.loading_quantity.enum.length, FUNDAMENTAL_QUANTITY_COUNT);
+  const ajv = createLoadingHistoriesAjv();
+  assert.doesNotThrow(() => ajv.compile(built));
+  const printed = JSON.parse(execFileSync(process.execPath, ["build_loading_histories_schema.mjs"], { cwd: root }));
+  assert.deepEqual(printed, schema);
+});
+
+test("the Ajv strict-mode source schema has the approved top-level properties", () => {
+  assert.deepEqual(source.required, ["loading_id", "source_id", "test_id", "loading_category"]);
+  assert.equal(source.additionalProperties, false);
+  assert.deepEqual(Object.keys(source.properties).sort(), ["application_parameters", "boundary_interface_associations", "condition_basis", "control",
+    "loading_category", "loading_id", "loading_quantity", "notes", "qualifiers", "source_id", "temporal_evolution", "test_id", "unit", "value_type"].sort());
+  assert.equal(source.metadata.version, "1.0.0");
+  assert.equal(source.metadata.status, "draft");
+});
+
+test("a missing common Units Library is a dependency error", () => {
+  assert.throws(() => loadAuthoritativeLoadingHistoriesResources({ commonSchemaDir: "/nonexistent-civita-schema" }), LoadingHistoriesDependencyError);
+});
+
+test("damaged resources are rejected", () => {
+  const damaged = structuredClone(resources);
+  damaged.loadingCategories.entries.pop();
+  assert.ok(checkLoadingHistoriesResources(damaged).length > 0);
+  assert.throws(() => createLoadingHistoriesValidator({ resources: damaged }), LoadingHistoriesResourceError);
+});
+
+// ------------------------------------------------------------------------------------- reference scenarios
+
+test("28 synthetic reference scenarios LH-EX01 to LH-EX28", () => {
+  assert.equal(scenarios.scenarios.length, 28);
+  assert.deepEqual(scenarios.scenarios.map((s) => s.id), Array.from({ length: 28 }, (_, i) => `LH-EX${String(i + 1).padStart(2, "0")}`));
+  assert.equal(scenarios.metadata.synthetic, true);
+  for (const s of scenarios.scenarios) assert.equal(s.synthetic, true, s.id);
+});
+
+for (const s of scenarios.scenarios) {
+  test(`${s.id}: ${s.title}`, () => {
+    const byId = Object.fromEntries(s.records.map((r) => [r.loading_id, r]));
+    for (const record of s.records) {
+      const before = structuredClone(record);
+      const result = validateLoadingHistory(record);
+      const expected = s.expected[record.loading_id];
+      assert.equal(result.valid, expected.valid, `${record.loading_id}: ${JSON.stringify(result.errors)}`);
+      assert.deepEqual(codes(result.errors), expected.error_codes);
+      assert.deepEqual(codes(result.warnings), expected.warning_codes);
+      assert.deepEqual(record, before, "records are never modified");
+    }
+    for (const e of s.evaluations) {
+      const got = evaluateHistory(byId[e.loading_id], e.t, e.side, { openEnded: e.open_ended });
+      assert.ok(close(got?.value, e.expected), `${e.loading_id} t=${e.t} ${e.side}: got ${JSON.stringify(got?.value)}, expected ${JSON.stringify(e.expected)}`);
+    }
+  });
+}
+
+test("LH-EX28 introduces no repetition-reference field", () => {
+  const ex28 = scenarios.scenarios.find((s) => s.id === "LH-EX28");
+  for (const r of ex28.records) {
+    assert.ok(!Object.keys(r).some((k) => /repeat|repetition/.test(k)));
+    assert.equal(r.test_id, "TST0029");
+  }
+  assert.ok(!Object.keys(source.properties).some((k) => /repeat|repetition/.test(k)));
+});
+
+// ------------------------------------------------------------------------------------ numerical references
+
+for (const c of numerical.cases) {
+  test(`numerical reference ${c.id}`, () => {
+    const record = base({ loading_id: "LDG0900", loading_quantity: "force", temporal_evolution: [c.stage] });
+    const result = validateLoadingHistory(record);
+    assert.equal(result.valid, true, JSON.stringify(result.errors));
+    for (const e of c.evaluations) {
+      const got = evaluateHistory(record, e.t, e.side, { openEnded: c.open_ended });
+      assert.ok(close(got?.value, e.expected), `t=${e.t} ${e.side}: got ${JSON.stringify(got?.value)}, expected ${JSON.stringify(e.expected)}`);
+    }
+  });
+}
+
+// --------------------------------------------------------------------------------------- validation cases
+
+test("focused validation cases cover positive, structural, semantic and warning outcomes", () => {
+  const prefixes = new Set(cases.cases.map((c) => c.id.split("-")[0]));
+  assert.deepEqual([...prefixes].sort(), ["POS", "SEM", "STR", "WRN"]);
+  assert.ok(cases.cases.length >= 200);
+});
+
+for (const c of cases.cases) {
+  test(`validation case ${c.id}`, () => {
+    const result = validateLoadingHistory(c.record);
+    const errors = codes(result.errors);
+    if (c.id.startsWith("STR")) {
+      assert.equal(result.valid, false);
+      assert.ok(errors.every((e) => e.startsWith("schema_")), JSON.stringify(errors));
+      assert.ok(c.expected.error_codes.some((e) => errors.includes(e)), `${JSON.stringify(errors)} lacks ${JSON.stringify(c.expected.error_codes)}`);
+      return;
+    }
+    assert.equal(result.valid, c.expected.valid, JSON.stringify(result.errors));
+    assert.deepEqual(errors, c.expected.error_codes);
+    assert.deepEqual(codes(result.warnings), c.expected.warning_codes);
+  });
+}
+
+test("every semantic error and warning code is exercised by at least one case", () => {
+  const exercised = new Set(cases.cases.flatMap((c) => [...c.expected.error_codes, ...c.expected.warning_codes]));
+  const sourceText = readFileSync(new URL("tools/validation/loading_histories.mjs", root), "utf8") + readFileSync(new URL("tools/loading_histories/temporal.mjs", root), "utf8");
+  const declared = new Set([...sourceText.matchAll(/(?:err|issue)\((?:"(?:error|warning)", )?"([a-z_]+)"/g)].map((m) => m[1]));
+  // Defensive codes not reachable through schema-valid records are exercised directly below.
+  const defensive = new Set(["error", "warning", "tabulated_row_length_inconsistent"]);
+  const missing = [...declared].filter((code) => !exercised.has(code) && !defensive.has(code));
+  assert.deepEqual(missing, []);
+});
+
+test("defensive check: inconsistent tabulated row lengths in a directly resolved stage", () => {
+  const stage = resolveStage({ type: "tabulated", parameters: { values: [[0, 1], [1, 1, 2, 3]] } }, { components: 1 });
+  assert.ok(stage.issues.some((i) => i.code === "tabulated_row_length_inconsistent"));
+  assert.equal(stage.evaluate(0), undefined);
+});
+
+// ------------------------------------------------------------------------------------- incomplete information
+
+test("the minimal record has no diagnostics and no assumed values", () => {
+  const result = validateLoadingHistory(base());
+  assert.deepEqual(result, { valid: true, errors: [], warnings: [], unverified: [], derived: result.derived });
+  assert.deepEqual(result.derived, []);
+});
+
+test("incomplete information is admissible and never completed by defaults", () => {
+  const record = base({ loading_quantity: "force", temporal_evolution: [{ type: "sinusoidal", parameters: { frequency: 2 } }] });
+  const result = validateLoadingHistory(record);
+  assert.equal(result.valid, true);
+  assert.deepEqual(result.warnings, []);
+  assert.equal(evaluateHistory(record, 0), undefined);
+  const stage = resolveStage(record.temporal_evolution[0]);
+  assert.equal(stage.derived.period, 0.5);
+  assert.equal(stage.law, undefined, "no phase, midpoint or amplitude is assumed");
+});
+
+test("unit dimensions are reported as unverified, not verified", () => {
+  const result = validateLoadingHistory(base({ loading_quantity: "force", unit: "kN" }));
+  assert.equal(result.valid, true);
+  assert.deepEqual(codes(result.unverified), ["unit_dimension_unverified"]);
+});
+
+// --------------------------------------------------------------------------------------- temporal behaviour
+
+test("periodic waveforms: phase convention, right continuity and left limits", () => {
+  assert.equal(waveform("sinusoidal", {}, 0), -1);
+  assert.ok(Math.abs(waveform("sinusoidal", {}, 0.25)) < 1e-15);
+  assert.equal(waveform("rectangular", { duty: 0.4 }, 0.4, "right"), -1);
+  assert.equal(waveform("rectangular", { duty: 0.4 }, 0.4, "left"), 1);
+  assert.equal(waveform("rectangular", { duty: 0.4 }, 0, "right"), 1);
+});
+
+test("fractional cycles and terminal boundaries do not start an additional cycle", () => {
+  const record = base({ loading_quantity: "force", temporal_evolution: [{ type: "rectangular", begin_time: 0,
+    parameters: { minimum_value: 0, maximum_value: 1, period: 1, duty_cycle: 0.5, phase: 0, number_of_cycles: 2 } }] });
+  assert.equal(evaluateHistory(record, 2).value, 0, "terminal value is the left limit (lower level), not a new upper cycle");
+  assert.equal(evaluateHistory(record, 2.0000001), undefined);
+  const half = structuredClone(record);
+  half.temporal_evolution[0].parameters.number_of_cycles = 1.25;
+  assert.equal(evaluateHistory(half, 1.25).value, 1);
+});
+
+test("shared boundaries: the incoming stage governs; the outgoing stage gives the left limit", () => {
+  const record = base({ loading_quantity: "force", temporal_evolution: [
+    { type: "constant", begin_time: 0, end_time: 1, parameters: { value: 1 } },
+    { type: "constant", begin_time: 1, end_time: 2, transition: "discontinuous", parameters: { value: 2 } }] });
+  assert.equal(evaluateHistory(record, 1).value, 2);
+  assert.equal(evaluateHistory(record, 1, "left").value, 1);
+});
+
+test("no interpolation, extrapolation or gap filling", () => {
+  const record = base({ loading_quantity: "force", temporal_evolution: [
+    { type: "tabulated", parameters: { values: [[0, 1], [2, 3]] } },
+    { type: "constant", begin_time: 5, end_time: 6, parameters: { value: 0 } }] });
+  assert.equal(evaluateHistory(record, 1), undefined);
+  assert.equal(evaluateHistory(record, 3), undefined);
+  assert.equal(evaluateHistory(record, -0.5), undefined);
+  assert.equal(evaluateHistory(record, 2).value, 3);
+});
+
+test("stage control completely replaces the inherited control; incomparable quantities are not joined", () => {
+  const record = scenarios.scenarios.find((s) => s.id === "LH-EX08").records[0];
+  const [first, second] = resolveHistory(record);
+  assert.equal(first.temporal.role, "loading_quantity");
+  assert.equal(second.temporal.role, "control_target");
+  assert.equal(second.temporal.quantity, "crack_mouth_opening_displacement");
+  assert.equal(second.control.measurement_device_ids[0], "DEV0001");
+  assert.equal(second.control.target_unit, "mm");
+});
+
+test("numerical tolerance is computational and symmetric", () => {
+  assert.equal(RELATIVE_TOLERANCE, 1e-9);
+  assert.ok(BREAKPOINT_TOLERANCE <= 1e-12);
+  assert.ok(nearlyEqual(0.1 + 0.2, 0.3));
+  assert.ok(!nearlyEqual(1, 1 + 1e-6));
+  assert.ok(nearlyEqual(1e12, 1e12 * (1 + 5e-10)));
+  assert.ok(!nearlyEqual(1e-15, 2e-15));
+  assert.ok(nearlyEqual(0, 1e-20, 1e-9), "an explicit scale bounds the near-zero comparison");
+});
+
+// ------------------------------------------------------------------------------------------- sampling
+
+test("large-cycle histories are sampled as an envelope band for display", () => {
+  const record = scenarios.scenarios.find((s) => s.id === "LH-EX05").records[0];
+  const [stage] = resolveHistory(record);
+  const sample = sampleStage(stage, { tMin: 0, tMax: 400000 });
+  assert.ok(sample.band, "two million cycles are displayed as a band");
+  assert.equal(sample.band.min[0], -400);
+  assert.equal(sample.band.max[0], -40);
+});
+
+test("rectangular samples never draw a line across a discontinuity", () => {
+  const record = scenarios.scenarios.find((s) => s.id === "LH-EX12").records[0];
+  const [stage] = resolveHistory(record);
+  const sample = sampleStage(stage, { tMin: 0, tMax: 345600 });
+  for (const segment of sample.segments) {
+    for (let i = 1; i < segment.length; i += 1) assert.ok(!(segment[i][0] === segment[i - 1][0] && segment[i][1][0] !== segment[i - 1][1][0]));
+    const values = new Set(segment.map((p) => p[1][0]));
+    assert.equal(values.size, 1, "each rectangular segment is a single level");
+  }
+  assert.ok(sample.openMarkers.length > 0);
+});
+
+test("tabulated samples are discrete markers without implied interpolation", () => {
+  const record = scenarios.scenarios.find((s) => s.id === "LH-EX11").records[0];
+  const [stage] = resolveHistory(record);
+  const sample = sampleStage(stage, {});
+  assert.equal(sample.points.length, 4);
+  assert.equal(sample.segments.length, 0);
+});
+
+test("decimation keeps the extrema of every bucket", () => {
+  const points = Array.from({ length: 10000 }, (_, i) => [i, [Math.sin(i / 7) + (i === 5000 ? 10 : 0)]]);
+  const reduced = decimate(points, 500);
+  assert.ok(reduced.length <= 1000);
+  assert.ok(reduced.some((p) => p[1][0] > 9));
+});
+
+test("committed fixtures match the independent Python reference", { skip: !hasPython() && "python3 is unavailable" }, () => {
+  execFileSync("python3", ["tests/reference/loading_histories_reference.py", "--check"], { cwd: root, stdio: "pipe" });
+});
+
+function hasPython() {
+  try { execFileSync("python3", ["--version"], { stdio: "ignore" }); return true; } catch { return false; }
+}

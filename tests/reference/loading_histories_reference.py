@@ -1,0 +1,829 @@
+#!/usr/bin/env python3
+"""Independent reference for the Loading Histories regression fixtures (CIVITA-ADR-EDB-0021, LH-D20).
+
+This script is an independent Python implementation of the approved temporal formulas. It writes:
+
+- tests/fixtures/loading_histories_reference_scenarios.json: the 28 approved reference scenarios
+  LH-EX01 to LH-EX28 (all synthetic), each with its records, expected validation outcome and
+  numerical evaluations;
+- tests/fixtures/loading_histories_numerical_references.json: focused numerical evaluations of the
+  nine parametrizations (scalar and vector, discontinuities, fractional cycles, terminal boundaries);
+- tests/fixtures/loading_histories_validation_cases.json: focused positive, negative, boundary-case
+  and incomplete-information validation cases with their expected outcome codes.
+
+Expected numerical values are computed here from the closed-form definitions with explicitly stated
+canonical parameters; they are not produced by the JavaScript implementation under test. Expected
+validation outcomes are specified from the approved requirements. Every record is synthetic and is
+not a published experimental measurement.
+
+Usage: python3 tests/reference/loading_histories_reference.py [--check]
+--check regenerates in memory and fails if a committed fixture differs.
+"""
+import copy
+import json
+import math
+import pathlib
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+FIX = ROOT / "tests" / "fixtures"
+SYNTHETIC = "Synthetic record for CIVITA regression testing; not a published experimental measurement."
+
+# ----------------------------------------------------------------------------- reference formulas
+
+
+def lin(qb, r, tb, t):
+    return qb + r * (t - tb)
+
+
+def ramp(qb, rr, tr, qc, tb, t):
+    return qb + rr * (t - tb) if t - tb < tr else qc
+
+
+def g_sin(u, side):
+    return -math.cos(2 * math.pi * u)
+
+
+def g_tri(alpha):
+    def g(u, side):
+        if side == "left" and u == 0:
+            u = 1.0
+        rising = u <= alpha if side == "left" else u < alpha
+        return -1 + 2 * u / alpha if rising else 1 - 2 * (u - alpha) / (1 - alpha)
+    return g
+
+
+def g_rect(d):
+    def g(u, side):
+        if side == "left":
+            if u == 0:
+                return -1.0
+            return 1.0 if u <= d else -1.0
+        return 1.0 if u < d else -1.0
+    return g
+
+
+def g_trap(tr, tu, tf, tl):
+    T = tr + tu + tf + tl
+    a, b, c = tr / T, tu / T, tf / T
+
+    def g(u, side):
+        if side == "left" and u == 0:
+            u = 1.0
+        le = (lambda x, y: x <= y) if side == "left" else (lambda x, y: x < y)
+        if le(u, a):
+            return -1 + 2 * u / a
+        if le(u, a + b):
+            return 1.0
+        if le(u, a + b + c):
+            return 1 - 2 * (u - a - b) / c
+        return -1.0
+    return g
+
+
+def periodic(g, qm, A, T, phi, tb, t, side="right", end=None):
+    """q = qm + A g(u), u = frac((t - tb)/T + phi/(2 pi)); terminal boundary uses the left limit."""
+    if end is not None and t == end:
+        side = "left"
+    xi = (t - tb) / T + phi / (2 * math.pi)
+    if abs(xi - round(xi)) <= 1e-12 * max(1, abs(xi)):
+        xi = float(round(xi))
+    u = xi - math.floor(xi)
+    return qm + A * g(u, side)
+
+
+def tab(rows, interp, t, side="right"):
+    times = [r[0] for r in rows]
+    if t < times[0] or t > times[-1]:
+        return None
+    i = max(k for k, x in enumerate(times) if x <= t)
+    vals = [r[1:] for r in rows]
+    if interp is None:
+        return vals[i] if (side == "right" and times[i] == t) else None
+    if interp == "previous":
+        if side == "left":
+            if t == times[0]:
+                return None
+            return vals[i - 1] if times[i] == t else vals[i]
+        return vals[i]
+    if side == "left" and t == times[0]:
+        return None
+    if times[i] == t:
+        return vals[i]
+    w = (t - times[i]) / (times[i + 1] - times[i])
+    return [v + (vals[i + 1][k] - v) * w for k, v in enumerate(vals[i])]
+
+
+def scalarize(v):
+    if v is None:
+        return None
+    if isinstance(v, list):
+        return v[0] if len(v) == 1 else v
+    return v
+
+
+# ----------------------------------------------------------------------------- record helpers
+
+def rec(n, category, **kw):
+    r = {"loading_id": f"LDG{n:04d}", "source_id": "SRC0001", "test_id": kw.pop("test_id", f"TST{n:04d}"), "loading_category": category}
+    r.update(kw)
+    r.setdefault("notes", SYNTHETIC)
+    return r
+
+
+def ev(loading_id, t, expected, side="right", open_ended=False):
+    """open_ended: the stage terminates on an event; the prescribed law is evaluated beyond its beginning on request."""
+    return {"loading_id": loading_id, "t": t, "side": side, "open_ended": open_ended, "expected": scalarize(expected)}
+
+
+# ----------------------------------------------------------------------------- reference scenarios
+
+S = []
+
+
+def scenario(sid, title, description, records, evaluations=(), expected=None):
+    S.append({"id": sid, "title": title, "synthetic": True, "description": description, "records": records,
+              "expected": expected or {r["loading_id"]: {"valid": True, "error_codes": [], "warning_codes": []} for r in records},
+              "evaluations": list(evaluations)})
+
+
+r = rec(1, "mechanical", loading_quantity="displacement", value_type="scalar", unit="mm", qualifiers=["monotonic"],
+        boundary_interface_associations=[{"boundary_interface_id": "BIN0001", "role": "application"}, {"boundary_interface_id": "BIN0002", "role": "reference"}],
+        control={"mode": "direct"},
+        temporal_evolution=[{"type": "linear", "begin_time": 0, "parameters": {"initial_value": 0, "rate": 0.005}, "termination_criteria": [{"type": "specimen_failure"}]}])
+scenario("LH-EX01", "Unconfined compression at constant displacement rate",
+         "Direct control of the actuator displacement at 0.005 mm/s from zero until specimen failure, applied through one interface and referenced to another.",
+         [r], [ev("LDG0001", 0, lin(0, 0.005, 0, 0)), ev("LDG0001", 100, lin(0, 0.005, 0, 100), open_ended=True), ev("LDG0001", 100, None)])
+
+r = rec(2, "mechanical", loading_quantity="force", value_type="scalar", unit="kN",
+        control={"mode": "derived", "target_quantity": "nominal_stress", "target_unit": "MPa", "target_value_type": "scalar",
+                 "transformation": "nominal_stress_to_force", "reference_parameters": {"reference_area": {"value": 7854, "unit": "mm2"}}},
+        temporal_evolution=[{"type": "linear", "begin_time": 0, "parameters": {"initial_value": 0, "rate": 0.25}, "termination_criteria": [{"type": "specimen_failure"}]}])
+scenario("LH-EX02", "Compression at constant nominal stress rate",
+         "Derived control: the prescribed nominal stress rises at 0.25 MPa/s; the force follows through F = A0 σn with the reference area of the actual prescription. Temporal values describe the nominal stress target.",
+         [r], [ev("LDG0002", 40, lin(0, 0.25, 0, 40), open_ended=True)])
+
+r = rec(3, "mechanical", loading_quantity="displacement", value_type="scalar",
+        control={"mode": "feedback_loop", "target_quantity": "crack_mouth_opening_displacement", "target_unit": "mm", "measurement_device_ids": ["DEV0001"]},
+        temporal_evolution=[{"type": "linear", "begin_time": 0, "parameters": {"initial_value": 0, "rate": 0.0002},
+                             "termination_criteria": [{"type": "quantity_threshold", "quantity": "crack_mouth_opening_displacement", "operator": "greater_than_or_equal", "value": 2, "unit": "mm", "evaluation_basis": "measured", "measurement_device_ids": ["DEV0001"]}]}])
+scenario("LH-EX03", "CMOD-controlled fracture experiment",
+         "Feedback-loop control: the actuator displacement is regulated so that the measured CMOD follows the prescribed linear target; the temporal evolution represents the CMOD target, not the actuator displacement.",
+         [r], [ev("LDG0003", 1000, lin(0, 0.0002, 0, 1000), open_ended=True)])
+
+r = rec(4, "mechanical", loading_quantity="force", value_type="scalar", unit="kN", control={"mode": "direct"}, qualifiers=["monotonic"],
+        temporal_evolution=[{"type": "constant_with_initial_ramp", "begin_time": 0, "end_time": 7776000, "parameters": {"initial_value": 0, "constant_value": 300, "ramp_rate": 5}}])
+scenario("LH-EX04", "Sustained mechanical loading for creep testing",
+         "A 5 kN/s ramp to a sustained 300 kN force held for 90 days; the 60 s ramp duration is derived, not stored.",
+         [r], [ev("LDG0004", 30, ramp(0, 5, 60, 300, 0, 30)), ev("LDG0004", 60, ramp(0, 5, 60, 300, 0, 60)), ev("LDG0004", 1e6, ramp(0, 5, 60, 300, 0, 1e6))])
+
+g = g_sin
+r = rec(5, "mechanical", loading_quantity="force", value_type="scalar", unit="kN", control={"mode": "direct"}, qualifiers=["cyclic", "periodic"],
+        temporal_evolution=[{"type": "sinusoidal", "begin_time": 0, "parameters": {"minimum_value": -400, "maximum_value": -40, "frequency": 5, "phase": 0, "number_of_cycles": 2000000, "load_ratio": 10},
+                             "termination_criteria": [{"type": "specimen_failure"}]}])
+E5 = 2000000 / 5
+scenario("LH-EX05", "Sinusoidal compressive fatigue",
+         "Two million sinusoidal cycles at 5 Hz between -400 kN and -40 kN (R = q_min/q_max = 10 with the signed values), zero phase, terminated by failure if earlier.",
+         [r], [ev("LDG0005", t, periodic(g, -220, 180, 0.2, 0, 0, t, end=E5)) for t in (0, 0.05, 0.1, 0.15, 123456.789)] + [ev("LDG0005", E5, periodic(g, -220, 180, 0.2, 0, 0, E5, end=E5))])
+
+
+def ex06(t, side="right"):
+    # Reference sequence: 0->100 kN over [0, 50), 100->0 kN over [50, 100]; period 100 s; 10 repetitions.
+    end = 1000.0
+    if t == end:
+        side = "left"
+    x = t / 100.0
+    k = math.floor(x)
+    if side == "left" and x == k:
+        k -= 1
+    tau = t - 100 * k
+    if tau < 50 or (side == "left" and tau == 50):
+        return lin(0, 2, 0, tau)
+    return lin(100, -2, 50, tau)
+
+
+r = rec(6, "mechanical", loading_quantity="force", value_type="scalar", unit="kN", control={"mode": "direct"}, qualifiers=["cyclic", "periodic", "nonmonotonic"],
+        temporal_evolution=[{"type": "repeated_sequence", "begin_time": 0, "parameters": {"period": 100, "number_of_cycles": 10, "cycle_transition": "continuous", "sequence": [
+            {"type": "linear", "begin_time": 0, "end_time": 50, "parameters": {"initial_value": 0, "final_value": 100, "rate": 2}},
+            {"type": "linear", "begin_time": 50, "end_time": 100, "transition": "continuous", "parameters": {"initial_value": 100, "final_value": 0, "rate": -2}}]}}])
+scenario("LH-EX06", "Repeated loading and unloading",
+         "Ten repetitions of a linear loading to 100 kN and unloading to zero, stored once as a reference sequence and generated by temporal translation.",
+         [r], [ev("LDG0006", t, ex06(t)) for t in (25, 75, 125, 150, 999)] + [ev("LDG0006", 1000, ex06(1000))])
+
+r = rec(7, "mechanical", loading_quantity="displacement", value_type="scalar", unit="mm", control={"mode": "direct"},
+        temporal_evolution=[{"type": "linear", "begin_time": 0, "end_time": 0.002, "parameters": {"initial_value": 0, "final_value": 2, "rate": 1000}}])
+scenario("LH-EX07", "High-rate mechanical loading",
+         "A displacement imposed at 1000 mm/s for 2 ms; the redundant final value is consistent with the rate and duration.",
+         [r], [ev("LDG0007", 0.001, lin(0, 1000, 0, 0.001)), ev("LDG0007", 0.002, lin(0, 1000, 0, 0.002))])
+
+r = rec(8, "mechanical", loading_quantity="displacement", value_type="scalar", unit="mm", control={"mode": "direct"},
+        temporal_evolution=[
+            {"type": "linear", "begin_time": 0, "parameters": {"initial_value": 0, "rate": 0.001},
+             "termination_criteria": [{"type": "quantity_threshold", "quantity": "force", "operator": "greater_than_or_equal", "value": 20, "unit": "kN", "evaluation_basis": "measured"}]},
+            {"type": "linear", "parameters": {"rate": 0.0005},
+             "control": {"mode": "feedback_loop", "target_quantity": "crack_mouth_opening_displacement", "target_unit": "mm", "measurement_device_ids": ["DEV0001"]},
+             "termination_criteria": [{"type": "specimen_failure"}]}])
+scenario("LH-EX08", "Transition from direct to feedback control",
+         "Direct displacement control until a measured force threshold, then CMOD feedback control; the stage control object completely replaces the inherited direct configuration.",
+         [r], [ev("LDG0008", 0, [0]), ev("LDG0008", 100, lin(0, 0.001, 0, 100), open_ended=True)])
+
+r = rec(9, "thermal", loading_quantity="temperature", value_type="scalar", unit="degC", condition_basis="reported_condition", qualifiers=["constant"],
+        application_parameters={"environmental_medium": "air"},
+        temporal_evolution=[{"type": "constant", "begin_time": 0, "end_time": 3600, "parameters": {"value": 20}}])
+scenario("LH-EX09", "Constant laboratory temperature",
+         "A nominally reported laboratory air temperature of 20 degC during the test; a reported condition does not establish exact constancy.",
+         [r], [ev("LDG0009", 1800, [20])])
+
+R10 = 1 / 12
+r = rec(10, "thermal", loading_quantity="temperature", value_type="scalar", unit="degC", condition_basis="prescribed", application_parameters={"environmental_medium": "air"},
+        temporal_evolution=[
+            {"type": "linear", "begin_time": 0, "end_time": 3360, "parameters": {"initial_value": 20, "final_value": 300, "rate": R10}},
+            {"type": "constant", "begin_time": 3360, "end_time": 10560, "transition": "continuous", "parameters": {"value": 300}}])
+scenario("LH-EX10", "Controlled heating followed by sustained temperature",
+         "Heating at 5 degC/min (1/12 degC/s) from 20 to 300 degC, then 2 h at 300 degC; the continuous transition is verified.",
+         [r], [ev("LDG0010", 1680, lin(20, R10, 0, 1680)), ev("LDG0010", 3360, [300]), ev("LDG0010", 3360, lin(20, R10, 0, 3360), "left"), ev("LDG0010", 10560, [300])])
+
+ROWS11 = [[0, 22.1], [3600, 22.8], [7200, 23.2], [10800, 22.9]]
+r = rec(11, "thermal", loading_quantity="temperature", value_type="scalar", unit="degC", condition_basis="measured", application_parameters={"environmental_medium": "air"},
+        temporal_evolution=[{"type": "tabulated", "parameters": {"values": ROWS11}}])
+scenario("LH-EX11", "Measured laboratory temperature history",
+         "Measured laboratory air temperature at hourly observation times; without interpolation only the observations are established.",
+         [r], [ev("LDG0011", 3600, tab(ROWS11, None, 3600)), ev("LDG0011", 1800, tab(ROWS11, None, 1800))])
+
+gr = g_rect(0.5)
+r = rec(12, "hygral", loading_quantity="relative_humidity", value_type="scalar", unit="%", condition_basis="prescribed", qualifiers=["cyclic", "periodic", "stepwise"],
+        application_parameters={"environmental_medium": "air"},
+        temporal_evolution=[{"type": "rectangular", "begin_time": 0, "parameters": {"minimum_value": 50, "maximum_value": 95, "period": 172800, "duty_cycle": 0.5, "phase": 0, "number_of_cycles": 10}}])
+E12 = 1728000
+scenario("LH-EX12", "Cyclic wetting and drying",
+         "Ten two-day cycles alternating between 95 % and 50 % relative humidity (rectangular, duty cycle 0.5, beginning at the upper level).",
+         [r], [ev("LDG0012", 0, periodic(gr, 72.5, 22.5, 172800, 0, 0, 0, end=E12)), ev("LDG0012", 86400, periodic(gr, 72.5, 22.5, 172800, 0, 0, 86400, end=E12)),
+               ev("LDG0012", 86400, periodic(gr, 72.5, 22.5, 172800, 0, 0, 86400, "left", end=E12), "left"), ev("LDG0012", 172800, periodic(gr, 72.5, 22.5, 172800, 0, 0, 172800, end=E12)),
+               ev("LDG0012", E12, periodic(gr, 72.5, 22.5, 172800, 0, 0, E12, end=E12))])
+
+r = rec(13, "chemical", loading_quantity="molar_concentration", value_type="scalar", unit="mol_L", condition_basis="prescribed",
+        application_parameters={"environmental_medium": "aqueous_solution", "environmental_medium_description": "Sodium chloride solution", "chemical_species": "chloride_ion"},
+        temporal_evolution=[{"type": "constant", "begin_time": 0, "end_time": 2592000, "parameters": {"value": 0.5}}])
+scenario("LH-EX13", "External chloride exposure",
+         "Exposure to a solution with a prescribed chloride ion concentration of 0.5 mol/L during a 30-day test; the reported chloride identity is preserved and not converted from a salt concentration.",
+         [r], [ev("LDG0013", 10, [0.5])])
+
+r = rec(14, "fluid_transport", loading_quantity="pressure", value_type="scalar", unit="MPa", condition_basis="prescribed", qualifiers=["stepwise", "monotonic"],
+        application_parameters={"environmental_medium": "water", "pressure_reference": "gauge"}, boundary_interface_associations=[{"boundary_interface_id": "BIN0003", "role": "application"}],
+        temporal_evolution=[
+            {"type": "constant", "begin_time": 0, "end_time": 86400, "parameters": {"value": 0.5}},
+            {"type": "constant", "begin_time": 86400, "end_time": 172800, "transition": "discontinuous", "parameters": {"value": 1.0}},
+            {"type": "constant", "begin_time": 172800, "end_time": 259200, "transition": "discontinuous", "parameters": {"value": 1.5}}])
+scenario("LH-EX14", "Hydraulic pressure history",
+         "Stepwise gauge water pressure of 0.5, 1.0 and 1.5 MPa, one day each, driving fluid transport; at shared boundaries the incoming stage governs.",
+         [r], [ev("LDG0014", 100000, [1.0]), ev("LDG0014", 86400, [1.0]), ev("LDG0014", 86400, [0.5], "left"), ev("LDG0014", 259200, [1.5])])
+
+ra = rec(15, "mechanical", test_id="TST0015", loading_quantity="force", value_type="scalar", unit="kN", control={"mode": "direct"},
+         temporal_evolution=[{"type": "constant_with_initial_ramp", "begin_time": 0, "end_time": 7260, "parameters": {"initial_value": 0, "ramp_duration": 60, "constant_value": 200}}],
+         notes=SYNTHETIC + " Heating (LDG0016) starts when the sustained force is reached.")
+rb = rec(16, "thermal", test_id="TST0015", loading_quantity="temperature", value_type="scalar", unit="degC", condition_basis="prescribed", application_parameters={"environmental_medium": "air"},
+         temporal_evolution=[{"type": "linear", "begin_time": 60, "end_time": 3660, "parameters": {"initial_value": 20, "final_value": 620, "rate": 1 / 6}}])
+scenario("LH-EX15", "Simultaneous mechanical loading and heating",
+         "Two overlapping Loading Histories of one Test: a sustained force and a heating ramp; their coupling is described in notes, without a dependency graph.",
+         [ra, rb], [ev("LDG0015", 30, ramp(0, 200 / 60, 60, 200, 0, 30)), ev("LDG0016", 1860, lin(20, 1 / 6, 60, 1860))])
+
+r = rec(17, "electrical", loading_quantity="electric_potential_difference", value_type="scalar", unit="V",
+        boundary_interface_associations=[{"boundary_interface_id": "BIN0001", "role": "positive_terminal"}, {"boundary_interface_id": "BIN0002", "role": "negative_terminal"}],
+        control={"mode": "direct"}, temporal_evolution=[{"type": "constant", "begin_time": 0, "end_time": 21600, "parameters": {"value": 60}}])
+scenario("LH-EX16", "Electric potential difference", "A constant 60 V potential difference between two terminal interfaces for 6 h.",
+         [r], [ev("LDG0017", 100, [60])])
+
+r = rec(18, "magnetic", loading_quantity="magnetic_flux_density", value_type="vector", unit="mT",
+        temporal_evolution=[{"type": "sinusoidal", "begin_time": 0, "parameters": {"midpoint_value": [0, 0, 0], "amplitude": [0, 10, 50], "frequency": 50, "phase": [0, 0, math.pi / 2], "number_of_cycles": 100}}])
+scenario("LH-EX17", "Magnetic field history",
+         "A 50 Hz alternating magnetic flux density with component-specific amplitudes and phases, common period and waveform.",
+         [r], [ev("LDG0018", t, [periodic(g_sin, 0, A, 0.02, ph, 0, t, end=2.0) for A, ph in ((0, 0), (10, 0), (50, math.pi / 2))]) for t in (0, 0.005, 0.0123)])
+
+g18 = g_trap(21600, 21600, 21600, 21600)
+r = rec(19, "radiative", loading_quantity="irradiance", value_type="scalar", unit="W_m2", condition_basis="prescribed", qualifiers=["cyclic", "periodic"],
+        application_parameters={"environmental_medium": "air", "radiation_type": "Ultraviolet-A radiation"},
+        temporal_evolution=[{"type": "trapezoidal", "begin_time": 0, "parameters": {"minimum_value": 0, "maximum_value": 800, "period": 86400, "rise_duration": 21600,
+                                                                                    "upper_dwell_duration": 21600, "fall_duration": 21600, "lower_dwell_duration": 21600, "phase": 0, "number_of_cycles": 7}}])
+scenario("LH-EX18", "Incident radiation history", "Seven daily trapezoidal irradiance cycles between 0 and 800 W/m2 with six-hour rise, dwell, fall and dark periods.",
+         [r], [ev("LDG0019", t, periodic(g18, 400, 400, 86400, 0, 0, t, end=604800)) for t in (10800, 32400, 54000, 75600, 604800)])
+
+ROWS19 = [[0, 0, 0, 0], [0.01, 2.0, -1.0, 9.81], [0.02, 4.0, -3.0, 9.81], [0.03, 0, 0, 0]]
+r = rec(20, "mechanical", loading_quantity="acceleration", value_type="vector", unit="m_s2", boundary_interface_associations=[{"boundary_interface_id": "BIN0001", "role": "application"}],
+        temporal_evolution=[{"type": "tabulated", "parameters": {"values": ROWS19, "interpolation": "linear"}}])
+scenario("LH-EX19", "Three-component acceleration history", "A prescribed base acceleration with three Cartesian components, tabulated with linear interpolation.",
+         [r], [ev("LDG0020", 0.015, tab(ROWS19, "linear", 0.015)), ev("LDG0020", 0.03, tab(ROWS19, "linear", 0.03))])
+
+r = rec(21, "fluid_transport", loading_quantity="pressure", value_type="scalar", unit="kPa", condition_basis="prescribed",
+        application_parameters={"environmental_medium": "water", "pressure_reference": "differential"},
+        boundary_interface_associations=[{"boundary_interface_id": "BIN0001", "role": "positive_reference"}, {"boundary_interface_id": "BIN0002", "role": "positive_reference"},
+                                         {"boundary_interface_id": "BIN0003", "role": "negative_reference"}],
+        temporal_evolution=[{"type": "constant", "begin_time": 0, "end_time": 604800, "parameters": {"value": 200}}])
+scenario("LH-EX20", "Differential pressure with multiple Boundary Interface associations",
+         "A 200 kPa differential water pressure with two interfaces sharing the positive reference role and one negative reference.",
+         [r], [ev("LDG0021", 10, [200])])
+
+r = {"loading_id": "LDG0022", "source_id": "SRC0001", "test_id": "TST0022", "loading_category": "mechanical"}
+scenario("LH-EX21", "Minimal legacy Loading History", "The minimal admissible record: only the four universally required properties.", [r])
+
+r = rec(23, "mechanical", loading_quantity="force", unit="kN", temporal_evolution=[{"type": "linear", "parameters": {"rate": 0.5}}],
+        notes=SYNTHETIC + " Only the loading rate (0.5 kN/s) is reported; control, initial value and times are unknown.")
+scenario("LH-EX22", "Incomplete loading-rate information",
+         "Only a loading rate is reported. The record is admissible; no initial value, time, control mode or value type is assumed, and no value can be evaluated.",
+         [r], [ev("LDG0023", 10, None)])
+
+r = rec(24, "thermal", loading_quantity="temperature", value_type="scalar", unit="degC", condition_basis="prescribed",
+        temporal_evolution=[{"type": "constant", "begin_time": 0, "end_time": 3600, "parameters": {"value": 20}},
+                            {"type": "constant", "begin_time": 7200, "end_time": 10800, "parameters": {"value": 40}}])
+scenario("LH-EX23", "Undocumented interval between stages",
+         "Two documented stages separated by an undocumented interval, which is neither interpolated nor assumed to be at zero.",
+         [r], [ev("LDG0024", 5000, None), ev("LDG0024", 3600, [20]), ev("LDG0024", 7200, [40])])
+
+r = rec(25, "hygral", loading_quantity="relative_humidity", value_type="scalar", unit="%", condition_basis="measured",
+        temporal_evolution=[{"type": "tabulated", "begin_time": 0, "end_time": 0, "parameters": {"values": [[0, 65]]}}])
+scenario("LH-EX24", "Single-row tabulated point-domain representation", "One measured relative humidity observation at the beginning of the test: a point domain, not an interval.",
+         [r], [ev("LDG0025", 0, [65]), ev("LDG0025", 1, None)])
+
+r = rec(26, "mechanical", loading_quantity="force", value_type="scalar", unit="kN", control={"mode": "direct"},
+        temporal_evolution=[
+            {"type": "linear", "begin_time": 0, "parameters": {"initial_value": 0, "rate": 0.5},
+             "termination_criteria": [{"type": "quantity_threshold", "quantity": "force", "operator": "greater_than_or_equal", "value": 100, "unit": "kN", "evaluation_basis": "measured"}]},
+            {"type": "constant", "transition": "continuous", "parameters": {"value": 100}, "termination_criteria": [{"type": "operator_intervention"}]}])
+scenario("LH-EX25", "Event-dependent transition with unknown numerical transition time",
+         "The hold stage begins when the measured force threshold terminates the loading stage; no numerical beginning time is invented.",
+         [r], [ev("LDG0026", 100, lin(0, 0.5, 0, 100), open_ended=True), ev("LDG0026", 300, None)])
+
+r = rec(27, "mechanical", loading_quantity="displacement", value_type="scalar", unit="mm", control={"mode": "direct"},
+        temporal_evolution=[{"type": "linear", "begin_time": 0, "end_time": 2000, "parameters": {"initial_value": 0, "rate": 0.01},
+                             "termination_criteria": [
+                                 {"type": "specimen_failure", "description": "Loss of load-carrying capacity"},
+                                 {"type": "other", "description": "Force reduced to 20 % of the peak force after the peak"},
+                                 {"type": "quantity_threshold", "quantity": "deflection", "operator": "greater_than", "value": 10, "unit": "mm", "evaluation_basis": "measured"},
+                                 {"type": "operator_intervention"}]}])
+scenario("LH-EX26", "Multiple alternative termination criteria",
+         "Four alternative criteria with implicit OR semantics; the prescribed intrinsic end at 2000 s applies if no event occurs earlier.",
+         [r], [ev("LDG0027", 50, lin(0, 0.01, 0, 50))])
+
+
+def ex27(t, side="right"):
+    # Reference: linear 0->50 on [0,10], constant 50 on [10,20], linear 50->0 on [20,30], gap (30,40); T = 40; N = 2.5; end 100.
+    end = 100.0
+    if t == end:
+        side = "left"
+    x = t / 40.0
+    k = math.floor(x)
+    if side == "left" and x == k and k > 0:
+        k -= 1
+    tau = t - 40 * k
+    if side == "right":
+        if 0 <= tau < 10:
+            return lin(0, 5, 0, tau)
+        if 10 <= tau < 20:
+            return 50.0
+        if 20 <= tau < 30:
+            return lin(50, -5, 20, tau)
+        if tau == 30:
+            return 0.0
+        return None
+    if 0 < tau <= 10:
+        return lin(0, 5, 0, tau)
+    if 10 < tau <= 20:
+        return 50.0
+    if 20 < tau <= 30:
+        return lin(50, -5, 20, tau)
+    return None
+
+
+r = rec(28, "mechanical", loading_quantity="force", value_type="scalar", unit="kN", control={"mode": "direct"},
+        temporal_evolution=[{"type": "repeated_sequence", "begin_time": 0, "parameters": {"period": 40, "number_of_cycles": 2.5, "sequence": [
+            {"type": "linear", "begin_time": 0, "end_time": 10, "parameters": {"initial_value": 0, "rate": 5}},
+            {"type": "constant", "begin_time": 10, "end_time": 20, "transition": "continuous", "parameters": {"value": 50}},
+            {"type": "linear", "begin_time": 20, "end_time": 30, "transition": "continuous", "parameters": {"initial_value": 50, "final_value": 0, "rate": -5}}]}}])
+scenario("LH-EX27", "Partial final repetition of a repeated sequence",
+         "2.5 repetitions of a 40 s reference sequence with an undocumented 10 s interval; the final half repetition executes the initial 20 s of the reference, and its terminal value is the left limit of the hold constituent.",
+         [r], [ev("LDG0028", t, ex27(t)) for t in (35, 45, 85, 95, 100)])
+
+recs = []
+for k, rows in enumerate(([[0, 21.8], [1800, 22.0], [3600, 22.3]], [[0, 23.1], [1800, 23.4], [3600, 23.0]], [[0, 20.9], [1800, 21.2], [3600, 21.6]])):
+    recs.append(rec(29 + k, "thermal", test_id="TST0029", loading_quantity="temperature", value_type="scalar", unit="degC", condition_basis="measured",
+                    application_parameters={"environmental_medium": "air"}, temporal_evolution=[{"type": "tabulated", "parameters": {"values": rows}}],
+                    notes=SYNTHETIC + f" Measured laboratory temperature during repetition {k + 1} of the nominal Test, identified in notes only."))
+scenario("LH-EX28", "Multiple measured environmental histories associated with a nominal Test",
+         "Three measured laboratory temperature histories of one nominal Test, one per repetition; no repetition-reference field is introduced.",
+         recs, [ev(x["loading_id"], 1800, tab(x["temporal_evolution"][0]["parameters"]["values"], None, 1800)) for x in recs])
+assert len(S) == 28
+
+# ----------------------------------------------------------------------------- numerical references
+
+N = []
+
+
+def num(cid, description, stage, evaluations, value_type="scalar", open_ended=False):
+    N.append({"id": cid, "description": description, "value_type": value_type, "stage": stage, "open_ended": open_ended,
+              "evaluations": [{"t": t, "side": side, "expected": scalarize(v)} for t, side, v in evaluations]})
+
+
+num("NUM-CONST-01", "Constant scalar over [10, 20]; undefined before, terminal value at end, open beyond.",
+    {"type": "constant", "begin_time": 10, "end_time": 20, "parameters": {"value": -3.5}},
+    [(10, "right", -3.5), (15, "right", -3.5), (20, "right", -3.5), (9.999, "right", None), (20.001, "right", None), (10, "left", None)])
+num("NUM-CONST-02", "Constant vector.", {"type": "constant", "begin_time": 0, "end_time": 1, "parameters": {"value": [1, -2, 3]}}, [(0.5, "right", [1, -2, 3])], "vector")
+num("NUM-CONST-03", "Constant without end time: only the beginning is established (no indefinite extension).",
+    {"type": "constant", "begin_time": 5, "parameters": {"value": 7}}, [(5, "right", 7), (6, "right", None)])
+num("NUM-LIN-01", "Linear from initial value and rate, with end time.", {"type": "linear", "begin_time": 2, "end_time": 12, "parameters": {"initial_value": 1, "rate": -0.25}},
+    [(t, "right", lin(1, -0.25, 2, t)) for t in (2, 4.5, 12)])
+num("NUM-LIN-02", "Linear from initial and final values with both times (rate derived).", {"type": "linear", "begin_time": 0, "end_time": 8, "parameters": {"initial_value": 10, "final_value": -6}},
+    [(t, "right", lin(10, -2, 0, t)) for t in (0, 3, 8)])
+num("NUM-LIN-03", "Linear end derived from initial, final and rate.", {"type": "linear", "begin_time": 100, "parameters": {"initial_value": 0, "final_value": 3, "rate": 0.5}},
+    [(106, "right", 3.0), (106.5, "right", None), (101, "right", 0.5)])
+num("NUM-LIN-04", "Vector linear with a zero-rate component and a common derived duration.",
+    {"type": "linear", "begin_time": 0, "parameters": {"initial_value": [0, 5, 1], "final_value": [10, 5, -1], "rate": [2, 0, -0.4]}},
+    [(t, "right", [lin(0, 2, 0, t), 5, lin(1, -0.4, 0, t)]) for t in (0, 2.5, 5)], "vector")
+num("NUM-LIN-05", "Large values (1e12) keep relative accuracy.", {"type": "linear", "begin_time": 0, "end_time": 1e6, "parameters": {"initial_value": 1e12, "rate": 3e6}},
+    [(5e5, "right", lin(1e12, 3e6, 0, 5e5))])
+num("NUM-LIN-06", "Near-zero values.", {"type": "linear", "begin_time": 0, "end_time": 1, "parameters": {"initial_value": 1e-15, "rate": -2e-15}},
+    [(0.5, "right", lin(1e-15, -2e-15, 0, 0.5))])
+num("NUM-RAMP-01", "Ramp duration derived from the other three parameters; continuous at the ramp end.",
+    {"type": "constant_with_initial_ramp", "begin_time": 10, "end_time": 100, "parameters": {"initial_value": 2, "constant_value": 12, "ramp_rate": 0.5}},
+    [(t, "right", ramp(2, 0.5, 20, 12, 10, t)) for t in (10, 20, 29.999, 30, 50, 100)] + [(30, "left", 12.0)])
+num("NUM-RAMP-02", "Decreasing ramp, vector.", {"type": "constant_with_initial_ramp", "begin_time": 0, "end_time": 10, "parameters": {"initial_value": [5, 0, 1], "ramp_duration": 2, "ramp_rate": [-1, 0, 1]}},
+    [(1, "right", [4, 0, 2]), (5, "right", [3, 0, 3]), (10, "right", [3, 0, 3])], "vector")
+num("NUM-RAMP-03", "Ramp rate derived from initial and constant values and ramp duration.",
+    {"type": "constant_with_initial_ramp", "begin_time": 0, "end_time": 10, "parameters": {"initial_value": 0, "constant_value": 4, "ramp_duration": 2}},
+    [(1, "right", 2.0), (2, "right", 4.0), (7, "right", 4.0)])
+for ph, expect_desc in ((0, "minimum"), (math.pi / 2, "midpoint increasing"), (math.pi, "maximum")):
+    num(f"NUM-SIN-PHASE-{round(ph, 4)}", f"Sinusoidal phase convention: phase {ph:.4f} begins at the {expect_desc}.",
+        {"type": "sinusoidal", "begin_time": 0, "parameters": {"midpoint_value": 0, "amplitude": 1, "period": 1, "phase": ph, "number_of_cycles": 3}},
+        [(t, "right", periodic(g_sin, 0, 1, 1, ph, 0, t, end=3)) for t in (0, 0.01, 0.25, 0.5, 0.75)])
+num("NUM-SIN-01", "Sinusoidal from minimum, maximum and frequency with a nonzero beginning time and fractional cycles.",
+    {"type": "sinusoidal", "begin_time": 30, "parameters": {"minimum_value": 2, "maximum_value": 10, "frequency": 0.5, "phase": 0.3, "number_of_cycles": 2.75}},
+    [(t, "right", periodic(g_sin, 6, 4, 2, 0.3, 30, t, end=35.5)) for t in (30, 31.2, 33.9, 35.5)] + [(35.6, "right", None)])
+num("NUM-SIN-02", "Zero amplitude: admissible degenerate parametrization.",
+    {"type": "sinusoidal", "begin_time": 0, "parameters": {"midpoint_value": 4, "amplitude": 0, "period": 2, "phase": 0, "number_of_cycles": 1}}, [(0.7, "right", 4.0)])
+for alpha in (0.2, 0.75):
+    gt = g_tri(alpha)
+    num(f"NUM-TRI-{alpha}", f"Asymmetric triangular waveform, rise fraction {alpha}; rise fraction is never assumed 0.5.",
+        {"type": "triangular", "begin_time": 0, "parameters": {"minimum_value": -1, "maximum_value": 3, "period": 10, "rise_fraction": alpha, "phase": 0, "number_of_cycles": 2}},
+        [(t, "right", periodic(gt, 1, 2, 10, 0, 0, t, end=20)) for t in (0, 1, alpha * 10, 5, 9.99, 10, 13, 20)])
+gt = g_tri(0.25)
+num("NUM-TRI-RATES", "Triangular from rise and fall rates, amplitude and period (rise fraction derived).",
+    {"type": "triangular", "begin_time": 0, "parameters": {"midpoint_value": 0, "amplitude": 2, "period": 8, "rise_rate": 2, "fall_rate": -2 / 3, "phase": 0, "number_of_cycles": 1}},
+    [(t, "right", periodic(gt, 0, 2, 8, 0, 0, t, end=8)) for t in (0, 1, 2, 5, 8)])
+for d in (0.3,):
+    grr = g_rect(d)
+    num("NUM-RECT-01", "Rectangular discontinuities: right-continuous values and left limits at the jumps; terminal left limit.",
+        {"type": "rectangular", "begin_time": 0, "parameters": {"minimum_value": 0, "maximum_value": 1, "period": 10, "duty_cycle": d, "phase": 0, "number_of_cycles": 2}},
+        [(t, side, periodic(grr, 0.5, 0.5, 10, 0, 0, t, side, end=20)) for t, side in ((0, "right"), (2.9, "right"), (3, "right"), (3, "left"), (9.99, "right"), (10, "right"), (10, "left"), (20, "right"))])
+    num("NUM-RECT-02", "Rectangular from upper and lower durations (duty cycle and period derived).",
+        {"type": "rectangular", "begin_time": 0, "parameters": {"minimum_value": 0, "maximum_value": 1, "upper_duration": 3, "lower_duration": 7, "phase": 0, "number_of_cycles": 1}},
+        [(t, "right", periodic(grr, 0.5, 0.5, 10, 0, 0, t, end=10)) for t in (1, 3, 9, 10)])
+gtp = g_trap(2, 3, 1, 4)
+num("NUM-TRAP-01", "Trapezoidal dwell intervals: rise 2 s, upper dwell 3 s, fall 1 s, lower dwell 4 s.",
+    {"type": "trapezoidal", "begin_time": 0, "parameters": {"minimum_value": 0, "maximum_value": 10, "rise_duration": 2, "upper_dwell_duration": 3, "fall_duration": 1, "lower_dwell_duration": 4, "phase": 0, "number_of_cycles": 2}},
+    [(t, "right", periodic(gtp, 5, 5, 10, 0, 0, t, end=20)) for t in (0, 1, 2, 4, 5, 5.5, 6, 8, 10, 20)])
+gtp2 = g_trap(2, 0, 3, 0)
+num("NUM-TRAP-02", "Trapezoidal with both dwell durations zero: admissible degenerate triangular waveform (period derived from the durations).",
+    {"type": "trapezoidal", "begin_time": 0, "parameters": {"minimum_value": 0, "maximum_value": 10, "rise_duration": 2, "upper_dwell_duration": 0, "fall_duration": 3, "lower_dwell_duration": 0, "phase": 0, "number_of_cycles": 1}},
+    [(t, "right", periodic(gtp2, 5, 5, 5, 0, 0, t, end=5)) for t in (1, 2, 3.5, 5)])
+ROWS = [[0, 1.0], [2, 3.0], [5, 0.0]]
+for interp in (None, "linear", "previous"):
+    num(f"NUM-TAB-{interp}", f"Tabulated with interpolation {interp}: no implicit interpolation or extrapolation.",
+        {"type": "tabulated", "parameters": dict({"values": ROWS}, **({"interpolation": interp} if interp else {}))},
+        [(t, side, tab(ROWS, interp, t, side)) for t, side in ((0, "right"), (1, "right"), (2, "right"), (2, "left"), (3.5, "right"), (5, "right"), (5.5, "right"), (-1, "right"))])
+num("NUM-TAB-VEC", "Tabulated vector rows with previous interpolation.",
+    {"type": "tabulated", "parameters": {"values": [[0, 1, 2, 3], [1, 4, 5, 6]], "interpolation": "previous"}},
+    [(0.5, "right", [1, 2, 3]), (1, "right", [4, 5, 6]), (1, "left", [1, 2, 3])], "vector")
+num("NUM-TAB-POINT", "Single-row tabulated point domain.", {"type": "tabulated", "parameters": {"values": [[4, 9.5]], "interpolation": "linear"}},
+    [(4, "right", 9.5), (4, "left", None), (4.1, "right", None)])
+num("NUM-SEQ-01", "Repeated sequence of a sinusoidal and a constant constituent with a nonzero beginning time; terminal boundary does not start a new repetition.",
+    {"type": "repeated_sequence", "begin_time": 100, "parameters": {"frequency": 0.1, "number_of_cycles": 3, "sequence": [
+        {"type": "sinusoidal", "begin_time": 100, "end_time": 105, "parameters": {"midpoint_value": 0, "amplitude": 1, "period": 5, "phase": 0, "number_of_cycles": 1}},
+        {"type": "constant", "begin_time": 105, "end_time": 110, "parameters": {"value": 2}}]}},
+    [(100, "right", -1.0), (101.25, "right", periodic(g_sin, 0, 1, 5, 0, 100, 101.25)), (105, "right", 2.0), (105, "left", periodic(g_sin, 0, 1, 5, 0, 100, 105, "left", end=105)),
+     (110, "right", -1.0), (110, "left", 2.0), (122.5, "right", periodic(g_sin, 0, 1, 5, 0, 100, 102.5)), (130, "right", 2.0), (130.1, "right", None)])
+num("NUM-SEQ-02", "Repeated sequence without a known number of cycles or end: only the first repetition is established.",
+    {"type": "repeated_sequence", "begin_time": 0, "parameters": {"period": 10, "sequence": [{"type": "constant", "begin_time": 0, "end_time": 10, "parameters": {"value": 1}}]}},
+    [(0, "right", 1.0), (5, "right", None)])
+num("NUM-SEQ-03", "Open-ended evaluation of a repeated sequence with unknown number of repetitions (explicitly requested prescribed law).",
+    {"type": "repeated_sequence", "begin_time": 0, "parameters": {"period": 10, "sequence": [{"type": "linear", "begin_time": 0, "end_time": 10, "parameters": {"initial_value": 0, "rate": 1}}]}},
+    [(5, "right", 5.0), (25, "right", 5.0), (30, "right", 0.0)], open_ended=True)
+
+# ----------------------------------------------------------------------------- validation cases
+
+C = []
+
+
+def base(**kw):
+    r = {"loading_id": "LDG0101", "source_id": "SRC0001", "test_id": "TST0101", "loading_category": "mechanical"}
+    r.update(kw)
+    return r
+
+
+def mech(**kw):
+    return base(loading_quantity="force", unit="kN", **kw)
+
+
+def case(cid, description, record, valid, errors=(), warnings=()):
+    C.append({"id": cid, "description": description, "record": record, "expected": {"valid": valid, "error_codes": sorted(set(errors)), "warning_codes": sorted(set(warnings))}})
+
+
+def st(type_, **kw):
+    s = {"type": type_}
+    s.update(kw)
+    return s
+
+
+def per(type_, **params):
+    return st(type_, begin_time=0, parameters=params)
+
+
+# Positive and incomplete-information cases: no error and no warning.
+OK = [
+    ("POS-MIN", "Minimal record.", base()),
+    ("POS-CAT-ALL", "Every category with no quantity.", base(loading_category="radiative")),
+    ("POS-PRESSURE-FT", "Pressure in fluid_transport.", base(loading_category="fluid_transport", loading_quantity="pressure", unit="Pa")),
+    ("POS-MASSFLUX-CHEM", "Mass flux admissible in chemical.", base(loading_category="chemical", loading_quantity="mass_flux", application_parameters={"chemical_species": "sodium_chloride"})),
+    ("POS-VECTOR-FORCE", "Vector force with vector values.", mech(value_type="vector", temporal_evolution=[st("constant", begin_time=0, end_time=1, parameters={"value": [1, 0, 0]})])),
+    ("POS-SCALAR-DIRECTIONAL", "Scalar directional force.", mech(value_type="scalar", temporal_evolution=[st("constant", parameters={"value": 5})])),
+    ("POS-UNIT-ONLY", "Unit without quantity.", base(unit="kN")),
+    ("POS-QUALIFIERS", "Compatible qualifiers stepwise and monotonic.", mech(qualifiers=["stepwise", "monotonic"])),
+    ("POS-PERIODIC-CYCLIC", "periodic without cyclic is admissible (no automatic addition).", mech(qualifiers=["periodic"])),
+    ("POS-CONTROL-DIRECT-DEVICES", "Direct control with measurement devices.", mech(control={"mode": "direct", "measurement_device_ids": ["DEV0001"], "notes": "Closed-loop load cell control."})),
+    ("POS-CONTROL-DERIVED-MODE-ONLY", "Derived control with only the mode.", mech(control={"mode": "derived"})),
+    ("POS-CONTROL-FEEDBACK-MODE-ONLY", "Feedback-loop control with only the mode.", mech(control={"mode": "feedback_loop"})),
+    ("POS-CONTROL-STRAIN", "Derived nominal strain to displacement with reference length.", base(loading_quantity="displacement", unit="mm", control={"mode": "derived", "target_quantity": "nominal_strain", "target_unit": "microstrain", "transformation": "nominal_strain_to_displacement", "reference_parameters": {"reference_length": {"value": 100, "unit": "mm"}}})),
+    ("POS-CONTROL-FLEX-MOMENT", "Nominal flexural stress to moment.", base(loading_quantity="moment", unit="kN_m", control={"mode": "derived", "target_quantity": "nominal_flexural_stress", "transformation": "nominal_flexural_stress_to_moment", "reference_parameters": {"reference_section_modulus": {"value": 1.25e5, "unit": "mm3"}}})),
+    ("POS-CONTROL-FLEX-FORCE", "Nominal flexural stress to force.", mech(control={"mode": "derived", "target_quantity": "nominal_flexural_stress", "transformation": "nominal_flexural_stress_to_force", "reference_parameters": {"flexural_conversion_coefficient": {"value": 6667, "unit": "mm2"}}})),
+    ("POS-CONTROL-CURV", "Curvature to rotation.", base(loading_quantity="rotation", unit="rad", control={"mode": "derived", "target_quantity": "curvature", "transformation": "curvature_to_rotation", "reference_parameters": {"reference_length": {"value": 0.3, "unit": "m"}}})),
+    ("POS-FEEDBACK-STRAIN-REF", "Feedback on nominal strain with a reference length.", base(loading_quantity="displacement", control={"mode": "feedback_loop", "target_quantity": "nominal_strain", "reference_parameters": {"reference_length": {"value": 50}}})),
+    ("POS-FEEDBACK-TARGET-VECTOR-UNKNOWN", "Vector target for a quantity without established representation (no check).", base(loading_quantity="displacement", control={"mode": "feedback_loop", "target_quantity": "specimen_displacement", "target_value_type": "vector"})),
+    ("POS-UNSPECIFIED-QUANTITY-DERIVED", "Derived control without loading quantity.", base(control={"mode": "derived", "target_quantity": "nominal_stress", "transformation": "nominal_stress_to_force"})),
+    ("POS-BI-NOROLE", "Boundary Interface association without role.", mech(boundary_interface_associations=[{"boundary_interface_id": "BIN0001"}])),
+    ("POS-BI-SHARED-ROLE", "Multiple interfaces sharing a role; incomplete pair.", base(loading_category="fluid_transport", loading_quantity="volumetric_flow_rate", boundary_interface_associations=[{"boundary_interface_id": "BIN0001", "role": "inlet"}, {"boundary_interface_id": "BIN0002", "role": "inlet"}])),
+    ("POS-BI-POSREF-NO-PRESSREF", "Positive reference without reported pressure reference.", base(loading_category="fluid_transport", loading_quantity="pressure", boundary_interface_associations=[{"boundary_interface_id": "BIN0001", "role": "positive_reference"}])),
+    ("POS-BI-ROLE-NO-QUANTITY", "Role checked only when the quantity is reported.", base(boundary_interface_associations=[{"boundary_interface_id": "BIN0001", "role": "outlet"}])),
+    ("POS-SPECIES-OTHER", "Other species with name and formula.", base(loading_category="chemical", loading_quantity="molar_concentration", application_parameters={"chemical_species": "other", "chemical_species_name": "Ammonium nitrate", "chemical_formula": "NH4NO3"})),
+    ("POS-MEDIUM-OTHER", "Other medium with description.", base(loading_category="thermal", loading_quantity="temperature", application_parameters={"environmental_medium": "other", "environmental_medium_description": "Silica sand bath"})),
+    ("POS-MEDIUM-DESC", "Description with a canonical medium.", base(loading_category="chemical", loading_quantity="ph", application_parameters={"environmental_medium": "aqueous_solution", "environmental_medium_description": "Saturated lime solution"})),
+    ("POS-APP-NO-QUANTITY", "Application parameters without quantity are not checked.", base(loading_category="radiative", application_parameters={"particle_type": "neutrons"})),
+    ("POS-REFERENCE-DESCRIPTIVE", "Descriptive references.", base(loading_category="electrical", loading_quantity="electric_potential", application_parameters={"reference_potential": "Saturated calomel electrode"})),
+    ("POS-RAD", "Particle flux with radiation and particle types.", base(loading_category="radiative", loading_quantity="particle_flux", application_parameters={"radiation_type": "neutron radiation", "particle_type": "fast neutrons"})),
+    ("POS-CONDITION-MEASURED-NOCTRL", "Measured environmental history without control.", base(loading_category="thermal", loading_quantity="temperature", condition_basis="measured")),
+    ("POS-LIN-RATE-ONLY", "Linear with rate only.", mech(temporal_evolution=[st("linear", parameters={"rate": 1})])),
+    ("POS-LIN-NO-PARAMS", "Linear stage without parameters.", mech(temporal_evolution=[st("linear")])),
+    ("POS-LIN-ZERO-RATE", "Zero rate with equal values.", mech(temporal_evolution=[st("linear", begin_time=0, end_time=5, parameters={"initial_value": 2, "final_value": 2, "rate": 0})])),
+    ("POS-LIN-NEG", "Negative rate consistent.", mech(temporal_evolution=[st("linear", begin_time=0, end_time=4, parameters={"initial_value": 2, "final_value": -6, "rate": -2})])),
+    ("POS-LIN-TOL", "Redundant values consistent within the computational tolerance (0.1 + 0.2 vs 0.3).", mech(temporal_evolution=[st("linear", begin_time=0, end_time=1, parameters={"initial_value": 0.1, "final_value": 0.3, "rate": 0.2})])),
+    ("POS-LIN-LARGE", "Large consistent values.", mech(temporal_evolution=[st("linear", begin_time=0, end_time=1e6, parameters={"initial_value": 1e12, "final_value": 1e12 + 3e12, "rate": 3e6})])),
+    ("POS-RAMP-PARTIAL", "Ramp with two parameters.", mech(temporal_evolution=[st("constant_with_initial_ramp", parameters={"constant_value": 5, "ramp_duration": 10})])),
+    ("POS-SIN-FREQ-ONLY", "Sinusoidal with frequency only.", mech(temporal_evolution=[st("sinusoidal", parameters={"frequency": 1})])),
+    ("POS-SIN-NOPHASE", "Sinusoidal without phase (no zero phase assumed).", mech(temporal_evolution=[per("sinusoidal", minimum_value=1, maximum_value=3, period=2)])),
+    ("POS-SIN-FULL", "Fully specified sinusoidal, consistent redundancy.", mech(temporal_evolution=[st("sinusoidal", begin_time=0, end_time=10, parameters={"minimum_value": 1, "maximum_value": 3, "midpoint_value": 2, "amplitude": 1, "period": 2, "frequency": 0.5, "phase": 0, "number_of_cycles": 5, "load_ratio": 1 / 3})])),
+    ("POS-SIN-ZERO-AMP", "Zero amplitude degenerate.", mech(temporal_evolution=[per("sinusoidal", midpoint_value=1, amplitude=0, period=1, phase=0)])),
+    ("POS-SIN-VECTOR", "Vector sinusoid with component phases.", mech(value_type="vector", temporal_evolution=[per("sinusoidal", midpoint_value=[0, 0, 0], amplitude=[1, 2, 0], period=1, phase=[0, 1, 2])])),
+    ("POS-SIN-VECTOR-SCALAR-PHASE", "Vector sinusoid with a common scalar phase.", mech(value_type="vector", temporal_evolution=[per("sinusoidal", midpoint_value=[0, 0, 0], amplitude=[1, 2, 0], period=1, phase=0.5)])),
+    ("POS-SIN-FRACTIONAL", "Fractional number of cycles.", mech(temporal_evolution=[st("sinusoidal", begin_time=0, end_time=2.5, parameters={"period": 1, "number_of_cycles": 2.5})])),
+    ("POS-TRI-FULL", "Triangular with consistent durations and rates.", mech(temporal_evolution=[per("triangular", minimum_value=0, maximum_value=4, period=10, rise_fraction=0.2, rise_duration=2, fall_duration=8, rise_rate=2, fall_rate=-0.5)])),
+    ("POS-RECT-FULL", "Rectangular with consistent durations.", mech(temporal_evolution=[per("rectangular", minimum_value=0, maximum_value=1, period=10, duty_cycle=0.3, upper_duration=3, lower_duration=7)])),
+    ("POS-TRAP-DEGEN", "Trapezoidal with zero dwells.", mech(temporal_evolution=[per("trapezoidal", rise_duration=2, upper_dwell_duration=0, fall_duration=3, lower_dwell_duration=0, period=5)])),
+    ("POS-TRAP-RATES", "Trapezoidal rates consistent.", mech(temporal_evolution=[per("trapezoidal", minimum_value=0, maximum_value=10, rise_duration=2, fall_duration=5, rise_rate=5, fall_rate=-2)])),
+    ("POS-TAB-NOINTERP", "Tabulated without interpolation.", mech(temporal_evolution=[st("tabulated", parameters={"values": [[0, 1], [0.5, 1.5], [3, 1.2]]})])),
+    ("POS-TAB-POINT", "Single-row point domain with equal endpoints.", mech(temporal_evolution=[st("tabulated", begin_time=4, end_time=4, parameters={"values": [[4, 1]]})])),
+    ("POS-TAB-BOUNDS", "Explicit endpoints bounding the coordinates.", mech(temporal_evolution=[st("tabulated", begin_time=0, end_time=10, parameters={"values": [[1, 1], [9, 2]], "interpolation": "linear"})])),
+    ("POS-TAB-OMITTED", "Tabulated stage without values (omission admissible).", mech(temporal_evolution=[st("tabulated", begin_time=0)])),
+    ("POS-TAB-IRREGULAR", "Irregular sampling does not establish gaps.", mech(temporal_evolution=[st("tabulated", parameters={"values": [[0, 1], [0.001, 1.1], [100, 3]], "interpolation": "linear"})])),
+    ("POS-SEQ-MIN", "Repeated sequence with one constituent and nothing else.", mech(temporal_evolution=[st("repeated_sequence", parameters={"sequence": [st("constant", parameters={"value": 1})]})])),
+    ("POS-SEQ-GAP", "Reference sequence with an undocumented interval.", mech(temporal_evolution=[st("repeated_sequence", begin_time=0, parameters={"period": 10, "sequence": [st("constant", begin_time=0, end_time=3, parameters={"value": 1}), st("constant", begin_time=6, end_time=9, parameters={"value": 2})]})])),
+    ("POS-SEQ-CONTROL-OVERRIDE", "Constituent control override.", base(loading_quantity="displacement", control={"mode": "direct"}, temporal_evolution=[st("repeated_sequence", parameters={"sequence": [st("linear", parameters={"rate": 1}), st("linear", parameters={"rate": 1}, control={"mode": "feedback_loop", "target_quantity": "deflection"})]}, termination_criteria=[{"type": "specimen_failure"}])])),
+    ("POS-MULTI-GAP", "Undocumented interval between stages.", mech(temporal_evolution=[st("constant", begin_time=0, end_time=1, parameters={"value": 1}), st("constant", begin_time=5, end_time=6, parameters={"value": 3})])),
+    ("POS-MULTI-NO-TIMES", "Stages without times keep array order.", mech(temporal_evolution=[st("linear", parameters={"rate": 1}), st("constant", parameters={"value": 2}), st("sinusoidal", parameters={"frequency": 3})])),
+    ("POS-OVERLAP-EVENT", "Apparent nominal overlap explained by event-dependent termination.", mech(temporal_evolution=[st("linear", begin_time=0, end_time=100, parameters={"initial_value": 0, "rate": 1}, termination_criteria=[{"type": "specimen_failure"}]), st("constant", begin_time=50, end_time=200, parameters={"value": 10})])),
+    ("POS-CONTINUOUS-OK", "Continuous transition with matching values.", mech(temporal_evolution=[st("linear", begin_time=0, end_time=10, parameters={"initial_value": 0, "rate": 1}), st("constant", begin_time=10, end_time=20, transition="continuous", parameters={"value": 10})])),
+    ("POS-DISCONTINUOUS-JUMP", "Discontinuous transition with a jump.", mech(temporal_evolution=[st("constant", begin_time=0, end_time=10, parameters={"value": 1}), st("constant", begin_time=10, end_time=20, transition="discontinuous", parameters={"value": 5})])),
+    ("POS-CONTINUOUS-INCOMPARABLE", "Continuity not validated across incomparable quantities after a control change.", base(loading_quantity="displacement", unit="mm", temporal_evolution=[st("constant", begin_time=0, end_time=10, parameters={"value": 1}), st("constant", begin_time=10, end_time=20, transition="continuous", parameters={"value": 5}, control={"mode": "feedback_loop", "target_quantity": "crack_mouth_opening_displacement", "target_unit": "mm"})])),
+    ("POS-CONTINUOUS-EVENT", "Continuity not validated after event-based termination.", mech(temporal_evolution=[st("linear", begin_time=0, end_time=10, parameters={"initial_value": 0, "rate": 1}, termination_criteria=[{"type": "specimen_failure"}]), st("constant", begin_time=10, end_time=20, transition="continuous", parameters={"value": 3})])),
+    ("POS-THRESHOLD-MIN", "Threshold without unit, component or basis.", mech(temporal_evolution=[st("linear", parameters={"rate": 1}, termination_criteria=[{"type": "quantity_threshold", "quantity": "force", "operator": "less_than", "value": 3}])])),
+    ("POS-THRESHOLD-MAG", "Magnitude component of a vector-admissible quantity.", mech(temporal_evolution=[st("linear", parameters={"rate": 1}, termination_criteria=[{"type": "quantity_threshold", "quantity": "force", "operator": "greater_than", "value": 3, "component": "magnitude"}])])),
+    ("POS-THRESHOLD-RESPONSE", "Specimen response threshold quantity.", mech(temporal_evolution=[st("linear", parameters={"rate": 1}, termination_criteria=[{"type": "quantity_threshold", "quantity": "specimen_mass", "operator": "less_than_or_equal", "value": 3.2, "unit": "kg", "evaluation_basis": "measured", "measurement_device_ids": ["DEV0002"]}])])),
+    ("POS-TERM-ALL", "All four criterion types together.", mech(temporal_evolution=[st("constant", parameters={"value": 1}, termination_criteria=[{"type": "specimen_failure", "measurement_device_ids": ["DEV0001"]}, {"type": "operator_intervention", "description": "Manual stop"}, {"type": "other", "description": "Mass stabilization"}, {"type": "quantity_threshold", "quantity": "slip", "operator": "greater_than", "value": 1}])])),
+    ("POS-CONSTANT-QUAL", "Constant qualifier with equal constant stages.", mech(qualifiers=["constant"], temporal_evolution=[st("constant", begin_time=0, end_time=1, parameters={"value": 2}), st("constant", begin_time=1, end_time=2, parameters={"value": 2})])),
+    ("POS-MONO-QUAL", "Monotonic with consistent rates and plateau.", mech(qualifiers=["monotonic"], temporal_evolution=[st("linear", parameters={"rate": 1}), st("constant", parameters={"value": 5}), st("linear", parameters={"rate": 2})])),
+    ("POS-MONO-INCOMPARABLE", "Qualifier checks skipped across incomparable quantities.", base(loading_quantity="displacement", qualifiers=["constant"], temporal_evolution=[st("constant", parameters={"value": 1}), st("linear", parameters={"rate": 1}, control={"mode": "feedback_loop", "target_quantity": "deflection"})])),
+    ("POS-AFFINE-TEMP", "degC history: amplitude and rates are differences; no affine conversion is applied.", base(loading_category="thermal", loading_quantity="temperature", unit="degC", temporal_evolution=[per("sinusoidal", midpoint_value=20, amplitude=5, period=86400, phase=0, number_of_cycles=2)])),
+    ("POS-UNIT-FAHRENHEIT", "Reported non-SI units are preserved.", base(loading_category="thermal", loading_quantity="temperature", unit="F")),
+    ("POS-HOLD-EVENT-STAGE", "Event-dependent stage without numerical begin time.", mech(temporal_evolution=[st("linear", begin_time=0, parameters={"initial_value": 0, "rate": 1}, termination_criteria=[{"type": "specimen_failure"}]), st("constant", parameters={"value": 0})])),
+]
+for cid, d, rr in OK:
+    case(cid, d, rr, True)
+
+# Structural (schema) errors.
+STRUCT = [
+    ("STR-NO-ID", "Missing loading_id.", {k: v for k, v in base().items() if k != "loading_id"}, ["schema_required"]),
+    ("STR-ID", "Malformed identifier.", base(loading_id="LDG01"), ["schema_pattern"]),
+    ("STR-CATEGORY", "Unknown category (hydraulic is not the approved identifier).", base(loading_category="hydraulic"), ["schema_enum"]),
+    ("STR-QUANTITY", "Unknown quantity.", base(loading_quantity="stress"), ["schema_enum"]),
+    ("STR-CONTROL-QUANTITY-AS-LOADING", "Additional control quantity as loading quantity.", base(loading_quantity="nominal_stress"), ["schema_enum"]),
+    ("STR-EXTRA", "Unknown property.", base(device_id="DEV0001"), ["schema_additionalProperties"]),
+    ("STR-UNIT", "Unit not in the Units Library.", base(unit="kilonewton"), ["schema_enum"]),
+    ("STR-NULL", "Null value.", base(unit=None), ["schema_type", "schema_enum"]),
+    ("STR-EMPTY-EVOL", "Empty temporal evolution.", base(temporal_evolution=[]), ["schema_minItems"]),
+    ("STR-QUAL-DUP", "Duplicate qualifier.", base(qualifiers=["cyclic", "cyclic"]), ["schema_uniqueItems"]),
+    ("STR-QUAL-STAGE", "Stage-level qualifiers are not admissible.", mech(temporal_evolution=[st("constant", qualifiers=["constant"])]), ["schema_additionalProperties"]),
+    ("STR-NOTES-EMPTY", "Empty notes.", base(notes=""), ["schema_minLength"]),
+    ("STR-DIRECT-TARGET", "Direct control with a stale target.", mech(control={"mode": "direct", "target_quantity": "nominal_stress"}), ["schema_false schema"]),
+    ("STR-DIRECT-TRANSFORM", "Direct control with a transformation.", mech(control={"mode": "direct", "transformation": "nominal_stress_to_force"}), ["schema_false schema"]),
+    ("STR-FEEDBACK-TRANSFORM", "Feedback-loop control with a transformation.", mech(control={"mode": "feedback_loop", "transformation": "nominal_stress_to_force"}), ["schema_false schema"]),
+    ("STR-CONTROL-TEMPORAL", "Control objects contain no temporal evolution.", mech(control={"mode": "direct", "temporal_evolution": []}), ["schema_additionalProperties"]),
+    ("STR-CONTROL-MODE", "Unknown control mode.", mech(control={"mode": "closed_loop"}), ["schema_enum"]),
+    ("STR-TRANSFORM-UNKNOWN", "Unapproved transformation.", mech(control={"mode": "derived", "transformation": "strain_to_force"}), ["schema_enum"]),
+    ("STR-REFPARAM-ZERO", "Nonpositive reference parameter.", mech(control={"mode": "derived", "reference_parameters": {"reference_area": {"value": 0}}}), ["schema_exclusiveMinimum"]),
+    ("STR-REFPARAM-UNKNOWN", "Unknown reference parameter.", mech(control={"mode": "derived", "reference_parameters": {"gauge_area": {"value": 1}}}), ["schema_additionalProperties"]),
+    ("STR-DEVICE-ID", "Malformed device identifier.", mech(control={"mode": "direct", "measurement_device_ids": ["D1"]}), ["schema_pattern"]),
+    ("STR-TERM-OTHER-NODESC", "Other criterion without description.", mech(temporal_evolution=[st("constant", termination_criteria=[{"type": "other"}])]), ["schema_required"]),
+    ("STR-TERM-FAILURE-QTY", "Specimen failure with a threshold field.", mech(temporal_evolution=[st("constant", termination_criteria=[{"type": "specimen_failure", "value": 3}])]), ["schema_false schema"]),
+    ("STR-TERM-OPERATOR-DEVICES", "Operator intervention with devices.", mech(temporal_evolution=[st("constant", termination_criteria=[{"type": "operator_intervention", "measurement_device_ids": ["DEV0001"]}])]), ["schema_false schema"]),
+    ("STR-THRESH-NOOP", "Threshold without operator.", mech(temporal_evolution=[st("constant", termination_criteria=[{"type": "quantity_threshold", "quantity": "force", "value": 1}])]), ["schema_required"]),
+    ("STR-THRESH-EQUAL", "Exact equality is not supported.", mech(temporal_evolution=[st("constant", termination_criteria=[{"type": "quantity_threshold", "quantity": "force", "operator": "equal", "value": 1}])]), ["schema_enum"]),
+    ("STR-THRESH-COMPONENT", "Unknown component.", mech(temporal_evolution=[st("constant", termination_criteria=[{"type": "quantity_threshold", "quantity": "force", "operator": "less_than", "value": 1, "component": "w"}])]), ["schema_enum"]),
+    ("STR-THRESH-QTY", "Unknown threshold quantity.", mech(temporal_evolution=[st("constant", termination_criteria=[{"type": "quantity_threshold", "quantity": "peak_force_fraction", "operator": "less_than", "value": 1}])]), ["schema_enum"]),
+    ("STR-TERM-TYPE", "Unknown criterion type.", mech(temporal_evolution=[st("constant", termination_criteria=[{"type": "time_limit"}])]), ["schema_enum"]),
+    ("STR-TERM-EMPTY", "Empty criteria array.", mech(temporal_evolution=[st("constant", termination_criteria=[])]), ["schema_minItems"]),
+    ("STR-STAGE-TYPE", "Unknown parametrization.", mech(temporal_evolution=[st("exponential")]), ["schema_enum"]),
+    ("STR-TRANSITION-SUPERSEDED", "The superseded control_change transition.", mech(temporal_evolution=[st("constant"), st("constant", transition="control_change")]), ["schema_enum"]),
+    ("STR-PARAM-UNKNOWN", "Unknown parameter of a closed parametrization.", mech(temporal_evolution=[st("linear", parameters={"duration": 3})]), ["schema_additionalProperties"]),
+    ("STR-PARAM-WRONG-TYPE", "Parameter of another parametrization.", mech(temporal_evolution=[st("constant", parameters={"rate": 3})]), ["schema_additionalProperties"]),
+    ("STR-MEAN-VALUE", "mean_value is not used.", mech(temporal_evolution=[st("sinusoidal", parameters={"mean_value": 3})]), ["schema_additionalProperties"]),
+    ("STR-VECTOR-2", "Vector with two components.", mech(temporal_evolution=[st("constant", parameters={"value": [1, 2]})]), ["schema_anyOf", "schema_type", "schema_minItems"]),
+    ("STR-AMP-NEG", "Negative amplitude.", mech(temporal_evolution=[st("sinusoidal", parameters={"amplitude": -1})]), ["schema_anyOf", "schema_minimum", "schema_type"]),
+    ("STR-PERIOD-ZERO", "Zero period.", mech(temporal_evolution=[st("sinusoidal", parameters={"period": 0})]), ["schema_exclusiveMinimum"]),
+    ("STR-FREQ-NEG", "Negative frequency.", mech(temporal_evolution=[st("triangular", parameters={"frequency": -1})]), ["schema_exclusiveMinimum"]),
+    ("STR-CYCLES-ZERO", "Zero number of cycles.", mech(temporal_evolution=[st("rectangular", parameters={"number_of_cycles": 0})]), ["schema_exclusiveMinimum"]),
+    ("STR-ALPHA-1", "Rise fraction of 1.", mech(temporal_evolution=[st("triangular", parameters={"rise_fraction": 1})]), ["schema_exclusiveMaximum"]),
+    ("STR-ALPHA-0", "Rise fraction of 0.", mech(temporal_evolution=[st("triangular", parameters={"rise_fraction": 0})]), ["schema_exclusiveMinimum"]),
+    ("STR-DUTY-0", "Duty cycle of 0.", mech(temporal_evolution=[st("rectangular", parameters={"duty_cycle": 0})]), ["schema_exclusiveMinimum"]),
+    ("STR-RAMP-ZERO", "Zero ramp duration.", mech(temporal_evolution=[st("constant_with_initial_ramp", parameters={"ramp_duration": 0})]), ["schema_exclusiveMinimum"]),
+    ("STR-TRAP-RISE-ZERO", "Zero rise duration is prohibited.", mech(temporal_evolution=[st("trapezoidal", parameters={"rise_duration": 0})]), ["schema_exclusiveMinimum"]),
+    ("STR-TRAP-DWELL-NEG", "Negative dwell duration.", mech(temporal_evolution=[st("trapezoidal", parameters={"lower_dwell_duration": -1})]), ["schema_minimum"]),
+    ("STR-TRI-RISE-RATE-NEG", "Negative rise rate (signed convention).", mech(temporal_evolution=[st("triangular", parameters={"rise_rate": -1})]), ["schema_anyOf", "schema_minimum", "schema_type"]),
+    ("STR-TRI-FALL-RATE-POS", "Positive fall rate (signed convention).", mech(temporal_evolution=[st("triangular", parameters={"fall_rate": 1})]), ["schema_anyOf", "schema_maximum", "schema_type"]),
+    ("STR-TIME-NEG", "Negative experimental time.", mech(temporal_evolution=[st("constant", begin_time=-1)]), ["schema_minimum"]),
+    ("STR-TAB-EMPTY", "Empty values array.", mech(temporal_evolution=[st("tabulated", parameters={"values": []})]), ["schema_minItems"]),
+    ("STR-TAB-ROW3", "Row with three entries.", mech(temporal_evolution=[st("tabulated", parameters={"values": [[0, 1, 2]]})]), ["schema_not"]),
+    ("STR-TAB-ROW1", "Row with only a time.", mech(temporal_evolution=[st("tabulated", parameters={"values": [[0]]})]), ["schema_minItems"]),
+    ("STR-TAB-MISSING", "Missing numerical entry.", mech(temporal_evolution=[st("tabulated", parameters={"values": [[0, None]]})]), ["schema_type"]),
+    ("STR-TAB-TIME-NEG", "Negative tabulated time is rejected semantically? No: rows are numbers; see SEM case.", mech(temporal_evolution=[st("tabulated", parameters={"values": [[0, 1]], "file": "history.csv"})]), ["schema_additionalProperties"]),
+    ("STR-TAB-INTERP", "Unapproved interpolation.", mech(temporal_evolution=[st("tabulated", parameters={"values": [[0, 1]], "interpolation": "spline"})]), ["schema_enum"]),
+    ("STR-SEQ-RECURSIVE", "Recursive repeated sequence.", mech(temporal_evolution=[st("repeated_sequence", parameters={"sequence": [st("repeated_sequence", parameters={"sequence": [st("constant")]})]})]), ["schema_not"]),
+    ("STR-SEQ-TERM", "Termination criteria within a constituent.", mech(temporal_evolution=[st("repeated_sequence", parameters={"sequence": [st("constant", termination_criteria=[{"type": "specimen_failure"}])]})]), ["schema_additionalProperties"]),
+    ("STR-SEQ-PHASE", "No phase parameter for repeated sequences.", mech(temporal_evolution=[st("repeated_sequence", parameters={"phase": 1, "sequence": [st("constant")]})]), ["schema_additionalProperties"]),
+    ("STR-SEQ-EMPTY", "Empty reference sequence.", mech(temporal_evolution=[st("repeated_sequence", parameters={"sequence": []})]), ["schema_minItems"]),
+    ("STR-SPECIES-NAME", "Species name with a canonical species.", base(loading_category="chemical", application_parameters={"chemical_species": "chloride_ion", "chemical_species_name": "Chloride"}), ["schema_false schema"]),
+    ("STR-SPECIES-OTHER-NONAME", "Other species without name.", base(loading_category="chemical", application_parameters={"chemical_species": "other"}), ["schema_required"]),
+    ("STR-SPECIES-UNKNOWN", "Unknown species.", base(loading_category="chemical", application_parameters={"chemical_species": "chlorine"}), ["schema_enum"]),
+    ("STR-MEDIUM-OTHER-NODESC", "Other medium without description.", base(loading_category="thermal", application_parameters={"environmental_medium": "other"}), ["schema_required"]),
+    ("STR-MEDIUM-DESC-ALONE", "Medium description without medium.", base(loading_category="thermal", application_parameters={"environmental_medium_description": "Oil bath"}), ["schema_dependentRequired"]),
+    ("STR-APP-EMPTY", "Empty application parameters.", base(application_parameters={}), ["schema_minProperties"]),
+    ("STR-PRESSREF", "Unknown pressure reference.", base(application_parameters={"pressure_reference": "vacuum"}), ["schema_enum"]),
+    ("STR-BI-NOID", "Association without identifier.", base(boundary_interface_associations=[{"role": "application"}]), ["schema_required"]),
+    ("STR-BI-ID", "Malformed interface identifier.", base(boundary_interface_associations=[{"boundary_interface_id": "BI0001"}]), ["schema_pattern"]),
+    ("STR-BI-ROLE", "Unknown role.", base(boundary_interface_associations=[{"boundary_interface_id": "BIN0001", "role": "support"}]), ["schema_enum"]),
+    ("STR-CONDITION", "Unknown condition basis.", base(condition_basis="nominal"), ["schema_enum"]),
+    ("STR-VALUE-TYPE", "Tensor value type.", base(value_type="tensor"), ["schema_enum"]),
+]
+for cid, d, rr, codes in STRUCT:
+    case(cid, d, rr, False, codes)
+
+# Semantic errors and warnings.
+SEM = [
+    ("SEM-CATEGORY", "Force in the thermal category.", base(loading_category="thermal", loading_quantity="force"), ["category_quantity_mismatch"]),
+    ("SEM-CATEGORY-PRESSURE-CHEM", "Pressure in the chemical category.", base(loading_category="chemical", loading_quantity="pressure"), ["category_quantity_mismatch"]),
+    ("SEM-VT-TEMP", "Vector temperature.", base(loading_category="thermal", loading_quantity="temperature", value_type="vector"), ["value_type_not_admissible"]),
+    ("SEM-VT-INFERRED", "Vector values for a scalar-only quantity.", base(loading_category="fluid_transport", loading_quantity="pressure", temporal_evolution=[st("constant", parameters={"value": [1, 2, 3]})]), ["value_type_not_admissible"]),
+    ("SEM-VT-TARGET", "Vector target for a scalar-only fundamental quantity.", base(loading_quantity="displacement", control={"mode": "feedback_loop", "target_quantity": "temperature", "target_value_type": "vector"}), ["value_type_not_admissible"]),
+    ("SEM-APP-PARTICLE-FORCE", "particle_type is not applicable to force.", mech(application_parameters={"particle_type": "neutrons"}), ["application_parameter_not_applicable"]),
+    ("SEM-APP-PRESSREF-TEMP", "pressure_reference is not applicable to temperature.", base(loading_category="thermal", loading_quantity="temperature", application_parameters={"pressure_reference": "gauge"}), ["application_parameter_not_applicable"]),
+    ("SEM-APP-SPECIES-RH", "Relative humidity intrinsically refers to water.", base(loading_category="hygral", loading_quantity="relative_humidity", application_parameters={"chemical_species": "water"}), ["application_parameter_not_applicable"]),
+    ("SEM-APP-MEDIUM-ELEC", "Environmental medium not applicable to electric current.", base(loading_category="electrical", loading_quantity="electric_current", application_parameters={"environmental_medium": "water"}), ["application_parameter_not_applicable"]),
+    ("SEM-BI-DUP", "Duplicate interface.", mech(boundary_interface_associations=[{"boundary_interface_id": "BIN0001", "role": "application"}, {"boundary_interface_id": "BIN0001"}]), ["boundary_interface_duplicate"]),
+    ("SEM-BI-INLET-FORCE", "Inlet role for force.", mech(boundary_interface_associations=[{"boundary_interface_id": "BIN0001", "role": "inlet"}]), ["boundary_interface_role_not_admissible"]),
+    ("SEM-BI-REF-FORCE", "Reference role for force.", mech(boundary_interface_associations=[{"boundary_interface_id": "BIN0001", "role": "reference"}]), ["boundary_interface_role_not_admissible"]),
+    ("SEM-BI-TERMINAL-TEMP", "Terminal role for temperature.", base(loading_category="thermal", loading_quantity="temperature", boundary_interface_associations=[{"boundary_interface_id": "BIN0001", "role": "positive_terminal"}]), ["boundary_interface_role_not_admissible"]),
+    ("SEM-BI-POSREF-GAUGE", "Positive reference with gauge pressure.", base(loading_category="fluid_transport", loading_quantity="pressure", application_parameters={"pressure_reference": "gauge"}, boundary_interface_associations=[{"boundary_interface_id": "BIN0001", "role": "positive_reference"}]), ["boundary_interface_role_pressure_reference"]),
+    ("SEM-QUAL-EXCL", "constant with monotonic.", mech(qualifiers=["constant", "monotonic"]), ["qualifiers_mutually_exclusive"]),
+    ("SEM-QUAL-EXCL2", "monotonic with nonmonotonic.", mech(qualifiers=["monotonic", "nonmonotonic"]), ["qualifiers_mutually_exclusive"]),
+    ("SEM-QUAL-VECTOR", "monotonic vector history.", mech(value_type="vector", qualifiers=["monotonic"]), ["qualifier_vector_monotonicity"]),
+    ("SEM-QUAL-CONST-LIN", "constant with a varying linear stage.", mech(qualifiers=["constant"], temporal_evolution=[st("linear", parameters={"rate": 1})]), ["qualifier_constant_violated"]),
+    ("SEM-QUAL-CONST-LEVELS", "constant with different levels.", mech(qualifiers=["constant"], temporal_evolution=[st("constant", parameters={"value": 1}), st("constant", parameters={"value": 2})]), ["qualifier_constant_violated"]),
+    ("SEM-QUAL-CONST-SIN", "constant with a periodic range.", mech(qualifiers=["constant"], temporal_evolution=[st("sinusoidal", parameters={"minimum_value": 1, "maximum_value": 2})]), ["qualifier_constant_violated"]),
+    ("SEM-QUAL-MONO-SIN", "monotonic with a sinusoid.", mech(qualifiers=["monotonic"], temporal_evolution=[st("sinusoidal", parameters={"minimum_value": 1, "maximum_value": 2})]), ["qualifier_monotonic_violated"]),
+    ("SEM-QUAL-MONO-RATES", "monotonic with opposite rates.", mech(qualifiers=["monotonic"], temporal_evolution=[st("linear", parameters={"rate": 1}), st("linear", parameters={"rate": -1})]), ["qualifier_monotonic_violated"]),
+    ("SEM-CONTROL-MEASURED", "Measured environmental history with control.", base(loading_category="thermal", loading_quantity="temperature", condition_basis="measured", control={"mode": "direct"}), ["measured_condition_with_control"]),
+    ("SEM-CONTROL-MEASURED-STAGE", "Measured environmental history with stage control.", base(loading_category="thermal", loading_quantity="temperature", condition_basis="measured", temporal_evolution=[st("constant", control={"mode": "direct"})]), ["measured_condition_with_control"]),
+    ("SEM-FEEDBACK-SAME", "Feedback target equal to the loading quantity.", mech(control={"mode": "feedback_loop", "target_quantity": "force"}), ["control_target_equals_loading_quantity"]),
+    ("SEM-DERIVED-SAME", "Derived target equal to the loading quantity.", mech(control={"mode": "derived", "target_quantity": "force"}), ["control_target_equals_loading_quantity", "control_derived_target_not_transformable"]),
+    ("SEM-DERIVED-NOTRANSFORM", "Derived target without approved transformation.", base(loading_quantity="displacement", control={"mode": "derived", "target_quantity": "crack_mouth_opening_displacement"}), ["control_derived_target_not_transformable"]),
+    ("SEM-TRANSFORM-TARGET", "Transformation target mismatch.", mech(control={"mode": "derived", "target_quantity": "nominal_strain", "transformation": "nominal_stress_to_force"}), ["control_transformation_target_mismatch"]),
+    ("SEM-TRANSFORM-LOADING", "Transformation loading quantity mismatch.", base(loading_quantity="displacement", control={"mode": "derived", "target_quantity": "nominal_stress", "transformation": "nominal_stress_to_force"}), ["control_transformation_loading_quantity_mismatch"]),
+    ("SEM-TRANSFORM-REFPARAM", "Reference parameter of another transformation.", mech(control={"mode": "derived", "transformation": "nominal_stress_to_force", "reference_parameters": {"reference_length": {"value": 1}}}), ["control_reference_parameter_not_applicable"]),
+    ("SEM-FEEDBACK-REFPARAM", "Reference parameter not related to the feedback target.", base(loading_quantity="displacement", control={"mode": "feedback_loop", "target_quantity": "crack_mouth_opening_displacement", "reference_parameters": {"reference_length": {"value": 1}}}), ["control_reference_parameter_not_applicable"]),
+    ("SEM-STAGE-CONTROL-STALE", "A stage control override is validated on its own (no merging).", mech(control={"mode": "derived", "target_quantity": "nominal_stress", "transformation": "nominal_stress_to_force"}, temporal_evolution=[st("linear", control={"mode": "feedback_loop", "target_quantity": "force"})]), ["control_target_equals_loading_quantity"]),
+    ("SEM-THRESH-COMPONENT", "Component of a scalar-only quantity.", mech(temporal_evolution=[st("constant", termination_criteria=[{"type": "quantity_threshold", "quantity": "temperature", "operator": "greater_than", "value": 1, "component": "x"}])]), ["threshold_component_not_admissible"]),
+    ("SEM-LOADRATIO-THERMAL", "Load ratio for a thermal history.", base(loading_category="thermal", loading_quantity="temperature", temporal_evolution=[st("sinusoidal", parameters={"load_ratio": 0.1})]), ["load_ratio_not_applicable"]),
+    ("SEM-LOADRATIO-VECTOR", "Load ratio for a vector history.", mech(value_type="vector", temporal_evolution=[st("sinusoidal", parameters={"amplitude": [1, 1, 1], "load_ratio": 0.1})]), ["load_ratio_not_scalar"]),
+    ("SEM-LOADRATIO-ZERO", "Load ratio with zero maximum.", mech(temporal_evolution=[st("sinusoidal", parameters={"maximum_value": 0, "load_ratio": 0.1})]), ["load_ratio_undefined"]),
+    ("SEM-LOADRATIO-INCONS", "Load ratio inconsistent with the extrema.", mech(temporal_evolution=[st("sinusoidal", parameters={"minimum_value": 1, "maximum_value": 10, "load_ratio": 0.2})]), ["periodic_relation_inconsistent"]),
+    ("SEM-REP-MIXED", "Scalar and vector values mixed.", mech(temporal_evolution=[st("linear", parameters={"initial_value": 0, "rate": [1, 0, 0]})]), ["value_representation_mixed"]),
+    ("SEM-REP-MISMATCH", "Vector values with value_type scalar.", mech(value_type="scalar", temporal_evolution=[st("constant", parameters={"value": [1, 0, 0]})]), ["value_representation_mismatch"]),
+    ("SEM-REP-TARGET-MISMATCH", "Scalar values with a vector control target.", base(loading_quantity="displacement", control={"mode": "feedback_loop", "target_quantity": "specimen_displacement", "target_value_type": "vector"}, temporal_evolution=[st("linear", parameters={"rate": 1})]), ["value_representation_mismatch"]),
+    ("SEM-REP-TAB-MIXED", "Tabulated rows of different widths.", mech(temporal_evolution=[st("tabulated", parameters={"values": [[0, 1], [1, 1, 2, 3]]})]), ["value_representation_mixed"]),
+    ("SEM-LIN-INCONS", "Linear relation violated.", mech(temporal_evolution=[st("linear", begin_time=0, end_time=10, parameters={"initial_value": 0, "final_value": 10, "rate": 2})]), ["linear_relation_inconsistent"]),
+    ("SEM-LIN-INCONS-SMALL", "A relative deviation of 1e-6 exceeds the computational tolerance.", mech(temporal_evolution=[st("linear", begin_time=0, end_time=1, parameters={"initial_value": 0, "final_value": 1.000001, "rate": 1})]), ["linear_relation_inconsistent"]),
+    ("SEM-LIN-NEGDUR", "Linear parameters implying a negative duration.", mech(temporal_evolution=[st("linear", parameters={"initial_value": 0, "final_value": 10, "rate": -1})]), ["linear_duration_nonpositive"]),
+    ("SEM-LIN-ZERODUR", "Linear parameters implying a zero duration.", mech(temporal_evolution=[st("linear", parameters={"initial_value": 3, "final_value": 3, "rate": 2})]), ["linear_duration_nonpositive"]),
+    ("SEM-LIN-ZERORATE", "Zero rate with different values.", mech(temporal_evolution=[st("linear", parameters={"initial_value": 0, "final_value": 1, "rate": 0})]), ["linear_zero_rate_change"]),
+    ("SEM-LIN-VEC-DUR", "Vector rates implying different durations.", mech(value_type="vector", temporal_evolution=[st("linear", parameters={"initial_value": [0, 0, 0], "final_value": [10, 10, 0], "rate": [1, 2, 0]})]), ["linear_relation_inconsistent"]),
+    ("SEM-LIN-VEC-ZERO", "Vector zero-rate component with unequal values.", mech(value_type="vector", temporal_evolution=[st("linear", parameters={"initial_value": [0, 0, 0], "final_value": [10, 0, 1], "rate": [1, 0, 0]})]), ["linear_zero_rate_change", "linear_relation_inconsistent"]),
+    ("SEM-STAGE-DUR", "end_time equal to begin_time.", mech(temporal_evolution=[st("linear", begin_time=5, end_time=5)]), ["stage_duration_nonpositive"]),
+    ("SEM-STAGE-DUR-NEG", "end_time before begin_time.", mech(temporal_evolution=[st("constant", begin_time=5, end_time=4)]), ["stage_duration_nonpositive"]),
+    ("SEM-RAMP-INCONS", "Ramp relation violated.", mech(temporal_evolution=[st("constant_with_initial_ramp", parameters={"initial_value": 0, "constant_value": 10, "ramp_rate": 1, "ramp_duration": 5})]), ["ramp_relation_inconsistent"]),
+    ("SEM-RAMP-EXCEEDS", "Ramp duration not shorter than the stage.", mech(temporal_evolution=[st("constant_with_initial_ramp", begin_time=0, end_time=10, parameters={"ramp_duration": 10})]), ["ramp_duration_exceeds_stage"]),
+    ("SEM-RAMP-NEGDUR", "Ramp parameters implying a negative ramp duration.", mech(temporal_evolution=[st("constant_with_initial_ramp", parameters={"initial_value": 0, "constant_value": 10, "ramp_rate": -1})]), ["ramp_duration_nonpositive"]),
+    ("SEM-RAMP-ZERORATE", "Zero ramp rate with different values.", mech(temporal_evolution=[st("constant_with_initial_ramp", parameters={"initial_value": 0, "constant_value": 10, "ramp_rate": 0})]), ["ramp_zero_rate_change"]),
+    ("SEM-PER-MID", "Midpoint inconsistent with the extrema.", mech(temporal_evolution=[st("sinusoidal", parameters={"minimum_value": 0, "maximum_value": 10, "midpoint_value": 4})]), ["periodic_relation_inconsistent"]),
+    ("SEM-PER-AMP", "Amplitude inconsistent with the extrema.", mech(temporal_evolution=[st("triangular", parameters={"minimum_value": 0, "maximum_value": 10, "amplitude": 4})]), ["periodic_relation_inconsistent"]),
+    ("SEM-PER-FT", "Frequency inconsistent with the period.", mech(temporal_evolution=[st("rectangular", parameters={"frequency": 2, "period": 1})]), ["periodic_relation_inconsistent"]),
+    ("SEM-PER-MINMAX", "Maximum below minimum.", mech(temporal_evolution=[st("sinusoidal", parameters={"minimum_value": 10, "maximum_value": 0})]), ["periodic_derived_value_inadmissible"]),
+    ("SEM-PER-DUR", "N times T inconsistent with the stage times.", mech(temporal_evolution=[st("sinusoidal", begin_time=0, end_time=10, parameters={"period": 2, "number_of_cycles": 4})]), ["periodic_duration_inconsistent"]),
+    ("SEM-PER-VEC-AMP", "Vector extrema implying a negative amplitude component.", mech(value_type="vector", temporal_evolution=[st("sinusoidal", parameters={"minimum_value": [0, 5, 0], "maximum_value": [1, 1, 1]})]), ["periodic_derived_value_inadmissible"]),
+    ("SEM-TRI-DUR", "Triangular rise duration inconsistent with the rise fraction.", mech(temporal_evolution=[st("triangular", parameters={"period": 10, "rise_fraction": 0.5, "rise_duration": 3})]), ["periodic_relation_inconsistent"]),
+    ("SEM-TRI-RATE", "Triangular rise rate inconsistent.", mech(temporal_evolution=[st("triangular", parameters={"amplitude": 1, "period": 10, "rise_fraction": 0.5, "rise_rate": 1})]), ["periodic_relation_inconsistent"]),
+    ("SEM-TRI-ALPHA-DERIVED", "Durations implying a rise fraction outside (0, 1).", mech(temporal_evolution=[st("triangular", parameters={"period": 10, "rise_duration": 12})]), ["periodic_derived_value_inadmissible"]),
+    ("SEM-RECT-DUR", "Rectangular durations inconsistent with the duty cycle.", mech(temporal_evolution=[st("rectangular", parameters={"period": 10, "duty_cycle": 0.3, "upper_duration": 4})]), ["periodic_relation_inconsistent"]),
+    ("SEM-TRAP-SUM", "Trapezoidal durations not summing to the period.", mech(temporal_evolution=[st("trapezoidal", parameters={"period": 10, "rise_duration": 2, "upper_dwell_duration": 3, "fall_duration": 2, "lower_dwell_duration": 2})]), ["periodic_relation_inconsistent"]),
+    ("SEM-TRAP-DERIVED-NEG", "Trapezoidal durations implying a negative dwell.", mech(temporal_evolution=[st("trapezoidal", parameters={"period": 5, "rise_duration": 2, "upper_dwell_duration": 3, "fall_duration": 2})]), ["periodic_derived_value_inadmissible"]),
+    ("SEM-TRAP-RATE", "Trapezoidal fall rate inconsistent.", mech(temporal_evolution=[st("trapezoidal", parameters={"amplitude": 5, "fall_duration": 5, "fall_rate": -1})]), ["periodic_relation_inconsistent"]),
+    ("SEM-TAB-DUP", "Duplicate tabulated times.", mech(temporal_evolution=[st("tabulated", parameters={"values": [[0, 1], [1, 2], [1, 3]]})]), ["tabulated_times_not_increasing"]),
+    ("SEM-TAB-DEC", "Decreasing tabulated times are never sorted.", mech(temporal_evolution=[st("tabulated", parameters={"values": [[2, 1], [1, 2]]})]), ["tabulated_times_not_increasing"]),
+    ("SEM-TAB-TOL", "Strict ordering is not relaxed by tolerance.", mech(temporal_evolution=[st("tabulated", parameters={"values": [[1, 1], [1.0000000000000002, 2], [1.0000000000000002, 3]]})]), ["tabulated_times_not_increasing"]),
+    ("SEM-TAB-BEGIN", "begin_time after the first row.", mech(temporal_evolution=[st("tabulated", begin_time=2, parameters={"values": [[1, 1], [3, 2]]})]), ["tabulated_endpoint_inconsistent"]),
+    ("SEM-TAB-END", "end_time before the last row.", mech(temporal_evolution=[st("tabulated", end_time=2, parameters={"values": [[1, 1], [3, 2]]})]), ["tabulated_endpoint_inconsistent"]),
+    ("SEM-TAB-POINT-INTERVAL", "Equal endpoints with several rows.", mech(temporal_evolution=[st("tabulated", begin_time=1, end_time=1, parameters={"values": [[1, 1], [2, 2]]})]), ["tabulated_endpoint_inconsistent", "stage_duration_nonpositive"]),
+    ("SEM-ORDER", "Stage beginning before its predecessor.", mech(temporal_evolution=[st("constant", begin_time=10, end_time=20), st("constant", begin_time=5, end_time=8)]), ["stage_order_violated"]),
+    ("SEM-OVERLAP", "Overlapping known interiors.", mech(temporal_evolution=[st("constant", begin_time=0, end_time=20), st("constant", begin_time=10, end_time=30)]), ["stage_overlap"]),
+    ("SEM-OVERLAP-DERIVED", "Overlap with a derived intrinsic end.", mech(temporal_evolution=[st("linear", begin_time=0, parameters={"initial_value": 0, "final_value": 10, "rate": 1}), st("constant", begin_time=5)]), ["stage_overlap"]),
+    ("SEM-TRANSITION-FIRST", "Transition on the first stage.", mech(temporal_evolution=[st("constant", transition="continuous")]), ["transition_without_preceding_stage"]),
+    ("SEM-CONTINUITY", "Continuous transition with a jump.", mech(temporal_evolution=[st("linear", begin_time=0, end_time=10, parameters={"initial_value": 0, "rate": 1}), st("constant", begin_time=10, end_time=20, transition="continuous", parameters={"value": 5})]), ["transition_continuity_violated"]),
+    ("SEM-CONTINUITY-PERIODIC", "Continuous transition from a rectangular stage ending on its lower level.", mech(temporal_evolution=[st("rectangular", begin_time=0, parameters={"minimum_value": 0, "maximum_value": 1, "period": 2, "duty_cycle": 0.5, "phase": 0, "number_of_cycles": 1}), st("constant", begin_time=2, end_time=3, transition="continuous", parameters={"value": 1})]), ["transition_continuity_violated"]),
+    ("SEM-SEQ-OVERLAP", "Overlapping constituents.", mech(temporal_evolution=[st("repeated_sequence", begin_time=0, parameters={"period": 10, "sequence": [st("constant", begin_time=0, end_time=6), st("constant", begin_time=4, end_time=8)]})]), ["sequence_constituent_overlap"]),
+    ("SEM-SEQ-OUTSIDE", "Constituent beyond the reference domain.", mech(temporal_evolution=[st("repeated_sequence", begin_time=0, parameters={"period": 10, "sequence": [st("constant", begin_time=0, end_time=12)]})]), ["sequence_constituent_outside_reference"]),
+    ("SEM-SEQ-BEFORE", "Constituent before the sequence begin time.", mech(temporal_evolution=[st("repeated_sequence", begin_time=5, parameters={"period": 10, "sequence": [st("constant", begin_time=0, end_time=6)]})]), ["sequence_constituent_outside_reference"]),
+    ("SEM-SEQ-DUR", "Repetition count inconsistent with the stage times.", mech(temporal_evolution=[st("repeated_sequence", begin_time=0, end_time=25, parameters={"period": 10, "number_of_cycles": 2, "sequence": [st("constant")]})]), ["sequence_duration_inconsistent"]),
+    ("SEM-SEQ-FT", "Repetition frequency inconsistent with the period.", mech(temporal_evolution=[st("repeated_sequence", parameters={"period": 10, "frequency": 1, "sequence": [st("constant")]})]), ["sequence_relation_inconsistent"]),
+    ("SEM-SEQ-ORDER", "Constituents out of order.", mech(temporal_evolution=[st("repeated_sequence", begin_time=0, parameters={"period": 10, "sequence": [st("constant", begin_time=5, end_time=6), st("constant", begin_time=1, end_time=2)]})]), ["sequence_order_violated"]),
+    ("SEM-SEQ-CONTINUITY", "Continuous constituent transition with a jump.", mech(temporal_evolution=[st("repeated_sequence", begin_time=0, parameters={"period": 10, "sequence": [st("constant", begin_time=0, end_time=5, parameters={"value": 1}), st("constant", begin_time=5, end_time=10, transition="continuous", parameters={"value": 2})]})]), ["transition_continuity_violated"]),
+    ("SEM-SEQ-LIN", "Inconsistent linear constituent.", mech(temporal_evolution=[st("repeated_sequence", parameters={"sequence": [st("linear", begin_time=0, end_time=1, parameters={"initial_value": 0, "final_value": 5, "rate": 1})]})]), ["linear_relation_inconsistent"]),
+    ("SEM-SEQ-LOADRATIO", "Load ratio in a constituent of a thermal history.", base(loading_category="thermal", loading_quantity="temperature", temporal_evolution=[st("repeated_sequence", parameters={"sequence": [st("sinusoidal", parameters={"load_ratio": 0.5})]})]), ["load_ratio_not_applicable"]),
+]
+for cid, d, rr, codes in SEM:
+    case(cid, d, rr, False, codes)
+
+WARN = [
+    ("WRN-GAP-TRANSITION", "Transition stated across a documented interval.", mech(temporal_evolution=[st("constant", begin_time=0, end_time=1, parameters={"value": 1}), st("constant", begin_time=3, end_time=4, transition="discontinuous", parameters={"value": 2})]), ["transition_across_gap"]),
+    ("WRN-MONO-TAB", "Monotonic history with tabulated reversals.", mech(qualifiers=["monotonic"], temporal_evolution=[st("tabulated", parameters={"values": [[0, 1], [1, 2], [2, 1.9], [3, 3]]})]), ["qualifier_monotonic_tabulated_reversal"]),
+]
+for cid, d, rr, codes in WARN:
+    case(cid, d, rr, True, (), codes)
+
+# ----------------------------------------------------------------------------- output
+
+
+def document(kind, description, key, items):
+    return {"metadata": {"id": f"civita.experimental.loading_histories.{kind}", "description": description, "synthetic": True,
+                         "decision": "CIVITA-ADR-EDB-0021", "generator": "tests/reference/loading_histories_reference.py"}, key: items}
+
+
+outputs = {
+    "loading_histories_reference_scenarios.json": document("reference_scenarios", "The 28 approved Loading Histories reference scenarios LH-EX01 to LH-EX28 (LH-D20). " + SYNTHETIC, "scenarios", S),
+    "loading_histories_numerical_references.json": document("numerical_references", "Independently calculated numerical reference values of the nine temporal parametrizations. " + SYNTHETIC, "cases", N),
+    "loading_histories_validation_cases.json": document("validation_cases", "Focused positive, negative, boundary-case and incomplete-information validation cases with expected outcome codes. " + SYNTHETIC, "cases", C),
+}
+
+
+def dump(obj):
+    return json.dumps(obj, indent=1, ensure_ascii=False, allow_nan=False) + "\n"
+
+
+if __name__ == "__main__":
+    check = "--check" in sys.argv
+    status = 0
+    for name, obj in outputs.items():
+        path = FIX / name
+        text = dump(obj)
+        if check:
+            if not path.exists() or path.read_text(encoding="utf-8") != text:
+                print(f"{name}: differs from the reference generator", file=sys.stderr)
+                status = 1
+        else:
+            path.write_text(text, encoding="utf-8")
+    ids = [c["id"] for c in C]
+    assert len(ids) == len(set(ids)), "duplicate case identifiers"
+    print(f"{len(S)} scenarios, {len(N)} numerical cases, {len(C)} validation cases" + (" checked" if check else " written"))
+    sys.exit(status)

@@ -1,0 +1,169 @@
+{
+  "metadata": {
+    "id": "civita.experimental.chemical_species",
+    "title": "CIVITA Chemical Species",
+    "description": "Scientifically approved initial canonical chemical species and compounds of Loading Histories (CIVITA-ADR-EDB-0021, LH-D19f): 24 species or compounds and the structured extension term other.",
+    "type": "vocabulary",
+    "version": "1.0.0",
+    "status": "draft",
+    "repository": "https://github.com/civita-network/civita-experimental-database-schema"
+  },
+  "vocabulary_name": "chemical_species",
+  "field_name": "chemical_species",
+  "naming_convention": "lowercase_underscore_separated",
+  "conventions": {
+    "identity": "Preserve the reported chemical identity. Sodium chloride concentration is not equated with chloride ion concentration; mass, mole and volume fractions are not converted; unreported concentration bases are not inferred. Relative humidity and vapor pressure intrinsically refer to water, and pH requires no separate hydrogen ion identifier. Detailed chemical speciation models are outside the scope.",
+    "formula": "formula is the conventional chemical formula given for identification only."
+  },
+  "entries": [
+    {
+      "term": "water",
+      "display_name": "Water",
+      "definition": "The chemical species or compound water (H2O).",
+      "formula": "H2O"
+    },
+    {
+      "term": "carbon_dioxide",
+      "display_name": "Carbon Dioxide",
+      "definition": "The chemical species or compound carbon dioxide (CO2).",
+      "formula": "CO2"
+    },
+    {
+      "term": "oxygen",
+      "display_name": "Oxygen",
+      "definition": "The chemical species or compound oxygen (O2).",
+      "formula": "O2"
+    },
+    {
+      "term": "nitrogen",
+      "display_name": "Nitrogen",
+      "definition": "The chemical species or compound nitrogen (N2).",
+      "formula": "N2"
+    },
+    {
+      "term": "hydrogen",
+      "display_name": "Hydrogen",
+      "definition": "The chemical species or compound hydrogen (H2).",
+      "formula": "H2"
+    },
+    {
+      "term": "chloride_ion",
+      "display_name": "Chloride Ion",
+      "definition": "The chemical species or compound chloride ion (Cl⁻).",
+      "formula": "Cl⁻"
+    },
+    {
+      "term": "sulfate_ion",
+      "display_name": "Sulfate Ion",
+      "definition": "The chemical species or compound sulfate ion (SO4²⁻).",
+      "formula": "SO4²⁻"
+    },
+    {
+      "term": "sodium_ion",
+      "display_name": "Sodium Ion",
+      "definition": "The chemical species or compound sodium ion (Na⁺).",
+      "formula": "Na⁺"
+    },
+    {
+      "term": "potassium_ion",
+      "display_name": "Potassium Ion",
+      "definition": "The chemical species or compound potassium ion (K⁺).",
+      "formula": "K⁺"
+    },
+    {
+      "term": "calcium_ion",
+      "display_name": "Calcium Ion",
+      "definition": "The chemical species or compound calcium ion (Ca²⁺).",
+      "formula": "Ca²⁺"
+    },
+    {
+      "term": "magnesium_ion",
+      "display_name": "Magnesium Ion",
+      "definition": "The chemical species or compound magnesium ion (Mg²⁺).",
+      "formula": "Mg²⁺"
+    },
+    {
+      "term": "hydroxide_ion",
+      "display_name": "Hydroxide Ion",
+      "definition": "The chemical species or compound hydroxide ion (OH⁻).",
+      "formula": "OH⁻"
+    },
+    {
+      "term": "hydrogen_ion",
+      "display_name": "Hydrogen Ion",
+      "definition": "The chemical species or compound hydrogen ion (H⁺).",
+      "formula": "H⁺"
+    },
+    {
+      "term": "carbonate_ion",
+      "display_name": "Carbonate Ion",
+      "definition": "The chemical species or compound carbonate ion (CO3²⁻).",
+      "formula": "CO3²⁻"
+    },
+    {
+      "term": "bicarbonate_ion",
+      "display_name": "Bicarbonate Ion",
+      "definition": "The chemical species or compound bicarbonate ion (HCO3⁻).",
+      "formula": "HCO3⁻"
+    },
+    {
+      "term": "sodium_chloride",
+      "display_name": "Sodium Chloride",
+      "definition": "The chemical species or compound sodium chloride (NaCl).",
+      "formula": "NaCl"
+    },
+    {
+      "term": "calcium_chloride",
+      "display_name": "Calcium Chloride",
+      "definition": "The chemical species or compound calcium chloride (CaCl2).",
+      "formula": "CaCl2"
+    },
+    {
+      "term": "sodium_sulfate",
+      "display_name": "Sodium Sulfate",
+      "definition": "The chemical species or compound sodium sulfate (Na2SO4).",
+      "formula": "Na2SO4"
+    },
+    {
+      "term": "magnesium_sulfate",
+      "display_name": "Magnesium Sulfate",
+      "definition": "The chemical species or compound magnesium sulfate (MgSO4).",
+      "formula": "MgSO4"
+    },
+    {
+      "term": "sodium_hydroxide",
+      "display_name": "Sodium Hydroxide",
+      "definition": "The chemical species or compound sodium hydroxide (NaOH).",
+      "formula": "NaOH"
+    },
+    {
+      "term": "potassium_hydroxide",
+      "display_name": "Potassium Hydroxide",
+      "definition": "The chemical species or compound potassium hydroxide (KOH).",
+      "formula": "KOH"
+    },
+    {
+      "term": "calcium_hydroxide",
+      "display_name": "Calcium Hydroxide",
+      "definition": "The chemical species or compound calcium hydroxide (Ca(OH)2).",
+      "formula": "Ca(OH)2"
+    },
+    {
+      "term": "sulfuric_acid",
+      "display_name": "Sulfuric Acid",
+      "definition": "The chemical species or compound sulfuric acid (H2SO4).",
+      "formula": "H2SO4"
+    },
+    {
+      "term": "hydrochloric_acid",
+      "display_name": "Hydrochloric Acid",
+      "definition": "The chemical species or compound hydrochloric acid (HCl).",
+      "formula": "HCl"
+    },
+    {
+      "term": "other",
+      "display_name": "Other",
+      "definition": "A species or compound not covered by the canonical terms: the structured extension mechanism. Requires chemical_species_name and permits an optional chemical_formula."
+    }
+  ]
+}

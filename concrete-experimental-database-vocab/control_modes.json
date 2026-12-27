@@ -1,0 +1,35 @@
+{
+  "metadata": {
+    "id": "civita.experimental.control_modes",
+    "title": "CIVITA Loading Control Modes",
+    "description": "Scientifically approved scientific relationships between the prescribed control target and the fundamental external loading quantity of a Loading History (CIVITA-ADR-EDB-0021, LH-D19h). The modes describe scientific relationships, not controller algorithms; direct control may itself be implemented through closed-loop instrumentation, and not every closed-loop controller is feedback_loop.",
+    "type": "vocabulary",
+    "version": "1.0.0",
+    "status": "draft",
+    "repository": "https://github.com/civita-network/civita-experimental-database-schema"
+  },
+  "vocabulary_name": "control_modes",
+  "field_name": "mode",
+  "naming_convention": "lowercase_underscore_separated",
+  "conventions": {
+    "unspecified": "When control is unspecified, direct control is not inferred.",
+    "inheritance": "A stage-specific control object completely replaces the inherited configuration; fields are never merged. Without a stage control object, the stage inherits the applicable parent configuration."
+  },
+  "entries": [
+    {
+      "term": "direct",
+      "display_name": "Direct",
+      "definition": "The prescribed target coincides with the fundamental external loading quantity. Temporal parameters describe the external loading quantity. No target fields or transformation are admissible."
+    },
+    {
+      "term": "derived",
+      "display_name": "Derived",
+      "definition": "The prescribed target is related mathematically to the external loading quantity through an approved control transformation. Temporal parameters describe the derived control target."
+    },
+    {
+      "term": "feedback_loop",
+      "display_name": "Feedback Loop",
+      "definition": "An external action is regulated using a measured or estimated quantity distinct from the fundamental external loading quantity. Temporal parameters describe the prescribed feedback target."
+    }
+  ]
+}

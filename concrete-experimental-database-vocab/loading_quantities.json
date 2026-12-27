@@ -1,0 +1,1284 @@
+{
+  "metadata": {
+    "id": "civita.experimental.loading_quantities",
+    "title": "CIVITA Loading Quantities",
+    "description": "Physical quantities of the Loading Histories entity (CIVITA-ADR-EDB-0021): the 41 fundamental external loading quantities of LH-D05 and LH-D19d, admissible as loading_quantity, and the 20 additional experimental quantities of LH-D19m and LH-D19n, admissible only as control targets and termination thresholds. The 61 quantities form the combined initial resource of the entity. It is a component-specific resource, not a CIVITA-wide Physical Quantities Library. Specimen stress, strain, crack opening, saturation, damage and other internal specimen response quantities are not fundamental external loading quantities.",
+    "type": "vocabulary",
+    "version": "1.0.0",
+    "status": "draft",
+    "repository": "https://github.com/civita-network/civita-experimental-database-schema"
+  },
+  "vocabulary_name": "loading_quantities",
+  "field_name": "loading_quantity",
+  "naming_convention": "lowercase_underscore_separated",
+  "conventions": {
+    "quantity_classes": "fundamental_external: admissible as loading_quantity and, where scientifically applicable, as control target and threshold quantity. additional_control: admissible only as control target_quantity and termination threshold quantity, never as loading_quantity.",
+    "value_types": "scalar: one number. vector: exactly three Cartesian components in the coordinate system inherited from the specimen geometry and Boundary Interfaces; all components share one unit. Scalar directional quantities are admissible when the direction is established by the experimental configuration. Tensor-valued histories are outside the initial scope. value_types is null for the additional control quantities because the approved decisions do not fix their admissible representations; no representation check is performed for them.",
+    "reference_units": "si_reference_unit.symbol is the approved SI reference unit (LH-D05). si_reference_unit.units_library_term resolves it in the CIVITA-wide Units Library (civita-schema libraries/units/units_types.json, CIVITA-ADR-0017); null records that the library does not contain the identifier, registered as a dependency of Task 08.09. No independent unit identifier is created. The symbol 1 is resolved to dimensionless. Records preserve reported units and need not use SI. The approved decisions fix no reference units for the additional control quantities.",
+    "application_parameters": "Names of the application_parameters properties applicable to the quantity. The quantity-specific assignment is the implementation mapping of the approved conditional properties (LH-D19f); see the decision traceability register.",
+    "boundary_interface_roles": "Boundary Interface association roles admissible for the quantity (LH-D19g). application is generally admissible, subject to physical compatibility.",
+    "derivatives": "Temporal derivatives may be independent prescribed quantities. Do not create redundant histories merely because a derivative can be calculated from an existing prescribed history."
+  },
+  "entries": [
+    {
+      "term": "force",
+      "display_name": "Force",
+      "definition": "Externally applied force acting on the specimen.",
+      "quantity_class": "fundamental_external",
+      "loading_categories": [
+        "mechanical"
+      ],
+      "value_types": [
+        "scalar",
+        "vector"
+      ],
+      "si_reference_unit": {
+        "symbol": "N",
+        "units_library_term": "N"
+      },
+      "application_parameters": [],
+      "boundary_interface_roles": [
+        "application"
+      ],
+      "aliases": []
+    },
+    {
+      "term": "moment",
+      "display_name": "Moment",
+      "definition": "Externally applied moment (couple) acting on the specimen.",
+      "quantity_class": "fundamental_external",
+      "loading_categories": [
+        "mechanical"
+      ],
+      "value_types": [
+        "scalar",
+        "vector"
+      ],
+      "si_reference_unit": {
+        "symbol": "N·m",
+        "units_library_term": "N_m"
+      },
+      "application_parameters": [],
+      "boundary_interface_roles": [
+        "application"
+      ],
+      "aliases": []
+    },
+    {
+      "term": "displacement",
+      "display_name": "Displacement",
+      "definition": "Externally imposed translation of a loading point, surface or apparatus component relative to a reference, such as the actuator or crosshead displacement.",
+      "quantity_class": "fundamental_external",
+      "loading_categories": [
+        "mechanical"
+      ],
+      "value_types": [
+        "scalar",
+        "vector"
+      ],
+      "si_reference_unit": {
+        "symbol": "m",
+        "units_library_term": "m"
+      },
+      "application_parameters": [],
+      "boundary_interface_roles": [
+        "application",
+        "reference"
+      ],
+      "aliases": []
+    },
+    {
+      "term": "rotation",
+      "display_name": "Rotation",
+      "definition": "Externally imposed rotation of a loading point, surface or apparatus component relative to a reference.",
+      "quantity_class": "fundamental_external",
+      "loading_categories": [
+        "mechanical"
+      ],
+      "value_types": [
+        "scalar",
+        "vector"
+      ],
+      "si_reference_unit": {
+        "symbol": "rad",
+        "units_library_term": "rad"
+      },
+      "application_parameters": [],
+      "boundary_interface_roles": [
+        "application",
+        "reference"
+      ],
+      "aliases": []
+    },
+    {
+      "term": "velocity",
+      "display_name": "Velocity",
+      "definition": "Externally imposed rate of translation of a loading point, surface or apparatus component, prescribed as an independent quantity.",
+      "quantity_class": "fundamental_external",
+      "loading_categories": [
+        "mechanical"
+      ],
+      "value_types": [
+        "scalar",
+        "vector"
+      ],
+      "si_reference_unit": {
+        "symbol": "m/s",
+        "units_library_term": "m_s"
+      },
+      "application_parameters": [],
+      "boundary_interface_roles": [
+        "application",
+        "reference"
+      ],
+      "aliases": []
+    },
+    {
+      "term": "angular_velocity",
+      "display_name": "Angular Velocity",
+      "definition": "Externally imposed rate of rotation, prescribed as an independent quantity.",
+      "quantity_class": "fundamental_external",
+      "loading_categories": [
+        "mechanical"
+      ],
+      "value_types": [
+        "scalar",
+        "vector"
+      ],
+      "si_reference_unit": {
+        "symbol": "rad/s",
+        "units_library_term": "rad_s"
+      },
+      "application_parameters": [],
+      "boundary_interface_roles": [
+        "application",
+        "reference"
+      ],
+      "aliases": []
+    },
+    {
+      "term": "acceleration",
+      "display_name": "Acceleration",
+      "definition": "Externally imposed translational acceleration, such as a base or shaking-table acceleration.",
+      "quantity_class": "fundamental_external",
+      "loading_categories": [
+        "mechanical"
+      ],
+      "value_types": [
+        "scalar",
+        "vector"
+      ],
+      "si_reference_unit": {
+        "symbol": "m/s²",
+        "units_library_term": "m_s2"
+      },
+      "application_parameters": [],
+      "boundary_interface_roles": [
+        "application",
+        "reference"
+      ],
+      "aliases": []
+    },
+    {
+      "term": "angular_acceleration",
+      "display_name": "Angular Acceleration",
+      "definition": "Externally imposed rotational acceleration.",
+      "quantity_class": "fundamental_external",
+      "loading_categories": [
+        "mechanical"
+      ],
+      "value_types": [
+        "scalar",
+        "vector"
+      ],
+      "si_reference_unit": {
+        "symbol": "rad/s²",
+        "units_library_term": null
+      },
+      "application_parameters": [],
+      "boundary_interface_roles": [
+        "application",
+        "reference"
+      ],
+      "aliases": []
+    },
+    {
+      "term": "pressure",
+      "display_name": "Pressure",
+      "definition": "Normal surface pressure exerted on the specimen by an external fluid or medium, such as confining pressure (mechanical) or pressure driving fluid transport (fluid_transport). The pressure reference is identified by pressure_reference; none is assumed when missing.",
+      "quantity_class": "fundamental_external",
+      "loading_categories": [
+        "mechanical",
+        "fluid_transport"
+      ],
+      "value_types": [
+        "scalar"
+      ],
+      "si_reference_unit": {
+        "symbol": "Pa",
+        "units_library_term": "Pa"
+      },
+      "application_parameters": [
+        "environmental_medium",
+        "environmental_medium_description",
+        "pressure_reference"
+      ],
+      "boundary_interface_roles": [
+        "application",
+        "positive_reference",
+        "negative_reference"
+      ],
+      "aliases": []
+    },
+    {
+      "term": "traction",
+      "display_name": "Traction",
+      "definition": "Externally applied force per unit area acting on a specimen surface.",
+      "quantity_class": "fundamental_external",
+      "loading_categories": [
+        "mechanical"
+      ],
+      "value_types": [
+        "scalar",
+        "vector"
+      ],
+      "si_reference_unit": {
+        "symbol": "Pa",
+        "units_library_term": "Pa"
+      },
+      "application_parameters": [],
+      "boundary_interface_roles": [
+        "application"
+      ],
+      "aliases": []
+    },
+    {
+      "term": "body_force_density",
+      "display_name": "Body Force Density",
+      "definition": "Externally imposed force per unit volume acting throughout the specimen, such as in centrifuge loading.",
+      "quantity_class": "fundamental_external",
+      "loading_categories": [
+        "mechanical"
+      ],
+      "value_types": [
+        "scalar",
+        "vector"
+      ],
+      "si_reference_unit": {
+        "symbol": "N/m³",
+        "units_library_term": null
+      },
+      "application_parameters": [],
+      "boundary_interface_roles": [
+        "application"
+      ],
+      "aliases": []
+    },
+    {
+      "term": "temperature",
+      "display_name": "Temperature",
+      "definition": "External absolute temperature of the environment or of an external medium or surface in contact with the specimen. Temperature in or on the specimen is a specimen response and belongs to Data.",
+      "quantity_class": "fundamental_external",
+      "loading_categories": [
+        "thermal"
+      ],
+      "value_types": [
+        "scalar"
+      ],
+      "si_reference_unit": {
+        "symbol": "K",
+        "units_library_term": "K"
+      },
+      "application_parameters": [
+        "environmental_medium",
+        "environmental_medium_description"
+      ],
+      "boundary_interface_roles": [
+        "application"
+      ],
+      "aliases": []
+    },
+    {
+      "term": "heat_flux",
+      "display_name": "Heat Flux",
+      "definition": "Externally imposed heat flow per unit area across a specimen surface.",
+      "quantity_class": "fundamental_external",
+      "loading_categories": [
+        "thermal"
+      ],
+      "value_types": [
+        "scalar",
+        "vector"
+      ],
+      "si_reference_unit": {
+        "symbol": "W/m²",
+        "units_library_term": "W_m2"
+      },
+      "application_parameters": [
+        "environmental_medium",
+        "environmental_medium_description"
+      ],
+      "boundary_interface_roles": [
+        "application"
+      ],
+      "aliases": []
+    },
+    {
+      "term": "heat_flow_rate",
+      "display_name": "Heat Flow Rate",
+      "definition": "Externally imposed total rate of heat flow into or out of the specimen.",
+      "quantity_class": "fundamental_external",
+      "loading_categories": [
+        "thermal"
+      ],
+      "value_types": [
+        "scalar"
+      ],
+      "si_reference_unit": {
+        "symbol": "W",
+        "units_library_term": "W"
+      },
+      "application_parameters": [
+        "environmental_medium",
+        "environmental_medium_description"
+      ],
+      "boundary_interface_roles": [
+        "application"
+      ],
+      "aliases": []
+    },
+    {
+      "term": "volumetric_heat_source",
+      "display_name": "Volumetric Heat Source",
+      "definition": "Externally imposed rate of heat generation per unit volume within the specimen, such as by microwave or induction heating.",
+      "quantity_class": "fundamental_external",
+      "loading_categories": [
+        "thermal"
+      ],
+      "value_types": [
+        "scalar"
+      ],
+      "si_reference_unit": {
+        "symbol": "W/m³",
+        "units_library_term": null
+      },
+      "application_parameters": [
+        "environmental_medium",
+        "environmental_medium_description"
+      ],
+      "boundary_interface_roles": [
+        "application"
+      ],
+      "aliases": []
+    },
+    {
+      "term": "relative_humidity",
+      "display_name": "Relative Humidity",
+      "definition": "External relative humidity of the surrounding gas, the ratio of the partial pressure of water vapor to its saturation pressure. It intrinsically refers to water; no species identification is required.",
+      "quantity_class": "fundamental_external",
+      "loading_categories": [
+        "hygral"
+      ],
+      "value_types": [
+        "scalar"
+      ],
+      "si_reference_unit": {
+        "symbol": "1",
+        "units_library_term": "dimensionless"
+      },
+      "application_parameters": [
+        "environmental_medium",
+        "environmental_medium_description"
+      ],
+      "boundary_interface_roles": [
+        "application"
+      ],
+      "aliases": []
+    },
+    {
+      "term": "vapor_pressure",
+      "display_name": "Vapor Pressure",
+      "definition": "External partial pressure of water vapor in the surrounding gas. It intrinsically refers to water; no species identification is required.",
+      "quantity_class": "fundamental_external",
+      "loading_categories": [
+        "hygral"
+      ],
+      "value_types": [
+        "scalar"
+      ],
+      "si_reference_unit": {
+        "symbol": "Pa",
+        "units_library_term": "Pa"
+      },
+      "application_parameters": [
+        "environmental_medium",
+        "environmental_medium_description"
+      ],
+      "boundary_interface_roles": [
+        "application"
+      ],
+      "aliases": []
+    },
+    {
+      "term": "mass_concentration",
+      "display_name": "Mass Concentration",
+      "definition": "External mass of a reported species per unit volume of the exposure medium. The reported chemical identity is preserved and not converted.",
+      "quantity_class": "fundamental_external",
+      "loading_categories": [
+        "hygral",
+        "chemical"
+      ],
+      "value_types": [
+        "scalar"
+      ],
+      "si_reference_unit": {
+        "symbol": "kg/m³",
+        "units_library_term": "kg_m3"
+      },
+      "application_parameters": [
+        "environmental_medium",
+        "environmental_medium_description",
+        "chemical_species",
+        "chemical_species_name",
+        "chemical_formula"
+      ],
+      "boundary_interface_roles": [
+        "application"
+      ],
+      "aliases": []
+    },
+    {
+      "term": "mass_flux",
+      "display_name": "Mass Flux",
+      "definition": "Externally imposed mass flow of a fluid or species per unit area across a specimen surface.",
+      "quantity_class": "fundamental_external",
+      "loading_categories": [
+        "hygral",
+        "fluid_transport",
+        "chemical"
+      ],
+      "value_types": [
+        "scalar",
+        "vector"
+      ],
+      "si_reference_unit": {
+        "symbol": "kg/(m²·s)",
+        "units_library_term": "kg_m2_s"
+      },
+      "application_parameters": [
+        "environmental_medium",
+        "environmental_medium_description",
+        "chemical_species",
+        "chemical_species_name",
+        "chemical_formula"
+      ],
+      "boundary_interface_roles": [
+        "application",
+        "inlet",
+        "outlet"
+      ],
+      "aliases": []
+    },
+    {
+      "term": "mass_flow_rate",
+      "display_name": "Mass Flow Rate",
+      "definition": "Externally imposed total mass flow rate of a fluid or species into or through the specimen.",
+      "quantity_class": "fundamental_external",
+      "loading_categories": [
+        "hygral",
+        "fluid_transport"
+      ],
+      "value_types": [
+        "scalar"
+      ],
+      "si_reference_unit": {
+        "symbol": "kg/s",
+        "units_library_term": "kg_s"
+      },
+      "application_parameters": [
+        "environmental_medium",
+        "environmental_medium_description",
+        "chemical_species",
+        "chemical_species_name",
+        "chemical_formula"
+      ],
+      "boundary_interface_roles": [
+        "application",
+        "inlet",
+        "outlet"
+      ],
+      "aliases": []
+    },
+    {
+      "term": "hydraulic_head",
+      "display_name": "Hydraulic Head",
+      "definition": "Externally imposed hydraulic head of the fluid at a specimen boundary, relative to the reported reference datum.",
+      "quantity_class": "fundamental_external",
+      "loading_categories": [
+        "fluid_transport"
+      ],
+      "value_types": [
+        "scalar"
+      ],
+      "si_reference_unit": {
+        "symbol": "m",
+        "units_library_term": "m"
+      },
+      "application_parameters": [
+        "environmental_medium",
+        "environmental_medium_description",
+        "reference_datum"
+      ],
+      "boundary_interface_roles": [
+        "application",
+        "reference"
+      ],
+      "aliases": []
+    },
+    {
+      "term": "volumetric_flow_rate",
+      "display_name": "Volumetric Flow Rate",
+      "definition": "Externally imposed total volumetric flow rate of a fluid into or through the specimen.",
+      "quantity_class": "fundamental_external",
+      "loading_categories": [
+        "fluid_transport"
+      ],
+      "value_types": [
+        "scalar"
+      ],
+      "si_reference_unit": {
+        "symbol": "m³/s",
+        "units_library_term": "m3_s"
+      },
+      "application_parameters": [
+        "environmental_medium",
+        "environmental_medium_description"
+      ],
+      "boundary_interface_roles": [
+        "application",
+        "inlet",
+        "outlet"
+      ],
+      "aliases": []
+    },
+    {
+      "term": "volumetric_flux",
+      "display_name": "Volumetric Flux",
+      "definition": "Externally imposed volumetric flow of a fluid per unit area across a specimen surface (superficial or Darcy velocity).",
+      "quantity_class": "fundamental_external",
+      "loading_categories": [
+        "fluid_transport"
+      ],
+      "value_types": [
+        "scalar",
+        "vector"
+      ],
+      "si_reference_unit": {
+        "symbol": "m/s",
+        "units_library_term": "m_s"
+      },
+      "application_parameters": [
+        "environmental_medium",
+        "environmental_medium_description"
+      ],
+      "boundary_interface_roles": [
+        "application",
+        "inlet",
+        "outlet"
+      ],
+      "aliases": []
+    },
+    {
+      "term": "molar_concentration",
+      "display_name": "Molar Concentration",
+      "definition": "External amount of substance of a reported species per unit volume of the exposure medium.",
+      "quantity_class": "fundamental_external",
+      "loading_categories": [
+        "chemical"
+      ],
+      "value_types": [
+        "scalar"
+      ],
+      "si_reference_unit": {
+        "symbol": "mol/m³",
+        "units_library_term": "mol_m3"
+      },
+      "application_parameters": [
+        "environmental_medium",
+        "environmental_medium_description",
+        "chemical_species",
+        "chemical_species_name",
+        "chemical_formula"
+      ],
+      "boundary_interface_roles": [
+        "application"
+      ],
+      "aliases": []
+    },
+    {
+      "term": "mass_fraction",
+      "display_name": "Mass Fraction",
+      "definition": "External mass of a reported species divided by the total mass of the exposure medium. Mass, mole and volume fractions are not converted automatically.",
+      "quantity_class": "fundamental_external",
+      "loading_categories": [
+        "chemical"
+      ],
+      "value_types": [
+        "scalar"
+      ],
+      "si_reference_unit": {
+        "symbol": "1",
+        "units_library_term": "dimensionless"
+      },
+      "application_parameters": [
+        "environmental_medium",
+        "environmental_medium_description",
+        "chemical_species",
+        "chemical_species_name",
+        "chemical_formula"
+      ],
+      "boundary_interface_roles": [
+        "application"
+      ],
+      "aliases": []
+    },
+    {
+      "term": "mole_fraction",
+      "display_name": "Mole Fraction",
+      "definition": "External amount of substance of a reported species divided by the total amount of substance of the exposure medium.",
+      "quantity_class": "fundamental_external",
+      "loading_categories": [
+        "chemical"
+      ],
+      "value_types": [
+        "scalar"
+      ],
+      "si_reference_unit": {
+        "symbol": "1",
+        "units_library_term": "dimensionless"
+      },
+      "application_parameters": [
+        "environmental_medium",
+        "environmental_medium_description",
+        "chemical_species",
+        "chemical_species_name",
+        "chemical_formula"
+      ],
+      "boundary_interface_roles": [
+        "application"
+      ],
+      "aliases": []
+    },
+    {
+      "term": "volume_fraction",
+      "display_name": "Volume Fraction",
+      "definition": "External volume of a reported species divided by the total volume of the exposure medium.",
+      "quantity_class": "fundamental_external",
+      "loading_categories": [
+        "chemical"
+      ],
+      "value_types": [
+        "scalar"
+      ],
+      "si_reference_unit": {
+        "symbol": "1",
+        "units_library_term": "dimensionless"
+      },
+      "application_parameters": [
+        "environmental_medium",
+        "environmental_medium_description",
+        "chemical_species",
+        "chemical_species_name",
+        "chemical_formula"
+      ],
+      "boundary_interface_roles": [
+        "application"
+      ],
+      "aliases": []
+    },
+    {
+      "term": "partial_pressure",
+      "display_name": "Partial Pressure",
+      "definition": "External partial pressure of a reported gaseous species in the exposure medium, such as carbon dioxide partial pressure.",
+      "quantity_class": "fundamental_external",
+      "loading_categories": [
+        "chemical"
+      ],
+      "value_types": [
+        "scalar"
+      ],
+      "si_reference_unit": {
+        "symbol": "Pa",
+        "units_library_term": "Pa"
+      },
+      "application_parameters": [
+        "environmental_medium",
+        "environmental_medium_description",
+        "chemical_species",
+        "chemical_species_name",
+        "chemical_formula"
+      ],
+      "boundary_interface_roles": [
+        "application"
+      ],
+      "aliases": []
+    },
+    {
+      "term": "ph",
+      "display_name": "pH",
+      "definition": "External pH of the exposure medium. No separate hydrogen ion species identifier is required.",
+      "quantity_class": "fundamental_external",
+      "loading_categories": [
+        "chemical"
+      ],
+      "value_types": [
+        "scalar"
+      ],
+      "si_reference_unit": {
+        "symbol": "1",
+        "units_library_term": "dimensionless"
+      },
+      "application_parameters": [
+        "environmental_medium",
+        "environmental_medium_description"
+      ],
+      "boundary_interface_roles": [
+        "application"
+      ],
+      "aliases": []
+    },
+    {
+      "term": "molar_flux",
+      "display_name": "Molar Flux",
+      "definition": "Externally imposed amount-of-substance flow of a reported species per unit area across a specimen surface.",
+      "quantity_class": "fundamental_external",
+      "loading_categories": [
+        "chemical"
+      ],
+      "value_types": [
+        "scalar",
+        "vector"
+      ],
+      "si_reference_unit": {
+        "symbol": "mol/(m²·s)",
+        "units_library_term": null
+      },
+      "application_parameters": [
+        "environmental_medium",
+        "environmental_medium_description",
+        "chemical_species",
+        "chemical_species_name",
+        "chemical_formula"
+      ],
+      "boundary_interface_roles": [
+        "application",
+        "inlet",
+        "outlet"
+      ],
+      "aliases": []
+    },
+    {
+      "term": "chemical_potential",
+      "display_name": "Chemical Potential",
+      "definition": "External chemical potential of a reported species relative to the reported reference state.",
+      "quantity_class": "fundamental_external",
+      "loading_categories": [
+        "chemical"
+      ],
+      "value_types": [
+        "scalar"
+      ],
+      "si_reference_unit": {
+        "symbol": "J/mol",
+        "units_library_term": null
+      },
+      "application_parameters": [
+        "environmental_medium",
+        "environmental_medium_description",
+        "chemical_species",
+        "chemical_species_name",
+        "chemical_formula",
+        "reference_state"
+      ],
+      "boundary_interface_roles": [
+        "application"
+      ],
+      "aliases": []
+    },
+    {
+      "term": "electric_potential",
+      "display_name": "Electric Potential",
+      "definition": "Externally imposed electric potential at a specimen boundary relative to the reported reference potential.",
+      "quantity_class": "fundamental_external",
+      "loading_categories": [
+        "electrical"
+      ],
+      "value_types": [
+        "scalar"
+      ],
+      "si_reference_unit": {
+        "symbol": "V",
+        "units_library_term": "V"
+      },
+      "application_parameters": [
+        "reference_potential"
+      ],
+      "boundary_interface_roles": [
+        "application",
+        "reference"
+      ],
+      "aliases": []
+    },
+    {
+      "term": "electric_potential_difference",
+      "display_name": "Electric Potential Difference",
+      "definition": "Externally imposed electric potential difference (voltage) between two terminals.",
+      "quantity_class": "fundamental_external",
+      "loading_categories": [
+        "electrical"
+      ],
+      "value_types": [
+        "scalar"
+      ],
+      "si_reference_unit": {
+        "symbol": "V",
+        "units_library_term": "V"
+      },
+      "application_parameters": [],
+      "boundary_interface_roles": [
+        "application",
+        "positive_terminal",
+        "negative_terminal"
+      ],
+      "aliases": []
+    },
+    {
+      "term": "electric_current",
+      "display_name": "Electric Current",
+      "definition": "Externally imposed electric current through the specimen between terminals.",
+      "quantity_class": "fundamental_external",
+      "loading_categories": [
+        "electrical"
+      ],
+      "value_types": [
+        "scalar"
+      ],
+      "si_reference_unit": {
+        "symbol": "A",
+        "units_library_term": "A"
+      },
+      "application_parameters": [],
+      "boundary_interface_roles": [
+        "application",
+        "positive_terminal",
+        "negative_terminal"
+      ],
+      "aliases": []
+    },
+    {
+      "term": "electric_current_density",
+      "display_name": "Electric Current Density",
+      "definition": "Externally imposed electric current per unit area across a specimen surface.",
+      "quantity_class": "fundamental_external",
+      "loading_categories": [
+        "electrical"
+      ],
+      "value_types": [
+        "scalar",
+        "vector"
+      ],
+      "si_reference_unit": {
+        "symbol": "A/m²",
+        "units_library_term": "A_m2"
+      },
+      "application_parameters": [],
+      "boundary_interface_roles": [
+        "application"
+      ],
+      "aliases": []
+    },
+    {
+      "term": "electric_field",
+      "display_name": "Electric Field",
+      "definition": "Externally imposed electric field acting on the specimen.",
+      "quantity_class": "fundamental_external",
+      "loading_categories": [
+        "electrical"
+      ],
+      "value_types": [
+        "scalar",
+        "vector"
+      ],
+      "si_reference_unit": {
+        "symbol": "V/m",
+        "units_library_term": null
+      },
+      "application_parameters": [],
+      "boundary_interface_roles": [
+        "application"
+      ],
+      "aliases": []
+    },
+    {
+      "term": "magnetic_field_strength",
+      "display_name": "Magnetic Field Strength",
+      "definition": "Externally imposed magnetic field strength H acting on the specimen.",
+      "quantity_class": "fundamental_external",
+      "loading_categories": [
+        "magnetic"
+      ],
+      "value_types": [
+        "scalar",
+        "vector"
+      ],
+      "si_reference_unit": {
+        "symbol": "A/m",
+        "units_library_term": null
+      },
+      "application_parameters": [],
+      "boundary_interface_roles": [
+        "application"
+      ],
+      "aliases": []
+    },
+    {
+      "term": "magnetic_flux_density",
+      "display_name": "Magnetic Flux Density",
+      "definition": "Externally imposed magnetic flux density B acting on the specimen.",
+      "quantity_class": "fundamental_external",
+      "loading_categories": [
+        "magnetic"
+      ],
+      "value_types": [
+        "scalar",
+        "vector"
+      ],
+      "si_reference_unit": {
+        "symbol": "T",
+        "units_library_term": "T"
+      },
+      "application_parameters": [],
+      "boundary_interface_roles": [
+        "application"
+      ],
+      "aliases": []
+    },
+    {
+      "term": "irradiance",
+      "display_name": "Irradiance",
+      "definition": "Incident radiant power per unit area on a specimen surface.",
+      "quantity_class": "fundamental_external",
+      "loading_categories": [
+        "radiative"
+      ],
+      "value_types": [
+        "scalar"
+      ],
+      "si_reference_unit": {
+        "symbol": "W/m²",
+        "units_library_term": "W_m2"
+      },
+      "application_parameters": [
+        "environmental_medium",
+        "environmental_medium_description",
+        "radiation_type"
+      ],
+      "boundary_interface_roles": [
+        "application"
+      ],
+      "aliases": []
+    },
+    {
+      "term": "particle_flux",
+      "display_name": "Particle Flux",
+      "definition": "Number of incident particles per unit area and unit time.",
+      "quantity_class": "fundamental_external",
+      "loading_categories": [
+        "radiative"
+      ],
+      "value_types": [
+        "scalar"
+      ],
+      "si_reference_unit": {
+        "symbol": "1/(m²·s)",
+        "units_library_term": null
+      },
+      "application_parameters": [
+        "environmental_medium",
+        "environmental_medium_description",
+        "radiation_type",
+        "particle_type"
+      ],
+      "boundary_interface_roles": [
+        "application"
+      ],
+      "aliases": []
+    },
+    {
+      "term": "particle_fluence",
+      "display_name": "Particle Fluence",
+      "definition": "Cumulative number of incident particles per unit area.",
+      "quantity_class": "fundamental_external",
+      "loading_categories": [
+        "radiative"
+      ],
+      "value_types": [
+        "scalar"
+      ],
+      "si_reference_unit": {
+        "symbol": "1/m²",
+        "units_library_term": null
+      },
+      "application_parameters": [
+        "environmental_medium",
+        "environmental_medium_description",
+        "radiation_type",
+        "particle_type"
+      ],
+      "boundary_interface_roles": [
+        "application"
+      ],
+      "aliases": []
+    },
+    {
+      "term": "nominal_stress",
+      "display_name": "Nominal Stress",
+      "definition": "Force divided by a reference area prescribed by the experimental protocol (σn = F/A0); a derived control quantity, not a measured stress field.",
+      "quantity_class": "additional_control",
+      "loading_categories": [],
+      "value_types": null,
+      "si_reference_unit": null,
+      "application_parameters": [],
+      "boundary_interface_roles": [],
+      "aliases": []
+    },
+    {
+      "term": "nominal_strain",
+      "display_name": "Nominal Strain",
+      "definition": "External displacement divided by an applicable reference length (en = u/L0) (LH-D19n). It is distinct from directly measured specimen strain.",
+      "quantity_class": "additional_control",
+      "loading_categories": [],
+      "value_types": null,
+      "si_reference_unit": null,
+      "application_parameters": [],
+      "boundary_interface_roles": [],
+      "aliases": []
+    },
+    {
+      "term": "nominal_flexural_stress",
+      "display_name": "Nominal Flexural Stress",
+      "definition": "Nominal bending stress related to the applied moment through a reference section modulus or to the applied force through a conversion coefficient with dimensions of area.",
+      "quantity_class": "additional_control",
+      "loading_categories": [],
+      "value_types": null,
+      "si_reference_unit": null,
+      "application_parameters": [],
+      "boundary_interface_roles": [],
+      "aliases": []
+    },
+    {
+      "term": "normal_strain",
+      "display_name": "Normal Strain",
+      "definition": "Normal strain of the specimen, measured or estimated over a reported gauge.",
+      "quantity_class": "additional_control",
+      "loading_categories": [],
+      "value_types": null,
+      "si_reference_unit": null,
+      "application_parameters": [],
+      "boundary_interface_roles": [],
+      "aliases": []
+    },
+    {
+      "term": "shear_strain",
+      "display_name": "Shear Strain",
+      "definition": "Shear strain of the specimen, measured or estimated over a reported gauge.",
+      "quantity_class": "additional_control",
+      "loading_categories": [],
+      "value_types": null,
+      "si_reference_unit": null,
+      "application_parameters": [],
+      "boundary_interface_roles": [],
+      "aliases": []
+    },
+    {
+      "term": "volumetric_strain",
+      "display_name": "Volumetric Strain",
+      "definition": "Relative change of specimen volume, measured or estimated.",
+      "quantity_class": "additional_control",
+      "loading_categories": [],
+      "value_types": null,
+      "si_reference_unit": null,
+      "application_parameters": [],
+      "boundary_interface_roles": [],
+      "aliases": []
+    },
+    {
+      "term": "specimen_displacement",
+      "display_name": "Specimen Displacement",
+      "definition": "Displacement of a point or surface of the specimen measured on the specimen, as distinct from the external loading displacement.",
+      "quantity_class": "additional_control",
+      "loading_categories": [],
+      "value_types": null,
+      "si_reference_unit": null,
+      "application_parameters": [],
+      "boundary_interface_roles": [],
+      "aliases": []
+    },
+    {
+      "term": "relative_displacement",
+      "display_name": "Relative Displacement",
+      "definition": "Displacement of one specimen point relative to another, such as over a gauge length.",
+      "quantity_class": "additional_control",
+      "loading_categories": [],
+      "value_types": null,
+      "si_reference_unit": null,
+      "application_parameters": [],
+      "boundary_interface_roles": [],
+      "aliases": []
+    },
+    {
+      "term": "crack_opening_displacement",
+      "display_name": "Crack Opening Displacement",
+      "definition": "Opening of a crack or notch measured between two points across it.",
+      "quantity_class": "additional_control",
+      "loading_categories": [],
+      "value_types": null,
+      "si_reference_unit": null,
+      "application_parameters": [],
+      "boundary_interface_roles": [],
+      "aliases": []
+    },
+    {
+      "term": "crack_mouth_opening_displacement",
+      "display_name": "Crack Mouth Opening Displacement",
+      "definition": "Opening of a crack or notch measured at its mouth (CMOD).",
+      "quantity_class": "additional_control",
+      "loading_categories": [],
+      "value_types": null,
+      "si_reference_unit": null,
+      "application_parameters": [],
+      "boundary_interface_roles": [],
+      "aliases": []
+    },
+    {
+      "term": "crack_tip_opening_displacement",
+      "display_name": "Crack Tip Opening Displacement",
+      "definition": "Opening of a crack measured at or near its tip (CTOD).",
+      "quantity_class": "additional_control",
+      "loading_categories": [],
+      "value_types": null,
+      "si_reference_unit": null,
+      "application_parameters": [],
+      "boundary_interface_roles": [],
+      "aliases": []
+    },
+    {
+      "term": "deflection",
+      "display_name": "Deflection",
+      "definition": "Transverse displacement of a flexural specimen at a reported location relative to its supports.",
+      "quantity_class": "additional_control",
+      "loading_categories": [],
+      "value_types": null,
+      "si_reference_unit": null,
+      "application_parameters": [],
+      "boundary_interface_roles": [],
+      "aliases": []
+    },
+    {
+      "term": "curvature",
+      "display_name": "Curvature",
+      "definition": "Curvature of a flexural specimen; related to rotation over a reference length under the uniform-curvature interpretation.",
+      "quantity_class": "additional_control",
+      "loading_categories": [],
+      "value_types": null,
+      "si_reference_unit": null,
+      "application_parameters": [],
+      "boundary_interface_roles": [],
+      "aliases": []
+    },
+    {
+      "term": "slip",
+      "display_name": "Slip",
+      "definition": "Relative displacement between reinforcement and the surrounding material, or across an interface.",
+      "quantity_class": "additional_control",
+      "loading_categories": [],
+      "value_types": null,
+      "si_reference_unit": null,
+      "application_parameters": [],
+      "boundary_interface_roles": [],
+      "aliases": []
+    },
+    {
+      "term": "specimen_temperature",
+      "display_name": "Specimen Temperature",
+      "definition": "Temperature in or on the specimen. As a measured response it belongs to Data; it appears here only as a control or termination quantity.",
+      "quantity_class": "additional_control",
+      "loading_categories": [],
+      "value_types": null,
+      "si_reference_unit": null,
+      "application_parameters": [],
+      "boundary_interface_roles": [],
+      "aliases": []
+    },
+    {
+      "term": "specimen_relative_humidity",
+      "display_name": "Specimen Relative Humidity",
+      "definition": "Internal relative humidity of the specimen pore system.",
+      "quantity_class": "additional_control",
+      "loading_categories": [],
+      "value_types": null,
+      "si_reference_unit": null,
+      "application_parameters": [],
+      "boundary_interface_roles": [],
+      "aliases": []
+    },
+    {
+      "term": "pore_pressure",
+      "display_name": "Pore Pressure",
+      "definition": "Pressure of the pore fluid within the specimen.",
+      "quantity_class": "additional_control",
+      "loading_categories": [],
+      "value_types": null,
+      "si_reference_unit": null,
+      "application_parameters": [],
+      "boundary_interface_roles": [],
+      "aliases": []
+    },
+    {
+      "term": "degree_of_saturation",
+      "display_name": "Degree of Saturation",
+      "definition": "Fraction of the specimen pore volume filled with liquid.",
+      "quantity_class": "additional_control",
+      "loading_categories": [],
+      "value_types": null,
+      "si_reference_unit": null,
+      "application_parameters": [],
+      "boundary_interface_roles": [],
+      "aliases": []
+    },
+    {
+      "term": "specimen_mass",
+      "display_name": "Specimen Mass",
+      "definition": "Mass of the specimen.",
+      "quantity_class": "additional_control",
+      "loading_categories": [],
+      "value_types": null,
+      "si_reference_unit": null,
+      "application_parameters": [],
+      "boundary_interface_roles": [],
+      "aliases": []
+    },
+    {
+      "term": "electrical_resistance",
+      "display_name": "Electrical Resistance",
+      "definition": "Electrical resistance of the specimen between reported terminals.",
+      "quantity_class": "additional_control",
+      "loading_categories": [],
+      "value_types": null,
+      "si_reference_unit": null,
+      "application_parameters": [],
+      "boundary_interface_roles": [],
+      "aliases": []
+    }
+  ]
+}

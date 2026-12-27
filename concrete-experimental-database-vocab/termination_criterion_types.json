@@ -1,0 +1,71 @@
+{
+  "metadata": {
+    "id": "civita.experimental.termination_criterion_types",
+    "title": "CIVITA Termination Criterion Types",
+    "description": "Scientifically approved types of event-based stage termination criteria (CIVITA-ADR-EDB-0021, LH-D19l). Intrinsic termination is established through the temporal parametrization. Multiple criteria have implicit logical OR semantics; the actual stage terminates upon the earliest applicable intrinsic or event-based termination. Missing termination information does not establish indefinite loading.",
+    "type": "vocabulary",
+    "version": "1.0.0",
+    "status": "draft",
+    "repository": "https://github.com/civita-network/civita-experimental-database-schema"
+  },
+  "vocabulary_name": "termination_criterion_types",
+  "field_name": "type",
+  "naming_convention": "lowercase_underscore_separated",
+  "conventions": {
+    "outcomes": "Actual termination times, observed termination reasons, measured threshold values and completed cycle counts belong to the experimental outcome record (Data). Counts of fully completed cycles are nonnegative integers; prescribed cycle counts may be fractional.",
+    "scope": "No nested logical groups, general expression language or event-processing engine."
+  },
+  "entries": [
+    {
+      "term": "specimen_failure",
+      "display_name": "Specimen Failure",
+      "definition": "Termination upon specimen failure. No universal numerical definition of failure is imposed.",
+      "required": [
+        "type"
+      ],
+      "optional": [
+        "description",
+        "measurement_device_ids"
+      ]
+    },
+    {
+      "term": "quantity_threshold",
+      "display_name": "Quantity Threshold",
+      "definition": "Termination when a scalar quantity satisfies an inequality with respect to a threshold value. Threshold quantities may be external loading, derived, environmental or specimen response quantities. Exact equality is not supported; monitoring frequency, threshold-crossing interpolation and detection algorithms are not assumed.",
+      "required": [
+        "type",
+        "quantity",
+        "operator",
+        "value"
+      ],
+      "optional": [
+        "unit",
+        "component",
+        "evaluation_basis",
+        "measurement_device_ids",
+        "description"
+      ]
+    },
+    {
+      "term": "operator_intervention",
+      "display_name": "Operator Intervention",
+      "definition": "A prescribed termination possibility by operator decision, not an observed intervention.",
+      "required": [
+        "type"
+      ],
+      "optional": [
+        "description"
+      ]
+    },
+    {
+      "term": "other",
+      "display_name": "Other",
+      "definition": "Historical, persistence-based, complex response-dependent and logically combined conditions not supported by the structured types, such as reduction to a fraction of peak force, stabilization of specimen mass, sustained threshold exceedance, reduction of cyclic stiffness or logical AND conditions. Requires a nonempty description.",
+      "required": [
+        "type",
+        "description"
+      ],
+      "optional": []
+    }
+  ]
+}

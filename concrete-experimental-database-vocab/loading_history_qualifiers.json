@@ -1,0 +1,55 @@
+{
+  "metadata": {
+    "id": "civita.experimental.loading_history_qualifiers",
+    "title": "CIVITA Loading History Qualifiers",
+    "description": "Scientifically approved qualifiers describing the character of the complete prescribed or reported history of a Loading History (CIVITA-ADR-EDB-0021, LH-D08). Qualifiers are optional, unique, explicitly assigned and applicable to the complete history; they are never added automatically and there are no stage-level qualifiers.",
+    "type": "vocabulary",
+    "version": "1.0.0",
+    "status": "draft",
+    "repository": "https://github.com/civita-network/civita-experimental-database-schema"
+  },
+  "vocabulary_name": "loading_history_qualifiers",
+  "field_name": "qualifiers",
+  "naming_convention": "lowercase_underscore_separated",
+  "conventions": {
+    "compatibility": "constant, monotonic and nonmonotonic are mutually exclusive. stepwise may be compatible with monotonic, nonmonotonic, cyclic or periodic behavior. monotonic and nonmonotonic do not apply to an entire vector as a mathematical object; component-specific or magnitude-specific descriptions may be recorded in notes.",
+    "interpretation": "Premature experimental termination does not change the character of the prescribed protocol. Mathematical consistency across stages is assessed only for scientifically comparable quantities; quantities with different physical meanings are never concatenated or compared because their numerical values or units coincide."
+  },
+  "entries": [
+    {
+      "term": "constant",
+      "display_name": "Constant",
+      "definition": "Invariant over the applicable complete history."
+    },
+    {
+      "term": "monotonic",
+      "display_name": "Monotonic",
+      "definition": "Scalar evolution without reversal, allowing plateaus but requiring at least one change."
+    },
+    {
+      "term": "nonmonotonic",
+      "display_name": "Nonmonotonic",
+      "definition": "Scalar evolution with at least one reversal."
+    },
+    {
+      "term": "cyclic",
+      "display_name": "Cyclic",
+      "definition": "Recurring excursions, potentially with varying amplitude, frequency, midpoint or waveform. A single explicitly prescribed cycle may be classified as cyclic."
+    },
+    {
+      "term": "periodic",
+      "display_name": "Periodic",
+      "definition": "Nonconstant evolution repeating according to a regular period. Periodicity is a special case of cyclic behavior, but cyclic is not added automatically."
+    },
+    {
+      "term": "stepwise",
+      "display_name": "Stepwise",
+      "definition": "Evolution through constant levels separated by discrete changes."
+    },
+    {
+      "term": "random",
+      "display_name": "Random",
+      "definition": "Evolution characterized by an established stochastic description. Irregularity or measurement noise alone does not establish randomness."
+    }
+  ]
+}

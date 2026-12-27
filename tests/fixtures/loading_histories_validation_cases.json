@@ -1,0 +1,6645 @@
+{
+ "metadata": {
+  "id": "civita.experimental.loading_histories.validation_cases",
+  "description": "Focused positive, negative, boundary-case and incomplete-information validation cases with expected outcome codes. Synthetic record for CIVITA regression testing; not a published experimental measurement.",
+  "synthetic": true,
+  "decision": "CIVITA-ADR-EDB-0021",
+  "generator": "tests/reference/loading_histories_reference.py"
+ },
+ "cases": [
+  {
+   "id": "POS-MIN",
+   "description": "Minimal record.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical"
+   },
+   "expected": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "POS-CAT-ALL",
+   "description": "Every category with no quantity.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "radiative"
+   },
+   "expected": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "POS-PRESSURE-FT",
+   "description": "Pressure in fluid_transport.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "fluid_transport",
+    "loading_quantity": "pressure",
+    "unit": "Pa"
+   },
+   "expected": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "POS-MASSFLUX-CHEM",
+   "description": "Mass flux admissible in chemical.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "chemical",
+    "loading_quantity": "mass_flux",
+    "application_parameters": {
+     "chemical_species": "sodium_chloride"
+    }
+   },
+   "expected": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "POS-VECTOR-FORCE",
+   "description": "Vector force with vector values.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "value_type": "vector",
+    "temporal_evolution": [
+     {
+      "type": "constant",
+      "begin_time": 0,
+      "end_time": 1,
+      "parameters": {
+       "value": [
+        1,
+        0,
+        0
+       ]
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "POS-SCALAR-DIRECTIONAL",
+   "description": "Scalar directional force.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "value_type": "scalar",
+    "temporal_evolution": [
+     {
+      "type": "constant",
+      "parameters": {
+       "value": 5
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "POS-UNIT-ONLY",
+   "description": "Unit without quantity.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "unit": "kN"
+   },
+   "expected": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "POS-QUALIFIERS",
+   "description": "Compatible qualifiers stepwise and monotonic.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "qualifiers": [
+     "stepwise",
+     "monotonic"
+    ]
+   },
+   "expected": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "POS-PERIODIC-CYCLIC",
+   "description": "periodic without cyclic is admissible (no automatic addition).",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "qualifiers": [
+     "periodic"
+    ]
+   },
+   "expected": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "POS-CONTROL-DIRECT-DEVICES",
+   "description": "Direct control with measurement devices.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "control": {
+     "mode": "direct",
+     "measurement_device_ids": [
+      "DEV0001"
+     ],
+     "notes": "Closed-loop load cell control."
+    }
+   },
+   "expected": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "POS-CONTROL-DERIVED-MODE-ONLY",
+   "description": "Derived control with only the mode.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "control": {
+     "mode": "derived"
+    }
+   },
+   "expected": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "POS-CONTROL-FEEDBACK-MODE-ONLY",
+   "description": "Feedback-loop control with only the mode.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "control": {
+     "mode": "feedback_loop"
+    }
+   },
+   "expected": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "POS-CONTROL-STRAIN",
+   "description": "Derived nominal strain to displacement with reference length.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "displacement",
+    "unit": "mm",
+    "control": {
+     "mode": "derived",
+     "target_quantity": "nominal_strain",
+     "target_unit": "microstrain",
+     "transformation": "nominal_strain_to_displacement",
+     "reference_parameters": {
+      "reference_length": {
+       "value": 100,
+       "unit": "mm"
+      }
+     }
+    }
+   },
+   "expected": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "POS-CONTROL-FLEX-MOMENT",
+   "description": "Nominal flexural stress to moment.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "moment",
+    "unit": "kN_m",
+    "control": {
+     "mode": "derived",
+     "target_quantity": "nominal_flexural_stress",
+     "transformation": "nominal_flexural_stress_to_moment",
+     "reference_parameters": {
+      "reference_section_modulus": {
+       "value": 125000.0,
+       "unit": "mm3"
+      }
+     }
+    }
+   },
+   "expected": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "POS-CONTROL-FLEX-FORCE",
+   "description": "Nominal flexural stress to force.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "control": {
+     "mode": "derived",
+     "target_quantity": "nominal_flexural_stress",
+     "transformation": "nominal_flexural_stress_to_force",
+     "reference_parameters": {
+      "flexural_conversion_coefficient": {
+       "value": 6667,
+       "unit": "mm2"
+      }
+     }
+    }
+   },
+   "expected": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "POS-CONTROL-CURV",
+   "description": "Curvature to rotation.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "rotation",
+    "unit": "rad",
+    "control": {
+     "mode": "derived",
+     "target_quantity": "curvature",
+     "transformation": "curvature_to_rotation",
+     "reference_parameters": {
+      "reference_length": {
+       "value": 0.3,
+       "unit": "m"
+      }
+     }
+    }
+   },
+   "expected": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "POS-FEEDBACK-STRAIN-REF",
+   "description": "Feedback on nominal strain with a reference length.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "displacement",
+    "control": {
+     "mode": "feedback_loop",
+     "target_quantity": "nominal_strain",
+     "reference_parameters": {
+      "reference_length": {
+       "value": 50
+      }
+     }
+    }
+   },
+   "expected": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "POS-FEEDBACK-TARGET-VECTOR-UNKNOWN",
+   "description": "Vector target for a quantity without established representation (no check).",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "displacement",
+    "control": {
+     "mode": "feedback_loop",
+     "target_quantity": "specimen_displacement",
+     "target_value_type": "vector"
+    }
+   },
+   "expected": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "POS-UNSPECIFIED-QUANTITY-DERIVED",
+   "description": "Derived control without loading quantity.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "control": {
+     "mode": "derived",
+     "target_quantity": "nominal_stress",
+     "transformation": "nominal_stress_to_force"
+    }
+   },
+   "expected": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "POS-BI-NOROLE",
+   "description": "Boundary Interface association without role.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "boundary_interface_associations": [
+     {
+      "boundary_interface_id": "BIN0001"
+     }
+    ]
+   },
+   "expected": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "POS-BI-SHARED-ROLE",
+   "description": "Multiple interfaces sharing a role; incomplete pair.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "fluid_transport",
+    "loading_quantity": "volumetric_flow_rate",
+    "boundary_interface_associations": [
+     {
+      "boundary_interface_id": "BIN0001",
+      "role": "inlet"
+     },
+     {
+      "boundary_interface_id": "BIN0002",
+      "role": "inlet"
+     }
+    ]
+   },
+   "expected": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "POS-BI-POSREF-NO-PRESSREF",
+   "description": "Positive reference without reported pressure reference.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "fluid_transport",
+    "loading_quantity": "pressure",
+    "boundary_interface_associations": [
+     {
+      "boundary_interface_id": "BIN0001",
+      "role": "positive_reference"
+     }
+    ]
+   },
+   "expected": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "POS-BI-ROLE-NO-QUANTITY",
+   "description": "Role checked only when the quantity is reported.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "boundary_interface_associations": [
+     {
+      "boundary_interface_id": "BIN0001",
+      "role": "outlet"
+     }
+    ]
+   },
+   "expected": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "POS-SPECIES-OTHER",
+   "description": "Other species with name and formula.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "chemical",
+    "loading_quantity": "molar_concentration",
+    "application_parameters": {
+     "chemical_species": "other",
+     "chemical_species_name": "Ammonium nitrate",
+     "chemical_formula": "NH4NO3"
+    }
+   },
+   "expected": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "POS-MEDIUM-OTHER",
+   "description": "Other medium with description.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "thermal",
+    "loading_quantity": "temperature",
+    "application_parameters": {
+     "environmental_medium": "other",
+     "environmental_medium_description": "Silica sand bath"
+    }
+   },
+   "expected": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "POS-MEDIUM-DESC",
+   "description": "Description with a canonical medium.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "chemical",
+    "loading_quantity": "ph",
+    "application_parameters": {
+     "environmental_medium": "aqueous_solution",
+     "environmental_medium_description": "Saturated lime solution"
+    }
+   },
+   "expected": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "POS-APP-NO-QUANTITY",
+   "description": "Application parameters without quantity are not checked.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "radiative",
+    "application_parameters": {
+     "particle_type": "neutrons"
+    }
+   },
+   "expected": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "POS-REFERENCE-DESCRIPTIVE",
+   "description": "Descriptive references.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "electrical",
+    "loading_quantity": "electric_potential",
+    "application_parameters": {
+     "reference_potential": "Saturated calomel electrode"
+    }
+   },
+   "expected": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "POS-RAD",
+   "description": "Particle flux with radiation and particle types.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "radiative",
+    "loading_quantity": "particle_flux",
+    "application_parameters": {
+     "radiation_type": "neutron radiation",
+     "particle_type": "fast neutrons"
+    }
+   },
+   "expected": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "POS-CONDITION-MEASURED-NOCTRL",
+   "description": "Measured environmental history without control.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "thermal",
+    "loading_quantity": "temperature",
+    "condition_basis": "measured"
+   },
+   "expected": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "POS-LIN-RATE-ONLY",
+   "description": "Linear with rate only.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "linear",
+      "parameters": {
+       "rate": 1
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "POS-LIN-NO-PARAMS",
+   "description": "Linear stage without parameters.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "linear"
+     }
+    ]
+   },
+   "expected": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "POS-LIN-ZERO-RATE",
+   "description": "Zero rate with equal values.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "linear",
+      "begin_time": 0,
+      "end_time": 5,
+      "parameters": {
+       "initial_value": 2,
+       "final_value": 2,
+       "rate": 0
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "POS-LIN-NEG",
+   "description": "Negative rate consistent.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "linear",
+      "begin_time": 0,
+      "end_time": 4,
+      "parameters": {
+       "initial_value": 2,
+       "final_value": -6,
+       "rate": -2
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "POS-LIN-TOL",
+   "description": "Redundant values consistent within the computational tolerance (0.1 + 0.2 vs 0.3).",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "linear",
+      "begin_time": 0,
+      "end_time": 1,
+      "parameters": {
+       "initial_value": 0.1,
+       "final_value": 0.3,
+       "rate": 0.2
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "POS-LIN-LARGE",
+   "description": "Large consistent values.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "linear",
+      "begin_time": 0,
+      "end_time": 1000000.0,
+      "parameters": {
+       "initial_value": 1000000000000.0,
+       "final_value": 4000000000000.0,
+       "rate": 3000000.0
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "POS-RAMP-PARTIAL",
+   "description": "Ramp with two parameters.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "constant_with_initial_ramp",
+      "parameters": {
+       "constant_value": 5,
+       "ramp_duration": 10
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "POS-SIN-FREQ-ONLY",
+   "description": "Sinusoidal with frequency only.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "sinusoidal",
+      "parameters": {
+       "frequency": 1
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "POS-SIN-NOPHASE",
+   "description": "Sinusoidal without phase (no zero phase assumed).",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "sinusoidal",
+      "begin_time": 0,
+      "parameters": {
+       "minimum_value": 1,
+       "maximum_value": 3,
+       "period": 2
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "POS-SIN-FULL",
+   "description": "Fully specified sinusoidal, consistent redundancy.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "sinusoidal",
+      "begin_time": 0,
+      "end_time": 10,
+      "parameters": {
+       "minimum_value": 1,
+       "maximum_value": 3,
+       "midpoint_value": 2,
+       "amplitude": 1,
+       "period": 2,
+       "frequency": 0.5,
+       "phase": 0,
+       "number_of_cycles": 5,
+       "load_ratio": 0.3333333333333333
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "POS-SIN-ZERO-AMP",
+   "description": "Zero amplitude degenerate.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "sinusoidal",
+      "begin_time": 0,
+      "parameters": {
+       "midpoint_value": 1,
+       "amplitude": 0,
+       "period": 1,
+       "phase": 0
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "POS-SIN-VECTOR",
+   "description": "Vector sinusoid with component phases.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "value_type": "vector",
+    "temporal_evolution": [
+     {
+      "type": "sinusoidal",
+      "begin_time": 0,
+      "parameters": {
+       "midpoint_value": [
+        0,
+        0,
+        0
+       ],
+       "amplitude": [
+        1,
+        2,
+        0
+       ],
+       "period": 1,
+       "phase": [
+        0,
+        1,
+        2
+       ]
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "POS-SIN-VECTOR-SCALAR-PHASE",
+   "description": "Vector sinusoid with a common scalar phase.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "value_type": "vector",
+    "temporal_evolution": [
+     {
+      "type": "sinusoidal",
+      "begin_time": 0,
+      "parameters": {
+       "midpoint_value": [
+        0,
+        0,
+        0
+       ],
+       "amplitude": [
+        1,
+        2,
+        0
+       ],
+       "period": 1,
+       "phase": 0.5
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "POS-SIN-FRACTIONAL",
+   "description": "Fractional number of cycles.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "sinusoidal",
+      "begin_time": 0,
+      "end_time": 2.5,
+      "parameters": {
+       "period": 1,
+       "number_of_cycles": 2.5
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "POS-TRI-FULL",
+   "description": "Triangular with consistent durations and rates.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "triangular",
+      "begin_time": 0,
+      "parameters": {
+       "minimum_value": 0,
+       "maximum_value": 4,
+       "period": 10,
+       "rise_fraction": 0.2,
+       "rise_duration": 2,
+       "fall_duration": 8,
+       "rise_rate": 2,
+       "fall_rate": -0.5
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "POS-RECT-FULL",
+   "description": "Rectangular with consistent durations.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "rectangular",
+      "begin_time": 0,
+      "parameters": {
+       "minimum_value": 0,
+       "maximum_value": 1,
+       "period": 10,
+       "duty_cycle": 0.3,
+       "upper_duration": 3,
+       "lower_duration": 7
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "POS-TRAP-DEGEN",
+   "description": "Trapezoidal with zero dwells.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "trapezoidal",
+      "begin_time": 0,
+      "parameters": {
+       "rise_duration": 2,
+       "upper_dwell_duration": 0,
+       "fall_duration": 3,
+       "lower_dwell_duration": 0,
+       "period": 5
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "POS-TRAP-RATES",
+   "description": "Trapezoidal rates consistent.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "trapezoidal",
+      "begin_time": 0,
+      "parameters": {
+       "minimum_value": 0,
+       "maximum_value": 10,
+       "rise_duration": 2,
+       "fall_duration": 5,
+       "rise_rate": 5,
+       "fall_rate": -2
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "POS-TAB-NOINTERP",
+   "description": "Tabulated without interpolation.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "tabulated",
+      "parameters": {
+       "values": [
+        [
+         0,
+         1
+        ],
+        [
+         0.5,
+         1.5
+        ],
+        [
+         3,
+         1.2
+        ]
+       ]
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "POS-TAB-POINT",
+   "description": "Single-row point domain with equal endpoints.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "tabulated",
+      "begin_time": 4,
+      "end_time": 4,
+      "parameters": {
+       "values": [
+        [
+         4,
+         1
+        ]
+       ]
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "POS-TAB-BOUNDS",
+   "description": "Explicit endpoints bounding the coordinates.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "tabulated",
+      "begin_time": 0,
+      "end_time": 10,
+      "parameters": {
+       "values": [
+        [
+         1,
+         1
+        ],
+        [
+         9,
+         2
+        ]
+       ],
+       "interpolation": "linear"
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "POS-TAB-OMITTED",
+   "description": "Tabulated stage without values (omission admissible).",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "tabulated",
+      "begin_time": 0
+     }
+    ]
+   },
+   "expected": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "POS-TAB-IRREGULAR",
+   "description": "Irregular sampling does not establish gaps.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "tabulated",
+      "parameters": {
+       "values": [
+        [
+         0,
+         1
+        ],
+        [
+         0.001,
+         1.1
+        ],
+        [
+         100,
+         3
+        ]
+       ],
+       "interpolation": "linear"
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "POS-SEQ-MIN",
+   "description": "Repeated sequence with one constituent and nothing else.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "repeated_sequence",
+      "parameters": {
+       "sequence": [
+        {
+         "type": "constant",
+         "parameters": {
+          "value": 1
+         }
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "POS-SEQ-GAP",
+   "description": "Reference sequence with an undocumented interval.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "repeated_sequence",
+      "begin_time": 0,
+      "parameters": {
+       "period": 10,
+       "sequence": [
+        {
+         "type": "constant",
+         "begin_time": 0,
+         "end_time": 3,
+         "parameters": {
+          "value": 1
+         }
+        },
+        {
+         "type": "constant",
+         "begin_time": 6,
+         "end_time": 9,
+         "parameters": {
+          "value": 2
+         }
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "POS-SEQ-CONTROL-OVERRIDE",
+   "description": "Constituent control override.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "displacement",
+    "control": {
+     "mode": "direct"
+    },
+    "temporal_evolution": [
+     {
+      "type": "repeated_sequence",
+      "parameters": {
+       "sequence": [
+        {
+         "type": "linear",
+         "parameters": {
+          "rate": 1
+         }
+        },
+        {
+         "type": "linear",
+         "parameters": {
+          "rate": 1
+         },
+         "control": {
+          "mode": "feedback_loop",
+          "target_quantity": "deflection"
+         }
+        }
+       ]
+      },
+      "termination_criteria": [
+       {
+        "type": "specimen_failure"
+       }
+      ]
+     }
+    ]
+   },
+   "expected": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "POS-MULTI-GAP",
+   "description": "Undocumented interval between stages.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "constant",
+      "begin_time": 0,
+      "end_time": 1,
+      "parameters": {
+       "value": 1
+      }
+     },
+     {
+      "type": "constant",
+      "begin_time": 5,
+      "end_time": 6,
+      "parameters": {
+       "value": 3
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "POS-MULTI-NO-TIMES",
+   "description": "Stages without times keep array order.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "linear",
+      "parameters": {
+       "rate": 1
+      }
+     },
+     {
+      "type": "constant",
+      "parameters": {
+       "value": 2
+      }
+     },
+     {
+      "type": "sinusoidal",
+      "parameters": {
+       "frequency": 3
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "POS-OVERLAP-EVENT",
+   "description": "Apparent nominal overlap explained by event-dependent termination.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "linear",
+      "begin_time": 0,
+      "end_time": 100,
+      "parameters": {
+       "initial_value": 0,
+       "rate": 1
+      },
+      "termination_criteria": [
+       {
+        "type": "specimen_failure"
+       }
+      ]
+     },
+     {
+      "type": "constant",
+      "begin_time": 50,
+      "end_time": 200,
+      "parameters": {
+       "value": 10
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "POS-CONTINUOUS-OK",
+   "description": "Continuous transition with matching values.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "linear",
+      "begin_time": 0,
+      "end_time": 10,
+      "parameters": {
+       "initial_value": 0,
+       "rate": 1
+      }
+     },
+     {
+      "type": "constant",
+      "begin_time": 10,
+      "end_time": 20,
+      "transition": "continuous",
+      "parameters": {
+       "value": 10
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "POS-DISCONTINUOUS-JUMP",
+   "description": "Discontinuous transition with a jump.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "constant",
+      "begin_time": 0,
+      "end_time": 10,
+      "parameters": {
+       "value": 1
+      }
+     },
+     {
+      "type": "constant",
+      "begin_time": 10,
+      "end_time": 20,
+      "transition": "discontinuous",
+      "parameters": {
+       "value": 5
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "POS-CONTINUOUS-INCOMPARABLE",
+   "description": "Continuity not validated across incomparable quantities after a control change.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "displacement",
+    "unit": "mm",
+    "temporal_evolution": [
+     {
+      "type": "constant",
+      "begin_time": 0,
+      "end_time": 10,
+      "parameters": {
+       "value": 1
+      }
+     },
+     {
+      "type": "constant",
+      "begin_time": 10,
+      "end_time": 20,
+      "transition": "continuous",
+      "parameters": {
+       "value": 5
+      },
+      "control": {
+       "mode": "feedback_loop",
+       "target_quantity": "crack_mouth_opening_displacement",
+       "target_unit": "mm"
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "POS-CONTINUOUS-EVENT",
+   "description": "Continuity not validated after event-based termination.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "linear",
+      "begin_time": 0,
+      "end_time": 10,
+      "parameters": {
+       "initial_value": 0,
+       "rate": 1
+      },
+      "termination_criteria": [
+       {
+        "type": "specimen_failure"
+       }
+      ]
+     },
+     {
+      "type": "constant",
+      "begin_time": 10,
+      "end_time": 20,
+      "transition": "continuous",
+      "parameters": {
+       "value": 3
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "POS-THRESHOLD-MIN",
+   "description": "Threshold without unit, component or basis.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "linear",
+      "parameters": {
+       "rate": 1
+      },
+      "termination_criteria": [
+       {
+        "type": "quantity_threshold",
+        "quantity": "force",
+        "operator": "less_than",
+        "value": 3
+       }
+      ]
+     }
+    ]
+   },
+   "expected": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "POS-THRESHOLD-MAG",
+   "description": "Magnitude component of a vector-admissible quantity.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "linear",
+      "parameters": {
+       "rate": 1
+      },
+      "termination_criteria": [
+       {
+        "type": "quantity_threshold",
+        "quantity": "force",
+        "operator": "greater_than",
+        "value": 3,
+        "component": "magnitude"
+       }
+      ]
+     }
+    ]
+   },
+   "expected": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "POS-THRESHOLD-RESPONSE",
+   "description": "Specimen response threshold quantity.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "linear",
+      "parameters": {
+       "rate": 1
+      },
+      "termination_criteria": [
+       {
+        "type": "quantity_threshold",
+        "quantity": "specimen_mass",
+        "operator": "less_than_or_equal",
+        "value": 3.2,
+        "unit": "kg",
+        "evaluation_basis": "measured",
+        "measurement_device_ids": [
+         "DEV0002"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "expected": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "POS-TERM-ALL",
+   "description": "All four criterion types together.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "constant",
+      "parameters": {
+       "value": 1
+      },
+      "termination_criteria": [
+       {
+        "type": "specimen_failure",
+        "measurement_device_ids": [
+         "DEV0001"
+        ]
+       },
+       {
+        "type": "operator_intervention",
+        "description": "Manual stop"
+       },
+       {
+        "type": "other",
+        "description": "Mass stabilization"
+       },
+       {
+        "type": "quantity_threshold",
+        "quantity": "slip",
+        "operator": "greater_than",
+        "value": 1
+       }
+      ]
+     }
+    ]
+   },
+   "expected": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "POS-CONSTANT-QUAL",
+   "description": "Constant qualifier with equal constant stages.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "qualifiers": [
+     "constant"
+    ],
+    "temporal_evolution": [
+     {
+      "type": "constant",
+      "begin_time": 0,
+      "end_time": 1,
+      "parameters": {
+       "value": 2
+      }
+     },
+     {
+      "type": "constant",
+      "begin_time": 1,
+      "end_time": 2,
+      "parameters": {
+       "value": 2
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "POS-MONO-QUAL",
+   "description": "Monotonic with consistent rates and plateau.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "qualifiers": [
+     "monotonic"
+    ],
+    "temporal_evolution": [
+     {
+      "type": "linear",
+      "parameters": {
+       "rate": 1
+      }
+     },
+     {
+      "type": "constant",
+      "parameters": {
+       "value": 5
+      }
+     },
+     {
+      "type": "linear",
+      "parameters": {
+       "rate": 2
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "POS-MONO-INCOMPARABLE",
+   "description": "Qualifier checks skipped across incomparable quantities.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "displacement",
+    "qualifiers": [
+     "constant"
+    ],
+    "temporal_evolution": [
+     {
+      "type": "constant",
+      "parameters": {
+       "value": 1
+      }
+     },
+     {
+      "type": "linear",
+      "parameters": {
+       "rate": 1
+      },
+      "control": {
+       "mode": "feedback_loop",
+       "target_quantity": "deflection"
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "POS-AFFINE-TEMP",
+   "description": "degC history: amplitude and rates are differences; no affine conversion is applied.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "thermal",
+    "loading_quantity": "temperature",
+    "unit": "degC",
+    "temporal_evolution": [
+     {
+      "type": "sinusoidal",
+      "begin_time": 0,
+      "parameters": {
+       "midpoint_value": 20,
+       "amplitude": 5,
+       "period": 86400,
+       "phase": 0,
+       "number_of_cycles": 2
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "POS-UNIT-FAHRENHEIT",
+   "description": "Reported non-SI units are preserved.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "thermal",
+    "loading_quantity": "temperature",
+    "unit": "F"
+   },
+   "expected": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "POS-HOLD-EVENT-STAGE",
+   "description": "Event-dependent stage without numerical begin time.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "linear",
+      "begin_time": 0,
+      "parameters": {
+       "initial_value": 0,
+       "rate": 1
+      },
+      "termination_criteria": [
+       {
+        "type": "specimen_failure"
+       }
+      ]
+     },
+     {
+      "type": "constant",
+      "parameters": {
+       "value": 0
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "STR-NO-ID",
+   "description": "Missing loading_id.",
+   "record": {
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical"
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "schema_required"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "STR-ID",
+   "description": "Malformed identifier.",
+   "record": {
+    "loading_id": "LDG01",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical"
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "schema_pattern"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "STR-CATEGORY",
+   "description": "Unknown category (hydraulic is not the approved identifier).",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "hydraulic"
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "schema_enum"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "STR-QUANTITY",
+   "description": "Unknown quantity.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "stress"
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "schema_enum"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "STR-CONTROL-QUANTITY-AS-LOADING",
+   "description": "Additional control quantity as loading quantity.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "nominal_stress"
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "schema_enum"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "STR-EXTRA",
+   "description": "Unknown property.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "device_id": "DEV0001"
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "schema_additionalProperties"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "STR-UNIT",
+   "description": "Unit not in the Units Library.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "unit": "kilonewton"
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "schema_enum"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "STR-NULL",
+   "description": "Null value.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "unit": null
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "schema_enum",
+     "schema_type"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "STR-EMPTY-EVOL",
+   "description": "Empty temporal evolution.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "temporal_evolution": []
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "schema_minItems"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "STR-QUAL-DUP",
+   "description": "Duplicate qualifier.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "qualifiers": [
+     "cyclic",
+     "cyclic"
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "schema_uniqueItems"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "STR-QUAL-STAGE",
+   "description": "Stage-level qualifiers are not admissible.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "constant",
+      "qualifiers": [
+       "constant"
+      ]
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "schema_additionalProperties"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "STR-NOTES-EMPTY",
+   "description": "Empty notes.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "notes": ""
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "schema_minLength"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "STR-DIRECT-TARGET",
+   "description": "Direct control with a stale target.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "control": {
+     "mode": "direct",
+     "target_quantity": "nominal_stress"
+    }
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "schema_false schema"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "STR-DIRECT-TRANSFORM",
+   "description": "Direct control with a transformation.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "control": {
+     "mode": "direct",
+     "transformation": "nominal_stress_to_force"
+    }
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "schema_false schema"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "STR-FEEDBACK-TRANSFORM",
+   "description": "Feedback-loop control with a transformation.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "control": {
+     "mode": "feedback_loop",
+     "transformation": "nominal_stress_to_force"
+    }
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "schema_false schema"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "STR-CONTROL-TEMPORAL",
+   "description": "Control objects contain no temporal evolution.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "control": {
+     "mode": "direct",
+     "temporal_evolution": []
+    }
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "schema_additionalProperties"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "STR-CONTROL-MODE",
+   "description": "Unknown control mode.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "control": {
+     "mode": "closed_loop"
+    }
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "schema_enum"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "STR-TRANSFORM-UNKNOWN",
+   "description": "Unapproved transformation.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "control": {
+     "mode": "derived",
+     "transformation": "strain_to_force"
+    }
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "schema_enum"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "STR-REFPARAM-ZERO",
+   "description": "Nonpositive reference parameter.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "control": {
+     "mode": "derived",
+     "reference_parameters": {
+      "reference_area": {
+       "value": 0
+      }
+     }
+    }
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "schema_exclusiveMinimum"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "STR-REFPARAM-UNKNOWN",
+   "description": "Unknown reference parameter.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "control": {
+     "mode": "derived",
+     "reference_parameters": {
+      "gauge_area": {
+       "value": 1
+      }
+     }
+    }
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "schema_additionalProperties"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "STR-DEVICE-ID",
+   "description": "Malformed device identifier.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "control": {
+     "mode": "direct",
+     "measurement_device_ids": [
+      "D1"
+     ]
+    }
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "schema_pattern"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "STR-TERM-OTHER-NODESC",
+   "description": "Other criterion without description.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "constant",
+      "termination_criteria": [
+       {
+        "type": "other"
+       }
+      ]
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "schema_required"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "STR-TERM-FAILURE-QTY",
+   "description": "Specimen failure with a threshold field.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "constant",
+      "termination_criteria": [
+       {
+        "type": "specimen_failure",
+        "value": 3
+       }
+      ]
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "schema_false schema"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "STR-TERM-OPERATOR-DEVICES",
+   "description": "Operator intervention with devices.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "constant",
+      "termination_criteria": [
+       {
+        "type": "operator_intervention",
+        "measurement_device_ids": [
+         "DEV0001"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "schema_false schema"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "STR-THRESH-NOOP",
+   "description": "Threshold without operator.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "constant",
+      "termination_criteria": [
+       {
+        "type": "quantity_threshold",
+        "quantity": "force",
+        "value": 1
+       }
+      ]
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "schema_required"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "STR-THRESH-EQUAL",
+   "description": "Exact equality is not supported.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "constant",
+      "termination_criteria": [
+       {
+        "type": "quantity_threshold",
+        "quantity": "force",
+        "operator": "equal",
+        "value": 1
+       }
+      ]
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "schema_enum"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "STR-THRESH-COMPONENT",
+   "description": "Unknown component.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "constant",
+      "termination_criteria": [
+       {
+        "type": "quantity_threshold",
+        "quantity": "force",
+        "operator": "less_than",
+        "value": 1,
+        "component": "w"
+       }
+      ]
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "schema_enum"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "STR-THRESH-QTY",
+   "description": "Unknown threshold quantity.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "constant",
+      "termination_criteria": [
+       {
+        "type": "quantity_threshold",
+        "quantity": "peak_force_fraction",
+        "operator": "less_than",
+        "value": 1
+       }
+      ]
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "schema_enum"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "STR-TERM-TYPE",
+   "description": "Unknown criterion type.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "constant",
+      "termination_criteria": [
+       {
+        "type": "time_limit"
+       }
+      ]
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "schema_enum"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "STR-TERM-EMPTY",
+   "description": "Empty criteria array.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "constant",
+      "termination_criteria": []
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "schema_minItems"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "STR-STAGE-TYPE",
+   "description": "Unknown parametrization.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "exponential"
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "schema_enum"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "STR-TRANSITION-SUPERSEDED",
+   "description": "The superseded control_change transition.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "constant"
+     },
+     {
+      "type": "constant",
+      "transition": "control_change"
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "schema_enum"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "STR-PARAM-UNKNOWN",
+   "description": "Unknown parameter of a closed parametrization.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "linear",
+      "parameters": {
+       "duration": 3
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "schema_additionalProperties"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "STR-PARAM-WRONG-TYPE",
+   "description": "Parameter of another parametrization.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "constant",
+      "parameters": {
+       "rate": 3
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "schema_additionalProperties"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "STR-MEAN-VALUE",
+   "description": "mean_value is not used.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "sinusoidal",
+      "parameters": {
+       "mean_value": 3
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "schema_additionalProperties"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "STR-VECTOR-2",
+   "description": "Vector with two components.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "constant",
+      "parameters": {
+       "value": [
+        1,
+        2
+       ]
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "schema_anyOf",
+     "schema_minItems",
+     "schema_type"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "STR-AMP-NEG",
+   "description": "Negative amplitude.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "sinusoidal",
+      "parameters": {
+       "amplitude": -1
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "schema_anyOf",
+     "schema_minimum",
+     "schema_type"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "STR-PERIOD-ZERO",
+   "description": "Zero period.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "sinusoidal",
+      "parameters": {
+       "period": 0
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "schema_exclusiveMinimum"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "STR-FREQ-NEG",
+   "description": "Negative frequency.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "triangular",
+      "parameters": {
+       "frequency": -1
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "schema_exclusiveMinimum"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "STR-CYCLES-ZERO",
+   "description": "Zero number of cycles.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "rectangular",
+      "parameters": {
+       "number_of_cycles": 0
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "schema_exclusiveMinimum"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "STR-ALPHA-1",
+   "description": "Rise fraction of 1.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "triangular",
+      "parameters": {
+       "rise_fraction": 1
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "schema_exclusiveMaximum"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "STR-ALPHA-0",
+   "description": "Rise fraction of 0.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "triangular",
+      "parameters": {
+       "rise_fraction": 0
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "schema_exclusiveMinimum"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "STR-DUTY-0",
+   "description": "Duty cycle of 0.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "rectangular",
+      "parameters": {
+       "duty_cycle": 0
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "schema_exclusiveMinimum"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "STR-RAMP-ZERO",
+   "description": "Zero ramp duration.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "constant_with_initial_ramp",
+      "parameters": {
+       "ramp_duration": 0
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "schema_exclusiveMinimum"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "STR-TRAP-RISE-ZERO",
+   "description": "Zero rise duration is prohibited.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "trapezoidal",
+      "parameters": {
+       "rise_duration": 0
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "schema_exclusiveMinimum"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "STR-TRAP-DWELL-NEG",
+   "description": "Negative dwell duration.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "trapezoidal",
+      "parameters": {
+       "lower_dwell_duration": -1
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "schema_minimum"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "STR-TRI-RISE-RATE-NEG",
+   "description": "Negative rise rate (signed convention).",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "triangular",
+      "parameters": {
+       "rise_rate": -1
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "schema_anyOf",
+     "schema_minimum",
+     "schema_type"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "STR-TRI-FALL-RATE-POS",
+   "description": "Positive fall rate (signed convention).",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "triangular",
+      "parameters": {
+       "fall_rate": 1
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "schema_anyOf",
+     "schema_maximum",
+     "schema_type"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "STR-TIME-NEG",
+   "description": "Negative experimental time.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "constant",
+      "begin_time": -1
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "schema_minimum"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "STR-TAB-EMPTY",
+   "description": "Empty values array.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "tabulated",
+      "parameters": {
+       "values": []
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "schema_minItems"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "STR-TAB-ROW3",
+   "description": "Row with three entries.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "tabulated",
+      "parameters": {
+       "values": [
+        [
+         0,
+         1,
+         2
+        ]
+       ]
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "schema_not"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "STR-TAB-ROW1",
+   "description": "Row with only a time.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "tabulated",
+      "parameters": {
+       "values": [
+        [
+         0
+        ]
+       ]
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "schema_minItems"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "STR-TAB-MISSING",
+   "description": "Missing numerical entry.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "tabulated",
+      "parameters": {
+       "values": [
+        [
+         0,
+         null
+        ]
+       ]
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "schema_type"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "STR-TAB-TIME-NEG",
+   "description": "Negative tabulated time is rejected semantically? No: rows are numbers; see SEM case.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "tabulated",
+      "parameters": {
+       "values": [
+        [
+         0,
+         1
+        ]
+       ],
+       "file": "history.csv"
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "schema_additionalProperties"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "STR-TAB-INTERP",
+   "description": "Unapproved interpolation.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "tabulated",
+      "parameters": {
+       "values": [
+        [
+         0,
+         1
+        ]
+       ],
+       "interpolation": "spline"
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "schema_enum"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "STR-SEQ-RECURSIVE",
+   "description": "Recursive repeated sequence.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "repeated_sequence",
+      "parameters": {
+       "sequence": [
+        {
+         "type": "repeated_sequence",
+         "parameters": {
+          "sequence": [
+           {
+            "type": "constant"
+           }
+          ]
+         }
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "schema_not"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "STR-SEQ-TERM",
+   "description": "Termination criteria within a constituent.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "repeated_sequence",
+      "parameters": {
+       "sequence": [
+        {
+         "type": "constant",
+         "termination_criteria": [
+          {
+           "type": "specimen_failure"
+          }
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "schema_additionalProperties"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "STR-SEQ-PHASE",
+   "description": "No phase parameter for repeated sequences.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "repeated_sequence",
+      "parameters": {
+       "phase": 1,
+       "sequence": [
+        {
+         "type": "constant"
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "schema_additionalProperties"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "STR-SEQ-EMPTY",
+   "description": "Empty reference sequence.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "repeated_sequence",
+      "parameters": {
+       "sequence": []
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "schema_minItems"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "STR-SPECIES-NAME",
+   "description": "Species name with a canonical species.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "chemical",
+    "application_parameters": {
+     "chemical_species": "chloride_ion",
+     "chemical_species_name": "Chloride"
+    }
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "schema_false schema"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "STR-SPECIES-OTHER-NONAME",
+   "description": "Other species without name.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "chemical",
+    "application_parameters": {
+     "chemical_species": "other"
+    }
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "schema_required"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "STR-SPECIES-UNKNOWN",
+   "description": "Unknown species.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "chemical",
+    "application_parameters": {
+     "chemical_species": "chlorine"
+    }
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "schema_enum"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "STR-MEDIUM-OTHER-NODESC",
+   "description": "Other medium without description.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "thermal",
+    "application_parameters": {
+     "environmental_medium": "other"
+    }
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "schema_required"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "STR-MEDIUM-DESC-ALONE",
+   "description": "Medium description without medium.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "thermal",
+    "application_parameters": {
+     "environmental_medium_description": "Oil bath"
+    }
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "schema_dependentRequired"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "STR-APP-EMPTY",
+   "description": "Empty application parameters.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "application_parameters": {}
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "schema_minProperties"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "STR-PRESSREF",
+   "description": "Unknown pressure reference.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "application_parameters": {
+     "pressure_reference": "vacuum"
+    }
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "schema_enum"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "STR-BI-NOID",
+   "description": "Association without identifier.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "boundary_interface_associations": [
+     {
+      "role": "application"
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "schema_required"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "STR-BI-ID",
+   "description": "Malformed interface identifier.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "boundary_interface_associations": [
+     {
+      "boundary_interface_id": "BI0001"
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "schema_pattern"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "STR-BI-ROLE",
+   "description": "Unknown role.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "boundary_interface_associations": [
+     {
+      "boundary_interface_id": "BIN0001",
+      "role": "support"
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "schema_enum"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "STR-CONDITION",
+   "description": "Unknown condition basis.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "condition_basis": "nominal"
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "schema_enum"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "STR-VALUE-TYPE",
+   "description": "Tensor value type.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "value_type": "tensor"
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "schema_enum"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "SEM-CATEGORY",
+   "description": "Force in the thermal category.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "thermal",
+    "loading_quantity": "force"
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "category_quantity_mismatch"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "SEM-CATEGORY-PRESSURE-CHEM",
+   "description": "Pressure in the chemical category.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "chemical",
+    "loading_quantity": "pressure"
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "category_quantity_mismatch"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "SEM-VT-TEMP",
+   "description": "Vector temperature.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "thermal",
+    "loading_quantity": "temperature",
+    "value_type": "vector"
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "value_type_not_admissible"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "SEM-VT-INFERRED",
+   "description": "Vector values for a scalar-only quantity.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "fluid_transport",
+    "loading_quantity": "pressure",
+    "temporal_evolution": [
+     {
+      "type": "constant",
+      "parameters": {
+       "value": [
+        1,
+        2,
+        3
+       ]
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "value_type_not_admissible"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "SEM-VT-TARGET",
+   "description": "Vector target for a scalar-only fundamental quantity.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "displacement",
+    "control": {
+     "mode": "feedback_loop",
+     "target_quantity": "temperature",
+     "target_value_type": "vector"
+    }
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "value_type_not_admissible"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "SEM-APP-PARTICLE-FORCE",
+   "description": "particle_type is not applicable to force.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "application_parameters": {
+     "particle_type": "neutrons"
+    }
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "application_parameter_not_applicable"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "SEM-APP-PRESSREF-TEMP",
+   "description": "pressure_reference is not applicable to temperature.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "thermal",
+    "loading_quantity": "temperature",
+    "application_parameters": {
+     "pressure_reference": "gauge"
+    }
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "application_parameter_not_applicable"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "SEM-APP-SPECIES-RH",
+   "description": "Relative humidity intrinsically refers to water.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "hygral",
+    "loading_quantity": "relative_humidity",
+    "application_parameters": {
+     "chemical_species": "water"
+    }
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "application_parameter_not_applicable"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "SEM-APP-MEDIUM-ELEC",
+   "description": "Environmental medium not applicable to electric current.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "electrical",
+    "loading_quantity": "electric_current",
+    "application_parameters": {
+     "environmental_medium": "water"
+    }
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "application_parameter_not_applicable"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "SEM-BI-DUP",
+   "description": "Duplicate interface.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "boundary_interface_associations": [
+     {
+      "boundary_interface_id": "BIN0001",
+      "role": "application"
+     },
+     {
+      "boundary_interface_id": "BIN0001"
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "boundary_interface_duplicate"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "SEM-BI-INLET-FORCE",
+   "description": "Inlet role for force.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "boundary_interface_associations": [
+     {
+      "boundary_interface_id": "BIN0001",
+      "role": "inlet"
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "boundary_interface_role_not_admissible"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "SEM-BI-REF-FORCE",
+   "description": "Reference role for force.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "boundary_interface_associations": [
+     {
+      "boundary_interface_id": "BIN0001",
+      "role": "reference"
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "boundary_interface_role_not_admissible"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "SEM-BI-TERMINAL-TEMP",
+   "description": "Terminal role for temperature.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "thermal",
+    "loading_quantity": "temperature",
+    "boundary_interface_associations": [
+     {
+      "boundary_interface_id": "BIN0001",
+      "role": "positive_terminal"
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "boundary_interface_role_not_admissible"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "SEM-BI-POSREF-GAUGE",
+   "description": "Positive reference with gauge pressure.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "fluid_transport",
+    "loading_quantity": "pressure",
+    "application_parameters": {
+     "pressure_reference": "gauge"
+    },
+    "boundary_interface_associations": [
+     {
+      "boundary_interface_id": "BIN0001",
+      "role": "positive_reference"
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "boundary_interface_role_pressure_reference"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "SEM-QUAL-EXCL",
+   "description": "constant with monotonic.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "qualifiers": [
+     "constant",
+     "monotonic"
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "qualifiers_mutually_exclusive"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "SEM-QUAL-EXCL2",
+   "description": "monotonic with nonmonotonic.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "qualifiers": [
+     "monotonic",
+     "nonmonotonic"
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "qualifiers_mutually_exclusive"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "SEM-QUAL-VECTOR",
+   "description": "monotonic vector history.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "value_type": "vector",
+    "qualifiers": [
+     "monotonic"
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "qualifier_vector_monotonicity"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "SEM-QUAL-CONST-LIN",
+   "description": "constant with a varying linear stage.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "qualifiers": [
+     "constant"
+    ],
+    "temporal_evolution": [
+     {
+      "type": "linear",
+      "parameters": {
+       "rate": 1
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "qualifier_constant_violated"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "SEM-QUAL-CONST-LEVELS",
+   "description": "constant with different levels.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "qualifiers": [
+     "constant"
+    ],
+    "temporal_evolution": [
+     {
+      "type": "constant",
+      "parameters": {
+       "value": 1
+      }
+     },
+     {
+      "type": "constant",
+      "parameters": {
+       "value": 2
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "qualifier_constant_violated"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "SEM-QUAL-CONST-SIN",
+   "description": "constant with a periodic range.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "qualifiers": [
+     "constant"
+    ],
+    "temporal_evolution": [
+     {
+      "type": "sinusoidal",
+      "parameters": {
+       "minimum_value": 1,
+       "maximum_value": 2
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "qualifier_constant_violated"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "SEM-QUAL-MONO-SIN",
+   "description": "monotonic with a sinusoid.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "qualifiers": [
+     "monotonic"
+    ],
+    "temporal_evolution": [
+     {
+      "type": "sinusoidal",
+      "parameters": {
+       "minimum_value": 1,
+       "maximum_value": 2
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "qualifier_monotonic_violated"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "SEM-QUAL-MONO-RATES",
+   "description": "monotonic with opposite rates.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "qualifiers": [
+     "monotonic"
+    ],
+    "temporal_evolution": [
+     {
+      "type": "linear",
+      "parameters": {
+       "rate": 1
+      }
+     },
+     {
+      "type": "linear",
+      "parameters": {
+       "rate": -1
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "qualifier_monotonic_violated"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "SEM-CONTROL-MEASURED",
+   "description": "Measured environmental history with control.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "thermal",
+    "loading_quantity": "temperature",
+    "condition_basis": "measured",
+    "control": {
+     "mode": "direct"
+    }
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "measured_condition_with_control"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "SEM-CONTROL-MEASURED-STAGE",
+   "description": "Measured environmental history with stage control.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "thermal",
+    "loading_quantity": "temperature",
+    "condition_basis": "measured",
+    "temporal_evolution": [
+     {
+      "type": "constant",
+      "control": {
+       "mode": "direct"
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "measured_condition_with_control"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "SEM-FEEDBACK-SAME",
+   "description": "Feedback target equal to the loading quantity.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "control": {
+     "mode": "feedback_loop",
+     "target_quantity": "force"
+    }
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "control_target_equals_loading_quantity"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "SEM-DERIVED-SAME",
+   "description": "Derived target equal to the loading quantity.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "control": {
+     "mode": "derived",
+     "target_quantity": "force"
+    }
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "control_derived_target_not_transformable",
+     "control_target_equals_loading_quantity"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "SEM-DERIVED-NOTRANSFORM",
+   "description": "Derived target without approved transformation.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "displacement",
+    "control": {
+     "mode": "derived",
+     "target_quantity": "crack_mouth_opening_displacement"
+    }
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "control_derived_target_not_transformable"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "SEM-TRANSFORM-TARGET",
+   "description": "Transformation target mismatch.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "control": {
+     "mode": "derived",
+     "target_quantity": "nominal_strain",
+     "transformation": "nominal_stress_to_force"
+    }
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "control_transformation_target_mismatch"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "SEM-TRANSFORM-LOADING",
+   "description": "Transformation loading quantity mismatch.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "displacement",
+    "control": {
+     "mode": "derived",
+     "target_quantity": "nominal_stress",
+     "transformation": "nominal_stress_to_force"
+    }
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "control_transformation_loading_quantity_mismatch"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "SEM-TRANSFORM-REFPARAM",
+   "description": "Reference parameter of another transformation.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "control": {
+     "mode": "derived",
+     "transformation": "nominal_stress_to_force",
+     "reference_parameters": {
+      "reference_length": {
+       "value": 1
+      }
+     }
+    }
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "control_reference_parameter_not_applicable"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "SEM-FEEDBACK-REFPARAM",
+   "description": "Reference parameter not related to the feedback target.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "displacement",
+    "control": {
+     "mode": "feedback_loop",
+     "target_quantity": "crack_mouth_opening_displacement",
+     "reference_parameters": {
+      "reference_length": {
+       "value": 1
+      }
+     }
+    }
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "control_reference_parameter_not_applicable"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "SEM-STAGE-CONTROL-STALE",
+   "description": "A stage control override is validated on its own (no merging).",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "control": {
+     "mode": "derived",
+     "target_quantity": "nominal_stress",
+     "transformation": "nominal_stress_to_force"
+    },
+    "temporal_evolution": [
+     {
+      "type": "linear",
+      "control": {
+       "mode": "feedback_loop",
+       "target_quantity": "force"
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "control_target_equals_loading_quantity"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "SEM-THRESH-COMPONENT",
+   "description": "Component of a scalar-only quantity.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "constant",
+      "termination_criteria": [
+       {
+        "type": "quantity_threshold",
+        "quantity": "temperature",
+        "operator": "greater_than",
+        "value": 1,
+        "component": "x"
+       }
+      ]
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "threshold_component_not_admissible"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "SEM-LOADRATIO-THERMAL",
+   "description": "Load ratio for a thermal history.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "thermal",
+    "loading_quantity": "temperature",
+    "temporal_evolution": [
+     {
+      "type": "sinusoidal",
+      "parameters": {
+       "load_ratio": 0.1
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "load_ratio_not_applicable"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "SEM-LOADRATIO-VECTOR",
+   "description": "Load ratio for a vector history.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "value_type": "vector",
+    "temporal_evolution": [
+     {
+      "type": "sinusoidal",
+      "parameters": {
+       "amplitude": [
+        1,
+        1,
+        1
+       ],
+       "load_ratio": 0.1
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "load_ratio_not_scalar"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "SEM-LOADRATIO-ZERO",
+   "description": "Load ratio with zero maximum.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "sinusoidal",
+      "parameters": {
+       "maximum_value": 0,
+       "load_ratio": 0.1
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "load_ratio_undefined"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "SEM-LOADRATIO-INCONS",
+   "description": "Load ratio inconsistent with the extrema.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "sinusoidal",
+      "parameters": {
+       "minimum_value": 1,
+       "maximum_value": 10,
+       "load_ratio": 0.2
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "periodic_relation_inconsistent"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "SEM-REP-MIXED",
+   "description": "Scalar and vector values mixed.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "linear",
+      "parameters": {
+       "initial_value": 0,
+       "rate": [
+        1,
+        0,
+        0
+       ]
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "value_representation_mixed"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "SEM-REP-MISMATCH",
+   "description": "Vector values with value_type scalar.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "value_type": "scalar",
+    "temporal_evolution": [
+     {
+      "type": "constant",
+      "parameters": {
+       "value": [
+        1,
+        0,
+        0
+       ]
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "value_representation_mismatch"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "SEM-REP-TARGET-MISMATCH",
+   "description": "Scalar values with a vector control target.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "displacement",
+    "control": {
+     "mode": "feedback_loop",
+     "target_quantity": "specimen_displacement",
+     "target_value_type": "vector"
+    },
+    "temporal_evolution": [
+     {
+      "type": "linear",
+      "parameters": {
+       "rate": 1
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "value_representation_mismatch"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "SEM-REP-TAB-MIXED",
+   "description": "Tabulated rows of different widths.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "tabulated",
+      "parameters": {
+       "values": [
+        [
+         0,
+         1
+        ],
+        [
+         1,
+         1,
+         2,
+         3
+        ]
+       ]
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "value_representation_mixed"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "SEM-LIN-INCONS",
+   "description": "Linear relation violated.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "linear",
+      "begin_time": 0,
+      "end_time": 10,
+      "parameters": {
+       "initial_value": 0,
+       "final_value": 10,
+       "rate": 2
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "linear_relation_inconsistent"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "SEM-LIN-INCONS-SMALL",
+   "description": "A relative deviation of 1e-6 exceeds the computational tolerance.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "linear",
+      "begin_time": 0,
+      "end_time": 1,
+      "parameters": {
+       "initial_value": 0,
+       "final_value": 1.000001,
+       "rate": 1
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "linear_relation_inconsistent"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "SEM-LIN-NEGDUR",
+   "description": "Linear parameters implying a negative duration.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "linear",
+      "parameters": {
+       "initial_value": 0,
+       "final_value": 10,
+       "rate": -1
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "linear_duration_nonpositive"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "SEM-LIN-ZERODUR",
+   "description": "Linear parameters implying a zero duration.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "linear",
+      "parameters": {
+       "initial_value": 3,
+       "final_value": 3,
+       "rate": 2
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "linear_duration_nonpositive"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "SEM-LIN-ZERORATE",
+   "description": "Zero rate with different values.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "linear",
+      "parameters": {
+       "initial_value": 0,
+       "final_value": 1,
+       "rate": 0
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "linear_zero_rate_change"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "SEM-LIN-VEC-DUR",
+   "description": "Vector rates implying different durations.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "value_type": "vector",
+    "temporal_evolution": [
+     {
+      "type": "linear",
+      "parameters": {
+       "initial_value": [
+        0,
+        0,
+        0
+       ],
+       "final_value": [
+        10,
+        10,
+        0
+       ],
+       "rate": [
+        1,
+        2,
+        0
+       ]
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "linear_relation_inconsistent"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "SEM-LIN-VEC-ZERO",
+   "description": "Vector zero-rate component with unequal values.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "value_type": "vector",
+    "temporal_evolution": [
+     {
+      "type": "linear",
+      "parameters": {
+       "initial_value": [
+        0,
+        0,
+        0
+       ],
+       "final_value": [
+        10,
+        0,
+        1
+       ],
+       "rate": [
+        1,
+        0,
+        0
+       ]
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "linear_relation_inconsistent",
+     "linear_zero_rate_change"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "SEM-STAGE-DUR",
+   "description": "end_time equal to begin_time.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "linear",
+      "begin_time": 5,
+      "end_time": 5
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "stage_duration_nonpositive"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "SEM-STAGE-DUR-NEG",
+   "description": "end_time before begin_time.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "constant",
+      "begin_time": 5,
+      "end_time": 4
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "stage_duration_nonpositive"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "SEM-RAMP-INCONS",
+   "description": "Ramp relation violated.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "constant_with_initial_ramp",
+      "parameters": {
+       "initial_value": 0,
+       "constant_value": 10,
+       "ramp_rate": 1,
+       "ramp_duration": 5
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "ramp_relation_inconsistent"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "SEM-RAMP-EXCEEDS",
+   "description": "Ramp duration not shorter than the stage.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "constant_with_initial_ramp",
+      "begin_time": 0,
+      "end_time": 10,
+      "parameters": {
+       "ramp_duration": 10
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "ramp_duration_exceeds_stage"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "SEM-RAMP-NEGDUR",
+   "description": "Ramp parameters implying a negative ramp duration.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "constant_with_initial_ramp",
+      "parameters": {
+       "initial_value": 0,
+       "constant_value": 10,
+       "ramp_rate": -1
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "ramp_duration_nonpositive"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "SEM-RAMP-ZERORATE",
+   "description": "Zero ramp rate with different values.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "constant_with_initial_ramp",
+      "parameters": {
+       "initial_value": 0,
+       "constant_value": 10,
+       "ramp_rate": 0
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "ramp_zero_rate_change"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "SEM-PER-MID",
+   "description": "Midpoint inconsistent with the extrema.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "sinusoidal",
+      "parameters": {
+       "minimum_value": 0,
+       "maximum_value": 10,
+       "midpoint_value": 4
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "periodic_relation_inconsistent"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "SEM-PER-AMP",
+   "description": "Amplitude inconsistent with the extrema.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "triangular",
+      "parameters": {
+       "minimum_value": 0,
+       "maximum_value": 10,
+       "amplitude": 4
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "periodic_relation_inconsistent"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "SEM-PER-FT",
+   "description": "Frequency inconsistent with the period.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "rectangular",
+      "parameters": {
+       "frequency": 2,
+       "period": 1
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "periodic_relation_inconsistent"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "SEM-PER-MINMAX",
+   "description": "Maximum below minimum.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "sinusoidal",
+      "parameters": {
+       "minimum_value": 10,
+       "maximum_value": 0
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "periodic_derived_value_inadmissible"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "SEM-PER-DUR",
+   "description": "N times T inconsistent with the stage times.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "sinusoidal",
+      "begin_time": 0,
+      "end_time": 10,
+      "parameters": {
+       "period": 2,
+       "number_of_cycles": 4
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "periodic_duration_inconsistent"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "SEM-PER-VEC-AMP",
+   "description": "Vector extrema implying a negative amplitude component.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "value_type": "vector",
+    "temporal_evolution": [
+     {
+      "type": "sinusoidal",
+      "parameters": {
+       "minimum_value": [
+        0,
+        5,
+        0
+       ],
+       "maximum_value": [
+        1,
+        1,
+        1
+       ]
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "periodic_derived_value_inadmissible"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "SEM-TRI-DUR",
+   "description": "Triangular rise duration inconsistent with the rise fraction.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "triangular",
+      "parameters": {
+       "period": 10,
+       "rise_fraction": 0.5,
+       "rise_duration": 3
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "periodic_relation_inconsistent"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "SEM-TRI-RATE",
+   "description": "Triangular rise rate inconsistent.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "triangular",
+      "parameters": {
+       "amplitude": 1,
+       "period": 10,
+       "rise_fraction": 0.5,
+       "rise_rate": 1
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "periodic_relation_inconsistent"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "SEM-TRI-ALPHA-DERIVED",
+   "description": "Durations implying a rise fraction outside (0, 1).",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "triangular",
+      "parameters": {
+       "period": 10,
+       "rise_duration": 12
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "periodic_derived_value_inadmissible"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "SEM-RECT-DUR",
+   "description": "Rectangular durations inconsistent with the duty cycle.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "rectangular",
+      "parameters": {
+       "period": 10,
+       "duty_cycle": 0.3,
+       "upper_duration": 4
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "periodic_relation_inconsistent"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "SEM-TRAP-SUM",
+   "description": "Trapezoidal durations not summing to the period.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "trapezoidal",
+      "parameters": {
+       "period": 10,
+       "rise_duration": 2,
+       "upper_dwell_duration": 3,
+       "fall_duration": 2,
+       "lower_dwell_duration": 2
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "periodic_relation_inconsistent"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "SEM-TRAP-DERIVED-NEG",
+   "description": "Trapezoidal durations implying a negative dwell.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "trapezoidal",
+      "parameters": {
+       "period": 5,
+       "rise_duration": 2,
+       "upper_dwell_duration": 3,
+       "fall_duration": 2
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "periodic_derived_value_inadmissible"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "SEM-TRAP-RATE",
+   "description": "Trapezoidal fall rate inconsistent.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "trapezoidal",
+      "parameters": {
+       "amplitude": 5,
+       "fall_duration": 5,
+       "fall_rate": -1
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "periodic_relation_inconsistent"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "SEM-TAB-DUP",
+   "description": "Duplicate tabulated times.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "tabulated",
+      "parameters": {
+       "values": [
+        [
+         0,
+         1
+        ],
+        [
+         1,
+         2
+        ],
+        [
+         1,
+         3
+        ]
+       ]
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "tabulated_times_not_increasing"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "SEM-TAB-DEC",
+   "description": "Decreasing tabulated times are never sorted.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "tabulated",
+      "parameters": {
+       "values": [
+        [
+         2,
+         1
+        ],
+        [
+         1,
+         2
+        ]
+       ]
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "tabulated_times_not_increasing"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "SEM-TAB-TOL",
+   "description": "Strict ordering is not relaxed by tolerance.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "tabulated",
+      "parameters": {
+       "values": [
+        [
+         1,
+         1
+        ],
+        [
+         1.0000000000000002,
+         2
+        ],
+        [
+         1.0000000000000002,
+         3
+        ]
+       ]
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "tabulated_times_not_increasing"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "SEM-TAB-BEGIN",
+   "description": "begin_time after the first row.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "tabulated",
+      "begin_time": 2,
+      "parameters": {
+       "values": [
+        [
+         1,
+         1
+        ],
+        [
+         3,
+         2
+        ]
+       ]
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "tabulated_endpoint_inconsistent"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "SEM-TAB-END",
+   "description": "end_time before the last row.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "tabulated",
+      "end_time": 2,
+      "parameters": {
+       "values": [
+        [
+         1,
+         1
+        ],
+        [
+         3,
+         2
+        ]
+       ]
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "tabulated_endpoint_inconsistent"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "SEM-TAB-POINT-INTERVAL",
+   "description": "Equal endpoints with several rows.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "tabulated",
+      "begin_time": 1,
+      "end_time": 1,
+      "parameters": {
+       "values": [
+        [
+         1,
+         1
+        ],
+        [
+         2,
+         2
+        ]
+       ]
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "stage_duration_nonpositive",
+     "tabulated_endpoint_inconsistent"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "SEM-ORDER",
+   "description": "Stage beginning before its predecessor.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "constant",
+      "begin_time": 10,
+      "end_time": 20
+     },
+     {
+      "type": "constant",
+      "begin_time": 5,
+      "end_time": 8
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "stage_order_violated"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "SEM-OVERLAP",
+   "description": "Overlapping known interiors.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "constant",
+      "begin_time": 0,
+      "end_time": 20
+     },
+     {
+      "type": "constant",
+      "begin_time": 10,
+      "end_time": 30
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "stage_overlap"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "SEM-OVERLAP-DERIVED",
+   "description": "Overlap with a derived intrinsic end.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "linear",
+      "begin_time": 0,
+      "parameters": {
+       "initial_value": 0,
+       "final_value": 10,
+       "rate": 1
+      }
+     },
+     {
+      "type": "constant",
+      "begin_time": 5
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "stage_overlap"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "SEM-TRANSITION-FIRST",
+   "description": "Transition on the first stage.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "constant",
+      "transition": "continuous"
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "transition_without_preceding_stage"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "SEM-CONTINUITY",
+   "description": "Continuous transition with a jump.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "linear",
+      "begin_time": 0,
+      "end_time": 10,
+      "parameters": {
+       "initial_value": 0,
+       "rate": 1
+      }
+     },
+     {
+      "type": "constant",
+      "begin_time": 10,
+      "end_time": 20,
+      "transition": "continuous",
+      "parameters": {
+       "value": 5
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "transition_continuity_violated"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "SEM-CONTINUITY-PERIODIC",
+   "description": "Continuous transition from a rectangular stage ending on its lower level.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "rectangular",
+      "begin_time": 0,
+      "parameters": {
+       "minimum_value": 0,
+       "maximum_value": 1,
+       "period": 2,
+       "duty_cycle": 0.5,
+       "phase": 0,
+       "number_of_cycles": 1
+      }
+     },
+     {
+      "type": "constant",
+      "begin_time": 2,
+      "end_time": 3,
+      "transition": "continuous",
+      "parameters": {
+       "value": 1
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "transition_continuity_violated"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "SEM-SEQ-OVERLAP",
+   "description": "Overlapping constituents.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "repeated_sequence",
+      "begin_time": 0,
+      "parameters": {
+       "period": 10,
+       "sequence": [
+        {
+         "type": "constant",
+         "begin_time": 0,
+         "end_time": 6
+        },
+        {
+         "type": "constant",
+         "begin_time": 4,
+         "end_time": 8
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "sequence_constituent_overlap"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "SEM-SEQ-OUTSIDE",
+   "description": "Constituent beyond the reference domain.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "repeated_sequence",
+      "begin_time": 0,
+      "parameters": {
+       "period": 10,
+       "sequence": [
+        {
+         "type": "constant",
+         "begin_time": 0,
+         "end_time": 12
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "sequence_constituent_outside_reference"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "SEM-SEQ-BEFORE",
+   "description": "Constituent before the sequence begin time.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "repeated_sequence",
+      "begin_time": 5,
+      "parameters": {
+       "period": 10,
+       "sequence": [
+        {
+         "type": "constant",
+         "begin_time": 0,
+         "end_time": 6
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "sequence_constituent_outside_reference"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "SEM-SEQ-DUR",
+   "description": "Repetition count inconsistent with the stage times.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "repeated_sequence",
+      "begin_time": 0,
+      "end_time": 25,
+      "parameters": {
+       "period": 10,
+       "number_of_cycles": 2,
+       "sequence": [
+        {
+         "type": "constant"
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "sequence_duration_inconsistent"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "SEM-SEQ-FT",
+   "description": "Repetition frequency inconsistent with the period.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "repeated_sequence",
+      "parameters": {
+       "period": 10,
+       "frequency": 1,
+       "sequence": [
+        {
+         "type": "constant"
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "sequence_relation_inconsistent"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "SEM-SEQ-ORDER",
+   "description": "Constituents out of order.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "repeated_sequence",
+      "begin_time": 0,
+      "parameters": {
+       "period": 10,
+       "sequence": [
+        {
+         "type": "constant",
+         "begin_time": 5,
+         "end_time": 6
+        },
+        {
+         "type": "constant",
+         "begin_time": 1,
+         "end_time": 2
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "sequence_order_violated"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "SEM-SEQ-CONTINUITY",
+   "description": "Continuous constituent transition with a jump.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "repeated_sequence",
+      "begin_time": 0,
+      "parameters": {
+       "period": 10,
+       "sequence": [
+        {
+         "type": "constant",
+         "begin_time": 0,
+         "end_time": 5,
+         "parameters": {
+          "value": 1
+         }
+        },
+        {
+         "type": "constant",
+         "begin_time": 5,
+         "end_time": 10,
+         "transition": "continuous",
+         "parameters": {
+          "value": 2
+         }
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "transition_continuity_violated"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "SEM-SEQ-LIN",
+   "description": "Inconsistent linear constituent.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "repeated_sequence",
+      "parameters": {
+       "sequence": [
+        {
+         "type": "linear",
+         "begin_time": 0,
+         "end_time": 1,
+         "parameters": {
+          "initial_value": 0,
+          "final_value": 5,
+          "rate": 1
+         }
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "linear_relation_inconsistent"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "SEM-SEQ-LOADRATIO",
+   "description": "Load ratio in a constituent of a thermal history.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "thermal",
+    "loading_quantity": "temperature",
+    "temporal_evolution": [
+     {
+      "type": "repeated_sequence",
+      "parameters": {
+       "sequence": [
+        {
+         "type": "sinusoidal",
+         "parameters": {
+          "load_ratio": 0.5
+         }
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "load_ratio_not_applicable"
+    ],
+    "warning_codes": []
+   }
+  },
+  {
+   "id": "WRN-GAP-TRANSITION",
+   "description": "Transition stated across a documented interval.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "temporal_evolution": [
+     {
+      "type": "constant",
+      "begin_time": 0,
+      "end_time": 1,
+      "parameters": {
+       "value": 1
+      }
+     },
+     {
+      "type": "constant",
+      "begin_time": 3,
+      "end_time": 4,
+      "transition": "discontinuous",
+      "parameters": {
+       "value": 2
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": [
+     "transition_across_gap"
+    ]
+   }
+  },
+  {
+   "id": "WRN-MONO-TAB",
+   "description": "Monotonic history with tabulated reversals.",
+   "record": {
+    "loading_id": "LDG0101",
+    "source_id": "SRC0001",
+    "test_id": "TST0101",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "qualifiers": [
+     "monotonic"
+    ],
+    "temporal_evolution": [
+     {
+      "type": "tabulated",
+      "parameters": {
+       "values": [
+        [
+         0,
+         1
+        ],
+        [
+         1,
+         2
+        ],
+        [
+         2,
+         1.9
+        ],
+        [
+         3,
+         3
+        ]
+       ]
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": [
+     "qualifier_monotonic_tabulated_reversal"
+    ]
+   }
+  }
+ ]
+}

@@ -194,7 +194,7 @@
       "format": "LDG0001",
       "parent": "tests",
       "relationship": "many_to_one",
-      "description": "Prescribed loading protocol or time history associated with a test. Detailed associations with control and measurement instrumentation are deferred to entity development."
+      "description": "External loading, controlled condition or measured external environmental condition of a test, with its optional control configuration and temporal evolution (CIVITA-ADR-EDB-0021). Tests is the sole mandatory parent; the optional functional associations with Boundary Interfaces and Measurement Devices are references, not parent relationships (EDB-LIB-07 amendment)."
     },
     "data": {
       "identifier": "data_id",

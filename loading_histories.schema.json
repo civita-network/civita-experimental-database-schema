@@ -1,0 +1,1409 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://civita.network/schemas/experimental/loading_histories.schema.json",
+  "title": "CIVITA Experimental Loading Histories Schema",
+  "description": "The Loading Histories entity describes the externally imposed actions and external environmental conditions to which a specimen is subjected during an experimental test, including their physical characteristics, temporal evolution, control configurations, and termination criteria. Spatial and physical application characteristics are established through optional associations with Boundary Interfaces. Measurement Devices may be referenced when relevant to control or termination. The entity excludes the measured response and internal state of the specimen, except for references to quantities used in feedback control or termination criteria.",
+  "metadata": {
+    "id": "civita.experimental.loading_histories",
+    "title": "CIVITA Experimental Loading Histories Schema",
+    "description": "The Loading Histories entity describes the externally imposed actions and external environmental conditions to which a specimen is subjected during an experimental test, including their physical characteristics, temporal evolution, control configurations, and termination criteria. Spatial and physical application characteristics are established through optional associations with Boundary Interfaces. Measurement Devices may be referenced when relevant to control or termination. The entity excludes the measured response and internal state of the specimen, except for references to quantities used in feedback control or termination criteria.",
+    "type": "record_schema",
+    "version": "1.0.0",
+    "status": "draft",
+    "repository": "https://github.com/civita-network/civita-experimental-database-schema"
+  },
+  "$comment": "CIVITA-ADR-EDB-0021 (LH-D01 to LH-D21). One record per independently specified external physical quantity or coherent multicomponent quantity (LH-D03). This source fails closed: vocabulary and unit fields admit no value until build_loading_histories_schema.mjs resolves the approved vocabularies and the CIVITA-wide Units Library (civita-schema libraries/units/units_types.json, CIVITA-ADR-0017). Run tools/validation/loading_histories.mjs for local mathematical and scientific validation. Dataset validation must establish identifier uniqueness and resolve test_id, boundary_interface_id and measurement_device_ids within the same source and Test. Downstream application-specific suitability is outside local validation.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "loading_id",
+    "source_id",
+    "test_id",
+    "loading_category"
+  ],
+  "properties": {
+    "loading_id": {
+      "type": "string",
+      "pattern": "^LDG[0-9]{4}$",
+      "description": "Loading History identifier unique within the literature source. Progressive enrichment preserves it."
+    },
+    "source_id": {
+      "type": "string",
+      "pattern": "^SRC[0-9]{4}$",
+      "description": "Literature source shared by all associated records."
+    },
+    "test_id": {
+      "type": "string",
+      "pattern": "^TST[0-9]{4}$",
+      "description": "The single mandatory parent Test. A Test may have zero or more Loading Histories, which may overlap in time."
+    },
+    "loading_category": {
+      "type": "string",
+      "description": "Physical domain of the principal role of the external action (exactly one).",
+      "x-civita-vocabulary": "concrete-experimental-database-vocab/loading_categories.json",
+      "not": {}
+    },
+    "loading_quantity": {
+      "type": "string",
+      "description": "Fundamental external loading quantity. Only fundamental_external quantities are admissible.",
+      "x-civita-vocabulary": "concrete-experimental-database-vocab/loading_quantities.json",
+      "not": {},
+      "x-civita-vocabulary-subset": "fundamental_external"
+    },
+    "value_type": {
+      "$ref": "#/$defs/value_type"
+    },
+    "unit": {
+      "type": "string",
+      "description": "Reported unit of the loading quantity, an identifier of the CIVITA-wide Units Library. Reported units are preserved; SI is never assumed when missing. All vector components share this unit.",
+      "x-civita-units-library": "libraries/units/units_types.json",
+      "not": {}
+    },
+    "condition_basis": {
+      "type": "string",
+      "description": "Basis of an external environmental condition: prescribed, measured or reported_condition.",
+      "x-civita-vocabulary": "concrete-experimental-database-vocab/condition_bases.json",
+      "not": {}
+    },
+    "qualifiers": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "description": "Explicitly assigned qualifiers of the complete history; never added automatically.",
+      "items": {
+        "type": "string",
+        "description": "Loading history qualifier.",
+        "x-civita-vocabulary": "concrete-experimental-database-vocab/loading_history_qualifiers.json",
+        "not": {}
+      }
+    },
+    "application_parameters": {
+      "type": "object",
+      "description": "Quantity-specific conditional application parameters (LH-D19f). The parameters applicable to each quantity are listed in loading_quantities.json; reference descriptions, radiation and particle types are descriptive.",
+      "additionalProperties": false,
+      "properties": {
+        "environmental_medium": {
+          "type": "string",
+          "description": "Medium of the external environmental condition.",
+          "x-civita-vocabulary": "concrete-experimental-database-vocab/environmental_media.json",
+          "not": {}
+        },
+        "environmental_medium_description": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Description of the medium; required when environmental_medium is other."
+        },
+        "chemical_species": {
+          "type": "string",
+          "description": "Reported chemical species or compound; the reported identity is preserved and not converted.",
+          "x-civita-vocabulary": "concrete-experimental-database-vocab/chemical_species.json",
+          "not": {}
+        },
+        "chemical_species_name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Name of the species; required when, and admissible only when, chemical_species is other."
+        },
+        "chemical_formula": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Optional chemical formula; admissible only when chemical_species is other."
+        },
+        "pressure_reference": {
+          "type": "string",
+          "description": "Pressure reference; none is assumed when missing.",
+          "x-civita-vocabulary": "concrete-experimental-database-vocab/pressure_references.json",
+          "not": {}
+        },
+        "reference_datum": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Descriptive reference datum of a hydraulic head."
+        },
+        "reference_potential": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Descriptive reference of an electric potential."
+        },
+        "reference_state": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Descriptive reference state of a chemical potential."
+        },
+        "radiation_type": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Descriptive type of incident radiation."
+        },
+        "particle_type": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Descriptive type of incident particles."
+        }
+      },
+      "minProperties": 1,
+      "dependentRequired": {
+        "environmental_medium_description": [
+          "environmental_medium"
+        ],
+        "chemical_species_name": [
+          "chemical_species"
+        ],
+        "chemical_formula": [
+          "chemical_species"
+        ]
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "environmental_medium": {
+                "const": "other"
+              }
+            },
+            "required": [
+              "environmental_medium"
+            ]
+          },
+          "then": {
+            "required": [
+              "environmental_medium_description"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "chemical_species": {
+                "const": "other"
+              }
+            },
+            "required": [
+              "chemical_species"
+            ]
+          },
+          "then": {
+            "required": [
+              "chemical_species_name"
+            ]
+          },
+          "else": {
+            "properties": {
+              "chemical_species_name": false,
+              "chemical_formula": false
+            }
+          }
+        }
+      ]
+    },
+    "boundary_interface_associations": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Optional functional associations with Boundary Interfaces of the same Test (LH-D19g). A Boundary Interface identifier appears at most once. Missing associations do not establish absence of physical interfaces.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "boundary_interface_id"
+        ],
+        "properties": {
+          "boundary_interface_id": {
+            "type": "string",
+            "pattern": "^BIN[0-9]{4}$"
+          },
+          "role": {
+            "type": "string",
+            "description": "Functional role of the interface for this history.",
+            "x-civita-vocabulary": "concrete-experimental-database-vocab/boundary_interface_roles.json",
+            "not": {}
+          }
+        }
+      }
+    },
+    "control": {
+      "$ref": "#/$defs/control"
+    },
+    "temporal_evolution": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/stage"
+      },
+      "description": "Unified temporal evolution: chronologically ordered stages in the common experimental test time (LH-D19j). The array order establishes chronology even when numerical times are unavailable; undocumented gaps are admissible and are not interpolated."
+    },
+    "notes": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Supplementary information, including functional coupling or event-triggered relationships with other histories."
+    }
+  },
+  "$defs": {
+    "quantity_value": {
+      "description": "A value of the temporal quantity: a number (scalar) or exactly three Cartesian components sharing one unit (vector).",
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "number"
+          }
+        }
+      ]
+    },
+    "nonnegative_quantity_value": {
+      "description": "A nonnegative value of the temporal quantity, scalar or per vector component.",
+      "anyOf": [
+        {
+          "type": "number",
+          "minimum": 0
+        },
+        {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "number",
+            "minimum": 0
+          }
+        }
+      ]
+    },
+    "nonnegative_rate": {
+      "description": "A nonnegative signed rate, scalar or per vector component.",
+      "anyOf": [
+        {
+          "type": "number",
+          "minimum": 0
+        },
+        {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "number",
+            "minimum": 0
+          }
+        }
+      ]
+    },
+    "nonpositive_rate": {
+      "description": "A nonpositive signed rate, scalar or per vector component.",
+      "anyOf": [
+        {
+          "type": "number",
+          "maximum": 0
+        },
+        {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "number",
+            "maximum": 0
+          }
+        }
+      ]
+    },
+    "positive_duration": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "x-civita-unit": "s"
+    },
+    "experimental_time": {
+      "type": "number",
+      "minimum": 0,
+      "x-civita-unit": "s",
+      "description": "Common experimental test time in seconds; zero is the beginning of the test."
+    },
+    "value_type": {
+      "type": "string",
+      "enum": [
+        "scalar",
+        "vector"
+      ],
+      "description": "Mathematical value type (LH-D07): scalar, or vector of exactly three Cartesian components in the coordinate system inherited from the specimen geometry and Boundary Interfaces. Tensor values are outside the initial scope."
+    },
+    "transition": {
+      "type": "string",
+      "enum": [
+        "continuous",
+        "discontinuous"
+      ],
+      "description": "Physical continuity of the quantity at the boundary with the preceding stage (or repetition): continuous or discontinuous. Control changes are represented through control configurations, independently of physical continuity; the former control_change identifier is superseded. Continuity is not inferred when absent."
+    },
+    "reference_parameter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "value"
+      ],
+      "properties": {
+        "value": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Positive value of the reference parameter of the actual experimental prescription."
+        },
+        "unit": {
+          "type": "string",
+          "description": "Unit of the reference parameter, an identifier of the CIVITA-wide Units Library. Reference parameters have independent units.",
+          "x-civita-units-library": "libraries/units/units_types.json",
+          "not": {}
+        }
+      }
+    },
+    "control": {
+      "type": "object",
+      "description": "Control configuration (LH-D19h): the scientific relationship between the prescribed control target and the fundamental external loading quantity. Not a controller algorithm; gains, tolerances and implementation characteristics remain descriptive or are referenced through Measurement Devices. Contains no temporal evolution. A stage control object completely replaces the inherited configuration.",
+      "additionalProperties": false,
+      "required": [
+        "mode"
+      ],
+      "properties": {
+        "mode": {
+          "type": "string",
+          "description": "Control mode: direct, derived or feedback_loop.",
+          "x-civita-vocabulary": "concrete-experimental-database-vocab/control_modes.json",
+          "not": {}
+        },
+        "target_quantity": {
+          "type": "string",
+          "description": "Prescribed control target quantity (derived and feedback_loop only). For derived control it is the target of the transformation; for feedback_loop it is distinct from the fundamental external loading quantity.",
+          "x-civita-vocabulary": "concrete-experimental-database-vocab/loading_quantities.json",
+          "not": {}
+        },
+        "target_unit": {
+          "type": "string",
+          "description": "Unit of the control target, an identifier of the CIVITA-wide Units Library. Temporal parameters of derived and feedback-loop stages are expressed in this unit.",
+          "x-civita-units-library": "libraries/units/units_types.json",
+          "not": {}
+        },
+        "target_value_type": {
+          "$ref": "#/$defs/value_type"
+        },
+        "transformation": {
+          "type": "string",
+          "description": "Approved control transformation relating the derived target to the external loading quantity (derived only).",
+          "x-civita-vocabulary": "concrete-experimental-database-vocab/control_transformations.json",
+          "not": {}
+        },
+        "reference_parameters": {
+          "type": "object",
+          "description": "Reference parameters of the actual experimental prescription (derived and feedback_loop only); never inferred from nominal specimen geometry. reference_area and reference_length are approved field names; reference_section_modulus and flexural_conversion_coefficient are implementation identifiers.",
+          "additionalProperties": false,
+          "properties": {
+            "reference_area": {
+              "$ref": "#/$defs/reference_parameter"
+            },
+            "reference_length": {
+              "$ref": "#/$defs/reference_parameter"
+            },
+            "reference_section_modulus": {
+              "$ref": "#/$defs/reference_parameter"
+            },
+            "flexural_conversion_coefficient": {
+              "$ref": "#/$defs/reference_parameter"
+            }
+          },
+          "minProperties": 1
+        },
+        "measurement_device_ids": {
+          "type": "array",
+          "description": "Measurement Devices (DEV0001) relevant to this control configuration or criterion. Optional functional associations, not hierarchical parents (EDB-LIB-07 amendment); dataset validation resolves them within the same source and Test.",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^DEV[0-9]{4}$"
+          }
+        },
+        "notes": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Supplementary information."
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "mode": {
+                "const": "direct"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "target_quantity": false,
+              "target_unit": false,
+              "target_value_type": false,
+              "transformation": false,
+              "reference_parameters": false
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "mode": {
+                "const": "feedback_loop"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "transformation": false
+            }
+          }
+        }
+      ]
+    },
+    "termination_criterion": {
+      "type": "object",
+      "description": "Event-based termination criterion (LH-D19l). Intrinsic termination is established by the temporal parametrization. Multiple criteria have implicit logical OR semantics.",
+      "additionalProperties": false,
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "type": "string",
+          "description": "Termination criterion type.",
+          "x-civita-vocabulary": "concrete-experimental-database-vocab/termination_criterion_types.json",
+          "not": {}
+        },
+        "quantity": {
+          "type": "string",
+          "description": "Threshold quantity (quantity_threshold only): an external loading, derived, environmental or specimen response quantity.",
+          "x-civita-vocabulary": "concrete-experimental-database-vocab/loading_quantities.json",
+          "not": {}
+        },
+        "operator": {
+          "type": "string",
+          "enum": [
+            "greater_than",
+            "greater_than_or_equal",
+            "less_than",
+            "less_than_or_equal"
+          ],
+          "description": "Threshold inequality (quantity_threshold only). Exact equality is not supported."
+        },
+        "value": {
+          "type": "number",
+          "description": "Threshold value (quantity_threshold only), in its own unit."
+        },
+        "unit": {
+          "type": "string",
+          "description": "Unit of the threshold value, an identifier of the CIVITA-wide Units Library (quantity_threshold only).",
+          "x-civita-units-library": "libraries/units/units_types.json",
+          "not": {}
+        },
+        "component": {
+          "type": "string",
+          "enum": [
+            "x",
+            "y",
+            "z",
+            "magnitude"
+          ],
+          "description": "Scalar component of a quantity admitting a vector representation (quantity_threshold only). Never assumed when missing."
+        },
+        "evaluation_basis": {
+          "type": "string",
+          "enum": [
+            "prescribed",
+            "measured",
+            "estimated"
+          ],
+          "description": "Basis on which the threshold quantity is evaluated (quantity_threshold only). Never assumed when missing."
+        },
+        "measurement_device_ids": {
+          "type": "array",
+          "description": "Measurement Devices (DEV0001) relevant to this control configuration or criterion. Optional functional associations, not hierarchical parents (EDB-LIB-07 amendment); dataset validation resolves them within the same source and Test.",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^DEV[0-9]{4}$"
+          }
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Description of the criterion; required and nonempty for other."
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "quantity_threshold"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "quantity",
+              "operator",
+              "value"
+            ]
+          },
+          "else": {
+            "properties": {
+              "quantity": false,
+              "operator": false,
+              "value": false,
+              "unit": false,
+              "component": false,
+              "evaluation_basis": false
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "enum": [
+                  "operator_intervention",
+                  "other"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "measurement_device_ids": false
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "other"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "description"
+            ]
+          }
+        }
+      ]
+    },
+    "temporal_parametrizations": {
+      "$comment": "Parameter schemas of the nine approved temporal parametrizations, one per temporal_parametrizations.json entry. Each is closed; every parameter is individually optional. Mathematical relations are checked by tools/validation/loading_histories.mjs.",
+      "$defs": {
+        "constant": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "value": {
+              "$ref": "#/$defs/quantity_value"
+            }
+          }
+        },
+        "linear": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "initial_value": {
+              "$ref": "#/$defs/quantity_value"
+            },
+            "final_value": {
+              "$ref": "#/$defs/quantity_value"
+            },
+            "rate": {
+              "$ref": "#/$defs/quantity_value"
+            }
+          }
+        },
+        "constant_with_initial_ramp": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "initial_value": {
+              "$ref": "#/$defs/quantity_value"
+            },
+            "constant_value": {
+              "$ref": "#/$defs/quantity_value"
+            },
+            "ramp_duration": {
+              "$ref": "#/$defs/positive_duration"
+            },
+            "ramp_rate": {
+              "$ref": "#/$defs/quantity_value"
+            }
+          }
+        },
+        "sinusoidal": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "minimum_value": {
+              "$ref": "#/$defs/quantity_value"
+            },
+            "maximum_value": {
+              "$ref": "#/$defs/quantity_value"
+            },
+            "midpoint_value": {
+              "$ref": "#/$defs/quantity_value"
+            },
+            "amplitude": {
+              "$ref": "#/$defs/nonnegative_quantity_value"
+            },
+            "frequency": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "x-civita-unit": "Hz"
+            },
+            "period": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "x-civita-unit": "s"
+            },
+            "phase": {
+              "description": "Phase in radians, scalar or per vector component.",
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "array",
+                  "minItems": 3,
+                  "maxItems": 3,
+                  "items": {
+                    "type": "number"
+                  }
+                }
+              ],
+              "x-civita-unit": "rad"
+            },
+            "number_of_cycles": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "load_ratio": {
+              "type": "number"
+            }
+          }
+        },
+        "triangular": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "minimum_value": {
+              "$ref": "#/$defs/quantity_value"
+            },
+            "maximum_value": {
+              "$ref": "#/$defs/quantity_value"
+            },
+            "midpoint_value": {
+              "$ref": "#/$defs/quantity_value"
+            },
+            "amplitude": {
+              "$ref": "#/$defs/nonnegative_quantity_value"
+            },
+            "frequency": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "x-civita-unit": "Hz"
+            },
+            "period": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "x-civita-unit": "s"
+            },
+            "phase": {
+              "description": "Phase in radians, scalar or per vector component.",
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "array",
+                  "minItems": 3,
+                  "maxItems": 3,
+                  "items": {
+                    "type": "number"
+                  }
+                }
+              ],
+              "x-civita-unit": "rad"
+            },
+            "number_of_cycles": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "load_ratio": {
+              "type": "number"
+            },
+            "rise_fraction": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "exclusiveMaximum": 1
+            },
+            "rise_duration": {
+              "$ref": "#/$defs/positive_duration"
+            },
+            "fall_duration": {
+              "$ref": "#/$defs/positive_duration"
+            },
+            "rise_rate": {
+              "$ref": "#/$defs/nonnegative_rate"
+            },
+            "fall_rate": {
+              "$ref": "#/$defs/nonpositive_rate"
+            }
+          }
+        },
+        "rectangular": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "minimum_value": {
+              "$ref": "#/$defs/quantity_value"
+            },
+            "maximum_value": {
+              "$ref": "#/$defs/quantity_value"
+            },
+            "midpoint_value": {
+              "$ref": "#/$defs/quantity_value"
+            },
+            "amplitude": {
+              "$ref": "#/$defs/nonnegative_quantity_value"
+            },
+            "frequency": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "x-civita-unit": "Hz"
+            },
+            "period": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "x-civita-unit": "s"
+            },
+            "phase": {
+              "description": "Phase in radians, scalar or per vector component.",
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "array",
+                  "minItems": 3,
+                  "maxItems": 3,
+                  "items": {
+                    "type": "number"
+                  }
+                }
+              ],
+              "x-civita-unit": "rad"
+            },
+            "number_of_cycles": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "load_ratio": {
+              "type": "number"
+            },
+            "duty_cycle": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "exclusiveMaximum": 1
+            },
+            "upper_duration": {
+              "$ref": "#/$defs/positive_duration"
+            },
+            "lower_duration": {
+              "$ref": "#/$defs/positive_duration"
+            }
+          }
+        },
+        "trapezoidal": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "minimum_value": {
+              "$ref": "#/$defs/quantity_value"
+            },
+            "maximum_value": {
+              "$ref": "#/$defs/quantity_value"
+            },
+            "midpoint_value": {
+              "$ref": "#/$defs/quantity_value"
+            },
+            "amplitude": {
+              "$ref": "#/$defs/nonnegative_quantity_value"
+            },
+            "frequency": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "x-civita-unit": "Hz"
+            },
+            "period": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "x-civita-unit": "s"
+            },
+            "phase": {
+              "description": "Phase in radians, scalar or per vector component.",
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "array",
+                  "minItems": 3,
+                  "maxItems": 3,
+                  "items": {
+                    "type": "number"
+                  }
+                }
+              ],
+              "x-civita-unit": "rad"
+            },
+            "number_of_cycles": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "load_ratio": {
+              "type": "number"
+            },
+            "rise_duration": {
+              "$ref": "#/$defs/positive_duration"
+            },
+            "upper_dwell_duration": {
+              "type": "number",
+              "minimum": 0,
+              "x-civita-unit": "s"
+            },
+            "fall_duration": {
+              "$ref": "#/$defs/positive_duration"
+            },
+            "lower_dwell_duration": {
+              "type": "number",
+              "minimum": 0,
+              "x-civita-unit": "s"
+            },
+            "rise_rate": {
+              "$ref": "#/$defs/nonnegative_rate"
+            },
+            "fall_rate": {
+              "$ref": "#/$defs/nonpositive_rate"
+            }
+          }
+        },
+        "repeated_sequence": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "sequence": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/constituent_stage"
+              },
+              "description": "Ordered reference sequence of constituent stages."
+            },
+            "period": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "x-civita-unit": "s"
+            },
+            "frequency": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "x-civita-unit": "Hz"
+            },
+            "number_of_cycles": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "cycle_transition": {
+              "$ref": "#/$defs/transition"
+            }
+          }
+        },
+        "tabulated": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "values": {
+              "type": "array",
+              "minItems": 1,
+              "description": "Inline rows [t, q] or [t, qx, qy, qz]; t in seconds of experimental test time.",
+              "items": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 4,
+                "not": {
+                  "type": "array",
+                  "minItems": 3,
+                  "maxItems": 3
+                },
+                "items": {
+                  "type": "number"
+                }
+              }
+            },
+            "interpolation": {
+              "type": "string",
+              "enum": [
+                "linear",
+                "previous"
+              ],
+              "description": "linear, or previous (right-continuous piecewise constant). When missing, only the supplied points are established."
+            }
+          }
+        }
+      }
+    },
+    "stage": {
+      "type": "object",
+      "description": "Temporal stage of the unified temporal evolution (LH-D19j).",
+      "additionalProperties": false,
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "type": "string",
+          "description": "Canonical temporal parametrization of the stage.",
+          "x-civita-vocabulary": "concrete-experimental-database-vocab/temporal_parametrizations.json",
+          "not": {}
+        },
+        "begin_time": {
+          "$ref": "#/$defs/experimental_time",
+          "description": "Beginning of the stage in experimental test time (s). Optional; an event-dependent stage needs no invented numerical beginning time."
+        },
+        "end_time": {
+          "$ref": "#/$defs/experimental_time",
+          "description": "Prescribed intrinsic ending time (s) for prescribed histories, observation time for measured environmental histories. An event-based criterion may cause earlier actual termination."
+        },
+        "parameters": {
+          "type": "object",
+          "description": "Parameters of the temporal parametrization; closed per type. For direct or unspecified control they describe the external loading quantity; for derived and feedback-loop control, the control target."
+        },
+        "transition": {
+          "$ref": "#/$defs/transition"
+        },
+        "control": {
+          "$ref": "#/$defs/control"
+        },
+        "termination_criteria": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/termination_criterion"
+          },
+          "description": "Event-based termination criteria of the stage (implicit OR). For a repeated sequence they apply to the complete sequence."
+        },
+        "notes": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Supplementary information."
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "constant"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "parameters": {
+                "$ref": "#/$defs/temporal_parametrizations/$defs/constant"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "linear"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "parameters": {
+                "$ref": "#/$defs/temporal_parametrizations/$defs/linear"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "constant_with_initial_ramp"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "parameters": {
+                "$ref": "#/$defs/temporal_parametrizations/$defs/constant_with_initial_ramp"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "sinusoidal"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "parameters": {
+                "$ref": "#/$defs/temporal_parametrizations/$defs/sinusoidal"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "triangular"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "parameters": {
+                "$ref": "#/$defs/temporal_parametrizations/$defs/triangular"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "rectangular"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "parameters": {
+                "$ref": "#/$defs/temporal_parametrizations/$defs/rectangular"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "trapezoidal"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "parameters": {
+                "$ref": "#/$defs/temporal_parametrizations/$defs/trapezoidal"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "repeated_sequence"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "parameters": {
+                "$ref": "#/$defs/temporal_parametrizations/$defs/repeated_sequence"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "tabulated"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "parameters": {
+                "$ref": "#/$defs/temporal_parametrizations/$defs/tabulated"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "constituent_stage": {
+      "type": "object",
+      "description": "Constituent stage of a repeated sequence, timed in the first repetition. Termination criteria are prohibited.",
+      "additionalProperties": false,
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "type": "string",
+          "description": "Canonical temporal parametrization of the stage. Recursive repeated_sequence constituents are prohibited.",
+          "x-civita-vocabulary": "concrete-experimental-database-vocab/temporal_parametrizations.json",
+          "not": {}
+        },
+        "begin_time": {
+          "$ref": "#/$defs/experimental_time",
+          "description": "Beginning of the stage in experimental test time (s). Optional; an event-dependent stage needs no invented numerical beginning time."
+        },
+        "end_time": {
+          "$ref": "#/$defs/experimental_time",
+          "description": "Prescribed intrinsic ending time (s) for prescribed histories, observation time for measured environmental histories. An event-based criterion may cause earlier actual termination."
+        },
+        "parameters": {
+          "type": "object",
+          "description": "Parameters of the temporal parametrization; closed per type. For direct or unspecified control they describe the external loading quantity; for derived and feedback-loop control, the control target."
+        },
+        "transition": {
+          "$ref": "#/$defs/transition"
+        },
+        "control": {
+          "$ref": "#/$defs/control"
+        },
+        "notes": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Supplementary information."
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "constant"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "parameters": {
+                "$ref": "#/$defs/temporal_parametrizations/$defs/constant"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "linear"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "parameters": {
+                "$ref": "#/$defs/temporal_parametrizations/$defs/linear"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "constant_with_initial_ramp"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "parameters": {
+                "$ref": "#/$defs/temporal_parametrizations/$defs/constant_with_initial_ramp"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "sinusoidal"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "parameters": {
+                "$ref": "#/$defs/temporal_parametrizations/$defs/sinusoidal"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "triangular"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "parameters": {
+                "$ref": "#/$defs/temporal_parametrizations/$defs/triangular"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "rectangular"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "parameters": {
+                "$ref": "#/$defs/temporal_parametrizations/$defs/rectangular"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "trapezoidal"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "parameters": {
+                "$ref": "#/$defs/temporal_parametrizations/$defs/trapezoidal"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "repeated_sequence"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "parameters": {
+                "$ref": "#/$defs/temporal_parametrizations/$defs/repeated_sequence"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "tabulated"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "parameters": {
+                "$ref": "#/$defs/temporal_parametrizations/$defs/tabulated"
+              }
+            }
+          }
+        },
+        {
+          "properties": {
+            "type": {
+              "not": {
+                "const": "repeated_sequence"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

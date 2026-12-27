@@ -1,0 +1,60 @@
+{
+  "metadata": {
+    "id": "civita.experimental.loading_categories",
+    "title": "CIVITA Loading Categories",
+    "description": "Scientifically approved physical domains of the externally imposed action or external environmental condition described by a Loading History (CIVITA-ADR-EDB-0021, LH-D04). Exactly one category is assigned to each Loading History according to the principal physical role of the external action; a single external action with several physical consequences is not represented redundantly. No aliases are defined.",
+    "type": "vocabulary",
+    "version": "1.0.0",
+    "status": "draft",
+    "repository": "https://github.com/civita-network/civita-experimental-database-schema"
+  },
+  "vocabulary_name": "loading_categories",
+  "field_name": "loading_category",
+  "naming_convention": "lowercase_underscore_separated",
+  "conventions": {
+    "classification": "Classify each Loading History according to the principal physical role of the external action (LH-D04). Confining pressure is mechanical; pressure applied to drive permeability testing is fluid_transport; carbon dioxide partial pressure characterizing chemical exposure is chemical.",
+    "scope": "The categories classify external actions and external environmental conditions during testing. Measured specimen responses, internal specimen state variables and pretest conditioning are excluded."
+  },
+  "entries": [
+    {
+      "term": "mechanical",
+      "display_name": "Mechanical",
+      "definition": "External forces, motion and momentum imposed on the specimen, including confining pressure."
+    },
+    {
+      "term": "thermal",
+      "display_name": "Thermal",
+      "definition": "External temperature conditions and heat transfer imposed on or around the specimen."
+    },
+    {
+      "term": "hygral",
+      "display_name": "Hygral",
+      "definition": "External moisture conditions and moisture transport imposed on or around the specimen."
+    },
+    {
+      "term": "fluid_transport",
+      "display_name": "Fluid Transport",
+      "definition": "Externally imposed liquid and gas transport through or around the specimen, including pressure applied to drive permeability testing. The approved identifier is fluid_transport, not hydraulic."
+    },
+    {
+      "term": "chemical",
+      "display_name": "Chemical",
+      "definition": "External chemical composition and species exposure, including, for example, carbon dioxide partial pressure characterizing chemical exposure."
+    },
+    {
+      "term": "electrical",
+      "display_name": "Electrical",
+      "definition": "Externally imposed electrical actions."
+    },
+    {
+      "term": "magnetic",
+      "display_name": "Magnetic",
+      "definition": "Externally imposed magnetic actions."
+    },
+    {
+      "term": "radiative",
+      "display_name": "Radiative",
+      "definition": "Incident electromagnetic or particle radiation."
+    }
+  ]
+}

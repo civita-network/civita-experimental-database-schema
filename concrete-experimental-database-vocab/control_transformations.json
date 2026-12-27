@@ -1,0 +1,90 @@
+{
+  "metadata": {
+    "id": "civita.experimental.control_transformations",
+    "title": "CIVITA Loading Control Transformations",
+    "description": "The five scientifically approved control transformations relating a derived control target to the fundamental external loading quantity (CIVITA-ADR-EDB-0021, LH-D19i). Arbitrary executable transformation expressions are not admissible.",
+    "type": "vocabulary",
+    "version": "1.0.0",
+    "status": "draft",
+    "repository": "https://github.com/civita-network/civita-experimental-database-schema"
+  },
+  "vocabulary_name": "control_transformations",
+  "field_name": "transformation",
+  "naming_convention": "lowercase_underscore_separated",
+  "conventions": {
+    "reference_parameters": "Reference parameters describe the actual experimental prescription; they are never inferred from nominal specimen geometry. Each has its own unit. The field names reference_area and reference_length were fixed by the approved decisions; reference_section_modulus and flexural_conversion_coefficient are implementation identifiers chosen for the reference section modulus and the conversion coefficient with dimensions of area.",
+    "linearity": "Each transformation is a proportionality with a constant reference parameter."
+  },
+  "entries": [
+    {
+      "term": "nominal_stress_to_force",
+      "display_name": "Nominal Stress to Force",
+      "definition": "Relates the derived control target nominal_stress to the external loading quantity force: F = A₀σₙ.",
+      "formula_latex": "F = A_0 \\sigma_n",
+      "formula": "F = A₀σₙ",
+      "target_quantity": "nominal_stress",
+      "loading_quantity": "force",
+      "reference_parameter": {
+        "name": "reference_area",
+        "definition": "Reference area A₀ of the actual experimental prescription.",
+        "dimension": "area"
+      }
+    },
+    {
+      "term": "nominal_strain_to_displacement",
+      "display_name": "Nominal Strain to Displacement",
+      "definition": "Relates the derived control target nominal_strain to the external loading quantity displacement: u = L₀eₙ.",
+      "formula_latex": "u = L_0 e_n",
+      "formula": "u = L₀eₙ",
+      "target_quantity": "nominal_strain",
+      "loading_quantity": "displacement",
+      "reference_parameter": {
+        "name": "reference_length",
+        "definition": "Reference length L₀ of the actual experimental prescription.",
+        "dimension": "length"
+      }
+    },
+    {
+      "term": "nominal_flexural_stress_to_moment",
+      "display_name": "Nominal Flexural Stress to Moment",
+      "definition": "Relates the derived control target nominal_flexural_stress to the external loading quantity moment: M = W₀σf.",
+      "formula_latex": "M = W_0 \\sigma_f",
+      "formula": "M = W₀σf",
+      "target_quantity": "nominal_flexural_stress",
+      "loading_quantity": "moment",
+      "reference_parameter": {
+        "name": "reference_section_modulus",
+        "definition": "Reference section modulus W₀ of the actual experimental prescription.",
+        "dimension": "length³"
+      }
+    },
+    {
+      "term": "nominal_flexural_stress_to_force",
+      "display_name": "Nominal Flexural Stress to Force",
+      "definition": "Relates the derived control target nominal_flexural_stress to the external loading quantity force: F = Cfσf.",
+      "formula_latex": "F = C_f \\sigma_f",
+      "formula": "F = Cfσf",
+      "target_quantity": "nominal_flexural_stress",
+      "loading_quantity": "force",
+      "reference_parameter": {
+        "name": "flexural_conversion_coefficient",
+        "definition": "Conversion coefficient Cf with dimensions of area relating the applied force to the nominal flexural stress in the actual experimental prescription.",
+        "dimension": "area"
+      }
+    },
+    {
+      "term": "curvature_to_rotation",
+      "display_name": "Curvature to Rotation",
+      "definition": "Relates the derived control target curvature to the external loading quantity rotation: θ = L₀κ.",
+      "formula_latex": "\\theta = L_0 \\kappa",
+      "formula": "θ = L₀κ",
+      "target_quantity": "curvature",
+      "loading_quantity": "rotation",
+      "reference_parameter": {
+        "name": "reference_length",
+        "definition": "Reference length L₀ under the applicable uniform-curvature interpretation.",
+        "dimension": "length"
+      }
+    }
+  ]
+}

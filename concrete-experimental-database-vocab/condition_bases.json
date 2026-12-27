@@ -1,0 +1,34 @@
+{
+  "metadata": {
+    "id": "civita.experimental.condition_bases",
+    "title": "CIVITA Condition Bases",
+    "description": "Scientifically approved bases of an external environmental condition during testing (CIVITA-ADR-EDB-0021, LH-D11). The property applies to external environmental conditions. Pretest exposure belongs to Tests conditioning; measured temperature, moisture and other quantities in or on the specimen belong to Data.",
+    "type": "vocabulary",
+    "version": "1.0.0",
+    "status": "draft",
+    "repository": "https://github.com/civita-network/civita-experimental-database-schema"
+  },
+  "vocabulary_name": "condition_bases",
+  "field_name": "condition_basis",
+  "naming_convention": "lowercase_underscore_separated",
+  "conventions": {
+    "separation": "If both prescribed and measured environmental histories are available, represent them as separate Loading Histories. Continuous environmental exposure spanning the beginning of a test is divided at the pretest and during-test ownership boundary."
+  },
+  "entries": [
+    {
+      "term": "prescribed",
+      "display_name": "Prescribed",
+      "definition": "The environmental condition is prescribed by the experimental protocol."
+    },
+    {
+      "term": "measured",
+      "display_name": "Measured",
+      "definition": "The environmental condition is a measured external condition during testing, such as measured laboratory temperature; temporal coordinates are observation times. Measured environmental histories contain no prescribed control configuration."
+    },
+    {
+      "term": "reported_condition",
+      "display_name": "Reported Condition",
+      "definition": "The environmental condition is reported nominally by the source; a reported nominal condition does not establish exact physical constancy."
+    }
+  ]
+}

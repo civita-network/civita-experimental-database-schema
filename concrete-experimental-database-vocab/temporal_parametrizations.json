@@ -1,0 +1,801 @@
+{
+  "metadata": {
+    "id": "civita.experimental.temporal_parametrizations",
+    "title": "CIVITA Temporal Parametrization Library",
+    "description": "The nine scientifically approved canonical temporal parametrizations of Loading History stages (CIVITA-ADR-EDB-0021, LH-D19j, LH-D19k), with their mathematical definitions, parameters, relations and incomplete-information conventions. The executable parameter schemas are in loading_histories.schema.json; the numerical evaluation is implemented once in tools/loading_histories/temporal.mjs and shared with the CIVITA Browser.",
+    "type": "vocabulary",
+    "version": "1.0.0",
+    "status": "draft",
+    "repository": "https://github.com/civita-network/civita-experimental-database-schema"
+  },
+  "vocabulary_name": "temporal_parametrizations",
+  "field_name": "type",
+  "naming_convention": "lowercase_underscore_separated",
+  "conventions": {
+    "time": "All stages use the common experimental test time in seconds, zero at the beginning of the test. There are no local stage or cycle time coordinates; expressions use differences between t and the stage beginning time t_b.",
+    "dimensions": "quantity: unit of the temporal quantity (the Loading History unit for direct or unspecified control, target_unit for derived and feedback-loop control). quantity_difference: the same unit interpreted as a difference (for affine scales such as degC, an amplitude is a temperature difference). quantity_rate: the temporal quantity unit per second. time: s. frequency: Hz. phase: rad. dimensionless and count: 1.",
+    "incomplete_information": "All parametrizations support incomplete information. Numerical parameters are individually optional; quantities are derived only from sufficient independent information, never written back into records, and never extrapolated beyond the established temporal domain.",
+    "domain": "A stage occupies [t_b, t_e]. Shared boundaries follow the right-continuous convention: the incoming stage governs. The value at the terminal boundary of a stage is its left limit. A single-row tabulated stage has a point domain.",
+    "numerical_comparison": "Redundant parameters are compared with |a - b| <= τ_rel · max(|a|, |b|, s), where s is the magnitude of the terms entering the comparison, so the absolute part τ_rel · s carries the unit of the compared quantities; τ_rel = 1e-9 is a computational floating-point tolerance, not a reporting-precision or physical acceptance tolerance."
+  },
+  "entries": [
+    {
+      "term": "constant",
+      "display_name": "Constant",
+      "definition": "The quantity is constant over the stage.",
+      "formulation_latex": [
+        "q(t) = q_c"
+      ],
+      "parameters": [
+        {
+          "name": "value",
+          "symbol": "q_c",
+          "dimension": "quantity",
+          "representation": "scalar_or_vector",
+          "admissible_values": "any finite number or three-component vector",
+          "definition": "Constant value."
+        }
+      ],
+      "relations": [],
+      "equivalent_parameter_combinations": [],
+      "incomplete_information": "Without value, only the stage type is established. The stage domain is [t_b, t_e]; without t_e the value is established at t_b only and the stage is not extended indefinitely.",
+      "schema": "loading_histories.schema.json#/$defs/temporal_parametrizations/$defs/constant"
+    },
+    {
+      "term": "linear",
+      "display_name": "Linear",
+      "definition": "The quantity varies linearly in time over the stage.",
+      "formulation_latex": [
+        "q(t) = q_b + r\\,(t - t_b)"
+      ],
+      "parameters": [
+        {
+          "name": "initial_value",
+          "symbol": "q_b",
+          "dimension": "quantity",
+          "representation": "scalar_or_vector",
+          "admissible_values": "any finite number",
+          "definition": "Value at the beginning of the stage; never assumed zero."
+        },
+        {
+          "name": "final_value",
+          "symbol": "q_e",
+          "dimension": "quantity",
+          "representation": "scalar_or_vector",
+          "admissible_values": "any finite number",
+          "definition": "Value at the end of the stage."
+        },
+        {
+          "name": "rate",
+          "symbol": "r",
+          "dimension": "quantity_rate",
+          "representation": "scalar_or_vector",
+          "admissible_values": "positive, negative or zero, in quantity units per second",
+          "definition": "Constant rate of change dq/dt."
+        }
+      ],
+      "relations": [
+        "q_e - q_b = r (t_e - t_b) when all are known",
+        "the duration is derived only from sufficient consistent information and must be positive",
+        "vector: every nonzero rate component implies the same positive duration; a zero-rate component requires equal initial and final values"
+      ],
+      "equivalent_parameter_combinations": [
+        "(initial_value, rate, begin_time)",
+        "(initial_value, final_value, begin_time, end_time)",
+        "(initial_value, final_value, rate) with derived duration"
+      ],
+      "incomplete_information": "Missing initial values are not assumed zero. A stage with initial_value and rate but no end_time is evaluated only over an established domain; event-based termination may end it.",
+      "schema": "loading_histories.schema.json#/$defs/temporal_parametrizations/$defs/linear"
+    },
+    {
+      "term": "constant_with_initial_ramp",
+      "display_name": "Constant with Initial Ramp",
+      "definition": "An initial linear ramp followed by a constant interval, joined continuously.",
+      "formulation_latex": [
+        "q(t) = q_b + r_r (t - t_b),\\quad t_b \\le t < t_b + t_r",
+        "q(t) = q_c,\\quad t_b + t_r \\le t \\le t_e"
+      ],
+      "parameters": [
+        {
+          "name": "initial_value",
+          "symbol": "q_b",
+          "dimension": "quantity",
+          "representation": "scalar_or_vector",
+          "admissible_values": "any finite number",
+          "definition": "Value at the beginning of the ramp."
+        },
+        {
+          "name": "constant_value",
+          "symbol": "q_c",
+          "dimension": "quantity",
+          "representation": "scalar_or_vector",
+          "admissible_values": "any finite number",
+          "definition": "Value of the constant interval."
+        },
+        {
+          "name": "ramp_duration",
+          "symbol": "t_r",
+          "dimension": "time",
+          "representation": "scalar",
+          "admissible_values": "> 0, in s; < t_e - t_b when the stage duration is known",
+          "definition": "Duration of the ramp."
+        },
+        {
+          "name": "ramp_rate",
+          "symbol": "r_r",
+          "dimension": "quantity_rate",
+          "representation": "scalar_or_vector",
+          "admissible_values": "positive or negative (increasing or decreasing ramps)",
+          "definition": "Rate of the ramp."
+        }
+      ],
+      "relations": [
+        "q_c = q_b + r_r t_r",
+        "t_r > 0",
+        "t_e - t_b > t_r when the complete stage duration is known",
+        "the transition from the ramp to the constant interval is continuous"
+      ],
+      "equivalent_parameter_combinations": [
+        "any three of (initial_value, constant_value, ramp_duration, ramp_rate)"
+      ],
+      "incomplete_information": "Each parameter is optional; the fourth is derived from three when the relation determines it.",
+      "schema": "loading_histories.schema.json#/$defs/temporal_parametrizations/$defs/constant_with_initial_ramp"
+    },
+    {
+      "term": "sinusoidal",
+      "display_name": "Sinusoidal",
+      "definition": "Periodic waveform with the cosine-based CIVITA convention: at zero phase it begins at its minimum; at phase π/2 it begins at its midpoint with increasing value.",
+      "formulation_latex": [
+        "\\xi = (t - t_b)/T + \\varphi/(2\\pi)",
+        "u = \\xi - \\lfloor \\xi \\rfloor",
+        "q(t) = q_m + A\\,g(\\xi)",
+        "g(\\xi) = -\\cos(2\\pi\\xi)"
+      ],
+      "parameters": [
+        {
+          "name": "minimum_value",
+          "symbol": "q_min",
+          "dimension": "quantity",
+          "representation": "scalar_or_vector",
+          "admissible_values": "maximum_value >= minimum_value (per component)",
+          "definition": "Minimum of the waveform."
+        },
+        {
+          "name": "maximum_value",
+          "symbol": "q_max",
+          "dimension": "quantity",
+          "representation": "scalar_or_vector",
+          "admissible_values": "maximum_value >= minimum_value (per component)",
+          "definition": "Maximum of the waveform."
+        },
+        {
+          "name": "midpoint_value",
+          "symbol": "q_m",
+          "dimension": "quantity",
+          "representation": "scalar_or_vector",
+          "admissible_values": "any finite number",
+          "definition": "Midpoint between the extrema, q_m = (q_max + q_min)/2. Not the temporal average of an asymmetric waveform; mean_value is not used."
+        },
+        {
+          "name": "amplitude",
+          "symbol": "A",
+          "dimension": "quantity_difference",
+          "representation": "scalar_or_vector",
+          "admissible_values": ">= 0 (per component); zero is a degenerate parametrization",
+          "definition": "Half the range, A = (q_max - q_min)/2."
+        },
+        {
+          "name": "frequency",
+          "symbol": "f",
+          "dimension": "frequency",
+          "representation": "scalar",
+          "admissible_values": "> 0, in Hz",
+          "definition": "Number of cycles per second, f = 1/T."
+        },
+        {
+          "name": "period",
+          "symbol": "T",
+          "dimension": "time",
+          "representation": "scalar",
+          "admissible_values": "> 0, in s",
+          "definition": "Duration of one cycle."
+        },
+        {
+          "name": "phase",
+          "symbol": "φ",
+          "dimension": "phase",
+          "representation": "scalar_or_vector",
+          "admissible_values": "any finite number, in rad; never assumed zero",
+          "definition": "Phase shift: ξ = (t - t_b)/T + φ/(2π). For vectors, component-specific phases are admissible."
+        },
+        {
+          "name": "number_of_cycles",
+          "symbol": "N",
+          "dimension": "count",
+          "representation": "scalar",
+          "admissible_values": "> 0; fractional final cycles admissible",
+          "definition": "Prescribed number of cycles; when sufficient information is available, the stage duration is N·T."
+        },
+        {
+          "name": "load_ratio",
+          "symbol": "R",
+          "dimension": "dimensionless",
+          "representation": "scalar",
+          "admissible_values": "scalar mechanical histories only; q_max != 0",
+          "definition": "Scalar mechanical load ratio R = q_min/q_max."
+        }
+      ],
+      "relations": [
+        "q_m = (q_max + q_min)/2",
+        "A = (q_max - q_min)/2",
+        "A >= 0 and q_max >= q_min",
+        "T > 0, f > 0 and f·T = 1",
+        "R = q_min/q_max with q_max != 0",
+        "t_e - t_b = N·T when N, T and both stage times are known"
+      ],
+      "equivalent_parameter_combinations": [
+        "(minimum_value, maximum_value)",
+        "(midpoint_value, amplitude)",
+        "(minimum_value, midpoint_value)",
+        "(maximum_value, midpoint_value)",
+        "(minimum_value, amplitude)",
+        "(maximum_value, amplitude)",
+        "(maximum_value, load_ratio) for scalar mechanical histories",
+        "period or frequency"
+      ],
+      "incomplete_information": "Every numerical parameter is individually optional. Extrema, midpoint and amplitude are derived from any two independent values; period and frequency from each other; the duration from N·T. Evaluation of the waveform at a given time requires t_b, T, q_m, A, the phase and the waveform shape parameters; without the phase only the band [q_min, q_max] is established. Zero phase and waveform symmetry are never assumed. Zero amplitude is admissible as a degenerate parametrization but does not establish periodic behavior and is not simplified into another type.",
+      "schema": "loading_histories.schema.json#/$defs/temporal_parametrizations/$defs/sinusoidal",
+      "notes": "A sine convention is not substituted without explicitly transforming the phase."
+    },
+    {
+      "term": "triangular",
+      "display_name": "Triangular",
+      "definition": "Asymmetric triangular waveform beginning at its minimum at zero phase, rising linearly during the fraction α of the period and falling linearly during the remainder.",
+      "formulation_latex": [
+        "\\xi = (t - t_b)/T + \\varphi/(2\\pi)",
+        "u = \\xi - \\lfloor \\xi \\rfloor",
+        "q(t) = q_m + A\\,g(\\xi)",
+        "g = -1 + 2u/\\alpha,\\quad 0 \\le u < \\alpha",
+        "g = 1 - 2(u - \\alpha)/(1 - \\alpha),\\quad \\alpha \\le u < 1"
+      ],
+      "parameters": [
+        {
+          "name": "minimum_value",
+          "symbol": "q_min",
+          "dimension": "quantity",
+          "representation": "scalar_or_vector",
+          "admissible_values": "maximum_value >= minimum_value (per component)",
+          "definition": "Minimum of the waveform."
+        },
+        {
+          "name": "maximum_value",
+          "symbol": "q_max",
+          "dimension": "quantity",
+          "representation": "scalar_or_vector",
+          "admissible_values": "maximum_value >= minimum_value (per component)",
+          "definition": "Maximum of the waveform."
+        },
+        {
+          "name": "midpoint_value",
+          "symbol": "q_m",
+          "dimension": "quantity",
+          "representation": "scalar_or_vector",
+          "admissible_values": "any finite number",
+          "definition": "Midpoint between the extrema, q_m = (q_max + q_min)/2. Not the temporal average of an asymmetric waveform; mean_value is not used."
+        },
+        {
+          "name": "amplitude",
+          "symbol": "A",
+          "dimension": "quantity_difference",
+          "representation": "scalar_or_vector",
+          "admissible_values": ">= 0 (per component); zero is a degenerate parametrization",
+          "definition": "Half the range, A = (q_max - q_min)/2."
+        },
+        {
+          "name": "frequency",
+          "symbol": "f",
+          "dimension": "frequency",
+          "representation": "scalar",
+          "admissible_values": "> 0, in Hz",
+          "definition": "Number of cycles per second, f = 1/T."
+        },
+        {
+          "name": "period",
+          "symbol": "T",
+          "dimension": "time",
+          "representation": "scalar",
+          "admissible_values": "> 0, in s",
+          "definition": "Duration of one cycle."
+        },
+        {
+          "name": "phase",
+          "symbol": "φ",
+          "dimension": "phase",
+          "representation": "scalar_or_vector",
+          "admissible_values": "any finite number, in rad; never assumed zero",
+          "definition": "Phase shift: ξ = (t - t_b)/T + φ/(2π). For vectors, component-specific phases are admissible."
+        },
+        {
+          "name": "number_of_cycles",
+          "symbol": "N",
+          "dimension": "count",
+          "representation": "scalar",
+          "admissible_values": "> 0; fractional final cycles admissible",
+          "definition": "Prescribed number of cycles; when sufficient information is available, the stage duration is N·T."
+        },
+        {
+          "name": "load_ratio",
+          "symbol": "R",
+          "dimension": "dimensionless",
+          "representation": "scalar",
+          "admissible_values": "scalar mechanical histories only; q_max != 0",
+          "definition": "Scalar mechanical load ratio R = q_min/q_max."
+        },
+        {
+          "name": "rise_fraction",
+          "symbol": "α",
+          "dimension": "dimensionless",
+          "representation": "scalar",
+          "admissible_values": "0 < α < 1; never assumed 0.5",
+          "definition": "Fraction of the period occupied by the rising portion."
+        },
+        {
+          "name": "rise_duration",
+          "symbol": "t_rise",
+          "dimension": "time",
+          "representation": "scalar",
+          "admissible_values": "> 0, in s",
+          "definition": "Duration of the rising portion, α·T."
+        },
+        {
+          "name": "fall_duration",
+          "symbol": "t_fall",
+          "dimension": "time",
+          "representation": "scalar",
+          "admissible_values": "> 0, in s",
+          "definition": "Duration of the falling portion, (1 - α)·T."
+        },
+        {
+          "name": "rise_rate",
+          "symbol": "r_rise",
+          "dimension": "quantity_rate",
+          "representation": "scalar_or_vector",
+          "admissible_values": ">= 0 (signed time derivative)",
+          "definition": "Rate of the rising portion, 2A/(αT)."
+        },
+        {
+          "name": "fall_rate",
+          "symbol": "r_fall",
+          "dimension": "quantity_rate",
+          "representation": "scalar_or_vector",
+          "admissible_values": "<= 0 (signed time derivative)",
+          "definition": "Rate of the falling portion, -2A/((1 - α)T)."
+        }
+      ],
+      "relations": [
+        "q_m = (q_max + q_min)/2",
+        "A = (q_max - q_min)/2",
+        "A >= 0 and q_max >= q_min",
+        "T > 0, f > 0 and f·T = 1",
+        "R = q_min/q_max with q_max != 0",
+        "t_e - t_b = N·T when N, T and both stage times are known",
+        "t_rise = α T",
+        "t_fall = (1 - α) T",
+        "t_rise + t_fall = T",
+        "r_rise = 2A/(α T)",
+        "r_fall = -2A/((1 - α) T)"
+      ],
+      "equivalent_parameter_combinations": [
+        "(minimum_value, maximum_value)",
+        "(midpoint_value, amplitude)",
+        "(minimum_value, midpoint_value)",
+        "(maximum_value, midpoint_value)",
+        "(minimum_value, amplitude)",
+        "(maximum_value, amplitude)",
+        "(maximum_value, load_ratio) for scalar mechanical histories",
+        "period or frequency",
+        "rise_fraction, (rise_duration, period), (fall_duration, period), (rise_duration, fall_duration)",
+        "(rise_rate or fall_rate) with amplitude and period"
+      ],
+      "incomplete_information": "Every numerical parameter is individually optional. Extrema, midpoint and amplitude are derived from any two independent values; period and frequency from each other; the duration from N·T. Evaluation of the waveform at a given time requires t_b, T, q_m, A, the phase and the waveform shape parameters; without the phase only the band [q_min, q_max] is established. Zero phase and waveform symmetry are never assumed. Zero amplitude is admissible as a degenerate parametrization but does not establish periodic behavior and is not simplified into another type.",
+      "schema": "loading_histories.schema.json#/$defs/temporal_parametrizations/$defs/triangular",
+      "notes": "Rise and fall rates are recorded as signed time derivatives (implementation convention)."
+    },
+    {
+      "term": "rectangular",
+      "display_name": "Rectangular",
+      "definition": "Rectangular (square) waveform at its upper level during the fraction d of the period and at its lower level for the remainder; at zero phase it begins at its upper level. Discontinuities are right-continuous.",
+      "formulation_latex": [
+        "\\xi = (t - t_b)/T + \\varphi/(2\\pi)",
+        "u = \\xi - \\lfloor \\xi \\rfloor",
+        "q(t) = q_m + A\\,g(\\xi)",
+        "g = +1,\\quad 0 \\le u < d",
+        "g = -1,\\quad d \\le u < 1"
+      ],
+      "parameters": [
+        {
+          "name": "minimum_value",
+          "symbol": "q_min",
+          "dimension": "quantity",
+          "representation": "scalar_or_vector",
+          "admissible_values": "maximum_value >= minimum_value (per component)",
+          "definition": "Minimum of the waveform."
+        },
+        {
+          "name": "maximum_value",
+          "symbol": "q_max",
+          "dimension": "quantity",
+          "representation": "scalar_or_vector",
+          "admissible_values": "maximum_value >= minimum_value (per component)",
+          "definition": "Maximum of the waveform."
+        },
+        {
+          "name": "midpoint_value",
+          "symbol": "q_m",
+          "dimension": "quantity",
+          "representation": "scalar_or_vector",
+          "admissible_values": "any finite number",
+          "definition": "Midpoint between the extrema, q_m = (q_max + q_min)/2. Not the temporal average of an asymmetric waveform; mean_value is not used."
+        },
+        {
+          "name": "amplitude",
+          "symbol": "A",
+          "dimension": "quantity_difference",
+          "representation": "scalar_or_vector",
+          "admissible_values": ">= 0 (per component); zero is a degenerate parametrization",
+          "definition": "Half the range, A = (q_max - q_min)/2."
+        },
+        {
+          "name": "frequency",
+          "symbol": "f",
+          "dimension": "frequency",
+          "representation": "scalar",
+          "admissible_values": "> 0, in Hz",
+          "definition": "Number of cycles per second, f = 1/T."
+        },
+        {
+          "name": "period",
+          "symbol": "T",
+          "dimension": "time",
+          "representation": "scalar",
+          "admissible_values": "> 0, in s",
+          "definition": "Duration of one cycle."
+        },
+        {
+          "name": "phase",
+          "symbol": "φ",
+          "dimension": "phase",
+          "representation": "scalar_or_vector",
+          "admissible_values": "any finite number, in rad; never assumed zero",
+          "definition": "Phase shift: ξ = (t - t_b)/T + φ/(2π). For vectors, component-specific phases are admissible."
+        },
+        {
+          "name": "number_of_cycles",
+          "symbol": "N",
+          "dimension": "count",
+          "representation": "scalar",
+          "admissible_values": "> 0; fractional final cycles admissible",
+          "definition": "Prescribed number of cycles; when sufficient information is available, the stage duration is N·T."
+        },
+        {
+          "name": "load_ratio",
+          "symbol": "R",
+          "dimension": "dimensionless",
+          "representation": "scalar",
+          "admissible_values": "scalar mechanical histories only; q_max != 0",
+          "definition": "Scalar mechanical load ratio R = q_min/q_max."
+        },
+        {
+          "name": "duty_cycle",
+          "symbol": "d",
+          "dimension": "dimensionless",
+          "representation": "scalar",
+          "admissible_values": "0 < d < 1",
+          "definition": "Fraction of the period at the upper level."
+        },
+        {
+          "name": "upper_duration",
+          "symbol": "t_upper",
+          "dimension": "time",
+          "representation": "scalar",
+          "admissible_values": "> 0, in s",
+          "definition": "Dwell duration at the upper level, d·T."
+        },
+        {
+          "name": "lower_duration",
+          "symbol": "t_lower",
+          "dimension": "time",
+          "representation": "scalar",
+          "admissible_values": "> 0, in s",
+          "definition": "Dwell duration at the lower level, (1 - d)·T."
+        }
+      ],
+      "relations": [
+        "q_m = (q_max + q_min)/2",
+        "A = (q_max - q_min)/2",
+        "A >= 0 and q_max >= q_min",
+        "T > 0, f > 0 and f·T = 1",
+        "R = q_min/q_max with q_max != 0",
+        "t_e - t_b = N·T when N, T and both stage times are known",
+        "t_upper = d T",
+        "t_lower = (1 - d) T"
+      ],
+      "equivalent_parameter_combinations": [
+        "(minimum_value, maximum_value)",
+        "(midpoint_value, amplitude)",
+        "(minimum_value, midpoint_value)",
+        "(maximum_value, midpoint_value)",
+        "(minimum_value, amplitude)",
+        "(maximum_value, amplitude)",
+        "(maximum_value, load_ratio) for scalar mechanical histories",
+        "period or frequency",
+        "duty_cycle, (upper_duration, period), (lower_duration, period), (upper_duration, lower_duration)"
+      ],
+      "incomplete_information": "Every numerical parameter is individually optional. Extrema, midpoint and amplitude are derived from any two independent values; period and frequency from each other; the duration from N·T. Evaluation of the waveform at a given time requires t_b, T, q_m, A, the phase and the waveform shape parameters; without the phase only the band [q_min, q_max] is established. Zero phase and waveform symmetry are never assumed. Zero amplitude is admissible as a degenerate parametrization but does not establish periodic behavior and is not simplified into another type.",
+      "schema": "loading_histories.schema.json#/$defs/temporal_parametrizations/$defs/rectangular"
+    },
+    {
+      "term": "trapezoidal",
+      "display_name": "Trapezoidal",
+      "definition": "Trapezoidal waveform beginning at its minimum at zero phase, composed of a linear rise, an upper dwell, a linear fall and a lower dwell.",
+      "formulation_latex": [
+        "\\xi = (t - t_b)/T + \\varphi/(2\\pi)",
+        "u = \\xi - \\lfloor \\xi \\rfloor",
+        "q(t) = q_m + A\\,g(\\xi)",
+        "g = -1 + 2u/a,\\quad 0 \\le u < a",
+        "g = +1,\\quad a \\le u < a + b",
+        "g = 1 - 2(u - a - b)/c,\\quad a + b \\le u < a + b + c",
+        "g = -1,\\quad a + b + c \\le u < 1",
+        "a = t_{rise}/T,\\ b = t_{upper}/T,\\ c = t_{fall}/T"
+      ],
+      "parameters": [
+        {
+          "name": "minimum_value",
+          "symbol": "q_min",
+          "dimension": "quantity",
+          "representation": "scalar_or_vector",
+          "admissible_values": "maximum_value >= minimum_value (per component)",
+          "definition": "Minimum of the waveform."
+        },
+        {
+          "name": "maximum_value",
+          "symbol": "q_max",
+          "dimension": "quantity",
+          "representation": "scalar_or_vector",
+          "admissible_values": "maximum_value >= minimum_value (per component)",
+          "definition": "Maximum of the waveform."
+        },
+        {
+          "name": "midpoint_value",
+          "symbol": "q_m",
+          "dimension": "quantity",
+          "representation": "scalar_or_vector",
+          "admissible_values": "any finite number",
+          "definition": "Midpoint between the extrema, q_m = (q_max + q_min)/2. Not the temporal average of an asymmetric waveform; mean_value is not used."
+        },
+        {
+          "name": "amplitude",
+          "symbol": "A",
+          "dimension": "quantity_difference",
+          "representation": "scalar_or_vector",
+          "admissible_values": ">= 0 (per component); zero is a degenerate parametrization",
+          "definition": "Half the range, A = (q_max - q_min)/2."
+        },
+        {
+          "name": "frequency",
+          "symbol": "f",
+          "dimension": "frequency",
+          "representation": "scalar",
+          "admissible_values": "> 0, in Hz",
+          "definition": "Number of cycles per second, f = 1/T."
+        },
+        {
+          "name": "period",
+          "symbol": "T",
+          "dimension": "time",
+          "representation": "scalar",
+          "admissible_values": "> 0, in s",
+          "definition": "Duration of one cycle."
+        },
+        {
+          "name": "phase",
+          "symbol": "φ",
+          "dimension": "phase",
+          "representation": "scalar_or_vector",
+          "admissible_values": "any finite number, in rad; never assumed zero",
+          "definition": "Phase shift: ξ = (t - t_b)/T + φ/(2π). For vectors, component-specific phases are admissible."
+        },
+        {
+          "name": "number_of_cycles",
+          "symbol": "N",
+          "dimension": "count",
+          "representation": "scalar",
+          "admissible_values": "> 0; fractional final cycles admissible",
+          "definition": "Prescribed number of cycles; when sufficient information is available, the stage duration is N·T."
+        },
+        {
+          "name": "load_ratio",
+          "symbol": "R",
+          "dimension": "dimensionless",
+          "representation": "scalar",
+          "admissible_values": "scalar mechanical histories only; q_max != 0",
+          "definition": "Scalar mechanical load ratio R = q_min/q_max."
+        },
+        {
+          "name": "rise_duration",
+          "symbol": "t_rise",
+          "dimension": "time",
+          "representation": "scalar",
+          "admissible_values": "> 0, in s (zero prohibited)",
+          "definition": "Duration of the linear rise."
+        },
+        {
+          "name": "upper_dwell_duration",
+          "symbol": "t_upper",
+          "dimension": "time",
+          "representation": "scalar",
+          "admissible_values": ">= 0, in s",
+          "definition": "Dwell duration at the maximum."
+        },
+        {
+          "name": "fall_duration",
+          "symbol": "t_fall",
+          "dimension": "time",
+          "representation": "scalar",
+          "admissible_values": "> 0, in s (zero prohibited)",
+          "definition": "Duration of the linear fall."
+        },
+        {
+          "name": "lower_dwell_duration",
+          "symbol": "t_lower",
+          "dimension": "time",
+          "representation": "scalar",
+          "admissible_values": ">= 0, in s",
+          "definition": "Dwell duration at the minimum."
+        },
+        {
+          "name": "rise_rate",
+          "symbol": "r_rise",
+          "dimension": "quantity_rate",
+          "representation": "scalar_or_vector",
+          "admissible_values": ">= 0 (signed time derivative)",
+          "definition": "Rate of the rising portion, 2A/t_rise."
+        },
+        {
+          "name": "fall_rate",
+          "symbol": "r_fall",
+          "dimension": "quantity_rate",
+          "representation": "scalar_or_vector",
+          "admissible_values": "<= 0 (signed time derivative)",
+          "definition": "Rate of the falling portion, -2A/t_fall."
+        }
+      ],
+      "relations": [
+        "q_m = (q_max + q_min)/2",
+        "A = (q_max - q_min)/2",
+        "A >= 0 and q_max >= q_min",
+        "T > 0, f > 0 and f·T = 1",
+        "R = q_min/q_max with q_max != 0",
+        "t_e - t_b = N·T when N, T and both stage times are known",
+        "t_rise + t_upper + t_fall + t_lower = T",
+        "r_rise = 2A/t_rise",
+        "r_fall = -2A/t_fall",
+        "both dwell durations zero: admissible degenerate triangular waveform"
+      ],
+      "equivalent_parameter_combinations": [
+        "(minimum_value, maximum_value)",
+        "(midpoint_value, amplitude)",
+        "(minimum_value, midpoint_value)",
+        "(maximum_value, midpoint_value)",
+        "(minimum_value, amplitude)",
+        "(maximum_value, amplitude)",
+        "(maximum_value, load_ratio) for scalar mechanical histories",
+        "period or frequency",
+        "any three of the four durations with period",
+        "(rise_rate or fall_rate) with amplitude"
+      ],
+      "incomplete_information": "Every numerical parameter is individually optional. Extrema, midpoint and amplitude are derived from any two independent values; period and frequency from each other; the duration from N·T. Evaluation of the waveform at a given time requires t_b, T, q_m, A, the phase and the waveform shape parameters; without the phase only the band [q_min, q_max] is established. Zero phase and waveform symmetry are never assumed. Zero amplitude is admissible as a degenerate parametrization but does not establish periodic behavior and is not simplified into another type.",
+      "schema": "loading_histories.schema.json#/$defs/temporal_parametrizations/$defs/trapezoidal",
+      "notes": "Rise and fall rates are recorded as signed time derivatives (implementation convention)."
+    },
+    {
+      "term": "repeated_sequence",
+      "display_name": "Repeated Sequence",
+      "definition": "An ordered reference sequence of constituent temporal stages repeated by temporal translation with a common period; repetitions are never expanded in stored records.",
+      "formulation_latex": [
+        "q(t) = q_{ref}(t - kT),\\quad k = \\lfloor (t - t_b)/T \\rfloor,\\ t_b \\le t \\le t_b + N T"
+      ],
+      "parameters": [
+        {
+          "name": "sequence",
+          "symbol": "",
+          "dimension": "sequence",
+          "representation": "array",
+          "admissible_values": "at least one constituent stage of any non-repeated_sequence type, without termination_criteria",
+          "definition": "Reference sequence of constituent stages, timed in the common experimental test time of the first repetition."
+        },
+        {
+          "name": "period",
+          "symbol": "T",
+          "dimension": "time",
+          "representation": "scalar",
+          "admissible_values": "> 0, in s",
+          "definition": "Repetition period of the reference sequence."
+        },
+        {
+          "name": "frequency",
+          "symbol": "f",
+          "dimension": "frequency",
+          "representation": "scalar",
+          "admissible_values": "> 0, in Hz",
+          "definition": "Repetition frequency, f = 1/T."
+        },
+        {
+          "name": "number_of_cycles",
+          "symbol": "N",
+          "dimension": "count",
+          "representation": "scalar",
+          "admissible_values": "> 0; partial final repetitions admissible",
+          "definition": "Prescribed number of repetitions. A partial final repetition executes the corresponding initial temporal fraction of the reference sequence."
+        },
+        {
+          "name": "cycle_transition",
+          "symbol": "",
+          "dimension": "enumeration",
+          "representation": "scalar",
+          "admissible_values": "continuous or discontinuous",
+          "definition": "Physical continuity at the boundary between consecutive repetitions."
+        }
+      ],
+      "relations": [
+        "f·T = 1",
+        "t_e - t_b = N·T when known",
+        "known constituent interiors do not overlap",
+        "known constituent domains lie within [t_b, t_b + T]",
+        "recursive repeated_sequence constituents are prohibited",
+        "termination criteria apply to the complete repeated sequence and are prohibited within constituents"
+      ],
+      "equivalent_parameter_combinations": [
+        "period or frequency"
+      ],
+      "incomplete_information": "Gaps in the reference sequence repeat as unspecified intervals. No independent phase parameter exists. The period is not derived from constituent times by the implementation (see the decision traceability register). At internal repetition boundaries the right-continuous convention applies; at the terminal boundary no additional repetition is introduced and the final executed constituent is evaluated according to its own terminal convention.",
+      "schema": "loading_histories.schema.json#/$defs/temporal_parametrizations/$defs/repeated_sequence"
+    },
+    {
+      "term": "tabulated",
+      "display_name": "Tabulated",
+      "definition": "Inline tabulated values: each row is [time, value] or [time, x, y, z], with time in seconds of common experimental test time.",
+      "formulation_latex": [
+        "q(t_i) = q_i",
+        "\\text{linear: } q(t) = q_i + (q_{i+1}-q_i)(t-t_i)/(t_{i+1}-t_i)",
+        "\\text{previous: } q(t) = q_i,\\ t_i \\le t < t_{i+1}"
+      ],
+      "parameters": [
+        {
+          "name": "values",
+          "symbol": "(t_i, q_i)",
+          "dimension": "table",
+          "representation": "array",
+          "admissible_values": "at least one row; times >= 0 and strictly increasing; consistent row length 2 (scalar) or 4 (vector); no missing entries",
+          "definition": "Inline tabulated rows."
+        },
+        {
+          "name": "interpolation",
+          "symbol": "",
+          "dimension": "enumeration",
+          "representation": "scalar",
+          "admissible_values": "linear or previous",
+          "definition": "Interpolation between rows; previous is right-continuous piecewise constant. When missing, only the supplied points are established."
+        }
+      ],
+      "relations": [
+        "begin and end times may be derived from the first and last coordinates",
+        "explicitly supplied endpoints bound the coordinates",
+        "a single row establishes a point domain, not an interval"
+      ],
+      "equivalent_parameter_combinations": [],
+      "incomplete_information": "When interpolation is missing, points are not connected. Values are never sorted, rounded, resampled or deduplicated; external file references are prohibited; no maximum row count is imposed. Irregular sampling does not establish undocumented gaps; known undocumented intervals are represented by separate stages.",
+      "schema": "loading_histories.schema.json#/$defs/temporal_parametrizations/$defs/tabulated"
+    }
+  ]
+}

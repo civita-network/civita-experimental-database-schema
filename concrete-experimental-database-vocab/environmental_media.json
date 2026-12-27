@@ -1,0 +1,61 @@
+{
+  "metadata": {
+    "id": "civita.experimental.environmental_media",
+    "title": "CIVITA Environmental Media",
+    "description": "Scientifically approved media of an external environmental condition during testing (CIVITA-ADR-EDB-0021, LH-D19f).",
+    "type": "vocabulary",
+    "version": "1.0.0",
+    "status": "draft",
+    "repository": "https://github.com/civita-network/civita-experimental-database-schema"
+  },
+  "vocabulary_name": "environmental_media",
+  "field_name": "environmental_medium",
+  "naming_convention": "lowercase_underscore_separated",
+  "entries": [
+    {
+      "term": "air",
+      "display_name": "Air",
+      "definition": "Atmospheric air."
+    },
+    {
+      "term": "gas_mixture",
+      "display_name": "Gas Mixture",
+      "definition": "A gas or gas mixture other than atmospheric air, such as a carbon dioxide enriched atmosphere."
+    },
+    {
+      "term": "water",
+      "display_name": "Water",
+      "definition": "Water without an intentionally specified dissolved constituent in the reported exposure description. It does not establish chemically pure water."
+    },
+    {
+      "term": "aqueous_solution",
+      "display_name": "Aqueous Solution",
+      "definition": "Water with one or more intentionally specified dissolved constituents."
+    },
+    {
+      "term": "nonaqueous_liquid",
+      "display_name": "Nonaqueous Liquid",
+      "definition": "A liquid medium other than water or an aqueous solution, such as oil."
+    },
+    {
+      "term": "soil",
+      "display_name": "Soil",
+      "definition": "Soil in contact with the specimen."
+    },
+    {
+      "term": "solid_medium",
+      "display_name": "Solid Medium",
+      "definition": "A solid medium other than soil in contact with the specimen."
+    },
+    {
+      "term": "vacuum",
+      "display_name": "Vacuum",
+      "definition": "Evacuated environment."
+    },
+    {
+      "term": "other",
+      "display_name": "Other",
+      "definition": "A medium not covered by the other terms; requires a nonempty environmental_medium_description."
+    }
+  ]
+}

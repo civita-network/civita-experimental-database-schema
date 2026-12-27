@@ -1,0 +1,31 @@
+{
+  "metadata": {
+    "id": "civita.experimental.pressure_references",
+    "title": "CIVITA Pressure References",
+    "description": "Scientifically approved references of a pressure (CIVITA-ADR-EDB-0021, LH-D19f). No pressure reference is assumed when it is missing.",
+    "type": "vocabulary",
+    "version": "1.0.0",
+    "status": "draft",
+    "repository": "https://github.com/civita-network/civita-experimental-database-schema"
+  },
+  "vocabulary_name": "pressure_references",
+  "field_name": "pressure_reference",
+  "naming_convention": "lowercase_underscore_separated",
+  "entries": [
+    {
+      "term": "absolute",
+      "display_name": "Absolute",
+      "definition": "Pressure relative to vacuum."
+    },
+    {
+      "term": "gauge",
+      "display_name": "Gauge",
+      "definition": "Pressure relative to the ambient atmospheric pressure."
+    },
+    {
+      "term": "differential",
+      "display_name": "Differential",
+      "definition": "Difference between the pressures at two locations, which may be identified through positive_reference and negative_reference Boundary Interface associations."
+    }
+  ]
+}
