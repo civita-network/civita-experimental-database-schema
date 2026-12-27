@@ -47,6 +47,7 @@ There are no direct relationships between Boundary Interfaces, Loading Histories
 | [`build_boundary_interfaces_schema.mjs`](build_boundary_interfaces_schema.mjs) | Prints the standard Draft 2020-12 validation schema. |
 | [`tools/validation/boundary_interfaces.mjs`](tools/validation/boundary_interfaces.mjs) | Resource integrity checks, schema generation, structural and semantic validation, and the registry of type-specific intrinsic semantic validators. |
 | [`tests/boundary_interfaces.test.mjs`](tests/boundary_interfaces.test.mjs), [`tests/fixtures/synthetic_boundary_interfaces_resources.json`](tests/fixtures/synthetic_boundary_interfaces_resources.json) | Regression tests and the clearly identified synthetic fixture. |
+| [`BOUNDARY_INTERFACE_DEVELOPMENT_GUIDELINES.md`](BOUNDARY_INTERFACE_DEVELOPMENT_GUIDELINES.md), [`BOUNDARY_INTERFACE_AUDIT_CHECKLIST.md`](BOUNDARY_INTERFACE_AUDIT_CHECKLIST.md) | Scientific development guidelines and independent audit checklist for individual candidate types (BI-F11, CIVITA-ADR-EDB-0018). They define no scientific content. |
 
 Each scientific item has one location (BI-11a). The vocabulary names a type and states its definition, scope, limitations and aliases, and references its companion documentation. The schema definition states its parameters, units and constraints. The validator module holds executable semantic rules. Nothing is duplicated between them. There is no independent Boundary Interface parametrization library.
 
