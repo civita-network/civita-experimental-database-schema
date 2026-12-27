@@ -19,7 +19,7 @@ import { isAbsolute, join, resolve } from "node:path";
 import { CANONICAL_IDENTIFIER } from "./tests.mjs";
 import {
   PERIODIC_PARAMETRIZATIONS, TEMPORAL_PARAMETRIZATIONS, comparable, effectiveStages, evolutionEvidence, externalMapping,
-  externalRepresentation, maxAbs, nearlyEqual, observedRepresentations, resolveHistory, resolveStage, stageRepresentation,
+  externalRepresentation, maxAbs, nearlyEqual, observedRepresentations, resolveHistory, resolveStage, stageDomain, stageRepresentation,
 } from "../loading_histories/temporal.mjs";
 
 export { CANONICAL_IDENTIFIER };
@@ -365,15 +365,25 @@ export function checkLoadingHistorySemantics(record, index) {
     for (const x of s.issues) (x.severity === "error" ? errors : warnings).push(err(x.code, x.path, x.message, x.details));
     const limited = [s, ...(s.constituents ?? [])].filter((x) => x.reconstructionLimited);
     for (const x of limited) {
-      limitations.push({ code: "numerical_reconstruction_ambiguous", path: x.path,
-        message: "Redundant reported values disagree; the record remains admissible, but the stage is not numerically reconstructed and no value is selected (LH-R03)." });
+      const entry = { code: "numerical_reconstruction_ambiguous", path: x.path,
+        message: "Redundant reported values disagree; the record remains admissible, but the stage is not numerically reconstructed and no value is selected (LH-R03)." };
+      // An unresolved temporal domain (LH-F18, LH-F19) is identified: the candidate boundaries, the part common to every
+      // candidate domain (established ownership; null when empty) and their envelope (possible, not established).
+      const domain = stageDomain(x);
+      if (domain.status === "unresolved") {
+        entry.details = { unresolved_domain: { candidate_begin_times: domain.candidates.begin, candidate_end_times: domain.candidates.end,
+          established: !(domain.certainBegin > domain.certainEnd) ? [domain.certainBegin, domain.certainEnd ?? null] : null, envelope: [domain.envelopeBegin, domain.envelopeEnd ?? null] } };
+        entry.message += " Its temporal domain is unresolved: ownership is established only where every candidate domain agrees, and possible overlaps outside it are not definitive.";
+      }
+      limitations.push(entry);
     }
   }
 
   // Assembly: order, overlap, adjacency, transitions and continuity (LH-R06).
   const context = { loadingQuantity: record.loading_quantity, unit: record.unit, transformations: index.transformationList, siUnitOf: index.siUnitOf };
   const mappingOf = (s) => externalMapping(s.temporal, s.control, context);
-  checkAssembly(resolved, errors);
+  // Chronology (order, overlap, transitions across gaps) is assessed by the shared temporal module with explicit and
+  // derived boundaries alike (LH-F17, LH-F19) and reported above as stage issues.
   for (const s of resolved) if (s.type === "repeated_sequence" && s.constituents) checkSequenceContinuity(s, errors, warnings, mappingOf);
   for (let k = 0; k < resolved.length; k += 1) checkContinuity(resolved, k, warnings, mappingOf);
 
@@ -515,45 +525,6 @@ function checkRepresentations(record, index, errors) {
 }
 
 /**
- * Chronology and adjacency (LH-R06, LH-R07a). An explicit transition establishes temporal adjacency; a
- * definitively established gap contradicts it. Explicit adjacency may establish one missing boundary from
- * the other unless event-dependent termination intervenes. Apparent nominal overlap is admissible only when
- * compatible with the preceding stage's event-dependent termination.
- */
-function checkAssembly(resolved, errors) {
-  resolved.forEach((s, k) => {
-    const path = s.path;
-    if (s.transition !== undefined && k === 0) {
-      errors.push(err("transition_without_preceding_stage", `${path}/transition`, "The first stage has no preceding stage."));
-    }
-    // Boundaries established by explicit adjacency (LH-R06) are derived in resolveHistory.
-  });
-  resolved.forEach((s, k) => {
-    const path = s.path;
-    for (let j = 0; j < k; j += 1) {
-      const prev = resolved[j];
-      if (s.begin === undefined || (s.beginDerived && !s.adjacencyDerived && s.type !== "tabulated")) continue;
-      if (prev.begin !== undefined && s.begin < prev.begin && !nearlyEqual(s.begin, prev.begin, 0)) {
-        errors.push(err("stage_order_violated", `${path}/begin_time`, `Stage ${k} begins before stage ${j}; the array order establishes chronology.`));
-      } else if (prev.end !== undefined && s.begin < prev.end && !nearlyEqual(s.begin, prev.end, 0)) {
-        // Apparent nominal overlap: admissible only when the earlier stage may have terminated on an event
-        // after its own beginning and before this beginning.
-        const compatible = prev.eventDependent && prev.begin !== undefined && s.begin > prev.begin && !nearlyEqual(s.begin, prev.begin, 0);
-        if (!compatible) errors.push(err("stage_overlap", `${path}/begin_time`, `Known interiors of stages ${j} and ${k} overlap.`));
-      }
-    }
-    if (k === 0 || s.transition === undefined) return;
-    const prev = resolved[k - 1];
-    // The actual end of an event-dependent stage does not exceed its intrinsic end, so a later beginning is
-    // still a definite gap.
-    if (prev.end !== undefined && s.begin !== undefined && s.begin > prev.end && !nearlyEqual(s.begin, prev.end, 0)) {
-      errors.push(err("transition_across_gap", `${path}/transition`,
-        `A ${s.transition} transition establishes adjacency, but an undocumented interval of ${s.begin - prev.end} s separates the stages.`, { preceding_end: prev.end, begin: s.begin }));
-    }
-  });
-}
-
-/**
  * Continuity at an established shared boundary (LH-R06): the outgoing left limit (not the individual
  * terminal tabulated observation) against the incoming boundary value, for scientifically comparable
  * quantities only; never after event-dependent termination, whose terminal value is not established.
@@ -645,6 +616,11 @@ export function classifyQualifier(qualifier, evidence) {
   if (qualifier === "constant") return evidence.changed ? "contradicted" : evidence.complete ? "consistent" : "undetermined";
   if (qualifier === "monotonic") return both ? "contradicted" : evidence.complete ? (evidence.changed ? "consistent" : "contradicted") : "undetermined";
   if (qualifier === "nonmonotonic") return both ? "consistent" : evidence.complete ? "contradicted" : "undetermined";
+  // Periodic: nonconstant evolution repeating according to a regular period (specification section 10). A definitively
+  // constant complete history contradicts it, whatever the parametrization: a zero-amplitude periodic parametrization is
+  // admissible but establishes no periodic behaviour (section 15.4; LH-F16). Regular repetition itself is not verified,
+  // so a changing or incompletely established history is undetermined.
+  if (qualifier === "periodic") return !evidence.changed && evidence.complete ? "contradicted" : "undetermined";
   return "undetermined";
 }
 
@@ -660,14 +636,16 @@ function checkQualifierConsistency(record, resolved, qualifiers, errors, mapping
   const evidence = components.map((c) => evolutionEvidence(resolved, mappingOf, c));
   const combined = { directions: new Set(), changed: evidence.some((e) => e.changed), complete: evidence.every((e) => e.complete) };
   if (!vector) for (const d of evidence[0].directions) combined.directions.add(d);
-  const codes = { constant: "qualifier_constant_violated", monotonic: "qualifier_monotonic_violated", nonmonotonic: "qualifier_nonmonotonic_violated" };
+  const codes = { constant: "qualifier_constant_violated", monotonic: "qualifier_monotonic_violated", nonmonotonic: "qualifier_nonmonotonic_violated",
+    periodic: "qualifier_periodic_violated" };
   const messages = {
     constant: "The qualifier constant contradicts an established change of the fundamental external loading quantity.",
     monotonic: "The qualifier monotonic contradicts the established prescribed history: it either reverses or never changes.",
     nonmonotonic: "The qualifier nonmonotonic contradicts the complete established prescribed history, which has no reversal.",
+    periodic: "The qualifier periodic contradicts the complete established prescribed history, which is constant; a zero-amplitude periodic parametrization does not establish periodic behaviour.",
   };
-  for (const q of ["constant", "monotonic", "nonmonotonic"]) {
-    if (!qualifiers.includes(q) || (vector && q !== "constant")) continue;
+  for (const q of ["constant", "monotonic", "nonmonotonic", "periodic"]) {
+    if (!qualifiers.includes(q) || (vector && (q === "monotonic" || q === "nonmonotonic"))) continue;
     classification[q] = classifyQualifier(q, combined);
     if (classification[q] === "contradicted") errors.push(err(codes[q], "/qualifiers", messages[q]));
   }

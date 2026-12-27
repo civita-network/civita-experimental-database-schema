@@ -1,7 +1,7 @@
 {
  "metadata": {
   "id": "civita.experimental.loading_histories.regression_cases",
-  "description": "Corrective regression cases A to I of LH-T08.1 (LH-R01 to LH-R08, LH-R07a; LH-F01 to LH-F15) with expected outcome codes, values, governing stages, effective metadata and qualifier classifications. Synthetic record for CIVITA regression testing; not a published experimental measurement.",
+  "description": "Corrective regression cases A to I of LH-T08.1 (LH-R01 to LH-R08, LH-R07a; LH-F01 to LH-F15), J (LH-T08.3 mandatory cases, LH-F16 to LH-F22) and K (LH-T08.3 cross-feature verification matrix) with expected outcome codes, values, governing stages, effective metadata and qualifier classifications. Synthetic record for CIVITA regression testing; not a published experimental measurement.",
   "synthetic": true,
   "decision": "CIVITA-ADR-EDB-0021",
   "generator": "tests/reference/loading_histories_reference.py"
@@ -610,20 +610,14 @@
      "side": "right",
      "open_ended": true,
      "expected": 5,
-     "governing": [
-      0,
-      null
-     ]
+     "conditional_stage": 0
     },
     {
      "t": 10,
      "side": "right",
      "open_ended": true,
      "expected": 10,
-     "governing": [
-      0,
-      null
-     ]
+     "conditional_stage": 0
     },
     {
      "t": 10.5,
@@ -695,16 +689,14 @@
      "side": "right",
      "open_ended": true,
      "expected": 4.0,
-     "governing": [
-      0,
-      null
-     ]
+     "conditional_stage": 0
     },
     {
      "t": 1000,
      "side": "right",
      "open_ended": true,
-     "expected": 502.0
+     "expected": 502.0,
+     "conditional_stage": 0
     }
    ]
   },
@@ -760,10 +752,7 @@
      "side": "right",
      "open_ended": true,
      "expected": null,
-     "governing": [
-      0,
-      null
-     ]
+     "conditional_stage": 0
     }
    ]
   },
@@ -827,10 +816,7 @@
      "side": "right",
      "open_ended": true,
      "expected": 5,
-     "governing": [
-      0,
-      null
-     ]
+     "conditional_stage": 0
     },
     {
      "t": 5,
@@ -911,10 +897,7 @@
      "side": "right",
      "open_ended": true,
      "expected": 4,
-     "governing": [
-      0,
-      null
-     ]
+     "conditional_stage": 0
     },
     {
      "t": 5,
@@ -6959,6 +6942,4283 @@
     "warning_codes": []
    },
    "evaluations": []
+  },
+  {
+   "id": "REG-J01",
+   "traces": [
+    "LH-F16",
+    "LH-R05",
+    "LH-R08",
+    "LH-F06",
+    "LH-II19"
+   ],
+   "synthetic": true,
+   "description": "Fractional linear repetition (0.5 of a 2 s reference ramp 0 -> 8 N): the executed history rises from 0 to 4 N; the unexecuted reference portion contributes no qualifier evidence; monotonic is consistent.",
+   "record": {
+    "loading_id": "LDG0201",
+    "source_id": "SRC0001",
+    "test_id": "TST0201",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "N",
+    "value_type": "scalar",
+    "notes": "Synthetic record for CIVITA regression testing; not a published experimental measurement.",
+    "qualifiers": [
+     "monotonic"
+    ],
+    "temporal_evolution": [
+     {
+      "type": "repeated_sequence",
+      "parameters": {
+       "period": 2,
+       "number_of_cycles": 0.5,
+       "sequence": [
+        {
+         "type": "tabulated",
+         "begin_time": 0,
+         "end_time": 2,
+         "parameters": {
+          "values": [
+           [
+            0,
+            0
+           ],
+           [
+            2,
+            8
+           ]
+          ],
+          "interpolation": "linear"
+         }
+        }
+       ]
+      },
+      "begin_time": 0
+     }
+    ]
+   },
+   "expected": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": [],
+    "qualifier_classification": {
+     "monotonic": "consistent"
+    }
+   },
+   "evaluations": [
+    {
+     "t": 0,
+     "side": "right",
+     "open_ended": false,
+     "expected": 0,
+     "governing": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 0.5,
+     "side": "right",
+     "open_ended": false,
+     "expected": 2.0,
+     "governing": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1,
+     "side": "right",
+     "open_ended": false,
+     "expected": 4,
+     "governing": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1,
+     "side": "left",
+     "open_ended": false,
+     "expected": 4
+    },
+    {
+     "t": 1.5,
+     "side": "right",
+     "open_ended": false,
+     "expected": null,
+     "governing": null
+    },
+    {
+     "t": 2,
+     "side": "right",
+     "open_ended": false,
+     "expected": null,
+     "governing": null
+    }
+   ]
+  },
+  {
+   "id": "REG-J02",
+   "traces": [
+    "LH-F16",
+    "LH-R05",
+    "LH-R08",
+    "LH-F06",
+    "LH-II19"
+   ],
+   "synthetic": true,
+   "description": "Repeated previous interpolation, two repetitions of rows [0,0] and [2,8]: 0 N on [0, 4), the incoming repetition (0 N) at 2 s, the final observation 8 N at 4 s; the excluded 8 N at 2 s creates no reversal; monotonic is consistent.",
+   "record": {
+    "loading_id": "LDG0201",
+    "source_id": "SRC0001",
+    "test_id": "TST0201",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "N",
+    "value_type": "scalar",
+    "notes": "Synthetic record for CIVITA regression testing; not a published experimental measurement.",
+    "qualifiers": [
+     "monotonic"
+    ],
+    "temporal_evolution": [
+     {
+      "type": "repeated_sequence",
+      "parameters": {
+       "period": 2,
+       "number_of_cycles": 2,
+       "sequence": [
+        {
+         "type": "tabulated",
+         "begin_time": 0,
+         "end_time": 2,
+         "parameters": {
+          "values": [
+           [
+            0,
+            0
+           ],
+           [
+            2,
+            8
+           ]
+          ],
+          "interpolation": "previous"
+         }
+        }
+       ]
+      },
+      "begin_time": 0
+     }
+    ]
+   },
+   "expected": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": [],
+    "qualifier_classification": {
+     "monotonic": "consistent"
+    }
+   },
+   "evaluations": [
+    {
+     "t": 0,
+     "side": "right",
+     "open_ended": false,
+     "expected": 0,
+     "governing": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1,
+     "side": "right",
+     "open_ended": false,
+     "expected": 0,
+     "governing": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2,
+     "side": "right",
+     "open_ended": false,
+     "expected": 0,
+     "governing": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 3,
+     "side": "right",
+     "open_ended": false,
+     "expected": 0,
+     "governing": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 3.999,
+     "side": "right",
+     "open_ended": false,
+     "expected": 0,
+     "governing": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 4,
+     "side": "right",
+     "open_ended": false,
+     "expected": 8,
+     "governing": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2,
+     "side": "left",
+     "open_ended": false,
+     "expected": 0
+    },
+    {
+     "t": 4,
+     "side": "left",
+     "open_ended": false,
+     "expected": 0
+    }
+   ]
+  },
+  {
+   "id": "REG-J03",
+   "traces": [
+    "LH-F16",
+    "LH-R05",
+    "LH-R06",
+    "LH-R08",
+    "LH-II19"
+   ],
+   "synthetic": true,
+   "description": "Ordinary shared stage boundary: previous-interpolated rows [0,0] and [2,8] followed by a constant 2 N stage from 2 s; the incoming stage governs at 2 s, the reported terminal observation 8 N is preserved in the record but excluded from the assembled history, and monotonic is consistent.",
+   "record": {
+    "loading_id": "LDG0201",
+    "source_id": "SRC0001",
+    "test_id": "TST0201",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "N",
+    "value_type": "scalar",
+    "notes": "Synthetic record for CIVITA regression testing; not a published experimental measurement.",
+    "qualifiers": [
+     "monotonic"
+    ],
+    "temporal_evolution": [
+     {
+      "type": "tabulated",
+      "begin_time": 0,
+      "end_time": 2,
+      "parameters": {
+       "values": [
+        [
+         0,
+         0
+        ],
+        [
+         2,
+         8
+        ]
+       ],
+       "interpolation": "previous"
+      }
+     },
+     {
+      "type": "constant",
+      "parameters": {
+       "value": 2
+      },
+      "begin_time": 2,
+      "end_time": 3
+     }
+    ]
+   },
+   "expected": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": [],
+    "qualifier_classification": {
+     "monotonic": "consistent"
+    }
+   },
+   "evaluations": [
+    {
+     "t": 1,
+     "side": "right",
+     "open_ended": false,
+     "expected": 0,
+     "governing": [
+      0,
+      null
+     ]
+    },
+    {
+     "t": 2,
+     "side": "right",
+     "open_ended": false,
+     "expected": 2,
+     "governing": [
+      1,
+      null
+     ]
+    },
+    {
+     "t": 2,
+     "side": "left",
+     "open_ended": false,
+     "expected": 0,
+     "governing": [
+      0,
+      null
+     ]
+    },
+    {
+     "t": 3,
+     "side": "right",
+     "open_ended": false,
+     "expected": 2,
+     "governing": [
+      1,
+      null
+     ]
+    }
+   ]
+  },
+  {
+   "id": "REG-J04",
+   "traces": [
+    "LH-F16",
+    "LH-R08"
+   ],
+   "synthetic": true,
+   "description": "Single zero-amplitude sinusoidal stage declared periodic: the parametrization is admissible, but the assembled history is definitively constant, which contradicts periodic.",
+   "record": {
+    "loading_id": "LDG0201",
+    "source_id": "SRC0001",
+    "test_id": "TST0201",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "value_type": "scalar",
+    "notes": "Synthetic record for CIVITA regression testing; not a published experimental measurement.",
+    "qualifiers": [
+     "periodic"
+    ],
+    "temporal_evolution": [
+     {
+      "type": "sinusoidal",
+      "begin_time": 0,
+      "parameters": {
+       "midpoint_value": 3,
+       "amplitude": 0,
+       "phase": 0,
+       "period": 1,
+       "number_of_cycles": 3
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "qualifier_periodic_violated"
+    ],
+    "warning_codes": [],
+    "qualifier_classification": {
+     "periodic": "contradicted"
+    }
+   },
+   "evaluations": [
+    {
+     "t": 0.25,
+     "side": "right",
+     "open_ended": false,
+     "expected": 3
+    },
+    {
+     "t": 3,
+     "side": "right",
+     "open_ended": false,
+     "expected": 3
+    }
+   ]
+  },
+  {
+   "id": "REG-J05",
+   "traces": [
+    "LH-F16",
+    "LH-R08"
+   ],
+   "synthetic": true,
+   "description": "Zero-amplitude triangular stage declared periodic and cyclic: periodic contradicted; cyclic is not verified (undetermined).",
+   "record": {
+    "loading_id": "LDG0201",
+    "source_id": "SRC0001",
+    "test_id": "TST0201",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "value_type": "scalar",
+    "notes": "Synthetic record for CIVITA regression testing; not a published experimental measurement.",
+    "qualifiers": [
+     "cyclic",
+     "periodic"
+    ],
+    "temporal_evolution": [
+     {
+      "type": "triangular",
+      "begin_time": 0,
+      "parameters": {
+       "midpoint_value": 3,
+       "amplitude": 0,
+       "phase": 0,
+       "period": 2,
+       "rise_fraction": 0.5,
+       "number_of_cycles": 2
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "qualifier_periodic_violated"
+    ],
+    "warning_codes": [],
+    "qualifier_classification": {
+     "periodic": "contradicted",
+     "cyclic": "undetermined"
+    }
+   },
+   "evaluations": []
+  },
+  {
+   "id": "REG-J06",
+   "traces": [
+    "LH-F16",
+    "LH-R08"
+   ],
+   "synthetic": true,
+   "description": "Zero-amplitude rectangular stage declared periodic: contradicted.",
+   "record": {
+    "loading_id": "LDG0201",
+    "source_id": "SRC0001",
+    "test_id": "TST0201",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "value_type": "scalar",
+    "notes": "Synthetic record for CIVITA regression testing; not a published experimental measurement.",
+    "qualifiers": [
+     "periodic"
+    ],
+    "temporal_evolution": [
+     {
+      "type": "rectangular",
+      "begin_time": 0,
+      "parameters": {
+       "midpoint_value": 3,
+       "amplitude": 0,
+       "phase": 0,
+       "period": 2,
+       "duty_cycle": 0.5,
+       "number_of_cycles": 2
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "qualifier_periodic_violated"
+    ],
+    "warning_codes": [],
+    "qualifier_classification": {
+     "periodic": "contradicted"
+    }
+   },
+   "evaluations": []
+  },
+  {
+   "id": "REG-J07",
+   "traces": [
+    "LH-F16",
+    "LH-R08"
+   ],
+   "synthetic": true,
+   "description": "Zero-amplitude trapezoidal stage declared periodic: contradicted.",
+   "record": {
+    "loading_id": "LDG0201",
+    "source_id": "SRC0001",
+    "test_id": "TST0201",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "value_type": "scalar",
+    "notes": "Synthetic record for CIVITA regression testing; not a published experimental measurement.",
+    "qualifiers": [
+     "periodic"
+    ],
+    "temporal_evolution": [
+     {
+      "type": "trapezoidal",
+      "begin_time": 0,
+      "parameters": {
+       "midpoint_value": 3,
+       "amplitude": 0,
+       "phase": 0,
+       "rise_duration": 1,
+       "upper_dwell_duration": 1,
+       "fall_duration": 1,
+       "lower_dwell_duration": 1,
+       "number_of_cycles": 2
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "qualifier_periodic_violated"
+    ],
+    "warning_codes": [],
+    "qualifier_classification": {
+     "periodic": "contradicted"
+    }
+   },
+   "evaluations": []
+  },
+  {
+   "id": "REG-J08",
+   "traces": [
+    "LH-F16",
+    "LH-R08"
+   ],
+   "synthetic": true,
+   "description": "Repeated sequence containing only constant values (3 N, 3 N) declared periodic: definitively constant, contradicted.",
+   "record": {
+    "loading_id": "LDG0201",
+    "source_id": "SRC0001",
+    "test_id": "TST0201",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "value_type": "scalar",
+    "notes": "Synthetic record for CIVITA regression testing; not a published experimental measurement.",
+    "qualifiers": [
+     "periodic"
+    ],
+    "temporal_evolution": [
+     {
+      "type": "repeated_sequence",
+      "parameters": {
+       "period": 2,
+       "number_of_cycles": 3,
+       "sequence": [
+        {
+         "type": "constant",
+         "parameters": {
+          "value": 3
+         },
+         "begin_time": 0,
+         "end_time": 1
+        },
+        {
+         "type": "constant",
+         "parameters": {
+          "value": 3
+         },
+         "begin_time": 1,
+         "end_time": 2,
+         "transition": "continuous"
+        }
+       ]
+      },
+      "begin_time": 0
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "qualifier_periodic_violated"
+    ],
+    "warning_codes": [],
+    "qualifier_classification": {
+     "periodic": "contradicted"
+    }
+   },
+   "evaluations": []
+  },
+  {
+   "id": "REG-J09",
+   "traces": [
+    "LH-F16",
+    "LH-R08"
+   ],
+   "synthetic": true,
+   "description": "Constant stage followed by a genuinely periodic sinusoidal stage declared periodic: nonconstant, so not contradicted; regular repetition is not verified (undetermined).",
+   "record": {
+    "loading_id": "LDG0201",
+    "source_id": "SRC0001",
+    "test_id": "TST0201",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "value_type": "scalar",
+    "notes": "Synthetic record for CIVITA regression testing; not a published experimental measurement.",
+    "qualifiers": [
+     "periodic"
+    ],
+    "temporal_evolution": [
+     {
+      "type": "constant",
+      "parameters": {
+       "value": 1
+      },
+      "begin_time": 0,
+      "end_time": 10
+     },
+     {
+      "type": "sinusoidal",
+      "begin_time": 10,
+      "parameters": {
+       "minimum_value": 1,
+       "maximum_value": 3,
+       "period": 2,
+       "phase": 0,
+       "number_of_cycles": 5
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": [],
+    "qualifier_classification": {
+     "periodic": "undetermined"
+    }
+   },
+   "evaluations": []
+  },
+  {
+   "id": "REG-J10",
+   "traces": [
+    "LH-F16",
+    "LH-R08",
+    "LH-R03"
+   ],
+   "synthetic": true,
+   "description": "Incomplete record: a zero-amplitude sinusoid of unknown extent declared periodic; nonconstant behaviour can be neither established nor excluded (undetermined, no diagnostic).",
+   "record": {
+    "loading_id": "LDG0201",
+    "source_id": "SRC0001",
+    "test_id": "TST0201",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "value_type": "scalar",
+    "notes": "Synthetic record for CIVITA regression testing; not a published experimental measurement.",
+    "qualifiers": [
+     "periodic"
+    ],
+    "temporal_evolution": [
+     {
+      "type": "sinusoidal",
+      "begin_time": 0,
+      "parameters": {
+       "midpoint_value": 3,
+       "amplitude": 0,
+       "phase": 0,
+       "period": 1
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": [],
+    "qualifier_classification": {
+     "periodic": "undetermined"
+    }
+   },
+   "evaluations": []
+  },
+  {
+   "id": "REG-J11",
+   "traces": [
+    "LH-F17",
+    "LH-R06",
+    "LH-F11"
+   ],
+   "synthetic": true,
+   "description": "Derived beginning in chronology: constant [0, 5] followed by a sinusoid ending at 6 s with period 4 s and one cycle, whose beginning 2 s is unambiguously derived; the established interiors overlap on [2, 5], a definitive contradiction, and no governing stage is selected there.",
+   "record": {
+    "loading_id": "LDG0201",
+    "source_id": "SRC0001",
+    "test_id": "TST0201",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "value_type": "scalar",
+    "notes": "Synthetic record for CIVITA regression testing; not a published experimental measurement.",
+    "temporal_evolution": [
+     {
+      "type": "constant",
+      "parameters": {
+       "value": 1
+      },
+      "begin_time": 0,
+      "end_time": 5
+     },
+     {
+      "type": "sinusoidal",
+      "end_time": 6,
+      "parameters": {
+       "minimum_value": 0,
+       "maximum_value": 2,
+       "period": 4,
+       "number_of_cycles": 1,
+       "phase": 0
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "stage_overlap"
+    ],
+    "warning_codes": []
+   },
+   "evaluations": [
+    {
+     "t": 1,
+     "side": "right",
+     "open_ended": false,
+     "expected": 1,
+     "governing": [
+      0,
+      null
+     ]
+    },
+    {
+     "t": 2,
+     "side": "right",
+     "open_ended": false,
+     "expected": null,
+     "governing": null
+    },
+    {
+     "t": 3,
+     "side": "right",
+     "open_ended": false,
+     "expected": null,
+     "governing": null
+    },
+    {
+     "t": 4.9,
+     "side": "right",
+     "open_ended": false,
+     "expected": null,
+     "governing": null
+    },
+    {
+     "t": 5,
+     "side": "right",
+     "open_ended": false,
+     "expected": 1.0000000000000002,
+     "governing": [
+      1,
+      null
+     ]
+    },
+    {
+     "t": 5.5,
+     "side": "right",
+     "open_ended": false,
+     "expected": 0.29289321881345265,
+     "governing": [
+      1,
+      null
+     ]
+    }
+   ]
+  },
+  {
+   "id": "REG-J12",
+   "traces": [
+    "LH-F18",
+    "LH-R03",
+    "LH-R04",
+    "LH-F09",
+    "LH-II22"
+   ],
+   "synthetic": true,
+   "description": "Redundant repeated-sequence duration with a derived beginning: complete reference extent [0, 2] (period 2 s), two repetitions, explicit end 6 s against the derived end 4 s; quantified warning, all values preserved, reconstruction limited, and no third repetition is evaluated.",
+   "record": {
+    "loading_id": "LDG0201",
+    "source_id": "SRC0001",
+    "test_id": "TST0201",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "value_type": "scalar",
+    "notes": "Synthetic record for CIVITA regression testing; not a published experimental measurement.",
+    "temporal_evolution": [
+     {
+      "type": "repeated_sequence",
+      "parameters": {
+       "number_of_cycles": 2,
+       "reference_extent_complete": true,
+       "sequence": [
+        {
+         "type": "constant",
+         "parameters": {
+          "value": 1
+         },
+         "begin_time": 0,
+         "end_time": 1
+        },
+        {
+         "type": "constant",
+         "parameters": {
+          "value": 2
+         },
+         "begin_time": 1,
+         "end_time": 2
+        }
+       ]
+      },
+      "end_time": 6
+     }
+    ]
+   },
+   "expected": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": [
+     "sequence_duration_inconsistent"
+    ]
+   },
+   "evaluations": [
+    {
+     "t": 0.5,
+     "side": "right",
+     "open_ended": false,
+     "expected": null
+    },
+    {
+     "t": 3,
+     "side": "right",
+     "open_ended": false,
+     "expected": null
+    },
+    {
+     "t": 5,
+     "side": "right",
+     "open_ended": false,
+     "expected": null,
+     "governing": null
+    },
+    {
+     "t": 5.5,
+     "side": "right",
+     "open_ended": false,
+     "expected": null,
+     "governing": null
+    },
+    {
+     "t": 6,
+     "side": "right",
+     "open_ended": false,
+     "expected": null,
+     "governing": null
+    }
+   ]
+  },
+  {
+   "id": "REG-J13",
+   "traces": [
+    "LH-F19",
+    "LH-R03",
+    "LH-R05",
+    "LH-F10"
+   ],
+   "synthetic": true,
+   "description": "Unresolved tabulated domain: a stage ending at 1 s followed by a tabulated stage with explicit beginning 0.5 s and coordinates 1 s to 2 s; the discrepancy is a warning, the domain is unresolved, the possible overlap on [0.5, 1) is not a definitive stage_overlap, and no stage governs where the candidate domains disagree.",
+   "record": {
+    "loading_id": "LDG0201",
+    "source_id": "SRC0001",
+    "test_id": "TST0201",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "value_type": "scalar",
+    "notes": "Synthetic record for CIVITA regression testing; not a published experimental measurement.",
+    "temporal_evolution": [
+     {
+      "type": "constant",
+      "parameters": {
+       "value": 1
+      },
+      "begin_time": 0,
+      "end_time": 1
+     },
+     {
+      "type": "tabulated",
+      "begin_time": 0.5,
+      "parameters": {
+       "values": [
+        [
+         1,
+         1
+        ],
+        [
+         2,
+         3
+        ]
+       ],
+       "interpolation": "linear"
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": [
+     "tabulated_endpoint_inconsistent"
+    ]
+   },
+   "evaluations": [
+    {
+     "t": 0.25,
+     "side": "right",
+     "open_ended": false,
+     "expected": 1,
+     "governing": [
+      0,
+      null
+     ]
+    },
+    {
+     "t": 0.5,
+     "side": "right",
+     "open_ended": false,
+     "expected": null,
+     "governing": null
+    },
+    {
+     "t": 0.75,
+     "side": "right",
+     "open_ended": false,
+     "expected": null,
+     "governing": null
+    },
+    {
+     "t": 1.5,
+     "side": "right",
+     "open_ended": false,
+     "expected": null,
+     "governing": [
+      1,
+      null
+     ]
+    },
+    {
+     "t": 2,
+     "side": "right",
+     "open_ended": false,
+     "expected": null,
+     "governing": [
+      1,
+      null
+     ]
+    }
+   ]
+  },
+  {
+   "id": "REG-J14",
+   "traces": [
+    "LH-F20",
+    "LH-R06",
+    "LH-F11",
+    "LH-II24"
+   ],
+   "synthetic": true,
+   "description": "Adjacency within a repeated sequence: constituent 1 [0, 1] at 4 N, constituent 2 with unspecified beginning, end 2 s and a discontinuous transition at 5 N; the transition establishes the beginning 1 s, constituent 2 governs at 1 s and returns 5 N at 1.5 s.",
+   "record": {
+    "loading_id": "LDG0201",
+    "source_id": "SRC0001",
+    "test_id": "TST0201",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "N",
+    "value_type": "scalar",
+    "notes": "Synthetic record for CIVITA regression testing; not a published experimental measurement.",
+    "temporal_evolution": [
+     {
+      "type": "repeated_sequence",
+      "parameters": {
+       "period": 2,
+       "number_of_cycles": 1,
+       "sequence": [
+        {
+         "type": "constant",
+         "parameters": {
+          "value": 4
+         },
+         "begin_time": 0,
+         "end_time": 1
+        },
+        {
+         "type": "constant",
+         "parameters": {
+          "value": 5
+         },
+         "end_time": 2,
+         "transition": "discontinuous"
+        }
+       ]
+      },
+      "begin_time": 0
+     }
+    ]
+   },
+   "expected": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": []
+   },
+   "evaluations": [
+    {
+     "t": 0.5,
+     "side": "right",
+     "open_ended": false,
+     "expected": 4,
+     "governing": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1,
+     "side": "right",
+     "open_ended": false,
+     "expected": 5,
+     "governing": [
+      0,
+      1
+     ]
+    },
+    {
+     "t": 1,
+     "side": "left",
+     "open_ended": false,
+     "expected": 4,
+     "governing": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.5,
+     "side": "right",
+     "open_ended": false,
+     "expected": 5,
+     "governing": [
+      0,
+      1
+     ]
+    },
+    {
+     "t": 2,
+     "side": "right",
+     "open_ended": false,
+     "expected": 5,
+     "governing": [
+      0,
+      1
+     ]
+    }
+   ]
+  },
+  {
+   "id": "REG-J15",
+   "traces": [
+    "LH-F21",
+    "LH-R07",
+    "LH-R07a",
+    "LH-F02"
+   ],
+   "synthetic": true,
+   "description": "Open-ended evaluation with unresolved assembled ownership: an event-dependent linear stage [0, 10] followed by a constant stage of unknown beginning; at 5 s no governing stage is assigned by default or open-ended; open-ended inspection returns the conditional value of the individual linear law, labelled conditional.",
+   "record": {
+    "loading_id": "LDG0201",
+    "source_id": "SRC0001",
+    "test_id": "TST0201",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "value_type": "scalar",
+    "notes": "Synthetic record for CIVITA regression testing; not a published experimental measurement.",
+    "temporal_evolution": [
+     {
+      "type": "linear",
+      "begin_time": 0,
+      "end_time": 10,
+      "parameters": {
+       "initial_value": 0,
+       "rate": 1
+      },
+      "termination_criteria": [
+       {
+        "type": "specimen_failure"
+       }
+      ]
+     },
+     {
+      "type": "constant",
+      "parameters": {
+       "value": 3
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": []
+   },
+   "evaluations": [
+    {
+     "t": 0,
+     "side": "right",
+     "open_ended": false,
+     "expected": 0,
+     "governing": [
+      0,
+      null
+     ]
+    },
+    {
+     "t": 5,
+     "side": "right",
+     "open_ended": false,
+     "expected": null,
+     "governing": null
+    },
+    {
+     "t": 5,
+     "side": "right",
+     "open_ended": true,
+     "expected": 5,
+     "conditional_stage": 0
+    },
+    {
+     "t": 10,
+     "side": "right",
+     "open_ended": true,
+     "expected": 10,
+     "conditional_stage": 0
+    },
+    {
+     "t": 11,
+     "side": "right",
+     "open_ended": true,
+     "expected": null,
+     "governing": null
+    }
+   ]
+  },
+  {
+   "id": "REG-J16",
+   "traces": [
+    "LH-F22",
+    "LH-R03"
+   ],
+   "synthetic": true,
+   "description": "Numerical phase at large times: q(t) = 5 - 2 cos(2 pi t), period 1 s, zero phase; at 1e12 + 0.25 s the quarter-cycle value is 5 (not the boundary value 3); half-cycle 7; boundary 3; points immediately before and after a cycle boundary.",
+   "record": {
+    "loading_id": "LDG0201",
+    "source_id": "SRC0001",
+    "test_id": "TST0201",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "N",
+    "value_type": "scalar",
+    "notes": "Synthetic record for CIVITA regression testing; not a published experimental measurement.",
+    "temporal_evolution": [
+     {
+      "type": "sinusoidal",
+      "begin_time": 0,
+      "end_time": 2000000000000,
+      "parameters": {
+       "midpoint_value": 5,
+       "amplitude": 2,
+       "period": 1,
+       "phase": 0
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": []
+   },
+   "evaluations": [
+    {
+     "t": 1000000000000.25,
+     "side": "right",
+     "open_ended": false,
+     "expected": 5
+    },
+    {
+     "t": 1000000000000.5,
+     "side": "right",
+     "open_ended": false,
+     "expected": 7
+    },
+    {
+     "t": 1000000000000.75,
+     "side": "right",
+     "open_ended": false,
+     "expected": 5
+    },
+    {
+     "t": 1000000000000,
+     "side": "right",
+     "open_ended": false,
+     "expected": 3
+    },
+    {
+     "t": 999999999999.9998,
+     "side": "right",
+     "open_ended": false,
+     "expected": 3.0000023530965962
+    },
+    {
+     "t": 1000000000000.0002,
+     "side": "right",
+     "open_ended": false,
+     "expected": 3.0000023530965962
+    },
+    {
+     "t": 1000000000.125,
+     "side": "right",
+     "open_ended": false,
+     "expected": 3.585786437626905
+    }
+   ]
+  },
+  {
+   "id": "REG-J17",
+   "traces": [
+    "LH-R05",
+    "LH-F03"
+   ],
+   "synthetic": true,
+   "description": "Single-point tabulated constituent at the final reference boundary of a complete final repetition: it is the final executed constituent and governs the terminal boundary (9 N); at the internal repetition boundary the incoming repetition governs (1 N).",
+   "record": {
+    "loading_id": "LDG0201",
+    "source_id": "SRC0001",
+    "test_id": "TST0201",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "N",
+    "value_type": "scalar",
+    "notes": "Synthetic record for CIVITA regression testing; not a published experimental measurement.",
+    "temporal_evolution": [
+     {
+      "type": "repeated_sequence",
+      "parameters": {
+       "period": 2,
+       "number_of_cycles": 2,
+       "sequence": [
+        {
+         "type": "constant",
+         "parameters": {
+          "value": 1
+         },
+         "begin_time": 0,
+         "end_time": 2
+        },
+        {
+         "type": "tabulated",
+         "parameters": {
+          "values": [
+           [
+            2,
+            9
+           ]
+          ]
+         }
+        }
+       ]
+      },
+      "begin_time": 0
+     }
+    ]
+   },
+   "expected": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": []
+   },
+   "evaluations": [
+    {
+     "t": 1,
+     "side": "right",
+     "open_ended": false,
+     "expected": 1,
+     "governing": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2,
+     "side": "right",
+     "open_ended": false,
+     "expected": 1,
+     "governing": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 3,
+     "side": "right",
+     "open_ended": false,
+     "expected": 1
+    },
+    {
+     "t": 4,
+     "side": "right",
+     "open_ended": false,
+     "expected": 9,
+     "governing": [
+      0,
+      1
+     ]
+    },
+    {
+     "t": 4,
+     "side": "left",
+     "open_ended": false,
+     "expected": 1
+    }
+   ]
+  },
+  {
+   "id": "REG-J18",
+   "traces": [
+    "LH-R05",
+    "LH-F03"
+   ],
+   "synthetic": true,
+   "description": "Single-point constituent at the reference end with a fractional final repetition (1.5): the point is not executed; the terminal value is the left limit of the truncated constant constituent.",
+   "record": {
+    "loading_id": "LDG0201",
+    "source_id": "SRC0001",
+    "test_id": "TST0201",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "N",
+    "value_type": "scalar",
+    "notes": "Synthetic record for CIVITA regression testing; not a published experimental measurement.",
+    "temporal_evolution": [
+     {
+      "type": "repeated_sequence",
+      "parameters": {
+       "period": 2,
+       "number_of_cycles": 1.5,
+       "sequence": [
+        {
+         "type": "constant",
+         "parameters": {
+          "value": 1
+         },
+         "begin_time": 0,
+         "end_time": 2
+        },
+        {
+         "type": "tabulated",
+         "parameters": {
+          "values": [
+           [
+            2,
+            9
+           ]
+          ]
+         }
+        }
+       ]
+      },
+      "begin_time": 0
+     }
+    ]
+   },
+   "expected": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": []
+   },
+   "evaluations": [
+    {
+     "t": 3,
+     "side": "right",
+     "open_ended": false,
+     "expected": 1,
+     "governing": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2,
+     "side": "right",
+     "open_ended": false,
+     "expected": 1,
+     "governing": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 3.5,
+     "side": "right",
+     "open_ended": false,
+     "expected": null,
+     "governing": null
+    }
+   ]
+  },
+  {
+   "id": "REG-J19",
+   "traces": [
+    "LH-R05",
+    "LH-F03"
+   ],
+   "synthetic": true,
+   "description": "Single-point constituent at the beginning of the reference sequence followed by an undocumented interval: it governs at 0 s and, through the incoming repetition, at the internal boundary 2 s.",
+   "record": {
+    "loading_id": "LDG0201",
+    "source_id": "SRC0001",
+    "test_id": "TST0201",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "N",
+    "value_type": "scalar",
+    "notes": "Synthetic record for CIVITA regression testing; not a published experimental measurement.",
+    "temporal_evolution": [
+     {
+      "type": "repeated_sequence",
+      "parameters": {
+       "period": 2,
+       "number_of_cycles": 2,
+       "sequence": [
+        {
+         "type": "tabulated",
+         "parameters": {
+          "values": [
+           [
+            0,
+            9
+           ]
+          ]
+         }
+        },
+        {
+         "type": "constant",
+         "parameters": {
+          "value": 1
+         },
+         "begin_time": 1,
+         "end_time": 2
+        }
+       ]
+      },
+      "begin_time": 0
+     }
+    ]
+   },
+   "expected": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": []
+   },
+   "evaluations": [
+    {
+     "t": 0,
+     "side": "right",
+     "open_ended": false,
+     "expected": 9,
+     "governing": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 0.5,
+     "side": "right",
+     "open_ended": false,
+     "expected": null,
+     "governing": [
+      0,
+      null
+     ]
+    },
+    {
+     "t": 2,
+     "side": "right",
+     "open_ended": false,
+     "expected": 9,
+     "governing": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 3,
+     "side": "right",
+     "open_ended": false,
+     "expected": 1,
+     "governing": [
+      0,
+      1
+     ]
+    },
+    {
+     "t": 4,
+     "side": "right",
+     "open_ended": false,
+     "expected": 1,
+     "governing": [
+      0,
+      1
+     ]
+    }
+   ]
+  },
+  {
+   "id": "REG-J20",
+   "traces": [
+    "LH-R05",
+    "LH-R06"
+   ],
+   "synthetic": true,
+   "description": "Single-point constituent at an internal constituent boundary: the incoming constituent governs the shared time.",
+   "record": {
+    "loading_id": "LDG0201",
+    "source_id": "SRC0001",
+    "test_id": "TST0201",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "N",
+    "value_type": "scalar",
+    "notes": "Synthetic record for CIVITA regression testing; not a published experimental measurement.",
+    "temporal_evolution": [
+     {
+      "type": "repeated_sequence",
+      "parameters": {
+       "period": 2,
+       "number_of_cycles": 1,
+       "sequence": [
+        {
+         "type": "constant",
+         "parameters": {
+          "value": 1
+         },
+         "begin_time": 0,
+         "end_time": 1
+        },
+        {
+         "type": "tabulated",
+         "parameters": {
+          "values": [
+           [
+            1,
+            9
+           ]
+          ]
+         }
+        },
+        {
+         "type": "constant",
+         "parameters": {
+          "value": 2
+         },
+         "begin_time": 1,
+         "end_time": 2
+        }
+       ]
+      },
+      "begin_time": 0
+     }
+    ]
+   },
+   "expected": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": []
+   },
+   "evaluations": [
+    {
+     "t": 1,
+     "side": "right",
+     "open_ended": false,
+     "expected": 2,
+     "governing": [
+      0,
+      2
+     ]
+    },
+    {
+     "t": 1,
+     "side": "left",
+     "open_ended": false,
+     "expected": 1,
+     "governing": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 0.5,
+     "side": "right",
+     "open_ended": false,
+     "expected": 1
+    }
+   ]
+  },
+  {
+   "id": "REG-J21",
+   "traces": [
+    "LH-R05"
+   ],
+   "synthetic": true,
+   "description": "Incoming-stage ownership after a sequence ending with a single-point constituent: the incoming stage governs the shared time.",
+   "record": {
+    "loading_id": "LDG0201",
+    "source_id": "SRC0001",
+    "test_id": "TST0201",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "N",
+    "value_type": "scalar",
+    "notes": "Synthetic record for CIVITA regression testing; not a published experimental measurement.",
+    "temporal_evolution": [
+     {
+      "type": "repeated_sequence",
+      "parameters": {
+       "period": 2,
+       "number_of_cycles": 1,
+       "sequence": [
+        {
+         "type": "constant",
+         "parameters": {
+          "value": 1
+         },
+         "begin_time": 0,
+         "end_time": 2
+        },
+        {
+         "type": "tabulated",
+         "parameters": {
+          "values": [
+           [
+            2,
+            9
+           ]
+          ]
+         }
+        }
+       ]
+      },
+      "begin_time": 0
+     },
+     {
+      "type": "constant",
+      "parameters": {
+       "value": 7
+      },
+      "begin_time": 2,
+      "end_time": 3
+     }
+    ]
+   },
+   "expected": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": []
+   },
+   "evaluations": [
+    {
+     "t": 2,
+     "side": "right",
+     "open_ended": false,
+     "expected": 7,
+     "governing": [
+      1,
+      null
+     ]
+    },
+    {
+     "t": 2,
+     "side": "left",
+     "open_ended": false,
+     "expected": 1,
+     "governing": [
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "id": "REG-J22",
+   "traces": [
+    "LH-R05",
+    "LH-R06"
+   ],
+   "synthetic": true,
+   "description": "A single-point constituent inside a positive-duration constituent listed before it: incompatible overlapping domains, an error.",
+   "record": {
+    "loading_id": "LDG0201",
+    "source_id": "SRC0001",
+    "test_id": "TST0201",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "value_type": "scalar",
+    "notes": "Synthetic record for CIVITA regression testing; not a published experimental measurement.",
+    "temporal_evolution": [
+     {
+      "type": "repeated_sequence",
+      "parameters": {
+       "period": 2,
+       "number_of_cycles": 1,
+       "sequence": [
+        {
+         "type": "constant",
+         "parameters": {
+          "value": 1
+         },
+         "begin_time": 0,
+         "end_time": 2
+        },
+        {
+         "type": "tabulated",
+         "parameters": {
+          "values": [
+           [
+            1,
+            9
+           ]
+          ]
+         }
+        }
+       ]
+      },
+      "begin_time": 0
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "sequence_constituent_overlap"
+    ],
+    "warning_codes": []
+   },
+   "evaluations": []
+  },
+  {
+   "id": "REG-K01",
+   "traces": [
+    "LH-F16",
+    "LH-R05",
+    "LH-R08"
+   ],
+   "synthetic": true,
+   "description": "Decreasing repeated previous interpolation (rows [0,8], [2,0], two repetitions): 8 N on [0, 4) and 0 N at 4 s; monotonic (decreasing) is consistent.",
+   "record": {
+    "loading_id": "LDG0201",
+    "source_id": "SRC0001",
+    "test_id": "TST0201",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "value_type": "scalar",
+    "notes": "Synthetic record for CIVITA regression testing; not a published experimental measurement.",
+    "qualifiers": [
+     "monotonic"
+    ],
+    "temporal_evolution": [
+     {
+      "type": "repeated_sequence",
+      "parameters": {
+       "period": 2,
+       "number_of_cycles": 2,
+       "sequence": [
+        {
+         "type": "tabulated",
+         "begin_time": 0,
+         "end_time": 2,
+         "parameters": {
+          "values": [
+           [
+            0,
+            8
+           ],
+           [
+            2,
+            0
+           ]
+          ],
+          "interpolation": "previous"
+         }
+        }
+       ]
+      },
+      "begin_time": 0
+     }
+    ]
+   },
+   "expected": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": [],
+    "qualifier_classification": {
+     "monotonic": "consistent"
+    }
+   },
+   "evaluations": [
+    {
+     "t": 2,
+     "side": "right",
+     "open_ended": false,
+     "expected": 8
+    },
+    {
+     "t": 3.5,
+     "side": "right",
+     "open_ended": false,
+     "expected": 8
+    },
+    {
+     "t": 4,
+     "side": "right",
+     "open_ended": false,
+     "expected": 0
+    }
+   ]
+  },
+  {
+   "id": "REG-K02",
+   "traces": [
+    "LH-F16",
+    "LH-R05",
+    "LH-R08"
+   ],
+   "synthetic": true,
+   "description": "Fractional repetition of a linear tabulated ramp (1.5 of 0 -> 8): the history returns from the approached 8 N to 0 N at the internal boundary, a genuine reversal; monotonic contradicted.",
+   "record": {
+    "loading_id": "LDG0201",
+    "source_id": "SRC0001",
+    "test_id": "TST0201",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "value_type": "scalar",
+    "notes": "Synthetic record for CIVITA regression testing; not a published experimental measurement.",
+    "qualifiers": [
+     "monotonic"
+    ],
+    "temporal_evolution": [
+     {
+      "type": "repeated_sequence",
+      "parameters": {
+       "period": 2,
+       "number_of_cycles": 1.5,
+       "sequence": [
+        {
+         "type": "tabulated",
+         "begin_time": 0,
+         "end_time": 2,
+         "parameters": {
+          "values": [
+           [
+            0,
+            0
+           ],
+           [
+            2,
+            8
+           ]
+          ],
+          "interpolation": "linear"
+         }
+        }
+       ]
+      },
+      "begin_time": 0
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "qualifier_monotonic_violated"
+    ],
+    "warning_codes": [],
+    "qualifier_classification": {
+     "monotonic": "contradicted"
+    }
+   },
+   "evaluations": [
+    {
+     "t": 2,
+     "side": "right",
+     "open_ended": false,
+     "expected": 0
+    },
+    {
+     "t": 2,
+     "side": "left",
+     "open_ended": false,
+     "expected": 8
+    },
+    {
+     "t": 3,
+     "side": "right",
+     "open_ended": false,
+     "expected": 4
+    }
+   ]
+  },
+  {
+   "id": "REG-K03",
+   "traces": [
+    "LH-F16",
+    "LH-R06",
+    "LH-R08"
+   ],
+   "synthetic": true,
+   "description": "Partial sinusoidal cycle (quarter, from the minimum) continued by an increasing linear stage: monotonic consistent.",
+   "record": {
+    "loading_id": "LDG0201",
+    "source_id": "SRC0001",
+    "test_id": "TST0201",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "value_type": "scalar",
+    "notes": "Synthetic record for CIVITA regression testing; not a published experimental measurement.",
+    "qualifiers": [
+     "monotonic"
+    ],
+    "temporal_evolution": [
+     {
+      "type": "sinusoidal",
+      "begin_time": 0,
+      "parameters": {
+       "minimum_value": 0,
+       "maximum_value": 2,
+       "period": 4,
+       "phase": 0,
+       "number_of_cycles": 0.25
+      }
+     },
+     {
+      "type": "linear",
+      "parameters": {
+       "initial_value": 1,
+       "rate": 1
+      },
+      "begin_time": 1,
+      "end_time": 2,
+      "transition": "continuous"
+     }
+    ]
+   },
+   "expected": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": [],
+    "qualifier_classification": {
+     "monotonic": "consistent"
+    }
+   },
+   "evaluations": []
+  },
+  {
+   "id": "REG-K04",
+   "traces": [
+    "LH-F16",
+    "LH-R05",
+    "LH-R06",
+    "LH-R08"
+   ],
+   "synthetic": true,
+   "description": "Terminal observation followed by a known gap: rows [0,1], [2,9] (previous) then 3 N after an undocumented interval; the final observation 9 N governs (no incoming stage at 2 s), so the established values 1, 9, 3 show a reversal.",
+   "record": {
+    "loading_id": "LDG0201",
+    "source_id": "SRC0001",
+    "test_id": "TST0201",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "value_type": "scalar",
+    "notes": "Synthetic record for CIVITA regression testing; not a published experimental measurement.",
+    "qualifiers": [
+     "monotonic"
+    ],
+    "temporal_evolution": [
+     {
+      "type": "tabulated",
+      "parameters": {
+       "values": [
+        [
+         0,
+         1
+        ],
+        [
+         2,
+         9
+        ]
+       ],
+       "interpolation": "previous"
+      }
+     },
+     {
+      "type": "constant",
+      "parameters": {
+       "value": 3
+      },
+      "begin_time": 4,
+      "end_time": 5
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "qualifier_monotonic_violated"
+    ],
+    "warning_codes": [],
+    "qualifier_classification": {
+     "monotonic": "contradicted"
+    }
+   },
+   "evaluations": [
+    {
+     "t": 2,
+     "side": "right",
+     "open_ended": false,
+     "expected": 9,
+     "governing": [
+      0,
+      null
+     ]
+    },
+    {
+     "t": 3,
+     "side": "right",
+     "open_ended": false,
+     "expected": null,
+     "governing": null
+    }
+   ]
+  },
+  {
+   "id": "REG-K05",
+   "traces": [
+    "LH-F16",
+    "LH-R05",
+    "LH-R08"
+   ],
+   "synthetic": true,
+   "description": "The same observation excluded by an adjacent incoming stage: rows [0,1], [2,9] (previous) then 3 N from 2 s; the assembled values 1, 3 are monotonic.",
+   "record": {
+    "loading_id": "LDG0201",
+    "source_id": "SRC0001",
+    "test_id": "TST0201",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "value_type": "scalar",
+    "notes": "Synthetic record for CIVITA regression testing; not a published experimental measurement.",
+    "qualifiers": [
+     "monotonic"
+    ],
+    "temporal_evolution": [
+     {
+      "type": "tabulated",
+      "parameters": {
+       "values": [
+        [
+         0,
+         1
+        ],
+        [
+         2,
+         9
+        ]
+       ],
+       "interpolation": "previous"
+      }
+     },
+     {
+      "type": "constant",
+      "parameters": {
+       "value": 3
+      },
+      "begin_time": 2,
+      "end_time": 3
+     }
+    ]
+   },
+   "expected": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": [],
+    "qualifier_classification": {
+     "monotonic": "consistent"
+    }
+   },
+   "evaluations": [
+    {
+     "t": 2,
+     "side": "right",
+     "open_ended": false,
+     "expected": 3,
+     "governing": [
+      1,
+      null
+     ]
+    }
+   ]
+  },
+  {
+   "id": "REG-K06",
+   "traces": [
+    "LH-R07a",
+    "LH-R08"
+   ],
+   "synthetic": true,
+   "description": "Event-dependent stage: the qualifier describes the prescribed protocol over its intrinsic domain (0 -> 10), followed after an undocumented interval by 3 N; the established values show a reversal.",
+   "record": {
+    "loading_id": "LDG0201",
+    "source_id": "SRC0001",
+    "test_id": "TST0201",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "value_type": "scalar",
+    "notes": "Synthetic record for CIVITA regression testing; not a published experimental measurement.",
+    "qualifiers": [
+     "monotonic"
+    ],
+    "temporal_evolution": [
+     {
+      "type": "linear",
+      "begin_time": 0,
+      "end_time": 10,
+      "parameters": {
+       "initial_value": 0,
+       "rate": 1
+      },
+      "termination_criteria": [
+       {
+        "type": "specimen_failure"
+       }
+      ]
+     },
+     {
+      "type": "constant",
+      "parameters": {
+       "value": 3
+      },
+      "begin_time": 12,
+      "end_time": 13
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "qualifier_monotonic_violated"
+    ],
+    "warning_codes": [],
+    "qualifier_classification": {
+     "monotonic": "contradicted"
+    }
+   },
+   "evaluations": []
+  },
+  {
+   "id": "REG-K07",
+   "traces": [
+    "LH-F16",
+    "LH-F19",
+    "LH-R03",
+    "LH-R08",
+    "LH-II21"
+   ],
+   "synthetic": true,
+   "description": "Established evidence is kept beside an unresolved portion: 3 N, an unresolved tabulated stage (not reconstructed under LH-R03, so its rows are not evidence), then 1 N and 2 N; the established values 3, 1, 2 show a reversal.",
+   "record": {
+    "loading_id": "LDG0201",
+    "source_id": "SRC0001",
+    "test_id": "TST0201",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "value_type": "scalar",
+    "notes": "Synthetic record for CIVITA regression testing; not a published experimental measurement.",
+    "qualifiers": [
+     "monotonic"
+    ],
+    "temporal_evolution": [
+     {
+      "type": "constant",
+      "parameters": {
+       "value": 3
+      },
+      "begin_time": 0,
+      "end_time": 1
+     },
+     {
+      "type": "tabulated",
+      "begin_time": 1.5,
+      "parameters": {
+       "values": [
+        [
+         2,
+         1
+        ],
+        [
+         3,
+         2
+        ]
+       ],
+       "interpolation": "linear"
+      }
+     },
+     {
+      "type": "constant",
+      "parameters": {
+       "value": 1
+      },
+      "begin_time": 5,
+      "end_time": 6
+     },
+     {
+      "type": "constant",
+      "parameters": {
+       "value": 2
+      },
+      "begin_time": 6,
+      "end_time": 7
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "qualifier_monotonic_violated"
+    ],
+    "warning_codes": [
+     "tabulated_endpoint_inconsistent"
+    ],
+    "qualifier_classification": {
+     "monotonic": "contradicted"
+    }
+   },
+   "evaluations": []
+  },
+  {
+   "id": "REG-K08",
+   "traces": [
+    "LH-F16",
+    "LH-F19",
+    "LH-R08"
+   ],
+   "synthetic": true,
+   "description": "Established values 1 and 3 beside an unresolved portion (whose tabulated rows are not reconstructed): no reversal is inferred, monotonicity undetermined.",
+   "record": {
+    "loading_id": "LDG0201",
+    "source_id": "SRC0001",
+    "test_id": "TST0201",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "value_type": "scalar",
+    "notes": "Synthetic record for CIVITA regression testing; not a published experimental measurement.",
+    "qualifiers": [
+     "monotonic"
+    ],
+    "temporal_evolution": [
+     {
+      "type": "constant",
+      "parameters": {
+       "value": 1
+      },
+      "begin_time": 0,
+      "end_time": 1
+     },
+     {
+      "type": "tabulated",
+      "begin_time": 1.5,
+      "parameters": {
+       "values": [
+        [
+         2,
+         1
+        ],
+        [
+         3,
+         2
+        ]
+       ],
+       "interpolation": "linear"
+      }
+     },
+     {
+      "type": "constant",
+      "parameters": {
+       "value": 3
+      },
+      "begin_time": 5,
+      "end_time": 6
+     }
+    ]
+   },
+   "expected": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": [
+     "tabulated_endpoint_inconsistent"
+    ],
+    "qualifier_classification": {
+     "monotonic": "undetermined"
+    }
+   },
+   "evaluations": []
+  },
+  {
+   "id": "REG-K09",
+   "traces": [
+    "LH-F16",
+    "LH-R08"
+   ],
+   "synthetic": true,
+   "description": "Incomparable quantities: direct force rising to 1 N, a CMOD feedback stage, then direct force 0.5 N; the force values 1 and 0.5 are established on one scale and show a reversal.",
+   "record": {
+    "loading_id": "LDG0201",
+    "source_id": "SRC0001",
+    "test_id": "TST0201",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "N",
+    "value_type": "scalar",
+    "notes": "Synthetic record for CIVITA regression testing; not a published experimental measurement.",
+    "qualifiers": [
+     "monotonic"
+    ],
+    "temporal_evolution": [
+     {
+      "type": "linear",
+      "parameters": {
+       "initial_value": 0,
+       "rate": 1
+      },
+      "begin_time": 0,
+      "end_time": 1,
+      "control": {
+       "mode": "direct"
+      }
+     },
+     {
+      "type": "constant",
+      "parameters": {
+       "value": 0.2
+      },
+      "begin_time": 1,
+      "end_time": 2,
+      "control": {
+       "mode": "feedback_loop",
+       "target_quantity": "crack_mouth_opening_displacement",
+       "target_unit": "mm",
+       "target_value_type": "scalar"
+      }
+     },
+     {
+      "type": "constant",
+      "parameters": {
+       "value": 0.5
+      },
+      "begin_time": 2,
+      "end_time": 3,
+      "control": {
+       "mode": "direct"
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "qualifier_monotonic_violated"
+    ],
+    "warning_codes": [],
+    "qualifier_classification": {
+     "monotonic": "contradicted"
+    }
+   },
+   "evaluations": []
+  },
+  {
+   "id": "REG-K10",
+   "traces": [
+    "LH-F16",
+    "LH-R08"
+   ],
+   "synthetic": true,
+   "description": "Incomparable quantities are never compared: direct force 1 N, CMOD 0.05 mm, direct force 2 N; no reversal is inferred from the CMOD value (undetermined).",
+   "record": {
+    "loading_id": "LDG0201",
+    "source_id": "SRC0001",
+    "test_id": "TST0201",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "N",
+    "value_type": "scalar",
+    "notes": "Synthetic record for CIVITA regression testing; not a published experimental measurement.",
+    "qualifiers": [
+     "monotonic"
+    ],
+    "temporal_evolution": [
+     {
+      "type": "constant",
+      "parameters": {
+       "value": 1
+      },
+      "begin_time": 0,
+      "end_time": 1,
+      "control": {
+       "mode": "direct"
+      }
+     },
+     {
+      "type": "constant",
+      "parameters": {
+       "value": 0.05
+      },
+      "begin_time": 1,
+      "end_time": 2,
+      "control": {
+       "mode": "feedback_loop",
+       "target_quantity": "crack_mouth_opening_displacement",
+       "target_unit": "mm",
+       "target_value_type": "scalar"
+      }
+     },
+     {
+      "type": "constant",
+      "parameters": {
+       "value": 2
+      },
+      "begin_time": 2,
+      "end_time": 3,
+      "control": {
+       "mode": "direct"
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": [],
+    "qualifier_classification": {
+     "monotonic": "undetermined"
+    }
+   },
+   "evaluations": []
+  },
+  {
+   "id": "REG-K11",
+   "traces": [
+    "LH-F16",
+    "LH-R08"
+   ],
+   "synthetic": true,
+   "description": "Vector history with zero amplitude in every component declared periodic: definitively constant, contradicted.",
+   "record": {
+    "loading_id": "LDG0201",
+    "source_id": "SRC0001",
+    "test_id": "TST0201",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "value_type": "vector",
+    "notes": "Synthetic record for CIVITA regression testing; not a published experimental measurement.",
+    "qualifiers": [
+     "periodic"
+    ],
+    "temporal_evolution": [
+     {
+      "type": "sinusoidal",
+      "begin_time": 0,
+      "parameters": {
+       "midpoint_value": [
+        1,
+        2,
+        3
+       ],
+       "amplitude": [
+        0,
+        0,
+        0
+       ],
+       "period": 1,
+       "phase": 0,
+       "number_of_cycles": 2
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "qualifier_periodic_violated"
+    ],
+    "warning_codes": [],
+    "qualifier_classification": {
+     "periodic": "contradicted"
+    }
+   },
+   "evaluations": []
+  },
+  {
+   "id": "REG-K12",
+   "traces": [
+    "LH-F16",
+    "LH-R08"
+   ],
+   "synthetic": true,
+   "description": "Vector history with one nonzero component amplitude declared periodic: not contradicted (undetermined).",
+   "record": {
+    "loading_id": "LDG0201",
+    "source_id": "SRC0001",
+    "test_id": "TST0201",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "value_type": "vector",
+    "notes": "Synthetic record for CIVITA regression testing; not a published experimental measurement.",
+    "qualifiers": [
+     "periodic"
+    ],
+    "temporal_evolution": [
+     {
+      "type": "sinusoidal",
+      "begin_time": 0,
+      "parameters": {
+       "midpoint_value": [
+        1,
+        2,
+        3
+       ],
+       "amplitude": [
+        0,
+        1,
+        0
+       ],
+       "period": 1,
+       "phase": 0,
+       "number_of_cycles": 2
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": [],
+    "qualifier_classification": {
+     "periodic": "undetermined"
+    }
+   },
+   "evaluations": []
+  },
+  {
+   "id": "REG-K13",
+   "traces": [
+    "LH-F16",
+    "LH-F22",
+    "LH-R05",
+    "LH-R08"
+   ],
+   "synthetic": true,
+   "description": "Large repetition count with excluded internal observations: rows [0,0], [2,8] (previous) repeated ten million times; monotonic consistent.",
+   "record": {
+    "loading_id": "LDG0201",
+    "source_id": "SRC0001",
+    "test_id": "TST0201",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "value_type": "scalar",
+    "notes": "Synthetic record for CIVITA regression testing; not a published experimental measurement.",
+    "qualifiers": [
+     "monotonic"
+    ],
+    "temporal_evolution": [
+     {
+      "type": "repeated_sequence",
+      "parameters": {
+       "period": 2,
+       "number_of_cycles": 10000000,
+       "sequence": [
+        {
+         "type": "tabulated",
+         "begin_time": 0,
+         "end_time": 2,
+         "parameters": {
+          "values": [
+           [
+            0,
+            0
+           ],
+           [
+            2,
+            8
+           ]
+          ],
+          "interpolation": "previous"
+         }
+        }
+       ]
+      },
+      "begin_time": 0
+     }
+    ]
+   },
+   "expected": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": [],
+    "qualifier_classification": {
+     "monotonic": "consistent"
+    }
+   },
+   "evaluations": [
+    {
+     "t": 19999998,
+     "side": "right",
+     "open_ended": false,
+     "expected": 0
+    },
+    {
+     "t": 20000000,
+     "side": "right",
+     "open_ended": false,
+     "expected": 8
+    }
+   ]
+  },
+  {
+   "id": "REG-K14",
+   "traces": [
+    "LH-F16",
+    "LH-R05",
+    "LH-R08"
+   ],
+   "synthetic": true,
+   "description": "Internal repetition boundary without constituent coverage: rows [1,0], [4,8] (previous) in a 4 s reference repeated twice; the observation 8 N at the internal boundary is excluded (the incoming repetition owns 4 s, value unspecified), so no reversal is created (undetermined, because of the undocumented intervals).",
+   "record": {
+    "loading_id": "LDG0201",
+    "source_id": "SRC0001",
+    "test_id": "TST0201",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "value_type": "scalar",
+    "notes": "Synthetic record for CIVITA regression testing; not a published experimental measurement.",
+    "qualifiers": [
+     "monotonic"
+    ],
+    "temporal_evolution": [
+     {
+      "type": "repeated_sequence",
+      "parameters": {
+       "period": 4,
+       "number_of_cycles": 2,
+       "sequence": [
+        {
+         "type": "tabulated",
+         "parameters": {
+          "values": [
+           [
+            1,
+            0
+           ],
+           [
+            4,
+            8
+           ]
+          ],
+          "interpolation": "previous"
+         }
+        }
+       ]
+      },
+      "begin_time": 0
+     }
+    ]
+   },
+   "expected": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": [],
+    "qualifier_classification": {
+     "monotonic": "undetermined"
+    }
+   },
+   "evaluations": [
+    {
+     "t": 4,
+     "side": "right",
+     "open_ended": false,
+     "expected": null,
+     "governing": [
+      0,
+      null
+     ]
+    },
+    {
+     "t": 8,
+     "side": "right",
+     "open_ended": false,
+     "expected": 8,
+     "governing": [
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "id": "REG-K15",
+   "traces": [
+    "LH-F22"
+   ],
+   "synthetic": true,
+   "description": "Sinusoid with period 0.5 s over twenty million cycles: quarter-, half- and three-quarter-cycle positions near the end, and the terminal left limit.",
+   "record": {
+    "loading_id": "LDG0201",
+    "source_id": "SRC0001",
+    "test_id": "TST0201",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "value_type": "scalar",
+    "notes": "Synthetic record for CIVITA regression testing; not a published experimental measurement.",
+    "temporal_evolution": [
+     {
+      "type": "sinusoidal",
+      "begin_time": 0,
+      "parameters": {
+       "midpoint_value": 0,
+       "amplitude": 1,
+       "period": 0.5,
+       "phase": 0,
+       "number_of_cycles": 20000000
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": []
+   },
+   "evaluations": [
+    {
+     "t": 9999999.625,
+     "side": "right",
+     "open_ended": false,
+     "expected": -6.123233995736766e-17
+    },
+    {
+     "t": 9999999.75,
+     "side": "right",
+     "open_ended": false,
+     "expected": 1.0
+    },
+    {
+     "t": 9999999.875,
+     "side": "right",
+     "open_ended": false,
+     "expected": 1.8369701987210297e-16
+    },
+    {
+     "t": 10000000,
+     "side": "right",
+     "open_ended": false,
+     "expected": -1
+    }
+   ]
+  },
+  {
+   "id": "REG-K16",
+   "traces": [
+    "LH-F22"
+   ],
+   "synthetic": true,
+   "description": "Triangular waveform (rise fraction 0.25, period 2 s) five million cycles from its origin: peak at the quarter cycle.",
+   "record": {
+    "loading_id": "LDG0201",
+    "source_id": "SRC0001",
+    "test_id": "TST0201",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "value_type": "scalar",
+    "notes": "Synthetic record for CIVITA regression testing; not a published experimental measurement.",
+    "temporal_evolution": [
+     {
+      "type": "triangular",
+      "begin_time": 0,
+      "parameters": {
+       "minimum_value": 0,
+       "maximum_value": 2,
+       "period": 2,
+       "rise_fraction": 0.25,
+       "phase": 0,
+       "number_of_cycles": 5000000
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": []
+   },
+   "evaluations": [
+    {
+     "t": 9999998.5,
+     "side": "right",
+     "open_ended": false,
+     "expected": 2.0
+    },
+    {
+     "t": 9999999,
+     "side": "right",
+     "open_ended": false,
+     "expected": 1.3333333333333335
+    },
+    {
+     "t": 9999998,
+     "side": "right",
+     "open_ended": false,
+     "expected": 0.0
+    }
+   ]
+  },
+  {
+   "id": "REG-K17",
+   "traces": [
+    "LH-F22",
+    "LH-R05"
+   ],
+   "synthetic": true,
+   "description": "Rectangular discontinuity at a large cycle index: right value (lower) and left limit (upper) at the half cycle; terminal left limit.",
+   "record": {
+    "loading_id": "LDG0201",
+    "source_id": "SRC0001",
+    "test_id": "TST0201",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "value_type": "scalar",
+    "notes": "Synthetic record for CIVITA regression testing; not a published experimental measurement.",
+    "temporal_evolution": [
+     {
+      "type": "rectangular",
+      "begin_time": 0,
+      "parameters": {
+       "minimum_value": 0,
+       "maximum_value": 1,
+       "period": 2,
+       "duty_cycle": 0.5,
+       "phase": 0,
+       "number_of_cycles": 5000000
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": []
+   },
+   "evaluations": [
+    {
+     "t": 9999999,
+     "side": "right",
+     "open_ended": false,
+     "expected": 0.0
+    },
+    {
+     "t": 9999999,
+     "side": "left",
+     "open_ended": false,
+     "expected": 1.0
+    },
+    {
+     "t": 10000000,
+     "side": "right",
+     "open_ended": false,
+     "expected": 0.0
+    }
+   ]
+  },
+  {
+   "id": "REG-K18",
+   "traces": [
+    "LH-F22"
+   ],
+   "synthetic": true,
+   "description": "Trapezoidal waveform with nonzero origin and nonzero phase at a large cycle index.",
+   "record": {
+    "loading_id": "LDG0201",
+    "source_id": "SRC0001",
+    "test_id": "TST0201",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "value_type": "scalar",
+    "notes": "Synthetic record for CIVITA regression testing; not a published experimental measurement.",
+    "temporal_evolution": [
+     {
+      "type": "trapezoidal",
+      "begin_time": 1000,
+      "parameters": {
+       "minimum_value": 0,
+       "maximum_value": 4,
+       "rise_duration": 1,
+       "upper_dwell_duration": 1,
+       "fall_duration": 1,
+       "lower_dwell_duration": 1,
+       "phase": 1.5707963267948966
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": []
+   },
+   "evaluations": [
+    {
+     "t": 4000001000.5,
+     "side": "right",
+     "open_ended": true,
+     "expected": 4.0,
+     "conditional_stage": 0
+    },
+    {
+     "t": 4000001001.5,
+     "side": "right",
+     "open_ended": true,
+     "expected": 2.0,
+     "conditional_stage": 0
+    },
+    {
+     "t": 4000001002.5,
+     "side": "right",
+     "open_ended": true,
+     "expected": 0.0,
+     "conditional_stage": 0
+    }
+   ]
+  },
+  {
+   "id": "REG-K19",
+   "traces": [
+    "LH-F22",
+    "LH-R05"
+   ],
+   "synthetic": true,
+   "description": "Sinusoid with nonzero origin and phase pi/2 at 1e9 cycles: the quarter-cycle position gives the maximum.",
+   "record": {
+    "loading_id": "LDG0201",
+    "source_id": "SRC0001",
+    "test_id": "TST0201",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "value_type": "scalar",
+    "notes": "Synthetic record for CIVITA regression testing; not a published experimental measurement.",
+    "temporal_evolution": [
+     {
+      "type": "sinusoidal",
+      "begin_time": 1000,
+      "end_time": 2000001000.0,
+      "parameters": {
+       "midpoint_value": 0,
+       "amplitude": 1,
+       "period": 1,
+       "phase": 1.5707963267948966
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": []
+   },
+   "evaluations": [
+    {
+     "t": 1000001000.25,
+     "side": "right",
+     "open_ended": false,
+     "expected": 1.0
+    },
+    {
+     "t": 1000001000.0,
+     "side": "right",
+     "open_ended": false,
+     "expected": -6.123233995736766e-17
+    }
+   ]
+  },
+  {
+   "id": "REG-K20",
+   "traces": [
+    "LH-F22",
+    "LH-R05"
+   ],
+   "synthetic": true,
+   "description": "Repeated sequence of a rectangular constituent repeated a million times: waveform discontinuity, internal repetition boundary and terminal value at large indices.",
+   "record": {
+    "loading_id": "LDG0201",
+    "source_id": "SRC0001",
+    "test_id": "TST0201",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "value_type": "scalar",
+    "notes": "Synthetic record for CIVITA regression testing; not a published experimental measurement.",
+    "temporal_evolution": [
+     {
+      "type": "repeated_sequence",
+      "parameters": {
+       "period": 2,
+       "number_of_cycles": 1000000,
+       "sequence": [
+        {
+         "type": "rectangular",
+         "begin_time": 0,
+         "end_time": 2,
+         "parameters": {
+          "minimum_value": 0,
+          "maximum_value": 1,
+          "period": 2,
+          "duty_cycle": 0.5,
+          "phase": 0,
+          "number_of_cycles": 1
+         }
+        }
+       ]
+      },
+      "begin_time": 0
+     }
+    ]
+   },
+   "expected": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": []
+   },
+   "evaluations": [
+    {
+     "t": 1999999,
+     "side": "right",
+     "open_ended": false,
+     "expected": 0
+    },
+    {
+     "t": 1999999,
+     "side": "left",
+     "open_ended": false,
+     "expected": 1
+    },
+    {
+     "t": 1999998,
+     "side": "right",
+     "open_ended": false,
+     "expected": 1
+    },
+    {
+     "t": 2000000,
+     "side": "right",
+     "open_ended": false,
+     "expected": 0
+    },
+    {
+     "t": 1999998.5,
+     "side": "right",
+     "open_ended": false,
+     "expected": 1
+    }
+   ]
+  },
+  {
+   "id": "REG-K21",
+   "traces": [
+    "LH-F22",
+    "LH-R05"
+   ],
+   "synthetic": true,
+   "description": "Fractional terminal repetition of a sinusoid (2.25 cycles of period 4 s): the terminal value is the left limit at the quarter cycle.",
+   "record": {
+    "loading_id": "LDG0201",
+    "source_id": "SRC0001",
+    "test_id": "TST0201",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "value_type": "scalar",
+    "notes": "Synthetic record for CIVITA regression testing; not a published experimental measurement.",
+    "temporal_evolution": [
+     {
+      "type": "sinusoidal",
+      "begin_time": 0,
+      "parameters": {
+       "minimum_value": 0,
+       "maximum_value": 2,
+       "period": 4,
+       "phase": 0,
+       "number_of_cycles": 2.25
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": []
+   },
+   "evaluations": [
+    {
+     "t": 9,
+     "side": "right",
+     "open_ended": false,
+     "expected": 0.9999999999999999
+    },
+    {
+     "t": 9.1,
+     "side": "right",
+     "open_ended": false,
+     "expected": null,
+     "governing": null
+    }
+   ]
+  },
+  {
+   "id": "REG-K22",
+   "traces": [
+    "LH-F20",
+    "LH-R06",
+    "LH-R03"
+   ],
+   "synthetic": true,
+   "description": "Continuous constituent transition establishing the beginning, with a value discrepancy: quantified warning against the derived boundary.",
+   "record": {
+    "loading_id": "LDG0201",
+    "source_id": "SRC0001",
+    "test_id": "TST0201",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "value_type": "scalar",
+    "notes": "Synthetic record for CIVITA regression testing; not a published experimental measurement.",
+    "temporal_evolution": [
+     {
+      "type": "repeated_sequence",
+      "parameters": {
+       "period": 2,
+       "number_of_cycles": 1,
+       "sequence": [
+        {
+         "type": "constant",
+         "parameters": {
+          "value": 4
+         },
+         "begin_time": 0,
+         "end_time": 1
+        },
+        {
+         "type": "constant",
+         "parameters": {
+          "value": 5
+         },
+         "end_time": 2,
+         "transition": "continuous"
+        }
+       ]
+      },
+      "begin_time": 0
+     }
+    ]
+   },
+   "expected": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": [
+     "transition_continuity_discrepancy"
+    ]
+   },
+   "evaluations": [
+    {
+     "t": 1.5,
+     "side": "right",
+     "open_ended": false,
+     "expected": 5
+    }
+   ]
+  },
+  {
+   "id": "REG-K23",
+   "traces": [
+    "LH-F20",
+    "LH-R06"
+   ],
+   "synthetic": true,
+   "description": "An explicit constituent transition does not override a definitively established positive gap.",
+   "record": {
+    "loading_id": "LDG0201",
+    "source_id": "SRC0001",
+    "test_id": "TST0201",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "value_type": "scalar",
+    "notes": "Synthetic record for CIVITA regression testing; not a published experimental measurement.",
+    "temporal_evolution": [
+     {
+      "type": "repeated_sequence",
+      "parameters": {
+       "period": 2,
+       "number_of_cycles": 1,
+       "sequence": [
+        {
+         "type": "constant",
+         "parameters": {
+          "value": 4
+         },
+         "begin_time": 0,
+         "end_time": 1
+        },
+        {
+         "type": "constant",
+         "parameters": {
+          "value": 5
+         },
+         "begin_time": 1.5,
+         "end_time": 2,
+         "transition": "discontinuous"
+        }
+       ]
+      },
+      "begin_time": 0
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "transition_across_gap"
+    ],
+    "warning_codes": []
+   },
+   "evaluations": []
+  },
+  {
+   "id": "REG-K24",
+   "traces": [
+    "LH-F20",
+    "LH-R06"
+   ],
+   "synthetic": true,
+   "description": "Constituent adjacency establishing a missing outgoing end from the incoming beginning.",
+   "record": {
+    "loading_id": "LDG0201",
+    "source_id": "SRC0001",
+    "test_id": "TST0201",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "value_type": "scalar",
+    "notes": "Synthetic record for CIVITA regression testing; not a published experimental measurement.",
+    "temporal_evolution": [
+     {
+      "type": "repeated_sequence",
+      "parameters": {
+       "period": 2,
+       "number_of_cycles": 1,
+       "sequence": [
+        {
+         "type": "constant",
+         "parameters": {
+          "value": 4
+         },
+         "begin_time": 0
+        },
+        {
+         "type": "constant",
+         "parameters": {
+          "value": 5
+         },
+         "begin_time": 1,
+         "end_time": 2,
+         "transition": "discontinuous"
+        }
+       ]
+      },
+      "begin_time": 0
+     }
+    ]
+   },
+   "expected": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": []
+   },
+   "evaluations": [
+    {
+     "t": 0.5,
+     "side": "right",
+     "open_ended": false,
+     "expected": 4,
+     "governing": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1,
+     "side": "right",
+     "open_ended": false,
+     "expected": 5,
+     "governing": [
+      0,
+      1
+     ]
+    }
+   ]
+  },
+  {
+   "id": "REG-K25",
+   "traces": [
+    "LH-F20",
+    "LH-R06"
+   ],
+   "synthetic": true,
+   "description": "Constituent adjacency without evidence: no transition, so the missing beginning is not inferred and no constituent governs after 1 s.",
+   "record": {
+    "loading_id": "LDG0201",
+    "source_id": "SRC0001",
+    "test_id": "TST0201",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "value_type": "scalar",
+    "notes": "Synthetic record for CIVITA regression testing; not a published experimental measurement.",
+    "temporal_evolution": [
+     {
+      "type": "repeated_sequence",
+      "parameters": {
+       "period": 2,
+       "number_of_cycles": 1,
+       "sequence": [
+        {
+         "type": "constant",
+         "parameters": {
+          "value": 4
+         },
+         "begin_time": 0,
+         "end_time": 1
+        },
+        {
+         "type": "constant",
+         "parameters": {
+          "value": 5
+         },
+         "end_time": 2
+        }
+       ]
+      },
+      "begin_time": 0
+     }
+    ]
+   },
+   "expected": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": []
+   },
+   "evaluations": [
+    {
+     "t": 0.5,
+     "side": "right",
+     "open_ended": false,
+     "expected": 4
+    },
+    {
+     "t": 1.5,
+     "side": "right",
+     "open_ended": false,
+     "expected": null,
+     "governing": [
+      0,
+      null
+     ]
+    }
+   ]
+  },
+  {
+   "id": "REG-K26",
+   "traces": [
+    "LH-F20",
+    "LH-F19",
+    "LH-R06",
+    "LH-II24"
+   ],
+   "synthetic": true,
+   "description": "Adjacency is not derived from an unresolved domain: the stage following an unresolved tabulated stage keeps an unknown beginning.",
+   "record": {
+    "loading_id": "LDG0201",
+    "source_id": "SRC0001",
+    "test_id": "TST0201",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "value_type": "scalar",
+    "notes": "Synthetic record for CIVITA regression testing; not a published experimental measurement.",
+    "temporal_evolution": [
+     {
+      "type": "tabulated",
+      "begin_time": 1.5,
+      "parameters": {
+       "values": [
+        [
+         2,
+         1
+        ],
+        [
+         3,
+         2
+        ]
+       ],
+       "interpolation": "linear"
+      }
+     },
+     {
+      "type": "constant",
+      "parameters": {
+       "value": 3
+      },
+      "end_time": 5,
+      "transition": "continuous"
+     }
+    ]
+   },
+   "expected": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": [
+     "tabulated_endpoint_inconsistent"
+    ]
+   },
+   "evaluations": [
+    {
+     "t": 4,
+     "side": "right",
+     "open_ended": false,
+     "expected": null,
+     "governing": null
+    }
+   ]
+  },
+  {
+   "id": "REG-K27",
+   "traces": [
+    "LH-F17",
+    "LH-R06"
+   ],
+   "synthetic": true,
+   "description": "Derived beginning from frequency and number of cycles overlapping an established stage: definitive overlap.",
+   "record": {
+    "loading_id": "LDG0201",
+    "source_id": "SRC0001",
+    "test_id": "TST0201",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "value_type": "scalar",
+    "notes": "Synthetic record for CIVITA regression testing; not a published experimental measurement.",
+    "temporal_evolution": [
+     {
+      "type": "constant",
+      "parameters": {
+       "value": 1
+      },
+      "begin_time": 0,
+      "end_time": 5
+     },
+     {
+      "type": "sinusoidal",
+      "end_time": 6,
+      "parameters": {
+       "minimum_value": 0,
+       "maximum_value": 2,
+       "frequency": 0.25,
+       "number_of_cycles": 1,
+       "phase": 0
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "stage_overlap"
+    ],
+    "warning_codes": []
+   },
+   "evaluations": []
+  },
+  {
+   "id": "REG-K28",
+   "traces": [
+    "LH-F17",
+    "LH-R06",
+    "LH-R05"
+   ],
+   "synthetic": true,
+   "description": "Derived beginning from tabulated coordinates overlapping an established stage: definitive overlap.",
+   "record": {
+    "loading_id": "LDG0201",
+    "source_id": "SRC0001",
+    "test_id": "TST0201",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "value_type": "scalar",
+    "notes": "Synthetic record for CIVITA regression testing; not a published experimental measurement.",
+    "temporal_evolution": [
+     {
+      "type": "constant",
+      "parameters": {
+       "value": 1
+      },
+      "begin_time": 0,
+      "end_time": 5
+     },
+     {
+      "type": "tabulated",
+      "parameters": {
+       "values": [
+        [
+         3,
+         1
+        ],
+        [
+         6,
+         2
+        ]
+       ],
+       "interpolation": "linear"
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "stage_overlap"
+    ],
+    "warning_codes": []
+   },
+   "evaluations": []
+  },
+  {
+   "id": "REG-K29",
+   "traces": [
+    "LH-F17",
+    "LH-R06"
+   ],
+   "synthetic": true,
+   "description": "Derived beginning from the linear relation (end 6 s, rise 4 N at 1 N/s) overlapping an established stage: definitive overlap.",
+   "record": {
+    "loading_id": "LDG0201",
+    "source_id": "SRC0001",
+    "test_id": "TST0201",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "value_type": "scalar",
+    "notes": "Synthetic record for CIVITA regression testing; not a published experimental measurement.",
+    "temporal_evolution": [
+     {
+      "type": "constant",
+      "parameters": {
+       "value": 1
+      },
+      "begin_time": 0,
+      "end_time": 5
+     },
+     {
+      "type": "linear",
+      "end_time": 6,
+      "parameters": {
+       "initial_value": 0,
+       "final_value": 4,
+       "rate": 1
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "stage_overlap"
+    ],
+    "warning_codes": []
+   },
+   "evaluations": []
+  },
+  {
+   "id": "REG-K30",
+   "traces": [
+    "LH-F17",
+    "LH-R04",
+    "LH-R06"
+   ],
+   "synthetic": true,
+   "description": "Derived beginning of a repeated sequence from a complete reference extent overlapping an established stage: definitive overlap.",
+   "record": {
+    "loading_id": "LDG0201",
+    "source_id": "SRC0001",
+    "test_id": "TST0201",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "value_type": "scalar",
+    "notes": "Synthetic record for CIVITA regression testing; not a published experimental measurement.",
+    "temporal_evolution": [
+     {
+      "type": "constant",
+      "parameters": {
+       "value": 1
+      },
+      "begin_time": 0,
+      "end_time": 5
+     },
+     {
+      "type": "repeated_sequence",
+      "parameters": {
+       "number_of_cycles": 1,
+       "reference_extent_complete": true,
+       "sequence": [
+        {
+         "type": "constant",
+         "parameters": {
+          "value": 2
+         },
+         "begin_time": 3,
+         "end_time": 4
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "stage_overlap"
+    ],
+    "warning_codes": []
+   },
+   "evaluations": []
+  },
+  {
+   "id": "REG-K31",
+   "traces": [
+    "LH-F17",
+    "LH-R06"
+   ],
+   "synthetic": true,
+   "description": "Consistent derived beginning adjoining an established stage: no diagnostic; the derived stage governs from 2 s.",
+   "record": {
+    "loading_id": "LDG0201",
+    "source_id": "SRC0001",
+    "test_id": "TST0201",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "value_type": "scalar",
+    "notes": "Synthetic record for CIVITA regression testing; not a published experimental measurement.",
+    "temporal_evolution": [
+     {
+      "type": "constant",
+      "parameters": {
+       "value": 1
+      },
+      "begin_time": 0,
+      "end_time": 2
+     },
+     {
+      "type": "sinusoidal",
+      "end_time": 6,
+      "parameters": {
+       "minimum_value": 0,
+       "maximum_value": 2,
+       "period": 4,
+       "number_of_cycles": 1,
+       "phase": 0
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": []
+   },
+   "evaluations": [
+    {
+     "t": 2,
+     "side": "right",
+     "open_ended": false,
+     "expected": 0.0,
+     "governing": [
+      1,
+      null
+     ]
+    },
+    {
+     "t": 4,
+     "side": "right",
+     "open_ended": false,
+     "expected": 2.0,
+     "governing": [
+      1,
+      null
+     ]
+    }
+   ]
+  },
+  {
+   "id": "REG-K32",
+   "traces": [
+    "LH-F17",
+    "LH-R06",
+    "LH-R07a"
+   ],
+   "synthetic": true,
+   "description": "Derived beginning after an event-dependent stage with a later intrinsic end: nominal overlap compatible with event termination, admissible; the later stage governs from its derived beginning.",
+   "record": {
+    "loading_id": "LDG0201",
+    "source_id": "SRC0001",
+    "test_id": "TST0201",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "value_type": "scalar",
+    "notes": "Synthetic record for CIVITA regression testing; not a published experimental measurement.",
+    "temporal_evolution": [
+     {
+      "type": "linear",
+      "begin_time": 0,
+      "end_time": 10,
+      "parameters": {
+       "initial_value": 0,
+       "rate": 1
+      },
+      "termination_criteria": [
+       {
+        "type": "specimen_failure"
+       }
+      ]
+     },
+     {
+      "type": "sinusoidal",
+      "end_time": 12,
+      "parameters": {
+       "minimum_value": 0,
+       "maximum_value": 2,
+       "period": 4,
+       "number_of_cycles": 1,
+       "phase": 0
+      }
+     }
+    ]
+   },
+   "expected": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": []
+   },
+   "evaluations": [
+    {
+     "t": 9,
+     "side": "right",
+     "open_ended": false,
+     "expected": 0.9999999999999999,
+     "governing": [
+      1,
+      null
+     ]
+    },
+    {
+     "t": 7,
+     "side": "right",
+     "open_ended": false,
+     "expected": null,
+     "governing": null
+    }
+   ]
+  },
+  {
+   "id": "REG-K33",
+   "traces": [
+    "LH-F18",
+    "LH-R04"
+   ],
+   "synthetic": true,
+   "description": "Consistent repeated-sequence duration with a derived beginning: complete extent [0, 2], two repetitions, explicit end 4 s.",
+   "record": {
+    "loading_id": "LDG0201",
+    "source_id": "SRC0001",
+    "test_id": "TST0201",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "value_type": "scalar",
+    "notes": "Synthetic record for CIVITA regression testing; not a published experimental measurement.",
+    "temporal_evolution": [
+     {
+      "type": "repeated_sequence",
+      "parameters": {
+       "number_of_cycles": 2,
+       "reference_extent_complete": true,
+       "sequence": [
+        {
+         "type": "constant",
+         "parameters": {
+          "value": 1
+         },
+         "begin_time": 0,
+         "end_time": 1
+        },
+        {
+         "type": "constant",
+         "parameters": {
+          "value": 2
+         },
+         "begin_time": 1,
+         "end_time": 2
+        }
+       ]
+      },
+      "end_time": 4
+     }
+    ]
+   },
+   "expected": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": []
+   },
+   "evaluations": [
+    {
+     "t": 2.5,
+     "side": "right",
+     "open_ended": false,
+     "expected": 1
+    },
+    {
+     "t": 3,
+     "side": "right",
+     "open_ended": false,
+     "expected": 2
+    },
+    {
+     "t": 4,
+     "side": "right",
+     "open_ended": false,
+     "expected": 2
+    },
+    {
+     "t": 4.5,
+     "side": "right",
+     "open_ended": false,
+     "expected": null,
+     "governing": null
+    }
+   ]
+  },
+  {
+   "id": "REG-K34",
+   "traces": [
+    "LH-F18",
+    "LH-R04"
+   ],
+   "synthetic": true,
+   "description": "Fractional repetition count consistent with the intrinsic duration (1.5 repetitions of a complete 2 s extent ending at 3 s).",
+   "record": {
+    "loading_id": "LDG0201",
+    "source_id": "SRC0001",
+    "test_id": "TST0201",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "value_type": "scalar",
+    "notes": "Synthetic record for CIVITA regression testing; not a published experimental measurement.",
+    "temporal_evolution": [
+     {
+      "type": "repeated_sequence",
+      "parameters": {
+       "number_of_cycles": 1.5,
+       "reference_extent_complete": true,
+       "sequence": [
+        {
+         "type": "constant",
+         "parameters": {
+          "value": 1
+         },
+         "begin_time": 0,
+         "end_time": 1
+        },
+        {
+         "type": "constant",
+         "parameters": {
+          "value": 2
+         },
+         "begin_time": 1,
+         "end_time": 2
+        }
+       ]
+      },
+      "begin_time": 0,
+      "end_time": 3
+     }
+    ]
+   },
+   "expected": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": []
+   },
+   "evaluations": [
+    {
+     "t": 2.5,
+     "side": "right",
+     "open_ended": false,
+     "expected": 1
+    },
+    {
+     "t": 3.5,
+     "side": "right",
+     "open_ended": false,
+     "expected": null,
+     "governing": null
+    }
+   ]
+  },
+  {
+   "id": "REG-K35",
+   "traces": [
+    "LH-F18",
+    "LH-R04"
+   ],
+   "synthetic": true,
+   "description": "Explicit frequency, explicit beginning and end inconsistent with the repetition count: quantified warning, no evaluation of an unintended repetition.",
+   "record": {
+    "loading_id": "LDG0201",
+    "source_id": "SRC0001",
+    "test_id": "TST0201",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "value_type": "scalar",
+    "notes": "Synthetic record for CIVITA regression testing; not a published experimental measurement.",
+    "temporal_evolution": [
+     {
+      "type": "repeated_sequence",
+      "parameters": {
+       "frequency": 0.5,
+       "number_of_cycles": 2,
+       "sequence": [
+        {
+         "type": "constant",
+         "parameters": {
+          "value": 1
+         },
+         "begin_time": 0,
+         "end_time": 2
+        }
+       ]
+      },
+      "begin_time": 0,
+      "end_time": 6
+     }
+    ]
+   },
+   "expected": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": [
+     "sequence_duration_inconsistent"
+    ]
+   },
+   "evaluations": [
+    {
+     "t": 5,
+     "side": "right",
+     "open_ended": false,
+     "expected": null,
+     "governing": null
+    }
+   ]
+  },
+  {
+   "id": "REG-K36",
+   "traces": [
+    "LH-F18",
+    "LH-R04",
+    "LH-R06"
+   ],
+   "synthetic": true,
+   "description": "Beginning derived from the explicit end, period and repetition count places reference constituents outside the reference domain: a definite contradiction.",
+   "record": {
+    "loading_id": "LDG0201",
+    "source_id": "SRC0001",
+    "test_id": "TST0201",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "value_type": "scalar",
+    "notes": "Synthetic record for CIVITA regression testing; not a published experimental measurement.",
+    "temporal_evolution": [
+     {
+      "type": "repeated_sequence",
+      "parameters": {
+       "period": 2,
+       "number_of_cycles": 2,
+       "sequence": [
+        {
+         "type": "constant",
+         "parameters": {
+          "value": 1
+         },
+         "begin_time": 0,
+         "end_time": 2
+        }
+       ]
+      },
+      "end_time": 6
+     }
+    ]
+   },
+   "expected": {
+    "valid": false,
+    "error_codes": [
+     "sequence_constituent_outside_reference"
+    ],
+    "warning_codes": []
+   },
+   "evaluations": []
+  },
+  {
+   "id": "REG-K37",
+   "traces": [
+    "LH-F18",
+    "LH-R04"
+   ],
+   "synthetic": true,
+   "description": "Completeness is not inferred from the first and last reported constituents: without reference_extent_complete, no period, beginning or duration is derived and no diagnostic arises.",
+   "record": {
+    "loading_id": "LDG0201",
+    "source_id": "SRC0001",
+    "test_id": "TST0201",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "value_type": "scalar",
+    "notes": "Synthetic record for CIVITA regression testing; not a published experimental measurement.",
+    "temporal_evolution": [
+     {
+      "type": "repeated_sequence",
+      "parameters": {
+       "number_of_cycles": 2,
+       "sequence": [
+        {
+         "type": "constant",
+         "parameters": {
+          "value": 1
+         },
+         "begin_time": 0,
+         "end_time": 1
+        },
+        {
+         "type": "constant",
+         "parameters": {
+          "value": 2
+         },
+         "begin_time": 1,
+         "end_time": 2
+        }
+       ]
+      },
+      "end_time": 6
+     }
+    ]
+   },
+   "expected": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": []
+   },
+   "evaluations": [
+    {
+     "t": 5,
+     "side": "right",
+     "open_ended": false,
+     "expected": null
+    }
+   ]
+  },
+  {
+   "id": "REG-K38",
+   "traces": [
+    "LH-F21",
+    "LH-R07a",
+    "LH-R04"
+   ],
+   "synthetic": true,
+   "description": "Event-dependent repeated sequence: default evaluation at its beginning only; open-ended inspection within the intrinsic domain is conditional.",
+   "record": {
+    "loading_id": "LDG0201",
+    "source_id": "SRC0001",
+    "test_id": "TST0201",
+    "loading_category": "mechanical",
+    "loading_quantity": "force",
+    "unit": "kN",
+    "value_type": "scalar",
+    "notes": "Synthetic record for CIVITA regression testing; not a published experimental measurement.",
+    "temporal_evolution": [
+     {
+      "type": "repeated_sequence",
+      "parameters": {
+       "period": 2,
+       "number_of_cycles": 2,
+       "sequence": [
+        {
+         "type": "constant",
+         "parameters": {
+          "value": 1
+         },
+         "begin_time": 0,
+         "end_time": 1
+        },
+        {
+         "type": "constant",
+         "parameters": {
+          "value": 2
+         },
+         "begin_time": 1,
+         "end_time": 2
+        }
+       ]
+      },
+      "begin_time": 0,
+      "termination_criteria": [
+       {
+        "type": "specimen_failure"
+       }
+      ]
+     }
+    ]
+   },
+   "expected": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": []
+   },
+   "evaluations": [
+    {
+     "t": 0,
+     "side": "right",
+     "open_ended": false,
+     "expected": 1,
+     "governing": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 3,
+     "side": "right",
+     "open_ended": false,
+     "expected": null,
+     "governing": null
+    },
+    {
+     "t": 3,
+     "side": "right",
+     "open_ended": true,
+     "expected": 2,
+     "conditional_stage": 0
+    },
+    {
+     "t": 4.5,
+     "side": "right",
+     "open_ended": true,
+     "expected": null,
+     "governing": null
+    }
+   ]
   }
  ],
  "additional_control_quantities": {

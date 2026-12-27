@@ -12,8 +12,9 @@ import {
   createLoadingHistoriesValidator, loadAuthoritativeLoadingHistoriesResources,
 } from "../tools/validation/loading_histories.mjs";
 import {
-  BREAKPOINT_TOLERANCE, RELATIVE_TOLERANCE, TEMPORAL_PARAMETRIZATIONS, decimate, evaluateHistory, evaluationExtent, evolutionEvidence,
-  locateHistory, nearlyEqual, residualConsistent, resolveHistory, resolveStage, sampleStage, waveform,
+  BREAKPOINT_TOLERANCE, RELATIVE_TOLERANCE, TEMPORAL_PARAMETRIZATIONS, assessChronology, cyclePosition, decimate, evaluateHistory,
+  evaluationExtent, evolutionEvidence, locateHistory, nearlyEqual, residualConsistent, resolveHistory, resolveStage, sampleStage,
+  stageDomain, waveform,
 } from "../tools/loading_histories/temporal.mjs";
 
 const root = new URL("../", import.meta.url);
@@ -333,11 +334,11 @@ test("decimation keeps the extrema of every bucket", () => {
 
 // ------------------------------------------------------------------------- corrective regression cases (LH-T08.1d)
 
-test("corrective regression lists A to I are present and traceable", () => {
+test("corrective regression lists A to K are present and traceable", () => {
   const lists = new Set(regression.cases.map((c) => c.id.split("-")[1][0]));
-  assert.deepEqual([...lists].sort(), ["A", "B", "C", "D", "E", "F", "G", "H", "I"]);
+  assert.deepEqual([...lists].sort(), ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K"]);
   for (const c of regression.cases) {
-    assert.ok(c.traces.length > 0 && c.traces.every((x) => /^LH-(R0[1-8]a?|F[01][0-9]|II[01][0-9]|AC[01][0-9])$/.test(x)), c.id);
+    assert.ok(c.traces.length > 0 && c.traces.every((x) => /^LH-(R0[1-8]a?|F[0-2][0-9]|II[0-2][0-9]|AC[01][0-9])$/.test(x)), c.id);
     assert.equal(c.synthetic, true, c.id);
   }
   assert.equal(regression.metadata.synthetic, true);
@@ -366,7 +367,17 @@ for (const c of regression.cases) {
         else {
           assert.ok(located, `${label}: a governing stage is expected`);
           assert.deepEqual([located.stageIndex, located.constituentIndex ?? null], e.governing, label);
+          assert.equal(located.ownership, "established", `${label}: established ownership`);
+          assert.equal(located.conditional, false, `${label}: not conditional`);
         }
+      }
+      if ("conditional_stage" in e) {
+        // LH-R07a / LH-F21: a conditional open-ended value never identifies an established governing stage.
+        assert.ok(located, `${label}: a conditional value is expected`);
+        assert.equal(located.stageIndex, undefined, `${label}: no established governing stage`);
+        assert.equal(located.conditionalStageIndex, e.conditional_stage, label);
+        assert.equal(located.conditional, true, label);
+        assert.equal(located.ownership, "conditional", label);
       }
       for (const [key, prop] of [["quantity", "quantity"], ["unit", "unit"], ["value_type", "valueType"]]) {
         if (key in e) assert.equal(located?.[prop] ?? null, e[key], `${label}: ${key}`);
@@ -448,6 +459,126 @@ test("LH-R08: established values 1, 3, 2 across gaps demonstrate a reversal; 1, 
   const b = evidence([1, 2, 3]);
   assert.deepEqual([...b.directions], [1]);
   assert.equal(b.complete, false);
+});
+
+// ------------------------------------------------------------------------- LH-T08.3 diagnostics and invariants
+
+const regressionCase = (id) => regression.cases.find((x) => x.id === id);
+
+test("LH-F17: a definitive overlap identifies the stages, the derived beginning and the overlap", () => {
+  const { record } = regressionCase("REG-J11");
+  const overlap = validateLoadingHistory(record).errors.find((e) => e.code === "stage_overlap");
+  assert.ok(overlap);
+  assert.equal(overlap.details.stage, 1);
+  assert.equal(overlap.details.preceding_stage, 0);
+  assert.equal(overlap.details.begin_source, "derived");
+  assert.ok(nearlyEqual(overlap.details.begin, 2));
+  assert.ok(nearlyEqual(overlap.details.preceding_end, 5));
+  assert.match(overlap.message, /derived/);
+  const { conflicts } = assessChronology(resolveHistory(record));
+  assert.ok(conflicts.length === 1 && nearlyEqual(conflicts[0].from, 2) && nearlyEqual(conflicts[0].to, 5));
+});
+
+test("LH-F19: an unresolved domain is reported as a limitation with its candidate boundaries, not as an overlap", () => {
+  const { record } = regressionCase("REG-J13");
+  const result = validateLoadingHistory(record);
+  assert.equal(result.valid, true);
+  const limitation = result.limitations.find((l) => l.details?.unresolved_domain);
+  assert.ok(limitation, JSON.stringify(result.limitations));
+  const domain = limitation.details.unresolved_domain;
+  assert.deepEqual([...domain.candidate_begin_times].sort(), [0.5, 1]);
+  assert.deepEqual(domain.established, [1, 2]);
+  const stage = resolveHistory(record)[1];
+  const d = stageDomain(stage);
+  assert.equal(d.status, "unresolved");
+  assert.deepEqual([d.certainBegin, d.certainEnd, d.envelopeBegin, d.envelopeEnd], [1, 2, 0.5, 2]);
+});
+
+test("LH-F22: cyclePosition reduces large times to a local phase without boundary snapping of interior positions", () => {
+  const near = (a, b) => Math.abs(a - b) < 1e-12;
+  for (const [tau, T, k, r] of [[1e12 + 0.25, 1, 1e12, 0.25], [1e12 + 0.5, 1, 1e12, 0.5], [1e12, 1, 1e12, 0], [7.5, 2.5, 3, 0], [2.5, 2.5, 1, 0]]) {
+    const p = cyclePosition(tau, T);
+    assert.equal(p.k, k, `k at ${tau}`);
+    assert.ok(near(p.r, r), `r at ${tau}: ${p.r}`);
+    assert.ok(p.r >= 0 && p.r < T);
+  }
+  assert.equal(cyclePosition(1e12 + 0.25, 1).boundary, false);
+  assert.equal(cyclePosition(1e12, 1).boundary, true);
+});
+
+// Invariants over every regression record (LH-T08.3 Part III): stated once, checked on the whole corpus.
+const probeTimes = (record) => {
+  const times = new Set();
+  for (const s of resolveHistory(record)) {
+    for (const t of [s.begin, s.end, ...(s.constituents ?? []).flatMap((c) => [c.begin, c.end])]) if (Number.isFinite(t)) times.add(t);
+  }
+  const sorted = [...times].sort((a, b) => a - b).filter((t) => Math.abs(t) < 1e6);
+  const probes = new Set(sorted);
+  for (let i = 0; i + 1 < sorted.length; i += 1) for (const f of [0.25, 0.5, 0.75]) probes.add(sorted[i] + f * (sorted[i + 1] - sorted[i]));
+  return [...probes].sort((a, b) => a - b);
+};
+
+test("invariant: no established governing stage inside a definitive chronology conflict", () => {
+  for (const c of regression.cases) {
+    if (c.expected.error_codes.some((e) => e.startsWith("schema_"))) continue;
+    const { conflicts } = assessChronology(resolveHistory(c.record));
+    for (const { from, to } of conflicts) {
+      const mid = (from + to) / 2;
+      assert.equal(locateHistory(c.record, mid), undefined, `${c.id} at ${mid}`);
+      assert.equal(locateHistory(c.record, mid, "right", { openEnded: true })?.stageIndex, undefined, `${c.id} at ${mid} openEnded`);
+    }
+  }
+});
+
+test("invariant: conditional values never carry an established governing stage, and default evaluation is never conditional", () => {
+  for (const c of regression.cases) {
+    if (c.expected.error_codes.some((e) => e.startsWith("schema_"))) continue;
+    for (const t of probeTimes(c.record)) {
+      const located = locateHistory(c.record, t);
+      if (located) assert.equal(located.conditional, false, `${c.id} at ${t}`);
+      const open = locateHistory(c.record, t, "right", { openEnded: true });
+      if (open?.conditional) {
+        assert.equal(open.stageIndex, undefined, `${c.id} at ${t}`);
+        assert.equal(open.ownership, "conditional");
+      }
+    }
+  }
+});
+
+test("invariant: no value is evaluated outside the established domain of an unresolved stage", () => {
+  for (const c of regression.cases) {
+    if (c.expected.error_codes.some((e) => e.startsWith("schema_"))) continue;
+    const stages = resolveHistory(c.record);
+    stages.forEach((s, i) => {
+      const d = stageDomain(s);
+      if (d.status !== "unresolved") return;
+      for (const t of probeTimes(c.record)) {
+        const outside = (d.certainBegin === undefined || t < d.certainBegin) || (d.certainEnd !== undefined && t > d.certainEnd);
+        if (outside && t >= d.envelopeBegin && (d.envelopeEnd === undefined || t <= d.envelopeEnd)) {
+          assert.notEqual(locateHistory(c.record, t)?.stageIndex, i, `${c.id} stage ${i} at ${t}`);
+        }
+      }
+    });
+  }
+});
+
+test("invariant: histories classified monotonic-consistent are monotonic on a dense evaluation grid", () => {
+  let checked = 0;
+  for (const c of regression.cases) {
+    if (c.expected.qualifier_classification?.monotonic !== "consistent") continue;
+    const values = [];
+    for (const t of probeTimes(c.record)) {
+      for (const side of ["left", "right"]) {
+        const v = evaluateHistory(c.record, t, side)?.value;
+        const x = Array.isArray(v) ? v[0] : v;
+        if (Number.isFinite(x)) values.push(x);
+      }
+    }
+    const diffs = values.slice(1).map((v, i) => v - values[i]).filter((d) => Math.abs(d) > 1e-9);
+    assert.ok(diffs.every((d) => d > 0) || diffs.every((d) => d < 0), `${c.id}: ${JSON.stringify(values)}`);
+    checked += 1;
+  }
+  assert.ok(checked >= 8, `${checked} monotonic-consistent cases checked`);
 });
 
 test("committed fixtures match the independent Python reference", { skip: !hasPython() && "python3 is unavailable" }, () => {

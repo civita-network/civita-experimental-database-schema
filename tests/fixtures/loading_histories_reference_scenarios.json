@@ -369,7 +369,7 @@
      "t": 123456.789,
      "side": "right",
      "open_ended": true,
-     "expected": -389.35853839213695
+     "expected": -389.35853840688395
     },
     {
      "loading_id": "LDG0005",

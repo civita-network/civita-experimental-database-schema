@@ -22,6 +22,7 @@ Usage: python3 tests/reference/loading_histories_reference.py [--check]
 import copy
 import json
 import math
+from fractions import Fraction
 import pathlib
 import sys
 
@@ -81,14 +82,28 @@ def g_trap(tr, tu, tf, tl):
     return g
 
 
+def cycle_fraction(t, tb, T):
+    """Exact local cycle fraction r/T in [0, 1) of the binary floating-point inputs, by rational arithmetic (LH-F22).
+
+    The cycle index is removed exactly, so no precision is lost for large repetition counts; only the final fraction is
+    rounded to a float. Fractions within 1e-12 of a cycle boundary are identified with it (the computational breakpoint
+    width of the local phase), independently of the cycle index.
+    """
+    x = (Fraction(t) - Fraction(tb)) / Fraction(T)
+    r = float(x - math.floor(x))
+    return 0.0 if r <= 1e-12 or 1 - r <= 1e-12 else r
+
+
 def periodic(g, qm, A, T, phi, tb, t, side="right", end=None):
     """q = qm + A g(u), u = frac((t - tb)/T + phi/(2 pi)); terminal boundary uses the left limit."""
     if end is not None and t == end:
         side = "left"
-    xi = (t - tb) / T + phi / (2 * math.pi)
-    if abs(xi - round(xi)) <= 1e-12 * max(1, abs(xi)):
-        xi = float(round(xi))
-    u = xi - math.floor(xi)
+    offset = phi / (2 * math.pi)
+    u = cycle_fraction(t, tb, T) + (offset - math.floor(offset))
+    if u >= 1:
+        u -= 1
+    if u <= 1e-12 or 1 - u <= 1e-12:
+        u = 0.0
     return qm + A * g(u, side)
 
 
@@ -840,10 +855,14 @@ def reg(rid, traces, description, record, evaluations=(), valid=True, errors=(),
     G.append(item)
 
 
-def at(t, expected, side="right", open_ended=False, governing=NOT_GIVEN, quantity=NOT_GIVEN, unit=NOT_GIVEN, value_type=NOT_GIVEN):
+def at(t, expected, side="right", open_ended=False, governing=NOT_GIVEN, quantity=NOT_GIVEN, unit=NOT_GIVEN, value_type=NOT_GIVEN, conditional=NOT_GIVEN):
+    """conditional: index of the stage whose prescribed law is inspected under the explicit conditional assumption of
+    open-ended evaluation (LH-R07a, LH-F21); no governing stage of the assembled history is then established."""
     e = {"t": t, "side": side, "open_ended": open_ended, "expected": scalarize(expected)}
     if governing is not NOT_GIVEN:
         e["governing"] = governing
+    if conditional is not NOT_GIVEN:
+        e["conditional_stage"] = conditional
     for key, value in (("quantity", quantity), ("unit", unit), ("value_type", value_type)):
         if value is not NOT_GIVEN:
             e[key] = value
@@ -897,20 +916,20 @@ LB = {"type": "linear", "begin_time": 0, "end_time": 10, "parameters": {"initial
 reg("REG-B01", ["LH-R07", "LH-R07a", "LH-F02"], "Known intrinsic duration with a specimen-failure criterion: conservative default evaluation at the initial point only (the actual duration, hence ownership of interior and terminal nominal times, is not established); explicit open-ended evaluation within the intrinsic domain.",
     hrec(temporal_evolution=[LB]),
     [at(0, 0, governing=[0, None], quantity="force", unit="kN", value_type="scalar"), at(5, None, governing=None), at(10, None, governing=None),
-     at(5, lin(0, 1, 0, 5), open_ended=True, governing=[0, None]), at(10, lin(0, 1, 0, 10), open_ended=True, governing=[0, None]),
+     at(5, lin(0, 1, 0, 5), open_ended=True, conditional=0), at(10, lin(0, 1, 0, 10), open_ended=True, conditional=0),
      at(10.5, None, open_ended=True, governing=None)])
 reg("REG-B02", ["LH-R07", "LH-R07a"], "Unknown intrinsic duration: the initial point by default; open-ended evaluation within the mathematical domain of the law.",
     hrec(temporal_evolution=[{"type": "linear", "begin_time": 0, "parameters": {"initial_value": 2, "rate": 0.5}, "termination_criteria": FAIL}]),
-    [at(0, 2, governing=[0, None]), at(4, None, governing=None), at(4, lin(2, 0.5, 0, 4), open_ended=True, governing=[0, None]), at(1000, lin(2, 0.5, 0, 1000), open_ended=True)])
+    [at(0, 2, governing=[0, None]), at(4, None, governing=None), at(4, lin(2, 0.5, 0, 4), open_ended=True, conditional=0), at(1000, lin(2, 0.5, 0, 1000), open_ended=True, conditional=0)])
 reg("REG-B03", ["LH-R07a"], "Unknown initial value: no value is established, the stage still governs its beginning.",
     hrec(temporal_evolution=[{"type": "linear", "begin_time": 0, "parameters": {"rate": 1}, "termination_criteria": FAIL}]),
-    [at(0, None, governing=[0, None]), at(3, None, open_ended=True, governing=[0, None])])
+    [at(0, None, governing=[0, None]), at(3, None, open_ended=True, conditional=0)])
 reg("REG-B04", ["LH-R07a", "LH-R06"], "A subsequent stage with an unknown event-dependent beginning time is never evaluated in absolute time.",
     hrec(temporal_evolution=[{"type": "linear", "begin_time": 0, "parameters": {"initial_value": 0, "rate": 1}, "termination_criteria": FAIL}, cst(None, None, 3)]),
-    [at(0, 0, governing=[0, None]), at(5, lin(0, 1, 0, 5), open_ended=True, governing=[0, None]), at(5, None, governing=None)])
+    [at(0, 0, governing=[0, None]), at(5, lin(0, 1, 0, 5), open_ended=True, conditional=0), at(5, None, governing=None)])
 reg("REG-B05", ["LH-R06", "LH-R07a"], "Nominal overlap compatible with event-dependent termination: the later stage governs from its documented beginning.",
     hrec(temporal_evolution=[LB, cst(5, 20, 3)]),
-    [at(0, 0, governing=[0, None]), at(4, None, governing=None), at(4, 4, open_ended=True, governing=[0, None]), at(5, 3, governing=[1, None]), at(6, 3, governing=[1, None])])
+    [at(0, 0, governing=[0, None]), at(4, None, governing=None), at(4, 4, open_ended=True, conditional=0), at(5, 3, governing=[1, None]), at(6, 3, governing=[1, None])])
 reg("REG-B06", ["LH-R06"], "Definite chronological contradiction: overlap of a stage with a known intrinsic end and no termination criterion.",
     hrec(temporal_evolution=[cst(0, 10, 1), cst(5, 20, 3)]), valid=False, errors=["stage_overlap"])
 reg("REG-B07", ["LH-R06", "LH-R07a"], "Definite chronological contradiction: an event-dependent stage cannot be followed by a stage beginning before it.",
@@ -1199,6 +1218,237 @@ reg("REG-I06", ["LH-F12", "LH-II01"], "Thermal category without quantity and an 
 reg("REG-I07", ["LH-F12", "LH-II01"], "Electrical category without quantity and the positive_terminal role: admissible.",
     hrec(loading_category="electrical", loading_quantity=None, unit=None, value_type=None, boundary_interface_associations=[{"boundary_interface_id": "BIN0001", "role": "positive_terminal"}]))
 
+# J. LH-T08.3 mandatory reproduction cases (LH-F16 to LH-F22 and the terminal single-point constituent).
+#
+# Every expected value is an explicit piecewise or closed-form definition evaluated here, independently of the
+# JavaScript evaluator; every expected outcome restates an approved convention. The assembled histories are written out
+# as explicit piecewise functions so that the expected ownership does not depend on the module under test.
+N_REC = dict(unit="N")
+TAB_LIN = {"type": "tabulated", "begin_time": 0, "end_time": 2, "parameters": {"values": [[0, 0], [2, 8]], "interpolation": "linear"}}
+TAB_PREV = {"type": "tabulated", "begin_time": 0, "end_time": 2, "parameters": {"values": [[0, 0], [2, 8]], "interpolation": "previous"}}
+
+
+def seq(begin, sequence, **params):
+    st_ = {"type": "repeated_sequence", "parameters": dict(params, sequence=sequence)}
+    if begin is not None:
+        st_["begin_time"] = begin
+    return st_
+
+
+# Case A: q(t) = 4 t on [0, 1] (half of the reference ramp 0 -> 8 over 2 s); nothing is executed after 1 s.
+def hist_a(t):
+    return 4 * t if 0 <= t <= 1 else None
+
+
+reg("REG-J01", ["LH-F16", "LH-R05", "LH-R08", "LH-F06", "LH-II19"], "Fractional linear repetition (0.5 of a 2 s reference ramp 0 -> 8 N): the executed history rises from 0 to 4 N; the unexecuted reference portion contributes no qualifier evidence; monotonic is consistent.",
+    hrec(qualifiers=["monotonic"], temporal_evolution=[seq(0, [TAB_LIN], period=2, number_of_cycles=0.5)], **N_REC),
+    [at(t, hist_a(t), governing=[0, 0]) for t in (0, 0.5, 1)] + [at(1, hist_a(0.999999) if False else 4, "left"), at(1.5, None, governing=None), at(2, None, governing=None)],
+    qualifier={"monotonic": "consistent"})
+
+
+# Case B: q(t) = 0 on [0, 4), q(4) = 8 (incoming repetition owns 2 s; final observation owns 4 s).
+def hist_b(t):
+    return 0 if 0 <= t < 4 else 8 if t == 4 else None
+
+
+reg("REG-J02", ["LH-F16", "LH-R05", "LH-R08", "LH-F06", "LH-II19"], "Repeated previous interpolation, two repetitions of rows [0,0] and [2,8]: 0 N on [0, 4), the incoming repetition (0 N) at 2 s, the final observation 8 N at 4 s; the excluded 8 N at 2 s creates no reversal; monotonic is consistent.",
+    hrec(qualifiers=["monotonic"], temporal_evolution=[seq(0, [TAB_PREV], period=2, number_of_cycles=2)], **N_REC),
+    [at(t, hist_b(t), governing=[0, 0]) for t in (0, 1, 2, 3, 3.999, 4)] + [at(2, 0, "left"), at(4, 0, "left")],
+    qualifier={"monotonic": "consistent"})
+
+
+# Case C: q(t) = 0 on [0, 2), q(t) = 2 on [2, 3].
+reg("REG-J03", ["LH-F16", "LH-R05", "LH-R06", "LH-R08", "LH-II19"], "Ordinary shared stage boundary: previous-interpolated rows [0,0] and [2,8] followed by a constant 2 N stage from 2 s; the incoming stage governs at 2 s, the reported terminal observation 8 N is preserved in the record but excluded from the assembled history, and monotonic is consistent.",
+    hrec(qualifiers=["monotonic"], temporal_evolution=[TAB_PREV, cst(2, 3, 2)], **N_REC),
+    [at(1, 0, governing=[0, None]), at(2, 2, governing=[1, None]), at(2, 0, "left", governing=[0, None]), at(3, 2, governing=[1, None])],
+    qualifier={"monotonic": "consistent"})
+
+ZERO = {"midpoint_value": 3, "amplitude": 0, "phase": 0}
+reg("REG-J04", ["LH-F16", "LH-R08"], "Single zero-amplitude sinusoidal stage declared periodic: the parametrization is admissible, but the assembled history is definitively constant, which contradicts periodic.",
+    hrec(qualifiers=["periodic"], temporal_evolution=[{"type": "sinusoidal", "begin_time": 0, "parameters": dict(ZERO, period=1, number_of_cycles=3)}]),
+    [at(0.25, 3), at(3, 3)], valid=False, errors=["qualifier_periodic_violated"], qualifier={"periodic": "contradicted"})
+reg("REG-J05", ["LH-F16", "LH-R08"], "Zero-amplitude triangular stage declared periodic and cyclic: periodic contradicted; cyclic is not verified (undetermined).",
+    hrec(qualifiers=["cyclic", "periodic"], temporal_evolution=[{"type": "triangular", "begin_time": 0, "parameters": dict(ZERO, period=2, rise_fraction=0.5, number_of_cycles=2)}]),
+    valid=False, errors=["qualifier_periodic_violated"], qualifier={"periodic": "contradicted", "cyclic": "undetermined"})
+reg("REG-J06", ["LH-F16", "LH-R08"], "Zero-amplitude rectangular stage declared periodic: contradicted.",
+    hrec(qualifiers=["periodic"], temporal_evolution=[{"type": "rectangular", "begin_time": 0, "parameters": dict(ZERO, period=2, duty_cycle=0.5, number_of_cycles=2)}]),
+    valid=False, errors=["qualifier_periodic_violated"], qualifier={"periodic": "contradicted"})
+reg("REG-J07", ["LH-F16", "LH-R08"], "Zero-amplitude trapezoidal stage declared periodic: contradicted.",
+    hrec(qualifiers=["periodic"], temporal_evolution=[{"type": "trapezoidal", "begin_time": 0, "parameters": dict(ZERO, rise_duration=1, upper_dwell_duration=1, fall_duration=1, lower_dwell_duration=1, number_of_cycles=2)}]),
+    valid=False, errors=["qualifier_periodic_violated"], qualifier={"periodic": "contradicted"})
+reg("REG-J08", ["LH-F16", "LH-R08"], "Repeated sequence containing only constant values (3 N, 3 N) declared periodic: definitively constant, contradicted.",
+    hrec(qualifiers=["periodic"], temporal_evolution=[seq(0, [cst(0, 1, 3), cst(1, 2, 3, transition="continuous")], period=2, number_of_cycles=3)]),
+    valid=False, errors=["qualifier_periodic_violated"], qualifier={"periodic": "contradicted"})
+reg("REG-J09", ["LH-F16", "LH-R08"], "Constant stage followed by a genuinely periodic sinusoidal stage declared periodic: nonconstant, so not contradicted; regular repetition is not verified (undetermined).",
+    hrec(qualifiers=["periodic"], temporal_evolution=[cst(0, 10, 1), {"type": "sinusoidal", "begin_time": 10, "parameters": {"minimum_value": 1, "maximum_value": 3, "period": 2, "phase": 0, "number_of_cycles": 5}}]),
+    qualifier={"periodic": "undetermined"})
+reg("REG-J10", ["LH-F16", "LH-R08", "LH-R03"], "Incomplete record: a zero-amplitude sinusoid of unknown extent declared periodic; nonconstant behaviour can be neither established nor excluded (undetermined, no diagnostic).",
+    hrec(qualifiers=["periodic"], temporal_evolution=[{"type": "sinusoidal", "begin_time": 0, "parameters": dict(ZERO, period=1)}]),
+    qualifier={"periodic": "undetermined"})
+
+SIN46 = {"minimum_value": 0, "maximum_value": 2, "period": 4, "number_of_cycles": 1, "phase": 0}
+
+
+def sin46(t):  # 1 - cos(2 pi (t - 2) / 4) on [2, 6], the stage with derived beginning 2 s
+    return 1 - math.cos(2 * math.pi * (t - 2) / 4)
+
+
+reg("REG-J11", ["LH-F17", "LH-R06", "LH-F11"], "Derived beginning in chronology: constant [0, 5] followed by a sinusoid ending at 6 s with period 4 s and one cycle, whose beginning 2 s is unambiguously derived; the established interiors overlap on [2, 5], a definitive contradiction, and no governing stage is selected there.",
+    hrec(temporal_evolution=[cst(0, 5, 1), {"type": "sinusoidal", "end_time": 6, "parameters": SIN46}]),
+    [at(1, 1, governing=[0, None]), at(2, None, governing=None), at(3, None, governing=None), at(4.9, None, governing=None), at(5, sin46(5), governing=[1, None]), at(5.5, sin46(5.5), governing=[1, None])],
+    valid=False, errors=["stage_overlap"])
+reg("REG-J12", ["LH-F18", "LH-R03", "LH-R04", "LH-F09", "LH-II22"], "Redundant repeated-sequence duration with a derived beginning: complete reference extent [0, 2] (period 2 s), two repetitions, explicit end 6 s against the derived end 4 s; quantified warning, all values preserved, reconstruction limited, and no third repetition is evaluated.",
+    hrec(temporal_evolution=[seq(None, [cst(0, 1, 1), cst(1, 2, 2)], number_of_cycles=2, reference_extent_complete=True) | {"end_time": 6}]),
+    [at(0.5, None), at(3, None), at(5, None, governing=None), at(5.5, None, governing=None), at(6, None, governing=None)],
+    warnings=["sequence_duration_inconsistent"])
+reg("REG-J13", ["LH-F19", "LH-R03", "LH-R05", "LH-F10"], "Unresolved tabulated domain: a stage ending at 1 s followed by a tabulated stage with explicit beginning 0.5 s and coordinates 1 s to 2 s; the discrepancy is a warning, the domain is unresolved, the possible overlap on [0.5, 1) is not a definitive stage_overlap, and no stage governs where the candidate domains disagree.",
+    hrec(temporal_evolution=[cst(0, 1, 1), {"type": "tabulated", "begin_time": 0.5, "parameters": {"values": [[1, 1], [2, 3]], "interpolation": "linear"}}]),
+    [at(0.25, 1, governing=[0, None]), at(0.5, None, governing=None), at(0.75, None, governing=None), at(1.5, None, governing=[1, None]), at(2, None, governing=[1, None])],
+    warnings=["tabulated_endpoint_inconsistent"])
+reg("REG-J14", ["LH-F20", "LH-R06", "LH-F11", "LH-II24"], "Adjacency within a repeated sequence: constituent 1 [0, 1] at 4 N, constituent 2 with unspecified beginning, end 2 s and a discontinuous transition at 5 N; the transition establishes the beginning 1 s, constituent 2 governs at 1 s and returns 5 N at 1.5 s.",
+    hrec(temporal_evolution=[seq(0, [cst(0, 1, 4), cst(None, 2, 5, transition="discontinuous")], period=2, number_of_cycles=1)], **N_REC),
+    [at(0.5, 4, governing=[0, 0]), at(1, 5, governing=[0, 1]), at(1, 4, "left", governing=[0, 0]), at(1.5, 5, governing=[0, 1]), at(2, 5, governing=[0, 1])])
+reg("REG-J15", ["LH-F21", "LH-R07", "LH-R07a", "LH-F02"], "Open-ended evaluation with unresolved assembled ownership: an event-dependent linear stage [0, 10] followed by a constant stage of unknown beginning; at 5 s no governing stage is assigned by default or open-ended; open-ended inspection returns the conditional value of the individual linear law, labelled conditional.",
+    hrec(temporal_evolution=[dict(LB), cst(None, None, 3)]),
+    [at(0, 0, governing=[0, None]), at(5, None, governing=None), at(5, lin(0, 1, 0, 5), open_ended=True, conditional=0), at(10, lin(0, 1, 0, 10), open_ended=True, conditional=0), at(11, None, open_ended=True, governing=None)])
+
+
+def sin_exact(qm, A, T, phi, tb, t):
+    """q = qm - A cos(2 pi u + ...) evaluated from the exact rational local fraction of the floating-point inputs."""
+    offset = Fraction(phi) / Fraction(2 * math.pi) if phi else Fraction(0)
+    x = (Fraction(t) - Fraction(tb)) / Fraction(T) + offset
+    u = float(x - math.floor(x))
+    return qm - A * math.cos(2 * math.pi * u)
+
+
+T12 = 10 ** 12
+reg("REG-J16", ["LH-F22", "LH-R03"], "Numerical phase at large times: q(t) = 5 - 2 cos(2 pi t), period 1 s, zero phase; at 1e12 + 0.25 s the quarter-cycle value is 5 (not the boundary value 3); half-cycle 7; boundary 3; points immediately before and after a cycle boundary.",
+    hrec(temporal_evolution=[{"type": "sinusoidal", "begin_time": 0, "end_time": 2 * T12, "parameters": {"midpoint_value": 5, "amplitude": 2, "period": 1, "phase": 0}}], **N_REC),
+    [at(T12 + 0.25, 5), at(T12 + 0.5, 7), at(T12 + 0.75, 5), at(T12, 3)]
+    + [at(t, sin_exact(5, 2, 1, 0, 0, t)) for t in (T12 - 2 ** -12, T12 + 2 ** -12, 1e9 + 0.125)])
+SPT = {"type": "tabulated", "parameters": {"values": [[2, 9]]}}
+reg("REG-J17", ["LH-R05", "LH-F03"], "Single-point tabulated constituent at the final reference boundary of a complete final repetition: it is the final executed constituent and governs the terminal boundary (9 N); at the internal repetition boundary the incoming repetition governs (1 N).",
+    hrec(temporal_evolution=[seq(0, [cst(0, 2, 1), dict(SPT)], period=2, number_of_cycles=2)], **N_REC),
+    [at(1, 1, governing=[0, 0]), at(2, 1, governing=[0, 0]), at(3, 1), at(4, 9, governing=[0, 1]), at(4, 1, "left")])
+reg("REG-J18", ["LH-R05", "LH-F03"], "Single-point constituent at the reference end with a fractional final repetition (1.5): the point is not executed; the terminal value is the left limit of the truncated constant constituent.",
+    hrec(temporal_evolution=[seq(0, [cst(0, 2, 1), dict(SPT)], period=2, number_of_cycles=1.5)], **N_REC),
+    [at(3, 1, governing=[0, 0]), at(2, 1, governing=[0, 0]), at(3.5, None, governing=None)])
+reg("REG-J19", ["LH-R05", "LH-F03"], "Single-point constituent at the beginning of the reference sequence followed by an undocumented interval: it governs at 0 s and, through the incoming repetition, at the internal boundary 2 s.",
+    hrec(temporal_evolution=[seq(0, [{"type": "tabulated", "parameters": {"values": [[0, 9]]}}, cst(1, 2, 1)], period=2, number_of_cycles=2)], **N_REC),
+    [at(0, 9, governing=[0, 0]), at(0.5, None, governing=[0, None]), at(2, 9, governing=[0, 0]), at(3, 1, governing=[0, 1]), at(4, 1, governing=[0, 1])])
+reg("REG-J20", ["LH-R05", "LH-R06"], "Single-point constituent at an internal constituent boundary: the incoming constituent governs the shared time.",
+    hrec(temporal_evolution=[seq(0, [cst(0, 1, 1), {"type": "tabulated", "parameters": {"values": [[1, 9]]}}, cst(1, 2, 2)], period=2, number_of_cycles=1)], **N_REC),
+    [at(1, 2, governing=[0, 2]), at(1, 1, "left", governing=[0, 0]), at(0.5, 1)])
+reg("REG-J21", ["LH-R05"], "Incoming-stage ownership after a sequence ending with a single-point constituent: the incoming stage governs the shared time.",
+    hrec(temporal_evolution=[seq(0, [cst(0, 2, 1), dict(SPT)], period=2, number_of_cycles=1), cst(2, 3, 7)], **N_REC),
+    [at(2, 7, governing=[1, None]), at(2, 1, "left", governing=[0, 0])])
+reg("REG-J22", ["LH-R05", "LH-R06"], "A single-point constituent inside a positive-duration constituent listed before it: incompatible overlapping domains, an error.",
+    hrec(temporal_evolution=[seq(0, [cst(0, 2, 1), {"type": "tabulated", "parameters": {"values": [[1, 9]]}}], period=2, number_of_cycles=1)]),
+    valid=False, errors=["sequence_constituent_overlap"])
+
+# K. LH-T08.3 cross-feature verification matrix (interactions of individually implemented conventions).
+DIR = {"mode": "direct"}
+reg("REG-K01", ["LH-F16", "LH-R05", "LH-R08"], "Decreasing repeated previous interpolation (rows [0,8], [2,0], two repetitions): 8 N on [0, 4) and 0 N at 4 s; monotonic (decreasing) is consistent.",
+    hrec(qualifiers=["monotonic"], temporal_evolution=[seq(0, [{"type": "tabulated", "begin_time": 0, "end_time": 2, "parameters": {"values": [[0, 8], [2, 0]], "interpolation": "previous"}}], period=2, number_of_cycles=2)]),
+    [at(2, 8), at(3.5, 8), at(4, 0)], qualifier={"monotonic": "consistent"})
+reg("REG-K02", ["LH-F16", "LH-R05", "LH-R08"], "Fractional repetition of a linear tabulated ramp (1.5 of 0 -> 8): the history returns from the approached 8 N to 0 N at the internal boundary, a genuine reversal; monotonic contradicted.",
+    hrec(qualifiers=["monotonic"], temporal_evolution=[seq(0, [TAB_LIN], period=2, number_of_cycles=1.5)]),
+    [at(2, 0), at(2, 8, "left"), at(3, 4)], valid=False, errors=["qualifier_monotonic_violated"], qualifier={"monotonic": "contradicted"})
+reg("REG-K03", ["LH-F16", "LH-R06", "LH-R08"], "Partial sinusoidal cycle (quarter, from the minimum) continued by an increasing linear stage: monotonic consistent.",
+    hrec(qualifiers=["monotonic"], temporal_evolution=[sin_st(0, None, 0, 0.25), lin_st(1, 2, 1, 1, transition="continuous")]), qualifier={"monotonic": "consistent"})
+reg("REG-K04", ["LH-F16", "LH-R05", "LH-R06", "LH-R08"], "Terminal observation followed by a known gap: rows [0,1], [2,9] (previous) then 3 N after an undocumented interval; the final observation 9 N governs (no incoming stage at 2 s), so the established values 1, 9, 3 show a reversal.",
+    hrec(qualifiers=["monotonic"], temporal_evolution=[{"type": "tabulated", "parameters": {"values": [[0, 1], [2, 9]], "interpolation": "previous"}}, cst(4, 5, 3)]),
+    [at(2, 9, governing=[0, None]), at(3, None, governing=None)], valid=False, errors=["qualifier_monotonic_violated"], qualifier={"monotonic": "contradicted"})
+reg("REG-K05", ["LH-F16", "LH-R05", "LH-R08"], "The same observation excluded by an adjacent incoming stage: rows [0,1], [2,9] (previous) then 3 N from 2 s; the assembled values 1, 3 are monotonic.",
+    hrec(qualifiers=["monotonic"], temporal_evolution=[{"type": "tabulated", "parameters": {"values": [[0, 1], [2, 9]], "interpolation": "previous"}}, cst(2, 3, 3)]),
+    [at(2, 3, governing=[1, None])], qualifier={"monotonic": "consistent"})
+reg("REG-K06", ["LH-R07a", "LH-R08"], "Event-dependent stage: the qualifier describes the prescribed protocol over its intrinsic domain (0 -> 10), followed after an undocumented interval by 3 N; the established values show a reversal.",
+    hrec(qualifiers=["monotonic"], temporal_evolution=[dict(LB), cst(12, 13, 3)]), valid=False, errors=["qualifier_monotonic_violated"], qualifier={"monotonic": "contradicted"})
+TAB_AMB = {"type": "tabulated", "begin_time": 1.5, "parameters": {"values": [[2, 1], [3, 2]], "interpolation": "linear"}}
+reg("REG-K07", ["LH-F16", "LH-F19", "LH-R03", "LH-R08", "LH-II21"], "Established evidence is kept beside an unresolved portion: 3 N, an unresolved tabulated stage (not reconstructed under LH-R03, so its rows are not evidence), then 1 N and 2 N; the established values 3, 1, 2 show a reversal.",
+    hrec(qualifiers=["monotonic"], temporal_evolution=[cst(0, 1, 3), TAB_AMB, cst(5, 6, 1), cst(6, 7, 2)]), valid=False, errors=["qualifier_monotonic_violated"], warnings=["tabulated_endpoint_inconsistent"],
+    qualifier={"monotonic": "contradicted"})
+reg("REG-K08", ["LH-F16", "LH-F19", "LH-R08"], "Established values 1 and 3 beside an unresolved portion (whose tabulated rows are not reconstructed): no reversal is inferred, monotonicity undetermined.",
+    hrec(qualifiers=["monotonic"], temporal_evolution=[cst(0, 1, 1), TAB_AMB, cst(5, 6, 3)]), warnings=["tabulated_endpoint_inconsistent"], qualifier={"monotonic": "undetermined"})
+reg("REG-K09", ["LH-F16", "LH-R08"], "Incomparable quantities: direct force rising to 1 N, a CMOD feedback stage, then direct force 0.5 N; the force values 1 and 0.5 are established on one scale and show a reversal.",
+    hrec(unit="N", qualifiers=["monotonic"], temporal_evolution=[lin_st(0, 1, 0, 1, control=DIR), cst(1, 2, 0.2, control=CMOD), cst(2, 3, 0.5, control=DIR)]),
+    valid=False, errors=["qualifier_monotonic_violated"], qualifier={"monotonic": "contradicted"})
+reg("REG-K10", ["LH-F16", "LH-R08"], "Incomparable quantities are never compared: direct force 1 N, CMOD 0.05 mm, direct force 2 N; no reversal is inferred from the CMOD value (undetermined).",
+    hrec(unit="N", qualifiers=["monotonic"], temporal_evolution=[cst(0, 1, 1, control=DIR), cst(1, 2, 0.05, control=CMOD), cst(2, 3, 2, control=DIR)]), qualifier={"monotonic": "undetermined"})
+reg("REG-K11", ["LH-F16", "LH-R08"], "Vector history with zero amplitude in every component declared periodic: definitively constant, contradicted.",
+    hrec(value_type="vector", qualifiers=["periodic"], temporal_evolution=[{"type": "sinusoidal", "begin_time": 0, "parameters": {"midpoint_value": [1, 2, 3], "amplitude": [0, 0, 0], "period": 1, "phase": 0, "number_of_cycles": 2}}]),
+    valid=False, errors=["qualifier_periodic_violated"], qualifier={"periodic": "contradicted"})
+reg("REG-K12", ["LH-F16", "LH-R08"], "Vector history with one nonzero component amplitude declared periodic: not contradicted (undetermined).",
+    hrec(value_type="vector", qualifiers=["periodic"], temporal_evolution=[{"type": "sinusoidal", "begin_time": 0, "parameters": {"midpoint_value": [1, 2, 3], "amplitude": [0, 1, 0], "period": 1, "phase": 0, "number_of_cycles": 2}}]),
+    qualifier={"periodic": "undetermined"})
+reg("REG-K13", ["LH-F16", "LH-F22", "LH-R05", "LH-R08"], "Large repetition count with excluded internal observations: rows [0,0], [2,8] (previous) repeated ten million times; monotonic consistent.",
+    hrec(qualifiers=["monotonic"], temporal_evolution=[seq(0, [TAB_PREV], period=2, number_of_cycles=10000000)]),
+    [at(19999998, 0), at(20000000, 8)], qualifier={"monotonic": "consistent"})
+reg("REG-K14", ["LH-F16", "LH-R05", "LH-R08"], "Internal repetition boundary without constituent coverage: rows [1,0], [4,8] (previous) in a 4 s reference repeated twice; the observation 8 N at the internal boundary is excluded (the incoming repetition owns 4 s, value unspecified), so no reversal is created (undetermined, because of the undocumented intervals).",
+    hrec(qualifiers=["monotonic"], temporal_evolution=[seq(0, [{"type": "tabulated", "parameters": {"values": [[1, 0], [4, 8]], "interpolation": "previous"}}], period=4, number_of_cycles=2)]),
+    [at(4, None, governing=[0, None]), at(8, 8, governing=[0, 0])], qualifier={"monotonic": "undetermined"})
+# Numerical phase across parametrizations at large cycle indices (LH-F22): exact rational oracles.
+BIG = 10 ** 7
+reg("REG-K15", ["LH-F22"], "Sinusoid with period 0.5 s over twenty million cycles: quarter-, half- and three-quarter-cycle positions near the end, and the terminal left limit.",
+    hrec(temporal_evolution=[{"type": "sinusoidal", "begin_time": 0, "parameters": {"midpoint_value": 0, "amplitude": 1, "period": 0.5, "phase": 0, "number_of_cycles": 2 * BIG}}]),
+    [at(BIG - 0.375, periodic(g_sin, 0, 1, 0.5, 0, 0, BIG - 0.375)), at(BIG - 0.25, periodic(g_sin, 0, 1, 0.5, 0, 0, BIG - 0.25)), at(BIG - 0.125, periodic(g_sin, 0, 1, 0.5, 0, 0, BIG - 0.125)), at(BIG, -1)])
+reg("REG-K16", ["LH-F22"], "Triangular waveform (rise fraction 0.25, period 2 s) five million cycles from its origin: peak at the quarter cycle.",
+    hrec(temporal_evolution=[{"type": "triangular", "begin_time": 0, "parameters": {"minimum_value": 0, "maximum_value": 2, "period": 2, "rise_fraction": 0.25, "phase": 0, "number_of_cycles": 5 * 10 ** 6}}]),
+    [at(BIG - 1.5, periodic(g_tri(0.25), 1, 1, 2, 0, 0, BIG - 1.5)), at(BIG - 1, periodic(g_tri(0.25), 1, 1, 2, 0, 0, BIG - 1)), at(BIG - 2, periodic(g_tri(0.25), 1, 1, 2, 0, 0, BIG - 2))])
+reg("REG-K17", ["LH-F22", "LH-R05"], "Rectangular discontinuity at a large cycle index: right value (lower) and left limit (upper) at the half cycle; terminal left limit.",
+    hrec(temporal_evolution=[{"type": "rectangular", "begin_time": 0, "parameters": {"minimum_value": 0, "maximum_value": 1, "period": 2, "duty_cycle": 0.5, "phase": 0, "number_of_cycles": 5 * 10 ** 6}}]),
+    [at(BIG - 1, periodic(g_rect(0.5), 0.5, 0.5, 2, 0, 0, BIG - 1)), at(BIG - 1, periodic(g_rect(0.5), 0.5, 0.5, 2, 0, 0, BIG - 1, "left"), "left"), at(BIG, periodic(g_rect(0.5), 0.5, 0.5, 2, 0, 0, BIG, end=BIG))])
+reg("REG-K18", ["LH-F22"], "Trapezoidal waveform with nonzero origin and nonzero phase at a large cycle index.",
+    hrec(temporal_evolution=[{"type": "trapezoidal", "begin_time": 1000, "parameters": {"minimum_value": 0, "maximum_value": 4, "rise_duration": 1, "upper_dwell_duration": 1, "fall_duration": 1, "lower_dwell_duration": 1, "phase": math.pi / 2}}]),
+    [at(t, periodic(g_trap(1, 1, 1, 1), 2, 2, 4, math.pi / 2, 1000, t), open_ended=True, conditional=0) for t in (1000 + 4e9 + 0.5, 1000 + 4e9 + 1.5, 1000 + 4e9 + 2.5)])
+reg("REG-K19", ["LH-F22", "LH-R05"], "Sinusoid with nonzero origin and phase pi/2 at 1e9 cycles: the quarter-cycle position gives the maximum.",
+    hrec(temporal_evolution=[{"type": "sinusoidal", "begin_time": 1000, "end_time": 1000 + 2e9, "parameters": {"midpoint_value": 0, "amplitude": 1, "period": 1, "phase": math.pi / 2}}]),
+    [at(1000 + 1e9 + 0.25, periodic(g_sin, 0, 1, 1, math.pi / 2, 1000, 1000 + 1e9 + 0.25)), at(1000 + 1e9, periodic(g_sin, 0, 1, 1, math.pi / 2, 1000, 1000 + 1e9))])
+RECT_C = {"type": "rectangular", "begin_time": 0, "end_time": 2, "parameters": {"minimum_value": 0, "maximum_value": 1, "period": 2, "duty_cycle": 0.5, "phase": 0, "number_of_cycles": 1}}
+reg("REG-K20", ["LH-F22", "LH-R05"], "Repeated sequence of a rectangular constituent repeated a million times: waveform discontinuity, internal repetition boundary and terminal value at large indices.",
+    hrec(temporal_evolution=[seq(0, [RECT_C], period=2, number_of_cycles=10 ** 6)]),
+    [at(2 * 999999 + 1, 0), at(2 * 999999 + 1, 1, "left"), at(2 * 999999, 1), at(2 * 10 ** 6, 0), at(2 * 999999 + 0.5, 1)])
+reg("REG-K21", ["LH-F22", "LH-R05"], "Fractional terminal repetition of a sinusoid (2.25 cycles of period 4 s): the terminal value is the left limit at the quarter cycle.",
+    hrec(temporal_evolution=[{"type": "sinusoidal", "begin_time": 0, "parameters": {"minimum_value": 0, "maximum_value": 2, "period": 4, "phase": 0, "number_of_cycles": 2.25}}]),
+    [at(9, periodic(g_sin, 1, 1, 4, 0, 0, 9, end=9)), at(9.1, None, governing=None)])
+# Adjacency, chronology and duration relations with derived boundaries (LH-F17, LH-F18, LH-F20).
+reg("REG-K22", ["LH-F20", "LH-R06", "LH-R03"], "Continuous constituent transition establishing the beginning, with a value discrepancy: quantified warning against the derived boundary.",
+    hrec(temporal_evolution=[seq(0, [cst(0, 1, 4), cst(None, 2, 5, transition="continuous")], period=2, number_of_cycles=1)]), [at(1.5, 5)], warnings=["transition_continuity_discrepancy"])
+reg("REG-K23", ["LH-F20", "LH-R06"], "An explicit constituent transition does not override a definitively established positive gap.",
+    hrec(temporal_evolution=[seq(0, [cst(0, 1, 4), cst(1.5, 2, 5, transition="discontinuous")], period=2, number_of_cycles=1)]), valid=False, errors=["transition_across_gap"])
+reg("REG-K24", ["LH-F20", "LH-R06"], "Constituent adjacency establishing a missing outgoing end from the incoming beginning.",
+    hrec(temporal_evolution=[seq(0, [cst(0, None, 4), cst(1, 2, 5, transition="discontinuous")], period=2, number_of_cycles=1)]), [at(0.5, 4, governing=[0, 0]), at(1, 5, governing=[0, 1])])
+reg("REG-K25", ["LH-F20", "LH-R06"], "Constituent adjacency without evidence: no transition, so the missing beginning is not inferred and no constituent governs after 1 s.",
+    hrec(temporal_evolution=[seq(0, [cst(0, 1, 4), cst(None, 2, 5)], period=2, number_of_cycles=1)]), [at(0.5, 4), at(1.5, None, governing=[0, None])])
+reg("REG-K26", ["LH-F20", "LH-F19", "LH-R06", "LH-II24"], "Adjacency is not derived from an unresolved domain: the stage following an unresolved tabulated stage keeps an unknown beginning.",
+    hrec(temporal_evolution=[TAB_AMB, cst(None, 5, 3, transition="continuous")]), [at(4, None, governing=None)], warnings=["tabulated_endpoint_inconsistent"])
+reg("REG-K27", ["LH-F17", "LH-R06"], "Derived beginning from frequency and number of cycles overlapping an established stage: definitive overlap.",
+    hrec(temporal_evolution=[cst(0, 5, 1), {"type": "sinusoidal", "end_time": 6, "parameters": {"minimum_value": 0, "maximum_value": 2, "frequency": 0.25, "number_of_cycles": 1, "phase": 0}}]),
+    valid=False, errors=["stage_overlap"])
+reg("REG-K28", ["LH-F17", "LH-R06", "LH-R05"], "Derived beginning from tabulated coordinates overlapping an established stage: definitive overlap.",
+    hrec(temporal_evolution=[cst(0, 5, 1), {"type": "tabulated", "parameters": {"values": [[3, 1], [6, 2]], "interpolation": "linear"}}]), valid=False, errors=["stage_overlap"])
+reg("REG-K29", ["LH-F17", "LH-R06"], "Derived beginning from the linear relation (end 6 s, rise 4 N at 1 N/s) overlapping an established stage: definitive overlap.",
+    hrec(temporal_evolution=[cst(0, 5, 1), {"type": "linear", "end_time": 6, "parameters": {"initial_value": 0, "final_value": 4, "rate": 1}}]), valid=False, errors=["stage_overlap"])
+reg("REG-K30", ["LH-F17", "LH-R04", "LH-R06"], "Derived beginning of a repeated sequence from a complete reference extent overlapping an established stage: definitive overlap.",
+    hrec(temporal_evolution=[cst(0, 5, 1), seq(None, [cst(3, 4, 2)], number_of_cycles=1, reference_extent_complete=True)]), valid=False, errors=["stage_overlap"])
+reg("REG-K31", ["LH-F17", "LH-R06"], "Consistent derived beginning adjoining an established stage: no diagnostic; the derived stage governs from 2 s.",
+    hrec(temporal_evolution=[cst(0, 2, 1), {"type": "sinusoidal", "end_time": 6, "parameters": SIN46}]), [at(2, sin46(2), governing=[1, None]), at(4, sin46(4), governing=[1, None])])
+reg("REG-K32", ["LH-F17", "LH-R06", "LH-R07a"], "Derived beginning after an event-dependent stage with a later intrinsic end: nominal overlap compatible with event termination, admissible; the later stage governs from its derived beginning.",
+    hrec(temporal_evolution=[dict(LB), {"type": "sinusoidal", "end_time": 12, "parameters": SIN46}]), [at(9, 1 - math.cos(2 * math.pi * (9 - 8) / 4), governing=[1, None]), at(7, None, governing=None)])
+reg("REG-K33", ["LH-F18", "LH-R04"], "Consistent repeated-sequence duration with a derived beginning: complete extent [0, 2], two repetitions, explicit end 4 s.",
+    hrec(temporal_evolution=[seq(None, [cst(0, 1, 1), cst(1, 2, 2)], number_of_cycles=2, reference_extent_complete=True) | {"end_time": 4}]), [at(2.5, 1), at(3, 2), at(4, 2), at(4.5, None, governing=None)])
+reg("REG-K34", ["LH-F18", "LH-R04"], "Fractional repetition count consistent with the intrinsic duration (1.5 repetitions of a complete 2 s extent ending at 3 s).",
+    hrec(temporal_evolution=[seq(0, [cst(0, 1, 1), cst(1, 2, 2)], number_of_cycles=1.5, reference_extent_complete=True) | {"end_time": 3}]), [at(2.5, 1), at(3.5, None, governing=None)])
+reg("REG-K35", ["LH-F18", "LH-R04"], "Explicit frequency, explicit beginning and end inconsistent with the repetition count: quantified warning, no evaluation of an unintended repetition.",
+    hrec(temporal_evolution=[seq(0, [cst(0, 2, 1)], frequency=0.5, number_of_cycles=2) | {"end_time": 6}]), [at(5, None, governing=None)], warnings=["sequence_duration_inconsistent"])
+reg("REG-K36", ["LH-F18", "LH-R04", "LH-R06"], "Beginning derived from the explicit end, period and repetition count places reference constituents outside the reference domain: a definite contradiction.",
+    hrec(temporal_evolution=[seq(None, [cst(0, 2, 1)], period=2, number_of_cycles=2) | {"end_time": 6}]), valid=False, errors=["sequence_constituent_outside_reference"])
+reg("REG-K37", ["LH-F18", "LH-R04"], "Completeness is not inferred from the first and last reported constituents: without reference_extent_complete, no period, beginning or duration is derived and no diagnostic arises.",
+    hrec(temporal_evolution=[seq(None, [cst(0, 1, 1), cst(1, 2, 2)], number_of_cycles=2) | {"end_time": 6}]), [at(5, None)])
+reg("REG-K38", ["LH-F21", "LH-R07a", "LH-R04"], "Event-dependent repeated sequence: default evaluation at its beginning only; open-ended inspection within the intrinsic domain is conditional.",
+    hrec(temporal_evolution=[seq(0, [cst(0, 1, 1), cst(1, 2, 2)], period=2, number_of_cycles=2) | {"termination_criteria": FAIL}]),
+    [at(0, 1, governing=[0, 0]), at(3, None, governing=None), at(3, 2, open_ended=True, conditional=0), at(4.5, None, open_ended=True, governing=None)])
+
 # Vocabulary metadata expectations of LH-R01 (value types and SI reference units of the 20 additional control quantities).
 R01 = {
     "nominal_stress": (["scalar"], "Pa"), "nominal_flexural_stress": (["scalar"], "Pa"),
@@ -1223,7 +1473,7 @@ outputs = {
     "loading_histories_reference_scenarios.json": document("reference_scenarios", "The 28 approved Loading Histories reference scenarios LH-EX01 to LH-EX28 (LH-D20). " + SYNTHETIC, "scenarios", S),
     "loading_histories_numerical_references.json": document("numerical_references", "Independently calculated numerical reference values of the nine temporal parametrizations. " + SYNTHETIC, "cases", N),
     "loading_histories_validation_cases.json": document("validation_cases", "Focused positive, negative, boundary-case and incomplete-information validation cases with expected outcome codes. " + SYNTHETIC, "cases", C),
-    "loading_histories_regression_cases.json": dict(document("regression_cases", "Corrective regression cases A to I of LH-T08.1 (LH-R01 to LH-R08, LH-R07a; LH-F01 to LH-F15) with expected outcome codes, values, governing stages, effective metadata and qualifier classifications. " + SYNTHETIC, "cases", G),
+    "loading_histories_regression_cases.json": dict(document("regression_cases", "Corrective regression cases A to I of LH-T08.1 (LH-R01 to LH-R08, LH-R07a; LH-F01 to LH-F15), J (LH-T08.3 mandatory cases, LH-F16 to LH-F22) and K (LH-T08.3 cross-feature verification matrix) with expected outcome codes, values, governing stages, effective metadata and qualifier classifications. " + SYNTHETIC, "cases", G),
                                                     additional_control_quantities=R01),
 }
 

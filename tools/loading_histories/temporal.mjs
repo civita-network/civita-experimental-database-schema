@@ -29,10 +29,31 @@
 //   experimental reporting precision nor a physical acceptance tolerance. Independently reported redundant
 //   values that disagree are warnings with the discrepancy quantified; no value is recalculated, replaced,
 //   averaged or given undocumented precedence, and the affected stage is not numerically reconstructed.
+//
+// Corrections under LH-T08.3 (findings LH-F16 to LH-F22; no new schema concept, parametrization or tolerance):
+// - Chronology (LH-F17, LH-F19): stage chronology is assessed once, here, from established and derived boundaries
+//   (assessChronology); the validator reports these diagnostics and the Browser shows them. A definitive overlap of
+//   established domains is an error and no stage governs inside it. When redundant information gives more than one
+//   candidate boundary, the domain is unresolved (stageDomain): only the part common to every candidate is established,
+//   and a possible overlap involving an unresolved boundary is not reported as a definitive contradiction.
+// - Adjacency (LH-F20): an explicit transition establishes a missing boundary of adjacent stages and of adjacent
+//   constituents of a reference sequence under the same conditions (deriveAdjacency).
+// - Repeated sequences (LH-F18): every reported or derived duration relation, D = N T included, is checked against the
+//   others; a redundant discrepancy is a quantified warning with reconstruction limited, and no repetition beyond the
+//   reported count is evaluated.
+// - Ownership (LH-F21): open-ended inspection of an individual prescribed law is reported as conditional, never as an
+//   established governing stage of the assembled history.
+// - Qualifier evidence (LH-F16): only the executed history is evidence; a terminal observation is excluded where an
+//   incoming stage or repetition governs that time; a definitively constant history contradicts periodic.
+// - Numerical phase (LH-F22): periodic positions are reduced to a local cycle coordinate before breakpoint comparison.
 
 export const LIBRARY_VERSION = "1.0.0";
 export const RELATIVE_TOLERANCE = 1e-9;
-/** Snapping width for phase-cycle coordinates at waveform breakpoints (dimensionless). */
+/**
+ * Snapping width at waveform breakpoints (dimensionless). It is applied to the local cycle coordinate r / T and to the
+ * local phase u, never to the absolute cycle count, so it does not widen with the cycle index (LH-F22). It is the
+ * existing computational value, not a new numerical or reporting tolerance.
+ */
 export const BREAKPOINT_TOLERANCE = 1e-12;
 
 export const TEMPORAL_PARAMETRIZATIONS = Object.freeze([
@@ -238,6 +259,126 @@ function limitReconstruction(resolved) {
   resolved.limitation = "Redundant reported parameters disagree; the stage is not numerically reconstructed and no value is selected.";
 }
 
+/**
+ * Records an unresolved temporal domain (LH-F19): redundant reported or derived information gives more than one candidate
+ * value for a boundary. The candidates are kept internally (no schema property); see stageDomain.
+ */
+function markUnresolvedDomain(resolved, beginCandidates, endCandidates) {
+  const keep = (xs) => [...new Set(xs.filter(isNumber))];
+  const previous = resolved.unresolvedDomain;
+  resolved.unresolvedDomain = {
+    begin: keep([...(previous ? previous.begin : []), ...beginCandidates]),
+    end: keep([...(previous ? previous.end : []), ...endCandidates]),
+  };
+}
+
+/**
+ * Temporal domain of a resolved stage with its provenance (shared by the validator, the evaluator and the Browser):
+ * { status, begin, end, beginSource, endSource, certainBegin, certainEnd, envelopeBegin, envelopeEnd }.
+ * - status "established": every known boundary is explicit or unambiguously derived; certain = envelope = [begin, end].
+ * - status "unresolved": inconsistent redundant boundary information (LH-R03); certain is the part common to every
+ *   candidate domain (possibly empty), envelope the union, used only for conservative reasoning.
+ * - status "unknown": no established beginning.
+ * Sources: "explicit", "derived" (from sufficient consistent information, LH-R04, LH-R05), "adjacency" (LH-R06).
+ * An event-dependent stage keeps its intrinsic domain here; its actual end is not established (LH-R07a).
+ */
+export function stageDomain(s) {
+  const source = (derivedFlag, value) => (value === undefined ? undefined : derivedFlag ? (s.adjacencyDerived ? "adjacency" : "derived") : "explicit");
+  const out = { begin: s.begin, end: s.end, beginSource: source(s.beginDerived, s.begin), endSource: source(s.endDerived, s.end) };
+  if (s.unresolvedDomain) {
+    const { begin, end } = s.unresolvedDomain;
+    const pick = (xs, f) => (xs.length ? f(...xs) : undefined);
+    return { ...out, status: "unresolved", certainBegin: pick(begin, Math.max), certainEnd: pick(end, Math.min), envelopeBegin: pick(begin, Math.min),
+      envelopeEnd: pick(end, Math.max), candidates: { begin: begin.slice(), end: end.slice() } };
+  }
+  return { ...out, status: s.begin === undefined ? "unknown" : "established", certainBegin: s.begin, certainEnd: s.end, envelopeBegin: s.begin, envelopeEnd: s.end };
+}
+
+/**
+ * Chronology of an ordered list of resolved stages (specification section 14.3; LH-R06, LH-R07a; LH-F17, LH-F19). Explicit
+ * and unambiguously derived boundaries participate equally. A contradiction is definitive only when it holds for every
+ * candidate domain of an unresolved stage; a possible overlap that depends on an unresolved discrepancy is not an error.
+ * Returns { issues, conflicts }: issues are errors with the stage path; conflicts are the intervals in which the chronology
+ * is contradictory, where the evaluator assigns no governing stage.
+ */
+export function assessChronology(stages) {
+  const issues = [];
+  const conflicts = [];
+  const domains = stages.map(stageDomain);
+  stages.forEach((s, k) => {
+    if (s.transition !== undefined && k === 0) {
+      issues.push(issue("error", "transition_without_preceding_stage", `${s.path}/transition`, "The first stage has no preceding stage."));
+    }
+  });
+  stages.forEach((s, k) => {
+    const d = domains[k];
+    const path = s.path;
+    for (let j = 0; d.certainBegin !== undefined && j < k; j += 1) {
+      const prev = stages[j];
+      const pd = domains[j];
+      const details = { stage: k, preceding_stage: j, begin: d.certainBegin, begin_source: d.status === "unresolved" ? "unresolved" : d.beginSource };
+      if (pd.envelopeBegin !== undefined && d.certainBegin < pd.envelopeBegin && !nearlyEqual(d.certainBegin, pd.envelopeBegin, 0)) {
+        issues.push(issue("error", "stage_order_violated", `${path}/begin_time`,
+          `Stage ${k} begins before stage ${j}${d.beginSource === "derived" ? ` (its beginning ${d.certainBegin} s is derived)` : ""}; the array order establishes chronology.`,
+          { ...details, preceding_begin: pd.envelopeBegin }));
+        conflicts.push({ stages: [j, k], from: d.certainBegin, to: Math.max(...[pd.certainEnd, d.certainEnd, pd.envelopeBegin].filter(isNumber)) });
+      } else if (pd.certainEnd !== undefined && d.certainBegin < pd.certainEnd && !nearlyEqual(d.certainBegin, pd.certainEnd, 0)) {
+        // Apparent nominal overlap: admissible only when the earlier stage may have terminated on an event after its own
+        // beginning and before this beginning (LH-R06, LH-R07a).
+        const compatible = prev.eventDependent && pd.certainBegin !== undefined && d.certainBegin > pd.certainBegin && !nearlyEqual(d.certainBegin, pd.certainBegin, 0);
+        if (!compatible) {
+          const derivedNote = d.beginSource === "derived" || d.beginSource === "adjacency" ? ` (the beginning ${d.certainBegin} s of stage ${k} is derived)` : "";
+          issues.push(issue("error", "stage_overlap", `${path}/begin_time`,
+            `Known interiors of stages ${j} and ${k} overlap from ${d.certainBegin} s to ${pd.certainEnd} s${derivedNote}.`,
+            { ...details, preceding_end: pd.certainEnd, preceding_end_source: pd.status === "unresolved" ? "unresolved" : pd.endSource, overlap: [d.certainBegin, pd.certainEnd] }));
+          conflicts.push({ stages: [j, k], from: d.certainBegin, to: pd.certainEnd });
+        }
+      }
+    }
+    if (k === 0 || s.transition === undefined) return;
+    const pd = domains[k - 1];
+    // The actual end of an event-dependent stage does not exceed its intrinsic end, so a later beginning is still a
+    // definite gap; an explicit transition does not override a definitively established positive gap (LH-R06).
+    if (pd.envelopeEnd !== undefined && d.envelopeBegin !== undefined && d.envelopeBegin > pd.envelopeEnd && !nearlyEqual(d.envelopeBegin, pd.envelopeEnd, 0)) {
+      issues.push(issue("error", "transition_across_gap", `${path}/transition`,
+        `A ${s.transition} transition establishes adjacency, but an undocumented interval of ${d.envelopeBegin - pd.envelopeEnd} s separates the stages.`,
+        { preceding_end: pd.envelopeEnd, begin: d.envelopeBegin }));
+    }
+  });
+  return { issues, conflicts };
+}
+
+const chronologyCache = new WeakMap();
+function chronologyConflicts(stages) {
+  if (!chronologyCache.has(stages)) chronologyCache.set(stages, assessChronology(stages).conflicts);
+  return chronologyCache.get(stages);
+}
+
+/**
+ * Explicit adjacency (LH-R06, LH-II24), shared by stages and repeated-sequence constituents (LH-F20): a declared transition
+ * establishes one missing shared boundary from the other, never across unresolved event-dependent termination and never
+ * from an unresolved domain. reresolve(k, boundary) resolves element k again with the established boundary.
+ */
+function deriveAdjacency(stages, raw, reresolve) {
+  for (let k = 1; k < stages.length; k += 1) {
+    if (raw[k] === undefined || raw[k].transition === undefined) continue;
+    const prev = stages[k - 1];
+    const s = stages[k];
+    if (s.begin === undefined && prev.end !== undefined && !prev.eventDependent && !prev.domainAmbiguous && !prev.reconstructionLimited && !prev.unresolvedDomain) {
+      const again = reresolve(k, { begin_time: prev.end });
+      again.beginDerived = true;
+      again.adjacencyDerived = true;
+      stages[k] = again;
+    } else if (prev.end === undefined && s.begin !== undefined && !s.unresolvedDomain && !prev.eventDependent && prev.begin !== undefined && s.begin > prev.begin) {
+      const again = reresolve(k - 1, { end_time: s.begin });
+      again.endDerived = true;
+      again.adjacencyDerived = true;
+      stages[k - 1] = again;
+    }
+  }
+  return stages;
+}
+
 function stageDomainCheck(resolved) {
   return resolved.begin !== undefined && resolved.end !== undefined && !(resolved.end > resolved.begin);
 }
@@ -404,9 +545,36 @@ export function waveformBreakpoints(type, shape) {
   }
 }
 
-function snap(x, targets) {
-  for (const target of targets) if (Math.abs(x - target) <= BREAKPOINT_TOLERANCE * Math.max(1, Math.abs(target))) return target;
-  return x;
+/**
+ * Position of a temporal offset tau >= 0 within a cycle of period T (LH-F22): { k, r, boundary }, with the cycle index k
+ * and the local temporal coordinate r in [0, T). The reduction is performed in the local coordinate, so the breakpoint
+ * comparison never widens with the absolute cycle index: r is identified with a cycle boundary only when it lies within
+ * BREAKPOINT_TOLERANCE * T of 0 or T. The supplied time is taken as exactly represented; phase information already lost
+ * in the floating-point representation of t (spacing about 2.2e-16 |t|) cannot be recovered and is not claimed.
+ */
+export function cyclePosition(tau, T) {
+  let k = Math.floor(tau / T);
+  let r = tau - k * T;
+  if (r < 0) { k -= 1; r += T; } else if (r >= T) { k += 1; r -= T; }
+  const width = BREAKPOINT_TOLERANCE * T;
+  if (Math.abs(r) <= width) r = 0;
+  else if (Math.abs(T - r) <= width) { k += 1; r = 0; }
+  return { k, r, boundary: r === 0 };
+}
+
+/** Snaps a dimensionless local phase u in [0, 1] to a waveform breakpoint within BREAKPOINT_TOLERANCE (absolute). */
+function snapPhase(u, targets) {
+  for (const target of targets) if (Math.abs(u - target) <= BREAKPOINT_TOLERANCE) return target;
+  return u;
+}
+
+/** Local waveform phase u in [0, 1) at the local temporal coordinate r of a cycle with phase angle phi (radians). */
+export function localPhase(r, T, phi, breakpoints = [0]) {
+  const offset = phi / (2 * Math.PI);
+  let u = r / T + (offset - Math.floor(offset));
+  if (u >= 1) u -= 1;
+  u = snapPhase(u, [...breakpoints, 1]);
+  return u === 1 ? 0 : u;
 }
 
 function resolvePeriodic(stage, p, resolved, C, comp) {
@@ -511,6 +679,9 @@ function resolvePeriodic(stage, p, resolved, C, comp) {
       "load_ratio = minimum_value / maximum_value requires a nonzero maximum_value."));
   }
   const { derived, violations } = propagate(known, eqs);
+  if (violations.some((v) => v.relation.startsWith("end_time")) && resolved.begin !== undefined && resolved.end !== undefined) {
+    markUnresolvedDomain(resolved, [resolved.begin, resolved.end - known.N * known.T], [resolved.end, resolved.begin + known.N * known.T]);
+  }
   redundancyWarnings(resolved, violations.filter((v) => v.relation.startsWith("end_time")), "periodic_duration_inconsistent",
     "Redundant duration, period and number of cycles disagree beyond the computational tolerance");
   redundancyWarnings(resolved, violations.filter((v) => !v.relation.startsWith("end_time")), "periodic_relation_inconsistent",
@@ -576,14 +747,8 @@ function resolvePeriodic(stage, p, resolved, C, comp) {
     if (!lawKnown || !domainContains(resolved, t, side, opts.openEnded)) return undefined;
     // At the terminal boundary the left limit applies: no additional cycle is introduced.
     const s = resolved.end !== undefined && t === resolved.end ? "left" : side;
-    return qm.map((m, i) => {
-      let xi = (t - resolved.begin) / T + phase[i] / (2 * Math.PI);
-      xi = snap(xi, [Math.round(xi)]);
-      let u = xi - Math.floor(xi);
-      u = snap(u, [...breakpoints, 1]);
-      if (u === 1) u = 0;
-      return m + A[i] * waveform(type, shape, u, s);
-    });
+    const { r } = cyclePosition(t - resolved.begin, T);
+    return qm.map((m, i) => m + A[i] * waveform(type, shape, localPhase(r, T, phase[i], breakpoints), s));
   };
 }
 
@@ -636,7 +801,10 @@ function resolveTabulated(stage, p, resolved) {
   if (endpoint.length) {
     resolved.reconstructionLimited = true;
     resolved.domainAmbiguous = true;
-    // Ownership spans the hull of both candidate domains; no value is evaluated there.
+    // The temporal domain is unresolved (LH-F19): each boundary has two candidate values. Only the part common to every
+    // candidate domain is established; the envelope of the candidates is retained for conservative placement only and is
+    // never treated as an established physical domain. No value is evaluated.
+    markUnresolvedDomain(resolved, [resolved.begin, first], [resolved.end, last]);
     resolved.begin = Math.min(resolved.begin, first);
     resolved.end = Math.max(resolved.end, last);
     limitReconstruction(resolved);
@@ -695,10 +863,12 @@ function resolveRepeatedSequence(stage, p, resolved, options) {
   const sequence = Array.isArray(p.sequence) ? p.sequence : [];
   // Each constituent is resolved with its own effective representation (LH-R08); options.constituentComponents
   // gives it per constituent, otherwise every constituent infers its own from its values.
-  const constituents = sequence.map((c, i) => {
+  const resolveConstituent = (i, boundary = {}) => {
     const components = Array.isArray(options.constituentComponents) ? options.constituentComponents[i] : options.components;
-    return resolveStage(c, { path: `${path}/parameters/sequence/${i}`, components });
-  });
+    return resolveStage({ ...sequence[i], ...boundary }, { path: `${path}/parameters/sequence/${i}`, components });
+  };
+  // Explicit adjacency applies to constituents exactly as to stages (LH-R06, LH-F20).
+  const constituents = deriveAdjacency(sequence.map((c, i) => resolveConstituent(i)), sequence, resolveConstituent);
   for (const c of constituents) resolved.issues.push(...c.issues);
   resolved.constituents = constituents;
   const known = {};
@@ -721,9 +891,10 @@ function resolveRepeatedSequence(stage, p, resolved, options) {
     }
   }
   if (complete && firstBegin !== undefined && lastEnd !== undefined) known.X = lastEnd - firstBegin;
-  // Intrinsic duration only from explicitly supplied stage times; event-dependent termination never
-  // establishes a prescribed period (LH-R04).
-  if (resolved.begin !== undefined && resolved.end !== undefined && !resolved.endDerived && !resolved.beginDerived) known.D = resolved.end - resolved.begin;
+  // Intrinsic duration from the established stage boundaries: explicit times, or a beginning derived from the first
+  // constituent of a complete reference extent (LH-II22, LH-F18). The end_time is the prescribed intrinsic end; an actual
+  // event termination time is never used and never establishes a prescribed period (LH-R04).
+  if (resolved.begin !== undefined && resolved.end !== undefined && !resolved.endDerived) known.D = resolved.end - resolved.begin;
   if (resolved.begin !== undefined && resolved.end !== undefined && !(resolved.end > resolved.begin)) {
     resolved.issues.push(issue("error", "stage_duration_nonpositive", `${path}/end_time`, "end_time must exceed begin_time."));
   }
@@ -732,15 +903,23 @@ function resolveRepeatedSequence(stage, p, resolved, options) {
       "A complete reference extent requires the last constituent end_time to exceed the first constituent begin_time."));
     delete known.X;
   }
+  // The period sources of LH-R04 that establish the reference cycle itself (period, frequency, complete reference extent)
+  // are propagated before the enclosing duration, so that a disagreeing enclosing end_time is reported against the
+  // duration relation (LH-F18); every fully known relation is checked whatever the order.
   const eqs = [
     { id: "frequency * period = 1", vars: ["f", "T"], solve: { f: (k) => 1 / k.T, T: (k) => 1 / k.f }, residual: (k) => [k.f * k.T, 1, 1] },
-    { id: "end_time - begin_time = number_of_cycles * period", vars: ["D", "N", "T"],
-      solve: { D: (k) => k.N * k.T, N: (k) => k.D / k.T, T: (k) => k.D / k.N }, residual: (k) => [k.D, k.N * k.T, sum(k.D, k.N * k.T)] },
     { id: "period = last constituent end_time - first constituent begin_time (complete reference extent)", vars: ["X", "T"],
       solve: { T: (k) => k.X, X: () => undefined }, residual: (k) => [k.T, k.X, sum(k.T, k.X)] },
+    { id: "end_time - begin_time = number_of_cycles * period", vars: ["D", "N", "T"],
+      solve: { D: (k) => k.N * k.T, N: (k) => k.D / k.T, T: (k) => k.D / k.N }, residual: (k) => [k.D, k.N * k.T, sum(k.D, k.N * k.T)] },
   ];
   const supplied = new Set(Object.keys(known));
   const { derived, violations } = propagate(known, eqs);
+  // Inconsistent redundant boundary information leaves the domain unresolved (LH-F18, LH-F19): no candidate is selected.
+  if (beginMismatch.length) markUnresolvedDomain(resolved, [resolved.begin, firstBegin], [resolved.end]);
+  if (violations.some((v) => v.relation.startsWith("end_time")) && resolved.begin !== undefined && resolved.end !== undefined) {
+    markUnresolvedDomain(resolved, [resolved.begin, resolved.end - known.N * known.T], [resolved.end, resolved.begin + known.N * known.T]);
+  }
   redundancyWarnings(resolved, beginMismatch, "sequence_reference_begin_inconsistent",
     "The stage begin_time differs from the first constituent begin_time of a complete reference extent");
   redundancyWarnings(resolved, violations.filter((v) => v.relation.startsWith("end_time")), "sequence_duration_inconsistent",
@@ -755,7 +934,10 @@ function resolveRepeatedSequence(stage, p, resolved, options) {
     resolved.locateDetailed = () => undefined;
     return;
   }
-  if (known.D > 0 && !supplied.has("D") && resolved.begin !== undefined && resolved.end === undefined) { resolved.end = resolved.begin + known.D; resolved.endDerived = true; }
+  if (known.D > 0 && !supplied.has("D")) {
+    if (resolved.begin !== undefined && resolved.end === undefined) { resolved.end = resolved.begin + known.D; resolved.endDerived = true; }
+    else if (resolved.end !== undefined && resolved.begin === undefined) { resolved.begin = resolved.end - known.D; resolved.beginDerived = true; }
+  }
   resolved.derived = exportDerived(known, derived, 1, { T: "period", f: "frequency", N: "number_of_cycles", D: "duration" });
   const T = known.T;
   const tb = resolved.begin;
@@ -786,10 +968,8 @@ function resolveRepeatedSequence(stage, p, resolved, options) {
   resolved.law = lawKnown ? { kind: "repeated_sequence", period: T, cycles: known.N } : undefined;
   // Reference coordinate of t: repetition k and tau in [t_b, t_b + T); x snapped at repetition boundaries.
   const reference = (t) => {
-    let x = (t - tb) / T;
-    x = snap(x, [Math.round(x)]);
-    const k = Math.floor(x);
-    return { x, k, tau: tb + (x - k) * T, boundary: x === k };
+    const { k, r, boundary } = cyclePosition(t - tb, T);
+    return { k, tau: tb + r, boundary };
   };
   // Detailed evaluation within the stage domain: { value, constituent } (value may be undefined while the
   // governing constituent is identified). Internal repetition boundaries: the incoming repetition governs;
@@ -801,8 +981,7 @@ function resolveRepeatedSequence(stage, p, resolved, options) {
     if (side === "left" && t === tb) return undefined;
     const r = reference(t);
     if (resolved.end !== undefined && t === resolved.end && side !== "left" && t > tb) {
-      const tauEnd = r.boundary ? tb + T : r.tau;
-      return finalExecuted(constituents, tauEnd);
+      return r.boundary ? finalExecuted(constituents, tb + T, true) : finalExecuted(constituents, r.tau, false);
     }
     if (side === "left") {
       const tau = r.boundary ? tb + T : r.tau;
@@ -817,7 +996,7 @@ function resolveRepeatedSequence(stage, p, resolved, options) {
   resolved.terminal = (t) => {
     if (!lawKnown || !isNumber(t) || t <= tb) return undefined;
     const r = reference(t);
-    const located = finalExecuted(constituents, r.boundary ? tb + T : r.tau);
+    const located = r.boundary ? finalExecuted(constituents, tb + T, true) : finalExecuted(constituents, r.tau, false);
     return located ? located.value : undefined;
   };
 }
@@ -827,12 +1006,18 @@ function resolveRepeatedSequence(stage, p, resolved, options) {
  * constituent is the last constituent that began before tauEnd. At its own end it applies its terminal
  * convention (the final supplied value of a tabulated constituent); truncated within its domain it gives
  * the supplied value at a tabulated coordinate and otherwise its left limit. Within an undocumented
- * interval the value is unspecified.
+ * interval the value is unspecified. closed: the final repetition is complete, so the reference domain
+ * [t_b, t_b + T] is executed including its end, and a single-point constituent located exactly at t_b + T
+ * is the final executed constituent and governs the terminal boundary (incoming ownership among constituents;
+ * specification section 15.9). Truncation of a fractional repetition exactly at a constituent beginning is not
+ * covered by this rule; the outgoing constituent's convention is retained there (referred for clarification).
  */
-function finalExecuted(constituents, tauEnd) {
+function finalExecuted(constituents, tauEnd, closed = false) {
   for (let i = constituents.length - 1; i >= 0; i -= 1) {
     const c = constituents[i];
-    if (c.begin === undefined || !(c.begin < tauEnd)) continue;
+    if (c.begin === undefined) continue;
+    if (closed && c.pointDomain && nearlyEqual(c.begin, tauEnd, 0)) return { index: i, value: c.terminal(c.begin) };
+    if (!(c.begin < tauEnd)) continue;
     if (c.end !== undefined && c.end < tauEnd && !nearlyEqual(c.end, tauEnd, 0)) return undefined; // undocumented interval
     if (c.end === undefined) return { index: i, value: undefined };
     return { index: i, value: c.terminal(c.end !== undefined && nearlyEqual(c.end, tauEnd, 0) ? c.end : tauEnd) };
@@ -878,10 +1063,20 @@ export function evaluateStages(resolvedStages, t, side = "right", options = {}) 
  */
 export function locateStage(resolvedStages, t, side = "right", options = {}) {
   if (!isNumber(t)) return undefined;
+  // Definitive chronological contradictions (LH-F17): no governing stage is selected within the contradictory interval.
+  const inConflict = (i) => chronologyConflicts(resolvedStages).some((c) => c.stages.includes(i) &&
+    (side === "left" ? t > c.from && t <= c.to : t >= c.from && t < c.to));
   for (let i = resolvedStages.length - 1; i >= 0; i -= 1) {
     const s = resolvedStages[i];
-    if (s.begin === undefined) continue;
-    if (side === "left" ? !(s.begin < t) : s.begin > t) continue;
+    const domain = stageDomain(s);
+    const begin = domain.status === "unresolved" ? domain.envelopeBegin : s.begin;
+    if (begin === undefined) continue;
+    if (side === "left" ? !(begin < t) : begin > t) continue;
+    if (inConflict(i)) return undefined;
+    // An unresolved domain (LH-F19) establishes ownership only where every candidate domain agrees.
+    const certainEnd = domain.certainEnd ?? Infinity;
+    if (domain.status === "unresolved" &&
+        (side === "left" ? !(t > domain.certainBegin && t <= certainEnd) : !(t >= domain.certainBegin && t <= certainEnd))) return undefined;
     const extent = evaluationExtent(s, options);
     const openEnded = Boolean(extent.openEnded);
     let value;
@@ -904,7 +1099,11 @@ export function locateStage(resolvedStages, t, side = "right", options = {}) {
         value = detail ? detail.value : s.evaluate(t, "right", { openEnded: true });
       }
     }
-    const result = { index: i, value, openEnded: openEnded && t > s.begin };
+    // Beyond the beginning of an event-dependent or unknown-duration stage, open-ended inspection evaluates the prescribed law
+    // under the explicit conditional assumption that the stage is still executing; it establishes neither execution nor
+    // assembled ownership (LH-R07a, LH-F21).
+    const conditional = openEnded && t > s.begin;
+    const result = { index: i, value, openEnded: conditional, conditional };
     if (detail && detail.index !== undefined) result.constituent = detail.index;
     return result;
   }
@@ -1061,25 +1260,17 @@ export function resolveHistory(record) {
     else options.components = componentsFor(entry);
     return options;
   };
-  const stages = effective.map((entry) => resolveStage(entry.stage, optionsOf(entry)));
   // Explicit adjacency (LH-R06): a transition establishes one missing shared boundary from the other, never
   // across event-dependent termination and never from an ambiguous domain. The stage is then resolved with
   // the established boundary, which is reported as derived.
-  for (let k = 1; k < stages.length; k += 1) {
-    if (effective[k].stage.transition === undefined) continue;
-    const prev = stages[k - 1];
-    const s = stages[k];
-    if (s.begin === undefined && prev.end !== undefined && !prev.eventDependent && !prev.domainAmbiguous && !prev.reconstructionLimited) {
-      const again = resolveStage({ ...effective[k].stage, begin_time: prev.end }, optionsOf(effective[k]));
-      again.beginDerived = true;
-      again.adjacencyDerived = true;
-      stages[k] = again;
-    } else if (prev.end === undefined && s.begin !== undefined && !prev.eventDependent && prev.begin !== undefined && s.begin > prev.begin) {
-      const again = resolveStage({ ...effective[k - 1].stage, end_time: s.begin }, optionsOf(effective[k - 1]));
-      again.endDerived = true;
-      again.adjacencyDerived = true;
-      stages[k - 1] = again;
-    }
+  const stages = deriveAdjacency(effective.map((entry) => resolveStage(entry.stage, optionsOf(entry))), effective.map((entry) => entry.stage),
+    (k, boundary) => resolveStage({ ...effective[k].stage, ...boundary }, optionsOf(effective[k])));
+  // Chronology of the assembled history (LH-R06, LH-F17, LH-F19), with explicit and derived boundaries alike. Its errors
+  // are stage issues, so that the validator and the Browser report the same contradictions.
+  const chronology = assessChronology(stages);
+  for (const x of chronology.issues) {
+    const k = stages.findIndex((st) => x.path === st.path || x.path.startsWith(`${st.path}/`));
+    stages[k].issues.push(x);
   }
   return effective.map((entry, k) => {
     const resolved = stages[k];
@@ -1098,8 +1289,14 @@ export function resolveHistory(record) {
 
 /**
  * Locates the stage (and repeated-sequence constituent) governing time t in a complete Loading History:
- * { stageIndex, constituentIndex, value, temporal, openEnded }, with value undefined when the governing
- * stage is identified but its value is not established; undefined when no stage governs.
+ * { stageIndex, constituentIndex, value, temporal, openEnded, conditional, ownership }, with value undefined when the
+ * governing stage is identified but its value is not established; undefined when no stage governs or ownership is
+ * unresolved (definitive chronological contradiction, unresolved temporal domain, unknown event time).
+ * Assembled ownership and conditional law inspection are distinguished (LH-R07a, LH-F21): with { openEnded: true }, a
+ * value beyond the beginning of an event-dependent or unknown-duration stage is the conditional value of that stage's
+ * prescribed law. It is returned with ownership "conditional", conditional true and conditionalStageIndex; stageIndex is
+ * undefined, because no governing stage of the assembled history is established there, and the result implies neither
+ * that the termination event has nor that it has not occurred. Established results have ownership "established".
  */
 export function locateHistory(record, t, side = "right", options = {}) {
   const stages = resolveHistory(record);
@@ -1110,8 +1307,10 @@ export function locateHistory(record, t, side = "right", options = {}) {
   const temporal = c ? c.temporal : s.temporal;
   const components = c ? c.components : s.components;
   const value = located.value === undefined ? undefined : components === 1 || (components === undefined && located.value.length === 1) ? located.value[0] : located.value;
-  return { value, stageIndex: located.index, constituentIndex: located.constituent, temporal, quantity: temporal.quantity, unit: temporal.unit,
-    valueType: temporal.valueType, openEnded: Boolean(located.openEnded) };
+  const conditional = Boolean(located.conditional);
+  return { value, stageIndex: conditional ? undefined : located.index, conditionalStageIndex: conditional ? located.index : undefined,
+    constituentIndex: located.constituent, temporal, quantity: temporal.quantity, unit: temporal.unit, valueType: temporal.valueType,
+    openEnded: conditional, conditional, ownership: conditional ? "conditional" : "established" };
 }
 
 /**
@@ -1135,6 +1334,13 @@ export function evaluateHistory(record, t, side = "right", options = {}) {
  * parametrization identifier. Chronologically ordered established values of one scale may establish a change
  * across undocumented intervals; values inside such intervals are never inferred. complete is true only when
  * the whole history is covered by adjacent established values of one scale.
+ *
+ * Assembled temporal ownership (LH-R05, LH-R08; LH-F16, LH-II19): the evidence consists of values that govern the
+ * assembled history. Each piece lists the values attained in its executed domain up to the left limit at its end; a
+ * reported terminal observation that differs from that left limit (the final supplied value of a tabulated stage or
+ * constituent, a single-point domain) is evidence only when it governs, that is, when no incoming stage, constituent or
+ * repetition begins at the same time. An observation excluded by incoming ownership, or lying in the unexecuted part of
+ * a reference sequence, never creates a reversal, extremum or change.
  */
 export function evolutionEvidence(resolvedStages, mappingOf, component = 0) {
   const pieces = [];
@@ -1148,10 +1354,17 @@ export function evolutionEvidence(resolvedStages, mappingOf, component = 0) {
   const last = new Map();
   let previous;
   const step = (a, b) => { if (!nearlyEqual(a, b, 0)) directions.add(Math.sign(b - a)); };
-  for (const piece of pieces) {
-    if (!piece || piece.unknown) { complete = false; previous = undefined; continue; }
+  // Incoming ownership: a piece placed at the end time of the preceding piece governs that boundary.
+  const incomingAt = (index, t) => {
+    const next = pieces[index + 1];
+    return next !== undefined && !next.unknown && next.begin !== undefined && t !== undefined && nearlyEqual(next.begin, t, 0);
+  };
+  pieces.forEach((piece, index) => {
+    if (!piece || piece.unknown) { complete = false; previous = undefined; return; }
     const f = piece.mapping.kind === "numeric" ? piece.mapping.factor : piece.mapping.sign;
-    const pts = piece.points.map(([t, v]) => [t, v * f]);
+    const governing = piece.terminalObservation && !piece.excludeTerminal && !incomingAt(index, piece.terminalObservation[0])
+      ? [...piece.points, piece.terminalObservation] : piece.points;
+    const pts = governing.map(([t, v]) => [t, v * f]);
     for (const d of piece.directions) if (d) directions.add(Math.sign(d * f));
     if (piece.changed) changed = true;
     for (let i = 1; i < pts.length; i += 1) step(pts[i - 1][1], pts[i][1]);
@@ -1164,8 +1377,31 @@ export function evolutionEvidence(resolvedStages, mappingOf, component = 0) {
     } else if (pieces[0] !== piece) complete = false;
     if (pts.length) last.set(piece.mapping.key, pts[pts.length - 1]);
     previous = piece;
-  }
+  });
   return { directions, changed: changed || directions.size > 0, complete };
+}
+
+/**
+ * Analytical direction of a known law immediately after its beginning (LH-II21 as corrected under LH-T08.3): a stage of
+ * positive duration executes at least an initial interval, so this direction is established even when its extent is
+ * unknown. 0 when the law is locally constant there.
+ */
+function initialDirection(s, law, comp) {
+  switch (law.kind) {
+    case "linear": return Math.sign(law.rate[comp]);
+    case "constant_with_initial_ramp": return Math.sign(law.rate[comp]);
+    case "periodic": {
+      if (!(law.amplitude[comp] > 0)) return 0;
+      const u = localPhase(0, law.period, law.phase[comp], waveformBreakpoints(law.type, law.shape).map((b) => b.u));
+      switch (law.type) {
+        case "sinusoidal": { const d = Math.sin(2 * Math.PI * u); return Math.abs(d) < 1e-12 ? (u < 0.5 ? 1 : -1) : Math.sign(d); }
+        case "triangular": return u < law.shape.alpha ? 1 : -1;
+        case "trapezoidal": { const { a, b, c } = law.shape; return u < a ? 1 : u < a + b ? 0 : u < a + b + c ? -1 : 0; }
+        default: return 0;
+      }
+    }
+    default: return 0;
+  }
 }
 
 function stagePiece(s, mapping, b, e, comp, law = s.law) {
@@ -1220,14 +1456,18 @@ function stagePiece(s, mapping, b, e, comp, law = s.law) {
       return piece;
     case "constant_with_initial_ramp": {
       const tr = b + law.rampDuration;
-      piece.points = [[b, law.initial[comp]], [e !== undefined ? Math.min(tr, e) : tr, e !== undefined && e < tr ? law.initial[comp] + law.rate[comp] * (e - b) : law.constant[comp]]];
-      if (e !== undefined && e > tr) piece.points.push([e, law.constant[comp]]);
+      if (e === undefined) { piece.points = [[b, law.initial[comp]]]; piece.directions.push(Math.sign(law.rate[comp])); piece.complete = false; return piece; }
+      piece.points = [[b, law.initial[comp]], [Math.min(tr, e), e < tr ? law.initial[comp] + law.rate[comp] * (e - b) : law.constant[comp]]];
+      if (e > tr) piece.points.push([e, law.constant[comp]]);
       return piece;
     }
     case "periodic": {
       if (e === undefined) {
+        // Unknown extent: the initial value and the initial direction of the law are established (LH-II21).
         piece.points = [[b, at(b, "right")]].filter(([, v]) => isNumber(v));
         if (law.amplitude[comp] > 0 && nonconstantEverywhere) piece.changed = true;
+        const d = initialDirection(s, law, comp);
+        if (d) piece.directions.push(d);
         piece.complete = false;
         return piece;
       }
@@ -1252,37 +1492,72 @@ function stagePiece(s, mapping, b, e, comp, law = s.law) {
       return piece;
     }
     case "tabulated": {
-      piece.points = s.points().map(([t, v]) => [t, v[comp]]);
-      piece.begin = piece.points[0][0];
-      piece.end = piece.points[piece.points.length - 1][0];
-      piece.complete = law.interpolation !== undefined && piece.points.length > 1;
+      // Executed tabulated domain [first, end]: supplied values at the coordinates before end, the left limit at end
+      // (the value approached, under interpolation), and the terminal observation at end, which governs only when no
+      // incoming stage, constituent or repetition begins there (LH-R05).
+      const rows = s.points();
+      const first = rows[0][0];
+      const end = e !== undefined ? Math.min(e, rows[rows.length - 1][0]) : rows[rows.length - 1][0];
+      piece.begin = first;
+      piece.end = end;
+      piece.points = rows.filter(([t]) => t < end).map(([t, v]) => [t, v[comp]]);
+      if (end > first) { const left = at(end, "left"); if (isNumber(left)) piece.points.push([end, left]); }
+      const terminal = s.terminal(end);
+      if (terminal && isNumber(terminal[comp])) piece.terminalObservation = [end, terminal[comp]];
+      piece.complete = law.interpolation !== undefined && end > first;
       return piece;
     }
     default: return unknown;
   }
 }
 
+/**
+ * Evidence pieces of a repeated sequence over its executed domain (LH-R04, LH-R05). All complete repetitions are
+ * translations of the reference sequence, so the first two repetitions and the final (complete or fractional)
+ * repetition give every value pattern, internal repetition transition and terminal behaviour; they are placed as
+ * consecutive repetitions. A partial final repetition executes only the corresponding initial fraction of the reference
+ * sequence. At internal repetition boundaries the incoming repetition governs; at the terminal boundary the final
+ * executed constituent's convention applies (including a single-point constituent at the closed reference end of a
+ * complete final repetition). With an unknown extent only the initial evidence of the first constituent is established.
+ */
 function sequencePieces(s, mappingOf, comp) {
   if (!s.law || s.begin === undefined) return [{ unknown: true }];
   const T = s.law.period;
   const tb = s.begin;
-  if (s.end === undefined) return [{ unknown: true }];
+  if (s.end === undefined) {
+    const c = s.constituents[0];
+    if (!c || c.begin === undefined || !nearlyEqual(c.begin, tb, T)) return [{ unknown: true }];
+    return [stagePiece(c, mappingOf(c), c.begin, undefined, comp), { unknown: true }];
+  }
   const total = (s.end - tb) / T;
-  const repetitions = Math.min(Math.ceil(total - BREAKPOINT_TOLERANCE), 3);
+  const started = Math.max(1, Math.ceil(total - BREAKPOINT_TOLERANCE));
+  const finalFraction = Math.min(1, total - (started - 1));
+  const shown = Math.min(started, 3);
   const pieces = [];
-  for (let k = 0; k < repetitions; k += 1) {
-    const limit = k === repetitions - 1 && repetitions === Math.ceil(total - BREAKPOINT_TOLERANCE) ? tb + (total - k) * T : tb + T;
+  for (let k = 0; k < shown; k += 1) {
+    const final = k === shown - 1;
+    const fraction = final ? finalFraction : 1;
+    const closed = final && nearlyEqual(fraction, 1, 0);
+    const limit = closed ? tb + T : tb + fraction * T;
     let cursor = tb;
     for (const c of s.constituents) {
-      if (c.begin === undefined || c.begin >= limit) { if (c.begin === undefined) pieces.push({ unknown: true }); continue; }
+      if (c.begin === undefined) { pieces.push({ unknown: true }); continue; }
+      const point = c.pointDomain && nearlyEqual(c.begin, tb + T, T);
+      // Executed constituents: those beginning before the truncation, and a single-point constituent at the closed end
+      // of a complete repetition (it governs only at the terminal boundary; the incoming repetition governs internally).
+      if (!(c.begin < limit && !nearlyEqual(c.begin, limit, T)) && !(point && fraction === 1)) continue;
       if (c.begin > cursor && !nearlyEqual(c.begin, cursor, T)) pieces.push({ unknown: true });
       const end = c.end === undefined ? undefined : Math.min(c.end, limit);
       const piece = stagePiece(c, mappingOf(c), c.begin, end, comp);
       if (!piece.unknown) {
         piece.begin += k * T;
         if (piece.end !== undefined) piece.end = Math.min(piece.end, limit) + k * T;
-        if (c.law && c.law.kind === "tabulated") piece.points = piece.points.filter(([t]) => t <= limit);
         piece.points = piece.points.map(([t, v]) => [t + k * T, v]);
+        if (piece.terminalObservation) {
+          piece.terminalObservation = [piece.terminalObservation[0] + k * T, piece.terminalObservation[1]];
+          // The incoming repetition governs an internal repetition boundary, even where no constituent covers it.
+          if (!final && nearlyEqual(piece.terminalObservation[0], tb + (k + 1) * T, T)) piece.excludeTerminal = true;
+        }
       }
       pieces.push(piece);
       cursor = end ?? cursor;
@@ -1473,7 +1748,7 @@ function sampleStageCore(resolved, options = {}) {
       const kStart = Math.max(0, Math.floor((t0 - begin) / T));
       const kEnd = Math.ceil((t1 - begin) / T);
       const reference = constituents.map((c) => sampleStage(c, { maxCycles, pointsPerCycle: perCycle }));
-      const internal = (t) => t > begin && t < end && Math.abs((t - begin) / T - Math.round((t - begin) / T)) <= BREAKPOINT_TOLERANCE;
+      const internal = (t) => t > begin && t < end && cyclePosition(t - begin, T).boundary;
       const governs = (t, v) => { const g = ev(t, "right"); return g && g.every((x, k) => nearlyEqual(x, v[k], 0)); };
       for (let k = kStart; k <= kEnd; k += 1) {
         const shift = k * T;
