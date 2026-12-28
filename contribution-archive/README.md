@@ -25,4 +25,4 @@ The archival records (the README files of this directory) are CIVITA documentati
 
 | Category | Resource | Archival record | Package status |
 | --- | --- | --- | --- |
-| Boundary Interface Types | `platen` | [boundary-interface-types/platen/README.md](boundary-interface-types/platen/README.md) | **Not yet deposited**: the original package was not available to the BI-T09 corrective implementation; recovery is requested from the project leader |
+| Boundary Interface Types | `platen` | [boundary-interface-types/platen/README.md](boundary-interface-types/platen/README.md) | **Deposited (2026-12-28)**: [`cusatis_2026_12_27_1_platen.zip`](boundary-interface-types/platen/cusatis_2026_12_27_1_platen.zip), SHA-256 verified; original package supplied by the project leader |
