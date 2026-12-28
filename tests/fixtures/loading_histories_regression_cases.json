@@ -14122,10 +14122,11 @@
   {
    "id": "REG-N04",
    "traces": [
-    "LH-R11"
+    "LH-R11",
+    "LH-R14"
    ],
    "synthetic": true,
-   "description": "Matrix: increasing-amplitude cyclic protocol (sinusoidal blocks of amplitude 1, 2 and 3 kN, two cycles each, no recurring block): periodic contradicted (LH-R11.17), cyclic consistent (LH-R11.20), stepwise contradicted.",
+   "description": "Matrix: increasing-amplitude cyclic protocol (sinusoidal blocks of amplitude 1, 2 and 3 kN, two cycles each, no recurring block): explicitly nonrepeating cycle evolution, periodic contradicted (LH-R11.17, LH-R14.18, LH-R14-H), cyclic consistent (LH-R11.20), stepwise contradicted.",
    "record": {
     "loading_id": "LDG0201",
     "source_id": "SRC0001",
@@ -15172,10 +15173,11 @@
    "id": "REG-N22",
    "traces": [
     "LH-R11",
-    "LH-R06"
+    "LH-R06",
+    "LH-R13"
    ],
    "synthetic": true,
-   "description": "Repeated sequence with undocumented intervals (1 kN on [0, 1], 2 kN on [2, 3], period 4 s): the reference cycle is not completely established (periodic undetermined); the recurring nonconstant established pattern is cyclic (consistent); stepwise undetermined (LH-R11.33).",
+   "description": "Repeated sequence with undocumented intervals (1 kN on [0, 1], 2 kN on [2, 3], period 4 s): the reference cycle is not completely established (periodic undetermined); repetition alone does not establish cyclicity and no reversal is assumed in the undocumented intervals (cyclic undetermined, LH-R13.9, LH-R13.19, LH-R13-J); stepwise undetermined (LH-R11.33).",
    "record": {
     "loading_id": "LDG0201",
     "source_id": "SRC0001",
@@ -15225,7 +15227,7 @@
     "warning_codes": [],
     "qualifier_classification": {
      "periodic": "undetermined",
-     "cyclic": "consistent",
+     "cyclic": "undetermined",
      "stepwise": "undetermined"
     }
    },
@@ -15419,10 +15421,11 @@
   {
    "id": "REG-N26",
    "traces": [
-    "LH-R11"
+    "LH-R11",
+    "LH-R14"
    ],
    "synthetic": true,
-   "description": "Decreasing-amplitude blocks (3, 2, 1 kN): periodic contradicted, cyclic consistent.",
+   "description": "Decreasing-amplitude blocks (3, 2, 1 kN): explicitly nonrepeating cycle evolution, periodic contradicted (LH-R14.18), cyclic consistent.",
    "record": {
     "loading_id": "LDG0201",
     "source_id": "SRC0001",
@@ -15491,10 +15494,11 @@
   {
    "id": "REG-N27",
    "traces": [
-    "LH-R11"
+    "LH-R11",
+    "LH-R14"
    ],
    "synthetic": true,
-   "description": "Variable-frequency blocks (periods 1 s and 0.5 s, two and four cycles): periodic contradicted, cyclic consistent (LH-R11.20).",
+   "description": "Variable-frequency blocks (periods 1 s and 0.5 s, two and four cycles): two distinct periodic blocks without enclosing evidence, periodic undetermined (LH-R14.22, LH-R14-C); cyclic consistent (LH-R11.20).",
    "record": {
     "loading_id": "LDG0201",
     "source_id": "SRC0001",
@@ -15537,12 +15541,11 @@
    "expected": {
     "valid": false,
     "error_codes": [
-     "qualifier_periodic_violated",
      "qualifier_stepwise_violated"
     ],
     "warning_codes": [],
     "qualifier_classification": {
-     "periodic": "contradicted",
+     "periodic": "undetermined",
      "cyclic": "consistent",
      "stepwise": "contradicted"
     }
@@ -15552,10 +15555,11 @@
   {
    "id": "REG-N28",
    "traces": [
-    "LH-R11"
+    "LH-R11",
+    "LH-R14"
    ],
    "synthetic": true,
-   "description": "Variable-midpoint blocks (midpoints 0 and 5 kN): periodic contradicted, cyclic consistent.",
+   "description": "Variable-midpoint blocks (midpoints 0 and 5 kN): two distinct periodic blocks without enclosing evidence, periodic undetermined (LH-R14.22, LH-R14-D); cyclic consistent.",
    "record": {
     "loading_id": "LDG0201",
     "source_id": "SRC0001",
@@ -15598,12 +15602,11 @@
    "expected": {
     "valid": false,
     "error_codes": [
-     "qualifier_periodic_violated",
      "qualifier_stepwise_violated"
     ],
     "warning_codes": [],
     "qualifier_classification": {
-     "periodic": "contradicted",
+     "periodic": "undetermined",
      "cyclic": "consistent",
      "stepwise": "contradicted"
     }
@@ -15613,10 +15616,12 @@
   {
    "id": "REG-N29",
    "traces": [
-    "LH-R11"
+    "LH-R11",
+    "LH-R14",
+    "LH-R16"
    ],
    "synthetic": true,
-   "description": "Variable-waveform blocks (sinusoidal, then triangular with the same range and period): periodic contradicted, cyclic consistent.",
+   "description": "Variable-waveform blocks (sinusoidal, then triangular with the same range and period): the laws are not equivalent, and two distinct periodic blocks without enclosing evidence leave periodic undetermined (LH-R14.22); cyclic consistent.",
    "record": {
     "loading_id": "LDG0201",
     "source_id": "SRC0001",
@@ -15660,12 +15665,11 @@
    "expected": {
     "valid": false,
     "error_codes": [
-     "qualifier_periodic_violated",
      "qualifier_stepwise_violated"
     ],
     "warning_codes": [],
     "qualifier_classification": {
-     "periodic": "contradicted",
+     "periodic": "undetermined",
      "cyclic": "consistent",
      "stepwise": "contradicted"
     }

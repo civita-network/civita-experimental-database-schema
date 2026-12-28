@@ -18,8 +18,8 @@ import { createRequire } from "node:module";
 import { isAbsolute, join, resolve } from "node:path";
 import { CANONICAL_IDENTIFIER } from "./tests.mjs";
 import {
-  PERIODIC_PARAMETRIZATIONS, TEMPORAL_PARAMETRIZATIONS, comparable, effectiveStages, evolutionEvidence, externalMapping, prescriptionEvidence,
-  externalRepresentation, maxAbs, nearlyEqual, observedRepresentations, resolveHistory, resolveStage, stageDomain, stageRepresentation,
+  PERIODIC_PARAMETRIZATIONS, TEMPORAL_PARAMETRIZATIONS, canonicalLawsEqual, comparable, effectiveStages, evolutionEvidence, externalMapping, prescriptionEvidence,
+  externalRepresentation, maxAbs, periodicPlacementCompatible, nearlyEqual, observedRepresentations, resolveHistory, resolveStage, stageDomain, stageRepresentation,
 } from "../loading_histories/temporal.mjs";
 
 export { CANONICAL_IDENTIFIER };
@@ -638,18 +638,35 @@ export function classifyQualifier(qualifier, evidence) {
   const monotonicWithoutLaw = evidence.monotonicComplete && !possibleLaw;
   if (qualifier === "periodic") {
     // A single explicitly prescribed nonconstant periodic law, or a repeated sequence with a completely established nonconstant
-    // reference cycle, governs the whole history; a finite or fractional execution remains periodic (LH-R11.12 to LH-R11.15).
+    // reference cycle, governs the whole history; a finite or fractional execution remains periodic (LH-R11.12 to LH-R11.15,
+    // LH-R14.8 to LH-R14.10, LH-R14.14).
     if (prescriptions.length === 1 && prescriptions[0].status === "nonconstant" &&
         (prescriptions[0].kind === "periodic" || (prescriptions[0].kind === "sequence" && prescriptions[0].completeCycle))) return "consistent";
     if (monotonicWithoutLaw) return "contradicted";
-    if (incompatibleBlocks(prescriptions, evidence)) return "contradicted"; // LH-R11.17
-    return "undetermined"; // no fundamental period is discovered (LH-R11.18)
+    // Global periodicity of successive periodic blocks (LH-R14, LH-R16): consistent when every block is one common periodic law
+    // placed as its continuation; contradicted only by an established violation (LH-R14.15, LH-R14.18, LH-R14.19); otherwise neither
+    // established nor excluded (LH-R14.21, LH-R14.22).
+    const blocks = periodicBlocks(prescriptions, evidence);
+    if (blocks === "consistent") return "consistent";
+    if (blocks === "contradicted") return "contradicted";
+    return "undetermined";
   }
   if (qualifier === "cyclic") {
-    // A single explicitly prescribed nonconstant cycle, or a fraction of one, establishes cyclic behaviour (LH-R11.19 to
-    // LH-R11.22); an isolated reversal alone does not (LH-R11.25), and no cycle counting is performed (LH-R11.27).
-    if (nonconstantLaw) return "consistent";
-    if (monotonicWithoutLaw) return "contradicted";
+    // Identifiable loading-cycle structure of the fundamental external quantity (LH-R13). An explicitly prescribed nonconstant
+    // periodic law, or a repeated sequence establishing a cyclic prescription, is cyclic, including a partial execution of it
+    // (LH-R13.15, LH-R13.16); repetition or a repetition count alone is insufficient (LH-R13.9, LH-R13.10).
+    const cyclicLaw = prescriptions.some((p) => (p.kind === "periodic" && p.status === "nonconstant") || (p.kind === "sequence" && p.cyclic === true));
+    if (cyclicLaw) return "consistent";
+    // Recurring established reversals of a scalar quantity, such as repeated unidirectional ramps with established resets, are
+    // consistent with cyclicity (LH-R13.11, LH-R13-C, LH-R13-M); an isolated reversal alone does not establish it (LH-R11.25).
+    // Componentwise scalar reversal does not establish vector cyclicity (LH-R13.23).
+    if (!evidence.vector && (evidence.reversals ?? 0) >= 2) return "consistent";
+    // A complete monotonic scalar history contradicts cyclicity unless it is a partial execution of a possible cyclic prescription
+    // (LH-R13.18): a periodic law that is not definitively constant, or a repeated sequence whose cyclicity is not excluded. A vector
+    // history is never contradicted through componentwise monotonicity (LH-R13.23, LH-R13-O).
+    const possibleCyclic = prescriptions.some((p) => (p.kind === "periodic" && p.status !== "constant") ||
+      (p.kind === "sequence" && p.status !== "constant" && p.cyclic !== false));
+    if (!evidence.vector && evidence.monotonicComplete && !possibleCyclic) return "contradicted";
     return "undetermined";
   }
   // Stepwise: constant levels of positive duration separated by at least one discrete change, over the complete history, with
@@ -660,24 +677,41 @@ export function classifyQualifier(qualifier, evidence) {
 }
 
 /**
- * Definitively incompatible successive periodic stages (LH-R11.17): two or more adjacent canonical periodic stages, each an
- * established nonconstant law of one scale prescribing at least one complete cycle, covering the complete history, with no
- * stage law recurring (type, shape, period, midpoint and amplitude; the phase is not compared). A recurring stage law leaves a
- * larger repeating pattern possible, which is not discovered (LH-R11.18); zero-amplitude stages are never part of this
- * comparison (LH-R11.16).
+ * Global periodicity of a complete history composed only of successive canonical periodic blocks of one comparable external scale
+ * (LH-R14, LH-R16): "consistent", "contradicted" or undefined (neither established nor excluded). Local laws are compared through
+ * their canonical mathematical form, never through parametrization identifiers (LH-R14.11, LH-R14.12, LH-R16.3, LH-R16.4), within
+ * one identical effective control configuration (LH-R16.8, LH-R16.10, LH-R16.11).
+ * - Every block one common periodic law, each placed as the continuation of the first: the history is that periodic law, consistent
+ *   (LH-R14-A, LH-R14-K, LH-R16-B, LH-R16-C).
+ * - Every block the common law with at least one complete cycle, placed incompatibly with the explicitly prescribed common period:
+ *   an established violation of the governing periodic prescription, contradicted (LH-R14.19, LH-R14-I, LH-R16-F).
+ * - At least three blocks of one waveform, period and midpoint whose amplitudes change strictly monotonically, each with at least one
+ *   complete cycle: explicitly nonrepeating cycle evolution excluding a larger pattern over the complete protocol, contradicted
+ *   (LH-R14.18, LH-R14-H).
+ * Differences between local laws alone, such as two distinct blocks, different amplitudes, frequencies, means or waveforms, do not
+ * exclude an enclosing pattern (LH-R14.4, LH-R14.16, LH-R14.17, LH-R14.22). No fundamental period is discovered (LH-R14.26).
  */
-function incompatibleBlocks(prescriptions, evidence) {
-  if (prescriptions.length < 2 || !evidence.complete) return false;
-  if (!prescriptions.every((p) => p.kind === "periodic" && p.status === "nonconstant" && p.signature && p.fullCycles)) return false;
-  if (new Set(prescriptions.map((p) => p.signature.key)).size !== 1) return false;
-  const same = (a, b) => (Array.isArray(a) ? a.every((x, i) => same(x, b[i])) : typeof a === "number" ? nearlyEqual(a, b, 0) : a === b);
-  const equalLaw = (x, y) => x.type === y.type && x.period !== undefined && same(x.period, y.period) && same(x.midpoint, y.midpoint) &&
-    same(x.amplitude, y.amplitude) && JSON.stringify(Object.keys(x.shape ?? {}).sort()) === JSON.stringify(Object.keys(y.shape ?? {}).sort()) &&
-    Object.keys(x.shape ?? {}).every((k) => same(x.shape[k], y.shape[k]));
-  for (let i = 0; i < prescriptions.length; i += 1) {
-    for (let j = i + 1; j < prescriptions.length; j += 1) if (equalLaw(prescriptions[i].signature, prescriptions[j].signature)) return false;
+function periodicBlocks(prescriptions, evidence) {
+  if (prescriptions.length < 2 || !evidence.complete) return undefined;
+  if (!prescriptions.every((p) => p.kind === "periodic" && p.status === "nonconstant" && p.canonical && p.mapping)) return undefined;
+  const first = prescriptions[0];
+  const comparable = (m) => m.kind === first.mapping.kind && m.key === first.mapping.key &&
+    (m.kind === "numeric" ? nearlyEqual(m.factor, first.mapping.factor, 0) : m.sign === first.mapping.sign);
+  if (!prescriptions.every((p) => comparable(p.mapping))) return undefined;
+  const laws = prescriptions.map((p) => p.canonical);
+  const full = prescriptions.every((p) => p.fullCycles);
+  if (laws.every((c) => canonicalLawsEqual(laws[0], c))) {
+    if (laws.every((c) => periodicPlacementCompatible(laws[0], c))) return "consistent";
+    return full ? "contradicted" : undefined;
   }
-  return true;
+  if (laws.length >= 3 && full && laws[0].midpoint.length === 1) {
+    const sameShape = laws.every((c) => c.wave === laws[0].wave && c.fractions.every((x, i) => nearlyEqual(x, laws[0].fractions[i], 1)) &&
+      nearlyEqual(c.period, laws[0].period, 0) && nearlyEqual(c.midpoint[0], laws[0].midpoint[0], Math.max(Math.abs(c.midpoint[0]), Math.abs(laws[0].midpoint[0]), c.amplitude[0], laws[0].amplitude[0])));
+    const amplitudes = laws.map((c) => c.amplitude[0]);
+    const steps = amplitudes.slice(1).map((A, i) => (nearlyEqual(A, amplitudes[i], 0) ? 0 : Math.sign(A - amplitudes[i])));
+    if (sameShape && steps.every((d) => d !== 0 && d === steps[0])) return "contradicted";
+  }
+  return undefined;
 }
 
 function checkQualifierConsistency(record, resolved, qualifiers, errors, mappingOf, externalType) {
@@ -694,6 +728,8 @@ function checkQualifierConsistency(record, resolved, qualifiers, errors, mapping
     continuous: evidence.some((e) => e.continuous), stepForms: evidence.every((e) => e.stepForms), levelChanged: evidence.some((e) => e.levelChanged),
     // Every component without reversal and at least one changing, over the complete history (LH-R11.24).
     monotonicComplete: evidence.every((e) => e.complete && e.directions.size <= 1) && evidence.some((e) => e.changed),
+    // Reversals of a scalar quantity along contiguous established evidence (LH-R13.7, LH-R13.8); not used for vectors (LH-R13.23).
+    vector, reversals: vector ? 0 : evidence[0].reversals,
     prescriptions: prescriptionEvidence(resolved, mappingOf, components.length) };
   if (!vector) for (const d of evidence[0].directions) combined.directions.add(d);
   const codes = { constant: "qualifier_constant_violated", monotonic: "qualifier_monotonic_violated", nonmonotonic: "qualifier_nonmonotonic_violated",
@@ -702,8 +738,8 @@ function checkQualifierConsistency(record, resolved, qualifiers, errors, mapping
     constant: "The qualifier constant contradicts an established change of the fundamental external loading quantity.",
     monotonic: "The qualifier monotonic contradicts the established prescribed history: it either reverses or never changes.",
     nonmonotonic: "The qualifier nonmonotonic contradicts the complete established prescribed history, which has no reversal.",
-    periodic: "The qualifier periodic contradicts the complete established prescribed history: it is definitively constant, or monotonic without any periodic prescription, or composed of successive periodic laws of which none recurs (LH-R11). A zero-amplitude periodic parametrization does not establish periodic behaviour.",
-    cyclic: "The qualifier cyclic contradicts the complete established prescribed history: it is definitively constant, or monotonic without any cyclic prescription, so it has no cyclic excursions (LH-R11).",
+    periodic: "The qualifier periodic contradicts the complete established prescribed history: it is definitively constant, or monotonic without any periodic prescription, or it violates its explicitly prescribed governing periodic law, or its cycle evolution is explicitly nonrepeating (LH-R11, LH-R14). A zero-amplitude periodic parametrization does not establish periodic behaviour.",
+    cyclic: "The qualifier cyclic contradicts the complete established prescribed history: it is definitively constant, or it is a complete monotonic history that is not a partial execution of an established cyclic prescription, so it has no identifiable loading cycle (LH-R11, LH-R13).",
     stepwise: "The qualifier stepwise contradicts the established prescribed history: it contains a nonconstant continuously varying interval, or it is definitively constant (LH-R11).",
   };
   for (const q of ["constant", "monotonic", "nonmonotonic", "periodic", "cyclic", "stepwise"]) {
