@@ -13,14 +13,22 @@
 // adopted SVG (BI-F13). The function only reads what it is given and returns a list of findings (empty when consistent).
 // It never modifies files.
 //
+// Contained reads (observation O2, BI-T09.4; BI-F13): every file of the figure directory is read through
+// readContainedFigureFile(), which rejects absolute paths, parent-directory traversal and empty or "." segments, refuses
+// any path component that is a symbolic link (including broken links, chains of links and links whose target stays
+// inside the repository, as the BI-F13 companion reader readContainedRepositoryFile() does), resolves the real path and
+// requires it to remain inside the real figure directory and its authorized subdirectory, and requires a regular file.
+// When the repository root is known (command line, validateRepositoryFigures()), the figure directory, the standard and
+// the vocabulary must also resolve inside the real repository root without symbolic links.
+//
 // Command line (maintenance finding F2): `node tools/validation/boundary_interface_figures.mjs [--root <repository>]`
 // loads the standard, integrity register and production vocabulary of the repository (default: this checkout), runs
 // validateStandard() and validateBoundaryInterfaceFigureFiles(), prints the result and exits with 0 only when there is
 // no finding (1: findings; 2: the resources cannot be loaded or the arguments are invalid). Importing the module runs
 // nothing and never terminates the importing process.
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync, readdirSync, realpathSync, statSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { existsSync, lstatSync, readFileSync, readdirSync, realpathSync } from "node:fs";
+import { join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 export const ILLUSTRATION_DIRECTORIES = ["tikz", "generated"];
@@ -28,6 +36,56 @@ export const STATUSES = ["candidate_pending_adoption", "adopted"];
 const TERM_PATTERN = /^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$/;
 const SHA256_PATTERN = /^[0-9a-f]{64}$/;
 const PREFIX = "boundary-interface-figures/";
+
+/**
+ * Reads relativePath (separator "/") below baseDir without following symbolic links (O2). Returns { bytes } or
+ * { error }. The path must be relative, without "..", "." or empty segments; no component below baseDir may be a
+ * symbolic link; the real path must lie inside the real baseDir and, for a nested path, inside the real first-level
+ * directory; and the target must be a regular file.
+ */
+export function readContainedFigureFile(baseDir, relativePath) {
+  if (typeof relativePath !== "string" || relativePath === "") return { error: "must be a nonempty relative path" };
+  if (relativePath.startsWith("/") || /^[A-Za-z]:/.test(relativePath) || relativePath.includes("\\")) {
+    return { error: `${relativePath} must be a relative path with / separators` };
+  }
+  const segments = relativePath.split("/");
+  if (segments.includes("..")) return { error: `${relativePath} must not traverse to a parent directory (..)` };
+  if (segments.some((segment) => segment === "" || segment === ".")) return { error: `${relativePath} must not contain empty or . segments` };
+  let baseReal;
+  try { baseReal = realpathSync(baseDir); } catch { return { error: `the directory containing ${relativePath} cannot be resolved` }; }
+  let current = baseReal;
+  for (const segment of segments) {
+    current = join(current, segment);
+    let stats;
+    try { stats = lstatSync(current); } catch { return { error: `${relativePath} does not exist` }; }
+    if (stats.isSymbolicLink()) return { error: `${relativePath} must not be or resolve through a symbolic link` };
+  }
+  let real;
+  try { real = realpathSync(current); } catch { return { error: `${relativePath} cannot be resolved` }; }
+  if (!real.startsWith(baseReal + sep)) return { error: `${relativePath} resolves outside its authorized directory` };
+  if (segments.length > 1) {
+    let directoryReal;
+    try { directoryReal = realpathSync(join(baseReal, segments[0])); } catch { return { error: `${relativePath} cannot be resolved` }; }
+    if (directoryReal !== join(baseReal, segments[0]) || !real.startsWith(directoryReal + sep)) {
+      return { error: `${relativePath} resolves outside its authorized directory ${segments[0]}/` };
+    }
+  }
+  if (!lstatSync(real).isFile()) return { error: `${relativePath} is not a regular file` };
+  return { bytes: readFileSync(real) };
+}
+
+// The figure directory itself must be a real directory inside the real repository root, reached without symbolic links.
+export function figureDirectoryIssue(root, figuresDir) {
+  let rootReal;
+  try { rootReal = realpathSync(root); } catch { return "the repository root cannot be resolved"; }
+  let stats;
+  try { stats = lstatSync(figuresDir); } catch { return "boundary-interface-figures/ is missing"; }
+  if (stats.isSymbolicLink()) return "boundary-interface-figures/ must not be a symbolic link";
+  let real;
+  try { real = realpathSync(figuresDir); } catch { return "boundary-interface-figures/ cannot be resolved"; }
+  if (!real.startsWith(rootReal + sep) || !stats.isDirectory()) return "boundary-interface-figures/ must be a directory inside the repository";
+  return null;
+}
 
 export const sha256 = (buffer) => createHash("sha256").update(buffer).digest("hex");
 export const gitBlob = (buffer) => createHash("sha1").update(`blob ${buffer.length}\0`).update(buffer).digest("hex");
@@ -106,17 +164,24 @@ function vocabularyReferences(vocabulary) {
   return { terms, references };
 }
 
+const isLink = (path) => { try { return lstatSync(path).isSymbolicLink(); } catch { return false; } };
+
 function listFiles(figuresDir, findings, generatedOptional) {
   const present = [];
   for (const directory of ILLUSTRATION_DIRECTORIES) {
     const absolute = join(figuresDir, directory);
-    if (!existsSync(absolute)) {
+    let directoryStats;
+    try { directoryStats = lstatSync(absolute); } catch {
       if (!(directory === "generated" && generatedOptional)) findings.push(`${directory}/ is missing`);
       continue;
     }
+    if (directoryStats.isSymbolicLink()) { findings.push(`${directory}/ must not be a symbolic link`); continue; }
+    if (!directoryStats.isDirectory()) { findings.push(`${directory}/ must be a directory`); continue; }
     for (const name of readdirSync(absolute).sort()) {
       const path = `${directory}/${name}`;
-      if (statSync(join(absolute, name)).isDirectory()) findings.push(`${path}/ is an unexpected subdirectory`);
+      const stats = lstatSync(join(absolute, name));
+      if (stats.isSymbolicLink()) { findings.push(`${path} must not be or resolve through a symbolic link`); present.push(path); }
+      else if (stats.isDirectory()) findings.push(`${path}/ is an unexpected subdirectory`);
       else present.push(path);
     }
   }
@@ -125,16 +190,23 @@ function listFiles(figuresDir, findings, generatedOptional) {
 
 export function validateBoundaryInterfaceFigureFiles({ figuresDir, standard, vocabulary }) {
   const findings = [];
-  const read = (path) => readFileSync(join(figuresDir, path));
+  // Contained read (O2): null, with a finding, when the file is a symbolic link, escapes or is not a regular file.
+  const read = (path) => {
+    const result = readContainedFigureFile(figuresDir, path);
+    if (result.error !== undefined) { findings.push(result.error); return null; }
+    return result.bytes;
+  };
   const styles = styleFiles(standard);
 
   // integrity.json
-  const integrityPath = join(figuresDir, "integrity.json");
   let integrity = {};
-  if (!existsSync(integrityPath)) findings.push("integrity.json is missing");
+  if (!existsSync(join(figuresDir, "integrity.json")) && !isLink(join(figuresDir, "integrity.json"))) findings.push("integrity.json is missing");
   else {
-    try { integrity = JSON.parse(readFileSync(integrityPath, "utf8")); }
-    catch (error) { findings.push(`integrity.json is not valid JSON: ${error.message}`); }
+    const bytes = read("integrity.json");
+    if (bytes !== null) {
+      try { integrity = JSON.parse(bytes.toString("utf8")); }
+      catch (error) { findings.push(`integrity.json is not valid JSON: ${error.message}`); }
+    }
   }
   const illustrations = integrity.illustrations;
   const recordedStyles = integrity.styles;
@@ -170,13 +242,18 @@ export function validateBoundaryInterfaceFigureFiles({ figuresDir, standard, voc
 
   // README checksum table <-> files present; checksums.
   const readmePath = join(figuresDir, "README.md");
-  const { entries: readme, findings: readmeFindings } = existsSync(readmePath)
-    ? parseReadmeChecksums(readFileSync(readmePath, "utf8")) : { entries: new Map(), findings: ["README.md is missing"] };
+  const readmeBytes = existsSync(readmePath) || isLink(readmePath) ? read("README.md") : null;
+  const { entries: readme, findings: readmeFindings } = readmeBytes !== null
+    ? parseReadmeChecksums(readmeBytes.toString("utf8"))
+    : { entries: new Map(), findings: existsSync(readmePath) || isLink(readmePath) ? [] : ["README.md is missing"] };
   findings.push(...readmeFindings);
   for (const path of present) if (!readme.has(path)) findings.push(`${path} is not recorded in README.md`);
   for (const [path, checksum] of readme) {
     if (!presentSet.has(path)) findings.push(`README.md records ${path}, which does not exist`);
-    else if (sha256(read(path)) !== checksum) findings.push(`${path}: checksum mismatch with README.md`);
+    else {
+      const bytes = read(path);
+      if (bytes !== null && sha256(bytes) !== checksum) findings.push(`${path}: checksum mismatch with README.md`);
+    }
   }
 
   // Styles: integrity.json <-> standard; checksums; pinned Git blobs.
@@ -186,6 +263,7 @@ export function validateBoundaryInterfaceFigureFiles({ figuresDir, standard, voc
     if (!styles.includes(path)) { findings.push(`integrity.json: style ${path} is not an authorized style of the standard`); continue; }
     if (!presentSet.has(path)) continue;
     const buffer = read(path);
+    if (buffer === null) continue;
     if (record?.sha256 !== sha256(buffer)) findings.push(`${path}: checksum mismatch with integrity.json`);
     if (readme.has(path) && record?.sha256 !== readme.get(path)) findings.push(`${path}: integrity.json and README.md record different checksums`);
   }
@@ -193,6 +271,7 @@ export function validateBoundaryInterfaceFigureFiles({ figuresDir, standard, voc
     const path = pinned?.path?.replace(PREFIX, "");
     if (!path || !presentSet.has(path)) continue;
     const buffer = read(path);
+    if (buffer === null) continue;
     if (pinned.modification !== "none") findings.push(`${path}: pinned style must be unmodified`);
     if (gitBlob(buffer) !== pinned.git_blob) findings.push(`${path}: does not match its pinned Git blob ${pinned.git_blob}`);
     if (sha256(buffer) !== pinned.sha256) findings.push(`${path}: checksum mismatch with the standard`);
@@ -208,12 +287,15 @@ export function validateBoundaryInterfaceFigureFiles({ figuresDir, standard, voc
       const checksum = record[`${key}_sha256`];
       if (typeof checksum !== "string" || !SHA256_PATTERN.test(checksum)) findings.push(`integrity.json: ${term}.${key}_sha256 is missing or malformed`);
       if (!presentSet.has(path)) continue; // reported as missing above
-      if (checksum !== sha256(read(path))) findings.push(`${path}: checksum mismatch with integrity.json`);
+      const bytes = read(path);
+      if (bytes === null) continue; // reported by the contained read
+      if (checksum !== sha256(bytes)) findings.push(`${path}: checksum mismatch with integrity.json`);
       if (readme.has(path) && checksum !== readme.get(path)) findings.push(`${path}: integrity.json and README.md record different checksums`);
     }
     const sourcePath = illustrationFiles(term).source;
-    if (presentSet.has(sourcePath)) {
-      const source = read(sourcePath).toString("utf8");
+    const sourceBytes = presentSet.has(sourcePath) ? read(sourcePath) : null;
+    if (sourceBytes !== null) {
+      const source = sourceBytes.toString("utf8");
       const order = ["civita_geometry_style.tex", "civita_test_style.tex", "civita_boundary_interface_style.tex"]
         .map((name) => source.indexOf(`\\input{${name}}`));
       if (order.some((position) => position < 0) || order[0] > order[1] || order[1] > order[2]) {
@@ -223,9 +305,11 @@ export function validateBoundaryInterfaceFigureFiles({ figuresDir, standard, voc
       if (/\\input\{\s*\/|\\includegraphics(?:\[[^\]]*\])?\{\s*\//.test(source)) findings.push(`${sourcePath}: absolute paths are not permitted`);
     }
     const svgPath = illustrationFiles(term).svg;
-    if (presentSet.has(svgPath) && !/^<\?xml[^>]*\?>\s*<svg\b/.test(read(svgPath).toString("utf8"))) findings.push(`${svgPath} is not an SVG document`);
+    const svgBytes = presentSet.has(svgPath) ? read(svgPath) : null;
+    if (svgBytes !== null && !/^<\?xml[^>]*\?>\s*<svg\b/.test(svgBytes.toString("utf8"))) findings.push(`${svgPath} is not an SVG document`);
     const pdfPath = illustrationFiles(term).pdf;
-    if (presentSet.has(pdfPath) && !read(pdfPath).subarray(0, 5).equals(Buffer.from("%PDF-"))) findings.push(`${pdfPath} is not a PDF document`);
+    const pdfBytes = presentSet.has(pdfPath) ? read(pdfPath) : null;
+    if (pdfBytes !== null && !pdfBytes.subarray(0, 5).equals(Buffer.from("%PDF-"))) findings.push(`${pdfPath} is not a PDF document`);
   }
 
   // Candidate isolation against the production vocabulary (BIF-D12, BIF-D15; ADR-EDB-0019 approved implementation scope).
@@ -269,11 +353,18 @@ export function validateBoundaryInterfaceFigureFiles({ figuresDir, standard, voc
  */
 export function validateRepositoryFigures(root = fileURLToPath(new URL("../../", import.meta.url))) {
   const figuresDir = join(root, "boundary-interface-figures");
-  const readJson = (path) => JSON.parse(readFileSync(path, "utf8"));
-  const standard = readJson(join(figuresDir, "boundary_interface_figure_design_standard.json"));
-  const vocabulary = readJson(join(root, "concrete-experimental-database-vocab", "boundary_interface_types.json"));
+  const directoryIssue = figureDirectoryIssue(root, figuresDir);
+  if (directoryIssue !== null) throw new Error(directoryIssue);
+  // Contained reads relative to the real repository root (O2): no symbolic link, no escape.
+  const readJson = (relativePath) => {
+    const result = readContainedFigureFile(root, relativePath);
+    if (result.error !== undefined) throw new Error(result.error);
+    return JSON.parse(result.bytes.toString("utf8"));
+  };
+  const standard = readJson("boundary-interface-figures/boundary_interface_figure_design_standard.json");
+  const vocabulary = readJson("concrete-experimental-database-vocab/boundary_interface_types.json");
   let illustrations = {};
-  try { illustrations = Object.fromEntries(Object.entries(readJson(join(figuresDir, "integrity.json")).illustrations ?? {})
+  try { illustrations = Object.fromEntries(Object.entries(readJson("boundary-interface-figures/integrity.json").illustrations ?? {})
     .map(([term, record]) => [term, record?.status])); } catch { /* reported as a finding */ }
   const findings = [...new Set([...validateStandard(standard), ...validateBoundaryInterfaceFigureFiles({ figuresDir, standard, vocabulary })])];
   return { findings, illustrations };

@@ -15,7 +15,7 @@ This document describes the common infrastructure of the Experimental Database B
 | Decision | Content |
 | --- | --- |
 | [ADR-EDB-0014](https://github.com/civita-network/civita-project-management/blob/main/decisions/ADR-EDB-0014-boundary-interfaces-entity.md) | Boundary Interfaces entity, BI-01 to BI-17 |
-| [ADR-EDB-0011](https://github.com/civita-network/civita-project-management/blob/main/decisions/ADR-EDB-0011-experimental-test-and-apparatus-architecture.md) | Separation of Boundary Interfaces and Measurement Devices, component-specific vocabularies, EDB-LIB-07. Its Boundary Interface definition is superseded by BI-01. |
+| [ADR-EDB-0011](https://github.com/civita-network/civita-project-management/blob/main/decisions/ADR-EDB-0011-experimental-test-and-apparatus-architecture.md) | Separation of Boundary Interfaces and Measurement Devices, component-specific vocabularies, EDB-LIB-07 as amended by CIVITA-ADR-EDB-0021 (2026-12-27). Its Boundary Interface definition is superseded by BI-01. |
 | [ADR-EDB-0012](https://github.com/civita-network/civita-project-management/blob/main/decisions/ADR-EDB-0012-tests-entity.md) | Parent Tests entity; alias architecture (TST-05/05a, TST-20), empty parameters (TST-18), supporting files (TST-19), optional information (TST-21) and independent vocabulary publication reused as technical precedent |
 | [ADR-EDB-0010](https://github.com/civita-network/civita-project-management/blob/main/decisions/ADR-EDB-0010-specimens-entity.md) | Nominal specimens, geometry references and dataset-level compatibility |
 | [ADR-0004](https://github.com/civita-network/civita-project-management/blob/main/decisions/ADR-0004-pre-release-versioning-and-formal-component-releases.md) | Pre-release version `1.0.0`, status `draft`; publication to `main` is not a formal release |
@@ -37,7 +37,15 @@ The definition is the description of the schema and of `boundary_interfaces` in 
 | Nominal experimental configuration, scientific purpose, pretest conditioning | Tests |
 | Specimen geometry and its coordinate system | Geometries, through the Test and Specimen |
 
-There are no direct relationships between Boundary Interfaces, Loading Histories and Measurement Devices (EDB-LIB-07).
+Relationships with Loading Histories and Measurement Devices follow EDB-LIB-07 as amended on 2026-12-27 by CIVITA-ADR-EDB-0021 (recorded in CIVITA-ADR-EDB-0011):
+
+| Relationship | Rule |
+| --- | --- |
+| Mandatory entity parent | Each Boundary Interface record has exactly one parent, the Test named by `test_id` (`database_hierarchy.json`, `parent: tests`). Loading Histories and Measurement Devices also have the Test as their sole mandatory parent. None of the three is a parent or child of another. |
+| Loading History references to Boundary Interfaces | Optional. A Loading History may list functional associations in `boundary_interface_associations`; each item names a `boundary_interface_id` (`BIN0001` format), at most once, with an optional `role` from `boundary_interface_roles.json`. These associations are references, not parent relationships, and a missing association does not establish the absence of a physical interface. |
+| Measurement Device associations | Optional. Among these three entities, only Loading Histories hold them: `measurement_device_ids` (`DEV0001` format) in a Loading History control configuration or termination criterion. No direct association between Boundary Interfaces and Measurement Devices is defined (EDB-LIB-07); the Measurement Devices entity has not yet been transitioned. |
+| Boundary Interface record content | A Boundary Interface record contains no Loading History or Measurement Device reference. No reciprocal association is required or defined. |
+| Dataset-level integrity and compatibility | Not checked by local validation (BI-10, BI-15). Dataset validation must establish identifier uniqueness and resolve `test_id`, and resolve each `boundary_interface_id` and `measurement_device_ids` reference of a Loading History within the same source and Test. Dataset-level compatibility assessment (BI-15) is not implemented. |
 
 ## Files
 
@@ -193,6 +201,7 @@ Prerequisite: a scientific approval record covering the canonical name, definiti
 5. **Regression tests**: a `tests/<term>.test.mjs` replaying the accepted validation cases (valid minimal and complete records, each mandatory parameter, each bound and condition, closed parameters, semantic rules), and update the assertions on the authoritative vocabulary in `tests/boundary_interfaces.test.mjs` and `tests/boundary_interface_figures.test.mjs`.
 6. **Documentation**: update this document and the README. In civita-documentation, write the authored catalog entry `boundary-interface-types/<term>.tex` and regenerate the manual at the new source revision. The dedicated Boundary Interface Types Catalog appendix was activated with the platen under BI-T07; the manual generators publish only illustrations whose status is `adopted` in `boundary-interface-figures/integrity.json`.
 7. **Integration**: run `node --test tests/*.test.mjs`, commit, integrate the latest `main` and publish under the Agent Development Policy. Update the project-management records. The Browser reads the vocabulary, definitions and adopted SVG illustrations from this repository at runtime.
+8. **Original package archival** (BI-F16): preserve the original, scientifically accepted contribution package unchanged in [`contribution-archive/boundary-interface-types/<term>/`](contribution-archive/README.md) under its original filename, after verifying its SHA-256 checksum, subject to the licensing, confidentiality and contributor authorization requirements for public archival. Complete the archival record of that directory. Archival confers no canonical admissibility; the archive is excluded from validation and from the Browser.
 
 ## Legacy resources
 
@@ -211,9 +220,9 @@ Under BI-F14 (CIVITA-ADR-EDB-0018, 2026-12-28) the approved and implemented enti
 | Item | Record |
 | --- | --- |
 | Scientific approval | PL-D01 to PL-D14 including PL-D12a, and final package acceptance PL-D15 (2026-12-27), after independent verification under BI-T02.4; canonical integration authorized under BI-T07 (2026-12-28) |
-| Source package | `cusatis_2026_12_27_1_platen.zip`, SHA-256 `b132152ce2d97263585b9e586044cb57ba3b8a9dba726e8ab95e279bdcc12388` (private contribution record, not published here; internal `SHA256SUMS.txt` verified) |
+| Source package | `cusatis_2026_12_27_1_platen.zip`, SHA-256 `b132152ce2d97263585b9e586044cb57ba3b8a9dba726e8ab95e279bdcc12388` (internal `SHA256SUMS.txt` verified under BI-T02.4). Archival record under BI-F16: [`contribution-archive/boundary-interface-types/platen/`](contribution-archive/boundary-interface-types/platen/README.md); the package itself is not yet deposited (recovery pending) |
 | Vocabulary entry | Definition, scope, limitations and empty alias list of `candidate/platen.vocabulary.entry.json`, unchanged; companion references rewritten to the BI-F13 convention; caption replaced by the accepted revised caption (schema revision `b454eba`, accepted under PL-D15) |
-| Definition | `candidate/platen.schema.fragment.json` under `$defs/boundary_interface_types/$defs/platen`, with two documented adaptations: the description references the approval record, and the unit annotations `1` and `kg/m³` are written as the equivalent CIVITA-wide Units Library identifiers `dimensionless` and `kg_m3` (CIVITA-ADR-0017). No property, requirement, constraint, enumeration or condition changed; `tests/platen.test.mjs` verifies the equivalence |
+| Definition | `candidate/platen.schema.fragment.json` under `$defs/boundary_interface_types/$defs/platen`, with two documented adaptations: the description references the approval record, and the unit annotations `1` and `kg/m³` are written as the equivalent CIVITA-wide Units Library identifiers `dimensionless` and `kg_m3` (CIVITA-ADR-0017), approved under BI-F15. The four substitutions are `poisson_ratio`, `friction_coefficient` and `intermediate_layers[].poisson_ratio` (`1` → `dimensionless`) and `density` (`kg/m³` → `kg_m3`), listed with their JSON Pointers in the [archival record](contribution-archive/boundary-interface-types/platen/README.md#bi-f15-unit-normalization). No property, requirement, constraint, enumeration or condition changed; `tests/platen.test.mjs` verifies the equivalence |
 | Semantic registry | `platen: null` (PL-D10: no additional intrinsic semantic validator) |
 | Companion documentation | [`platen.md`](concrete-experimental-database-vocab/boundary_interface_types/platen/platen.md) from the package overlay, with editorial adaptations only: the reference illustration link and caption location (now the authoritative SVG and the vocabulary entry; the PNG preview and `caption.txt` are not used), the location of the authoritative definition with the Units Library identifiers, and the approval and integration statement |
 | Illustration | `boundary-interface-figures/` `tikz/platen.tex`, `generated/platen.pdf`, `generated/platen.svg`, byte-identical to the accepted assets, promoted from `candidate_pending_adoption` to `adopted` |
@@ -226,4 +235,9 @@ Under BI-F14 (CIVITA-ADR-EDB-0018, 2026-12-28) the approved and implemented enti
 - No dataset-level validation, graphical reconstruction, storage, Submission or Search adoption, Authoring or Auditing Skill, or formal release.
 - The Boundary Interface Types Catalog of the Scientific Manual is activated with the platen under BI-T07 (dedicated appendix under CIVITA-ADR-DOC-0001); Appendix C points to it.
 - The CIVITA Browser presents the Boundary Interface Types vocabulary, with the platen and its adopted SVG, under BI-T07.
-- BI-T07 is formally closed (2026-12-28). BI-T08, revised by BI-F14 to legacy resource supersession, is formally closed (2026-12-28). BI-T09 (independent final audit and formal entity development closure) is pending and requires separate authorization.
+- BI-T07 is formally closed (2026-12-28). BI-T08, revised by BI-F14 to legacy resource supersession, is formally closed (2026-12-28). The BI-T09 independent audit (2026-12-28) found the entity ready for formal acceptance subject to minor corrections BI-A01 to BI-A03; their corrective implementation, with BI-F15 to BI-F18 and the O2 correction, is completed and pending targeted independent verification. BI-T09 and the entity remain open until the project leader's formal acceptance.
+- The original platen contribution package is not yet deposited in the contribution archive (BI-F16; recovery pending).
+
+## License
+
+This document is CIVITA scientific and technical documentation, licensed under [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/) (BI-F17, CIVITA-ADR-EDB-0018). Attribute CIVITA, the Experimental Database Schema repository and the applicable contributors. Reuse or adaptation does not imply CIVITA scientific approval or endorsement of derivative material. The license does not change any scientific definition, validation requirement or canonical resource status. Schemas, controlled vocabularies, software, illustrations and data keep their separately approved licenses ([LICENSING.md](LICENSING.md)).

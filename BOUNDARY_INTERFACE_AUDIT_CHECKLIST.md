@@ -90,3 +90,7 @@ Conclude with one recommendation:
 | Insufficient evidence to establish readiness for acceptance | Essential areas not verified or evidence missing |
 
 State the reviewer's identity and independence, the revisions used, the limitations of the review, and any check not performed. The recommendation does not approve the candidate, authorize its integration or archive it. Those decisions remain with the authorized CIVITA scientific reviewer or the project leader under [CIVITA-ADR-0016](https://github.com/civita-network/civita-project-management/blob/main/decisions/ADR-0016-unified-scientific-contributions.md).
+
+## License
+
+This document is CIVITA scientific and technical documentation, licensed under [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/) (BI-F17, CIVITA-ADR-EDB-0018). Attribute CIVITA, the Experimental Database Schema repository and the applicable contributors. Reuse or adaptation does not imply CIVITA scientific approval or endorsement of derivative material. The license does not change any scientific definition, validation requirement or canonical resource status. Schemas, controlled vocabularies, software, illustrations and data keep their separately approved licenses ([LICENSING.md](LICENSING.md)).
