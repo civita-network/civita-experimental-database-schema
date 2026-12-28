@@ -14024,10 +14024,11 @@
   {
    "id": "REG-N02",
    "traces": [
-    "LH-R11"
+    "LH-R11",
+    "LH-R18"
    ],
    "synthetic": true,
-   "description": "Matrix: one complete nonzero-amplitude sinusoidal cycle: periodic and cyclic consistent (LH-R11.12, LH-R11.21); a continuously varying interval contradicts stepwise (LH-R11.31).",
+   "description": "Matrix: one complete nonzero-amplitude sinusoidal cycle: periodic consistent (LH-R11.12); a continuously varying interval contradicts stepwise (LH-R11.31). Expectation revised under LH-T08.10 (LH-R18, Option B2; LH-II42): a single loading-unloading excursion without an established cyclic prescription (one cycle) is cyclic undetermined (LH-R18.4, LH-R18.13, LH-R18.26).",
    "record": {
     "loading_id": "LDG0201",
     "source_id": "SRC0001",
@@ -14064,7 +14065,7 @@
     "warning_codes": [],
     "qualifier_classification": {
      "periodic": "consistent",
-     "cyclic": "consistent",
+     "cyclic": "undetermined",
      "stepwise": "contradicted"
     }
    },
@@ -14073,10 +14074,11 @@
   {
    "id": "REG-N03",
    "traces": [
-    "LH-R11"
+    "LH-R11",
+    "LH-R18"
    ],
    "synthetic": true,
-   "description": "Matrix: prescribed nonconstant quarter-cycle sinusoid (monotonic attained values): periodic and cyclic consistent with the prescribed law (LH-R11.14, LH-R11.22); stepwise contradicted.",
+   "description": "Matrix: prescribed nonconstant quarter-cycle sinusoid (monotonic attained values): periodic consistent with the prescribed law (LH-R11.14); stepwise contradicted. Expectation revised under LH-T08.10 (LH-R18, Option B2; LH-II42): a complete monotonic scalar history without an established cyclic prescription is cyclic contradicted, as the equivalent ramp (LH-R18.2, LH-R18.14, LH-R18.24).",
    "record": {
     "loading_id": "LDG0201",
     "source_id": "SRC0001",
@@ -14108,12 +14110,13 @@
    "expected": {
     "valid": false,
     "error_codes": [
+     "qualifier_cyclic_violated",
      "qualifier_stepwise_violated"
     ],
     "warning_codes": [],
     "qualifier_classification": {
      "periodic": "consistent",
-     "cyclic": "consistent",
+     "cyclic": "contradicted",
      "stepwise": "contradicted"
     }
    },
@@ -14718,10 +14721,11 @@
   {
    "id": "REG-N14",
    "traces": [
-    "LH-R11"
+    "LH-R11",
+    "LH-R18"
    ],
    "synthetic": true,
-   "description": "Triangular waveform (one complete cycle): periodic and cyclic consistent; stepwise contradicted (LH-R11.31).",
+   "description": "Triangular waveform (one complete cycle): periodic consistent; stepwise contradicted (LH-R11.31). Expectation revised under LH-T08.10 (LH-R18, Option B2; LH-II42): one triangular excursion is cyclic undetermined (LH-R18.4, LH-R18.11, LH-R18.13, R18-A).",
    "record": {
     "loading_id": "LDG0201",
     "source_id": "SRC0001",
@@ -14759,7 +14763,7 @@
     "warning_codes": [],
     "qualifier_classification": {
      "periodic": "consistent",
-     "cyclic": "consistent",
+     "cyclic": "undetermined",
      "stepwise": "contradicted"
     }
    },
@@ -15917,10 +15921,11 @@
   {
    "id": "REG-N34",
    "traces": [
-    "LH-R11"
+    "LH-R11",
+    "LH-R18"
    ],
    "synthetic": true,
-   "description": "Monotonic portion of an explicitly prescribed cyclic protocol: a triangular waveform executed for 0.4 of a cycle within its rise: periodic and cyclic consistent (LH-R11.22), stepwise contradicted.",
+   "description": "Monotonic portion of a triangular waveform executed for 0.4 of a cycle within its rise: periodic consistent, stepwise contradicted. Expectation revised under LH-T08.10 (LH-R18, Option B2; LH-II42): 0.4 of one prescribed cycle is not an established cyclic prescription; the complete monotonic scalar history is cyclic contradicted (LH-R18.11, LH-R18.14, LH-R18.24).",
    "record": {
     "loading_id": "LDG0201",
     "source_id": "SRC0001",
@@ -15953,12 +15958,13 @@
    "expected": {
     "valid": false,
     "error_codes": [
+     "qualifier_cyclic_violated",
      "qualifier_stepwise_violated"
     ],
     "warning_codes": [],
     "qualifier_classification": {
      "periodic": "consistent",
-     "cyclic": "consistent",
+     "cyclic": "contradicted",
      "stepwise": "contradicted"
     }
    },
@@ -16367,10 +16373,11 @@
    "traces": [
     "LH-R11",
     "LH-R09",
-    "LH-R05"
+    "LH-R05",
+    "LH-R18"
    ],
    "synthetic": true,
-   "description": "Fractional repetition of two constant levels (0 and 5 kN, 1.5 repetitions): the executed history 0, 5, 0 kN is stepwise; the repeated prescription is periodic and cyclic.",
+   "description": "Fractional repetition of two constant levels (0 and 5 kN, 1.5 repetitions): the executed history 0, 5, 0 kN is stepwise; the repeated prescription is periodic. Expectation revised under LH-T08.10 (LH-R18, Option B2; LH-II42): the executed history is a single excursion and the reference cycle contains no reversal, so cyclic is undetermined (LH-R18.4, LH-R18.12, LH-R18.26).",
    "record": {
     "loading_id": "LDG0201",
     "source_id": "SRC0001",
@@ -16420,7 +16427,7 @@
     "warning_codes": [],
     "qualifier_classification": {
      "periodic": "consistent",
-     "cyclic": "consistent",
+     "cyclic": "undetermined",
      "stepwise": "consistent"
     }
    },
@@ -16732,10 +16739,11 @@
   {
    "id": "REG-N48",
    "traces": [
-    "LH-R11"
+    "LH-R11",
+    "LH-R18"
    ],
    "synthetic": true,
-   "description": "An increasing staircase as a fractional portion of an explicitly prescribed cyclic law: 0.75 of a repeated sequence of levels 1, 2, 3, 2 kN executes 1, 2, 3 kN; periodic and cyclic consistent with the prescription, stepwise consistent.",
+   "description": "An increasing staircase as a fractional portion of a repeated sequence: 0.75 of a repetition of levels 1, 2, 3, 2 kN executes 1, 2, 3 kN; periodic consistent with the prescription, stepwise consistent. Expectation revised under LH-T08.10 (LH-R18, Option B2; LH-II42): fewer than two prescribed repetitions establish no cyclic prescription; the complete monotonic scalar history is cyclic contradicted (LH-R18.12, LH-R18.13, LH-R18.24).",
    "record": {
     "loading_id": "LDG0201",
     "source_id": "SRC0001",
@@ -16796,12 +16804,14 @@
     ]
    },
    "expected": {
-    "valid": true,
-    "error_codes": [],
+    "valid": false,
+    "error_codes": [
+     "qualifier_cyclic_violated"
+    ],
     "warning_codes": [],
     "qualifier_classification": {
      "periodic": "consistent",
-     "cyclic": "consistent",
+     "cyclic": "contradicted",
      "stepwise": "consistent"
     }
    },
@@ -16974,10 +16984,11 @@
    "id": "REG-P03",
    "traces": [
     "LH-R11",
-    "LH-R08"
+    "LH-R08",
+    "LH-R18"
    ],
    "synthetic": true,
-   "description": "Periodic and monotonic qualifiers together on a quarter-cycle sinusoid: both consistent.",
+   "description": "Periodic and monotonic qualifiers together on a quarter-cycle sinusoid: both consistent. Expectation revised under LH-T08.10 (LH-R18, Option B2; LH-II42): cyclic contradicted, as in REG-N03 (LH-R18.24).",
    "record": {
     "loading_id": "LDG0201",
     "source_id": "SRC0001",
@@ -17007,12 +17018,14 @@
     ]
    },
    "expected": {
-    "valid": true,
-    "error_codes": [],
+    "valid": false,
+    "error_codes": [
+     "qualifier_cyclic_violated"
+    ],
     "warning_codes": [],
     "qualifier_classification": {
      "periodic": "consistent",
-     "cyclic": "consistent",
+     "cyclic": "contradicted",
      "monotonic": "consistent"
     }
    },
@@ -17022,10 +17035,11 @@
    "id": "REG-P04",
    "traces": [
     "LH-R11",
-    "LH-R08"
+    "LH-R08",
+    "LH-R18"
    ],
    "synthetic": true,
-   "description": "Cyclic and monotonic qualifiers on a complete cycle: cyclic consistent, monotonic contradicted.",
+   "description": "Cyclic and monotonic qualifiers on a complete cycle: monotonic contradicted. Expectation revised under LH-T08.10 (LH-R18, Option B2; LH-II42): cyclic undetermined, as in REG-N02 (LH-R18.4).",
    "record": {
     "loading_id": "LDG0201",
     "source_id": "SRC0001",
@@ -17060,7 +17074,7 @@
     ],
     "warning_codes": [],
     "qualifier_classification": {
-     "cyclic": "consistent",
+     "cyclic": "undetermined",
      "monotonic": "contradicted"
     }
    },

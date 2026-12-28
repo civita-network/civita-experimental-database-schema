@@ -1595,6 +1595,7 @@ def pcs(p, c, s):
 
 
 CO, CN, UN = "consistent", "contradicted", "undetermined"
+REVISED = " Expectation revised under LH-T08.10 (LH-R18, Option B2; LH-II42): "
 
 
 def sinA(b, e, A, T=1, qm=0, phase=0, **kw):
@@ -1610,8 +1611,13 @@ UPDOWN = [lin_st(0, 1, 0, 2), lin_st(1, 2, 2, -2, transition="continuous")]
 
 # Reference matrix of LH-R11 section 8.1.
 qn("REG-N01", ["LH-R08"], "Matrix: definitively constant complete history (3 kN on [0, 10]): periodic, cyclic and stepwise contradicted (LH-R11.11, LH-R11.23, LH-R11.29).", [cst(0, 10, 3)], pcs(CN, CN, CN))
-qn("REG-N02", [], "Matrix: one complete nonzero-amplitude sinusoidal cycle: periodic and cyclic consistent (LH-R11.12, LH-R11.21); a continuously varying interval contradicts stepwise (LH-R11.31).", [sin_st(0, None, 0, 1)], pcs(CO, CO, CN))
-qn("REG-N03", [], "Matrix: prescribed nonconstant quarter-cycle sinusoid (monotonic attained values): periodic and cyclic consistent with the prescribed law (LH-R11.14, LH-R11.22); stepwise contradicted.", [sin_st(0, None, 0, 0.25)], pcs(CO, CO, CN))
+# REG-N02, REG-N03, REG-N14, REG-N34, REG-N42, REG-N48, REG-P03 and REG-P04: cyclic expectations revised under LH-T08.10 (LH-R18, Option B2,
+# superseding LH-R11.21 and LH-R11.22 for cyclicity; implementation interpretation LH-II42). Records unchanged; see the LH-T08.10
+# changed-expectation register.
+qn("REG-N02", ["LH-R18"], "Matrix: one complete nonzero-amplitude sinusoidal cycle: periodic consistent (LH-R11.12); a continuously varying interval contradicts stepwise (LH-R11.31)."
+   + REVISED + "a single loading-unloading excursion without an established cyclic prescription (one cycle) is cyclic undetermined (LH-R18.4, LH-R18.13, LH-R18.26).", [sin_st(0, None, 0, 1)], pcs(CO, UN, CN))
+qn("REG-N03", ["LH-R18"], "Matrix: prescribed nonconstant quarter-cycle sinusoid (monotonic attained values): periodic consistent with the prescribed law (LH-R11.14); stepwise contradicted."
+   + REVISED + "a complete monotonic scalar history without an established cyclic prescription is cyclic contradicted, as the equivalent ramp (LH-R18.2, LH-R18.14, LH-R18.24).", [sin_st(0, None, 0, 0.25)], pcs(CO, CN, CN))
 qn("REG-N04", ["LH-R14"], "Matrix: increasing-amplitude cyclic protocol (sinusoidal blocks of amplitude 1, 2 and 3 kN, two cycles each, no recurring block): explicitly nonrepeating cycle evolution, periodic contradicted (LH-R11.17, LH-R14.18, LH-R14-H), cyclic consistent (LH-R11.20), stepwise contradicted.",
    [sinA(0, 2, 1), sinA(2, 4, 2), sinA(4, 6, 3)], pcs(CN, CO, CN))
 qn("REG-N05", [], "Matrix: nonconstant rectangular waveform (two cycles): periodic, cyclic and stepwise consistent (LH-R11.30).", [RECT2], pcs(CO, CO, CO))
@@ -1631,7 +1637,8 @@ qn("REG-N12", [], "Matrix: tabulated points with unknown interpolation (0, 1, 0,
 qn("REG-N13", [], "Matrix: feedback-controlled sinusoidal CMOD target without established external evolution: undetermined (LH-R11.34).",
    [sin_st(0, None, 0, 2, lo=0, hi=0.2) | {"control": CMOD}], pcs(UN, UN, UN))
 # Periodic verification (LH-R11 section 8.3).
-qn("REG-N14", [], "Triangular waveform (one complete cycle): periodic and cyclic consistent; stepwise contradicted (LH-R11.31).", [TRI], pcs(CO, CO, CN))
+qn("REG-N14", ["LH-R18"], "Triangular waveform (one complete cycle): periodic consistent; stepwise contradicted (LH-R11.31)."
+   + REVISED + "one triangular excursion is cyclic undetermined (LH-R18.4, LH-R18.11, LH-R18.13, R18-A).", [TRI], pcs(CO, UN, CN))
 qn("REG-N15", [], "Trapezoidal waveform (two cycles): periodic and cyclic consistent; stepwise contradicted by the rise and fall.", [TRAP], pcs(CO, CO, CN))
 qn("REG-N16", [], "Vector periodic history (one nonzero component amplitude): periodic and cyclic consistent; the varying component contradicts stepwise.",
    [{"type": "sinusoidal", "begin_time": 0, "parameters": {"midpoint_value": [1, 2, 3], "amplitude": [0, 1, 0], "period": 1, "phase": 0, "number_of_cycles": 2}}], pcs(CO, CO, CN), value_type="vector")
@@ -1669,8 +1676,9 @@ qn("REG-N31", ["LH-R08"], "Constant stage followed by a periodic sinusoidal stag
 qn("REG-N32", [], "Incomplete cyclic record: a sinusoid with a period but no amplitude, range or extent: undetermined (LH-R11.6).", [{"type": "sinusoidal", "begin_time": 0, "parameters": {"period": 2}}], pcs(UN, UN, UN))
 qn("REG-N33", ["LH-R07a"], "Event-dependent termination: a nonzero-amplitude sinusoid terminated by specimen failure; premature termination does not change the prescribed protocol, so periodic and cyclic are consistent; the initial interval is continuously varying, which contradicts stepwise.",
    [sin_st(0, None, 0, 100) | {"termination_criteria": FAIL}], pcs(CO, CO, CN))
-qn("REG-N34", [], "Monotonic portion of an explicitly prescribed cyclic protocol: a triangular waveform executed for 0.4 of a cycle within its rise: periodic and cyclic consistent (LH-R11.22), stepwise contradicted.",
-   [dict(TRI, parameters=dict(TRI["parameters"], number_of_cycles=0.4))], pcs(CO, CO, CN))
+qn("REG-N34", ["LH-R18"], "Monotonic portion of a triangular waveform executed for 0.4 of a cycle within its rise: periodic consistent, stepwise contradicted."
+   + REVISED + "0.4 of one prescribed cycle is not an established cyclic prescription; the complete monotonic scalar history is cyclic contradicted (LH-R18.11, LH-R18.14, LH-R18.24).",
+   [dict(TRI, parameters=dict(TRI["parameters"], number_of_cycles=0.4))], pcs(CO, CN, CN))
 qn("REG-N35", ["LH-R07a", "LH-R08"], "Event-dependent monotonic linear ramp (intrinsic domain [0, 10] s, specimen-failure criterion): premature termination does not change the prescribed protocol, which the qualifiers describe over its intrinsic domain (as in REG-K06); a monotonic complete protocol without periodic or cyclic prescription contradicts periodic and cyclic, and the ramp contradicts stepwise.",
    [dict(LB)], pcs(CN, CN, CN))
 # Stepwise verification (LH-R11 section 8.5).
@@ -1683,8 +1691,9 @@ qn("REG-N39", [], "Linear tabulated interpolation with distinct values (0, 2, 2)
 qn("REG-N40", [], "Linear tabulated interpolation with equal values (1, 1): definitively constant; every qualifier contradicted.",
    [{"type": "tabulated", "parameters": {"values": [[0, 1], [1, 1]], "interpolation": "linear"}}], pcs(CN, CN, CN))
 qn("REG-N41", ["LH-R06"], "Constant levels separated by an undocumented interval (1 kN on [0, 1], 2 kN on [2, 3]): nothing is assumed inside the interval; undetermined (LH-R11.33).", [cst(0, 1, 1), cst(2, 3, 2)], pcs(UN, UN, UN))
-qn("REG-N42", ["LH-R09", "LH-R05"], "Fractional repetition of two constant levels (0 and 5 kN, 1.5 repetitions): the executed history 0, 5, 0 kN is stepwise; the repeated prescription is periodic and cyclic.",
-   [seq(0, [cst(0, 1, 0), cst(1, 2, 5)], period=2, number_of_cycles=1.5)], pcs(CO, CO, CO))
+qn("REG-N42", ["LH-R09", "LH-R05", "LH-R18"], "Fractional repetition of two constant levels (0 and 5 kN, 1.5 repetitions): the executed history 0, 5, 0 kN is stepwise; the repeated prescription is periodic."
+   + REVISED + "the executed history is a single excursion and the reference cycle contains no reversal, so cyclic is undetermined (LH-R18.4, LH-R18.12, LH-R18.26).",
+   [seq(0, [cst(0, 1, 0), cst(1, 2, 5)], period=2, number_of_cycles=1.5)], pcs(CO, UN, CO))
 qn("REG-N43", ["LH-R09"], "Degenerate attained segment of a nonconstant prescribed cycle: half a repetition of (0 kN, 5 kN) executes only the constant 0 kN level; the attained segment is constant while the prescribed law is not, so the approved principles do not determine the classification; conservative undetermined (LH-R11 section 8.2).",
    [seq(0, [cst(0, 1, 0), cst(1, 2, 5)], period=2, number_of_cycles=0.5)], pcs(UN, UN, UN))
 qn("REG-N44", ["LH-R05", "LH-R10"], "Excluded terminal observation: previous-interpolated rows [0,0], [1,5] followed by 0 kN from 1 s; the excluded 5 kN creates no change, so the history is definitively constant and every qualifier is contradicted.",
@@ -1695,8 +1704,9 @@ qn("REG-N46", ["LH-R10"], "A terminal point is not a level (1 kN on [0, 2], then
    [cst(0, 2, 1), pt(2, 9)], pcs(CN, CN, UN))
 qn("REG-N47", [], "Degenerate rectangular segment: a quarter cycle of a nonzero-amplitude rectangular waveform executes only its upper level; conservative undetermined (LH-R11 section 8.2).",
    [dict(RECT2, parameters=dict(RECT2["parameters"], number_of_cycles=0.25))], pcs(UN, UN, UN))
-qn("REG-N48", [], "An increasing staircase as a fractional portion of an explicitly prescribed cyclic law: 0.75 of a repeated sequence of levels 1, 2, 3, 2 kN executes 1, 2, 3 kN; periodic and cyclic consistent with the prescription, stepwise consistent.",
-   [seq(0, [cst(0, 1, 1), cst(1, 2, 2), cst(2, 3, 3), cst(3, 4, 2)], period=4, number_of_cycles=0.75)], pcs(CO, CO, CO))
+qn("REG-N48", ["LH-R18"], "An increasing staircase as a fractional portion of a repeated sequence: 0.75 of a repetition of levels 1, 2, 3, 2 kN executes 1, 2, 3 kN; periodic consistent with the prescription, stepwise consistent."
+   + REVISED + "fewer than two prescribed repetitions establish no cyclic prescription; the complete monotonic scalar history is cyclic contradicted (LH-R18.12, LH-R18.13, LH-R18.24).",
+   [seq(0, [cst(0, 1, 1), cst(1, 2, 2), cst(2, 3, 3), cst(3, 4, 2)], period=4, number_of_cycles=0.75)], pcs(CO, CN, CO))
 qn("REG-N49", [], "Constant-with-initial-ramp parametrization with a zero ramp rate and positive ramp duration: definitively constant; every qualifier contradicted.",
    [{"type": "constant_with_initial_ramp", "begin_time": 0, "end_time": 10, "parameters": {"initial_value": 2, "ramp_rate": 0, "ramp_duration": 1}}], pcs(CN, CN, CN))
 
@@ -1705,8 +1715,8 @@ qn("REG-P01", ["LH-R08", "LH-R02"], "Signed derived-control transformation: a si
    [sin_st(0, None, 0, 2)], pcs(CO, CO, CN),
    control={"mode": "derived", "target_quantity": "nominal_flexural_stress", "transformation": "nominal_flexural_stress_to_force", "reference_parameters": {"flexural_conversion_coefficient": {"value": -6667, "unit": "mm2"}}})
 qn("REG-P02", ["LH-R08"], "Feedback target with constant value: the external evolution is not established, so the constant target does not contradict periodic, cyclic or stepwise (LH-R11.34).", [cst(0, 10, 0.2, control=CMOD)], pcs(UN, UN, UN))
-qn("REG-P03", ["LH-R08"], "Periodic and monotonic qualifiers together on a quarter-cycle sinusoid: both consistent.", [sin_st(0, None, 0, 0.25)], {"periodic": CO, "cyclic": CO, "monotonic": CO})
-qn("REG-P04", ["LH-R08"], "Cyclic and monotonic qualifiers on a complete cycle: cyclic consistent, monotonic contradicted.", [sin_st(0, None, 0, 1)], {"cyclic": CO, "monotonic": CN}, extra_errors=["qualifier_monotonic_violated"])
+qn("REG-P03", ["LH-R08", "LH-R18"], "Periodic and monotonic qualifiers together on a quarter-cycle sinusoid: both consistent." + REVISED + "cyclic contradicted, as in REG-N03 (LH-R18.24).", [sin_st(0, None, 0, 0.25)], {"periodic": CO, "cyclic": CN, "monotonic": CO})
+qn("REG-P04", ["LH-R08", "LH-R18"], "Cyclic and monotonic qualifiers on a complete cycle: monotonic contradicted." + REVISED + "cyclic undetermined, as in REG-N02 (LH-R18.4).", [sin_st(0, None, 0, 1)], {"cyclic": UN, "monotonic": CN}, extra_errors=["qualifier_monotonic_violated"])
 qn("REG-P05", ["LH-R09", "LH-R04"], "Large repetition count with a fractional terminal boundary: one million and a half repetitions of levels 10 N and 20 N; terminal value 10 N (constituent A of the final executed repetition); periodic, cyclic and stepwise consistent.",
    [seq(0, [L_A, L_B], period=4, number_of_cycles=1000000.5)], pcs(CO, CO, CO),
    evaluations=[at(4000002, 10, governing=[0, 0]), at(4000000, 10, governing=[0, 0]), at(3999999, 20, governing=[0, 1]), at(4000001, 10)], **N_REC)
@@ -1795,18 +1805,23 @@ cfg("R13-C", "Multiple ascending ramps with established downward resets (sawtoot
     [case([sq(0, [RAMP], 1, 3)], qualifier={"cyclic": CO}), case([lin_st(0, 1, 0, 1), lin_st(1, 2, 0, 1), lin_st(2, 3, 0, 1)], qualifier={"cyclic": CO})])
 cfg("R13-D", "Multiple ascending increments without reversal (a staircase, and ramps with holds): cyclic contradicted (LH-R13.12).",
     [case([cst(0, 1, 1), cst(1, 2, 2), cst(2, 3, 3)], qualifier={"cyclic": CN}), case([lin_st(0, 1, 0, 1), cst(1, 2, 1), lin_st(2, 3, 1, 1), cst(3, 4, 2)], qualifier={"cyclic": CN})])
-cfg("R13-E", "One complete triangular cycle: cyclic consistent (LH-R13.4).", [case([TRI], qualifier={"cyclic": CO})])
+# R13-E, R13-H, R13-K and R16-P: expectations revised under LH-T08.10 (LH-R18, Option B2, superseding LH-R13.4 and the LH-R13.15,
+# LH-R13.16 reading of a single or partial excursion; LH-II42). The original records are kept with revised expectations; R13-H and
+# R13-K gain a case whose premise holds under LH-R18. See the LH-T08.10 changed-expectation register.
+cfg("R13-E", "One complete triangular cycle." + REVISED + "cyclic undetermined (LH-R13.4 superseded by LH-R18.4, LH-R18.11, LH-R18.13; R18-A).", [case([TRI], qualifier={"cyclic": UN})], traces=["LH-R18"])
 cfg("R13-F", "Increasing cycle amplitudes (sinusoidal blocks of 1 and 2 kN): cyclic consistent (LH-R13.3).", [case([sinA(0, 2, 1), sinA(2, 4, 2)], qualifier={"cyclic": CO})])
 cfg("R13-G", "Changing cycle mean (midpoints 0 and 5 kN): cyclic consistent.", [case([sinA(0, 2, 1), sinA(2, 4, 1, qm=5)], qualifier={"cyclic": CO})])
-cfg("R13-H", "Partial execution of an explicit cyclic law (0.4 of a triangular cycle, and 0.75 of a repeated 1, 2, 3, 2 kN sequence): cyclic consistent (LH-R13.16).",
-    [case([dict(TRI, parameters=dict(TRI["parameters"], number_of_cycles=0.4))], qualifier={"cyclic": CO}),
-     case([sq(0, [cst(0, 1, 1), cst(1, 2, 2), cst(2, 3, 3), cst(3, 4, 2)], 4, 0.75)], qualifier={"cyclic": CO})])
+cfg("R13-H", "Partial execution of a prescribed law (0.4 of a triangular cycle, and 0.75 of a repeated 1, 2, 3, 2 kN sequence)." + REVISED + "neither prescribes two cycles, so neither is an established cyclic prescription; each complete monotonic scalar history is cyclic contradicted (LH-R18.11 to LH-R18.14, LH-R18.24). Added case: partial (event-terminated) execution of an explicitly established cyclic prescription, a triangular law of 5 cycles terminated by specimen failure, is cyclic consistent (LH-R18.5, LH-R18.17).",
+    [case([dict(TRI, parameters=dict(TRI["parameters"], number_of_cycles=0.4))], qualifier={"cyclic": CN}),
+     case([sq(0, [cst(0, 1, 1), cst(1, 2, 2), cst(2, 3, 3), cst(3, 4, 2)], 4, 0.75)], qualifier={"cyclic": CN}),
+     case([dict(TRI, parameters=dict(TRI["parameters"], number_of_cycles=5), termination_criteria=FAIL)], qualifier={"cyclic": CO})], traces=["LH-R18"])
 cfg("R13-I", "Isolated ascending segment with unknown continuation (a ramp followed by a stage whose value is not established, or by a CMOD feedback stage whose external evolution is not established): cyclic undetermined (LH-R13.17, LH-R13.20).",
     [case([lin_st(0, 1, 0, 1), cst(1, 2, None)], qualifier={"cyclic": UN}), case([lin_st(0, 1, 0, 1), lin_st(1, 2, 0.1, 0.1, control=CMOD)], qualifier={"cyclic": UN})])
 cfg("R13-J", "Repeated unidirectional segments separated by undocumented intervals (a 1 s ramp repeated every 2 s, and REG-N22): no reset is assumed; cyclic undetermined (LH-R13.19).",
     [case([sq(0, [RAMP], 2, 3)], qualifier={"cyclic": UN}), case([sq(0, [cst(0, 1, 1), cst(2, 3, 2)], 4, 2)], qualifier={"cyclic": UN})])
-cfg("R13-K", "Discontinuous reset within a recurring prescription (levels 0 and 5 kN for 1.5 repetitions; ramp-hold repeated twice): cyclic consistent (LH-R13.8).",
-    [case([sq(0, [cst(0, 1, 0), cst(1, 2, 5)], 2, 1.5)], qualifier={"cyclic": CO}), case([sq(0, [RAMP, cst(1, 2, 1)], 2, 2)], qualifier={"cyclic": CO})])
+cfg("R13-K", "Discontinuous reset within a recurring prescription (levels 0 and 5 kN for 1.5 repetitions; ramp-hold repeated twice)." + REVISED + "each executes a single loading-unloading excursion (0, 5, 0 kN; and 0 to 1 kN, reset, 0 to 1 kN) and its reference cycle contains no reversal, so cyclic is undetermined (LH-R18.4, LH-R18.12, LH-R18.26). Added case: discontinuous resets establishing two excursions (levels 0 and 5 kN for 2.5 repetitions: 0, 5, 0, 5, 0 kN) are cyclic consistent (LH-R18.6, LH-R13.8).",
+    [case([sq(0, [cst(0, 1, 0), cst(1, 2, 5)], 2, 1.5)], qualifier={"cyclic": UN}), case([sq(0, [RAMP, cst(1, 2, 1)], 2, 2)], qualifier={"cyclic": UN}),
+     case([sq(0, [cst(0, 1, 0), cst(1, 2, 5)], 2, 2.5)], qualifier={"cyclic": CO})], traces=["LH-R18"])
 cfg("R13-L", "Complete constant history: cyclic contradicted.", [case([cst(0, 10, 3)], qualifier={"cyclic": CN})])
 cfg("R13-M", "Equivalent direct and repeated representations give the same classification: a three-repetition sawtooth (consistent) and a single ramp (contradicted), each compact and direct.",
     [case([sq(0, [RAMP], 1, 3)], qualifier={"cyclic": CO}), case([lin_st(0, 1, 0, 1), lin_st(1, 2, 0, 1), lin_st(2, 3, 0, 1)], qualifier={"cyclic": CO}),
@@ -1969,16 +1984,313 @@ cfg("R16-O", "Equivalent laws encoded with distinct piecewise representations: a
     [eqv([RAMPHOLD], [TAB_RH], "equivalent"), eqv([TAB_RH], [RAMPHOLD], "equivalent"), eqv([cst(0, 1, 1)], [lin_st(0, 1, 1, 0)], "equivalent")])
 TRI15 = {"type": "triangular", "begin_time": 0, "parameters": {"minimum_value": -1, "maximum_value": 1, "period": 1, "rise_fraction": 0.5, "phase": 0, "number_of_cycles": 1.5}}
 TRAP15 = {"type": "trapezoidal", "begin_time": 0, "parameters": {"minimum_value": -1, "maximum_value": 1, "rise_duration": 0.5, "upper_dwell_duration": 0, "fall_duration": 0.5, "lower_dwell_duration": 0, "phase": 0, "number_of_cycles": 1.5}}
-cfg("R16-P", "Fractional execution (1.5 cycles) of equivalent triangular and zero-dwell trapezoidal laws: the executed domains, terminal values and classifications coincide.",
-    [case([TRI15], qualifier={"periodic": CO, "cyclic": CO, "stepwise": CN}, evaluations=[at(1.5, 1), at(1.25, 0), at(1.5, 1, side="left")]),
-     case([TRAP15], qualifier={"periodic": CO, "cyclic": CO, "stepwise": CN}, evaluations=[at(1.5, 1), at(1.25, 0), at(1.5, 1, side="left")])],
-    [eqv([TRI15], [TRAP15], "equivalent")])
+cfg("R16-P", "Fractional execution (1.5 cycles) of equivalent triangular and zero-dwell trapezoidal laws: the executed domains, terminal values and classifications coincide." + REVISED + "1.5 cycles from the minimum execute a single excursion (one maximum) without an established cyclic prescription: cyclic undetermined for both (LH-R18.4, LH-R18.14).",
+    [case([TRI15], qualifier={"periodic": CO, "cyclic": UN, "stepwise": CN}, evaluations=[at(1.5, 1), at(1.25, 0), at(1.5, 1, side="left")]),
+     case([TRAP15], qualifier={"periodic": CO, "cyclic": UN, "stepwise": CN}, evaluations=[at(1.5, 1), at(1.25, 0), at(1.5, 1, side="left")])],
+    [eqv([TRI15], [TRAP15], "equivalent")], traces=["LH-R18"])
 cfg("R16-Q", "Original records before and after validation and equivalence verification: unchanged (LH-R16.7).",
     [case([TRI_A]), case([TRAP_A])], [eqv([TRI_A], [TRAP_A], "equivalent"), eqv([TAB_N], [cst(0, 2, 3)], "not_equivalent")])
 
 REQUIRED_CONFIGURATIONS = {"R12": "ABCDEFGHIJKL", "R13": "ABCDEFGHIJKLMNO", "R14": "ABCDEFGHIJKLMNO", "R15": "ABCDEFGHIJKLMNOPQ", "R16": "ABCDEFGHIJKLMNOPQ"}
 assert sorted(q["id"] for q in Q) == sorted(f"LH-{d}-{x}" for d, xs in REQUIRED_CONFIGURATIONS.items() for x in xs), "every mandatory configuration once"
 assert len(Q) == 76
+
+
+# ----------------------------------------------------------------------------- LH-T08.10 mandatory configurations
+# The 64 mandatory regression configurations of the approved decisions LH-R17 (Option A), LH-R18 (Option B2) and LH-R19 (Option A)
+# (workstreams/01-10-loading-histories/LH-R17-R19_Approved_Decisions.md). Expected results are derived here from the approved
+# principles and closed-form values; temporal boundary relations near the limits of the double representation are decided by exact
+# rational arithmetic on the binary64 inputs (fractions.Fraction), independently of the implementation under test:
+#   |D| <= tau L: equivalent;  tau L < |D| < spacing(t): unresolved (no representable query can address the target, LH-R17.17);
+#   otherwise distinct; a coordinate derived by an inexact operation carries one representation spacing of uncertainty (LH-II41).
+Q10 = []
+TAU_F = Fraction(1e-9)
+
+
+def ulp(x):
+    m, e = math.frexp(abs(x))
+    return Fraction(2) ** (e - 53)
+
+
+def exact_relation(query, target, L, uncertainty=Fraction(0)):
+    """Relation of the binary64 query to an exactly known target (Fraction) at local scale L (LH-R17; LH-II41)."""
+    d = abs(Fraction(query) - target)
+    w = TAU_F * Fraction(L)
+    if d == 0 and uncertainty == 0:
+        return "equivalent"
+    if d <= w and uncertainty <= w:
+        return "equivalent"
+    if d > w + uncertainty:
+        return "unresolved" if d < ulp(query) else "distinct"
+    return "unresolved"
+
+
+def cfg10(cid, description, required, cases=(), equivalence=(), traces=(), status="verified", consumers=("validator", "evaluator"), note=None):
+    decision = "LH-" + cid.split("-")[0]
+    item = {"id": "LH-" + cid, "decision": decision, "traces": sorted({decision, *traces}), "synthetic": True, "description": description,
+            "required_result": required, "status": status, "consumers": list(consumers), "cases": list(cases), "equivalence": list(equivalence)}
+    if note:
+        item["note"] = note
+    Q10.append(item)
+
+
+ALLC = ("validator", "evaluator", "sampler", "qualifier verification")
+
+
+# LH-R17: local temporal comparison and numerical resolution (LH-F29, LH-F30; LH-F33 under LH-R09, LH-R10, LH-R12, LH-R15, LH-R17).
+def r17_points(b):
+    # Two point domains 1 ms apart: the first terminates the interval [b, b + 1]; an undocumented interval separates them from the
+    # interval beginning at b + 1.002. Local scale of the pair: 1 s (the adjoining interval), never the absolute coordinate.
+    p1, p2, c2 = b + 1, b + 1.001, b + 1.002
+    assert exact_relation(p2, Fraction(p1), 1) == "distinct"
+    return case([cst(b, b + 1, 1), pt(p1, 5), pt(p2, 6), cst(c2, b + 2, 3)],
+                evaluations=[at(p1, 5, governing=[1, None]), at(p2, 6, governing=[2, None]), at(b + 1.0005, None, governing=None),
+                             at(p1, 1, side="left"), at(c2, 3, governing=[3, None])])
+
+
+cfg10("R17-A", "Distinct point domains 1 ms apart near the temporal origin (5 kN at 1 s, 6 kN at 1.001 s): admissible; each point governs its own coordinate.", "Admissible",
+      [r17_points(0)], traces=["LH-R10"])
+cfg10("R17-B", "R17-A translated to 10^6 s, preserving the resolvable 1 ms separation: the same classification and ownership (LH-R17.1, LH-R17.5, LH-R17.9).", "Same classification",
+      [r17_points(1e6)], traces=["LH-R10"])
+cfg10("R17-C", "R17-A translated to 10^9 s, preserving the resolvable separation (about 1 ms in binary64): the same classification and ownership.", "Same classification",
+      [r17_points(1e9)], traces=["LH-R10"])
+
+
+def r17_cross(b):
+    seq_ = sq(b, [cst(b, b + 1, 1), pt(b + 1, 5)], 1, 3)
+    # Executed terminal point of the final repetition: b + 2 T + (b + 1 - b), exactly b + 3.
+    assert Fraction(b) + 2 + (Fraction(b + 1) - Fraction(b)) == Fraction(b + 3)
+    return case([seq_, pt(b + 3, 7)], valid=False, errors=[DUP], evaluations=[at(b + 3, None, governing=None), at(b + 2.5, 1, governing=[0, 0])])
+
+
+cfg10("R17-D", "Truly coincident cross-hierarchy point domains at large absolute times (executed terminal point constituent and a top-level point at 10^6 + 3 s and 10^9 + 3 s): structural chronology error; no value is selected.", "Structural error",
+      [r17_cross(1e6), r17_cross(1e9)], traces=["LH-R12"])
+
+
+def r17_f29(b):
+    seq_ = sq(b, [cst(b, b + 0.9995, 1), pt(b + 0.9995, 2), cst(b + 0.9995, b + 1, 3)], 1, 3)
+    q = b + 2.9995
+    target = Fraction(b) + 2 + (Fraction(b + 0.9995) - Fraction(b))
+    rel = exact_relation(q, target, 0.0005)
+    expected = 3 if rel == "equivalent" else None if rel == "unresolved" else (3 if Fraction(q) > target else 1)
+    ev_ = [at(b + 3, 7, governing=[1, None])] + [at(q, expected, governing=[0, 2] if expected == 3 else [0, 0] if expected == 1 else None)]
+    return case([seq_, pt(b + 3, 7)], evaluations=ev_)
+
+
+cfg10("R17-E", "Millisecond-separated point domains at large absolute times (the LH-F29 reproduction: a top-level point at the sequence terminal coordinate, 0.5 ms after the nearest executed point constituent, at 10^6 and 10^7 s; and two top-level points 1 ms apart at 10^9 s): no false duplicate-point error.", "No false duplicate error",
+      [r17_f29(1e6), r17_f29(1e7), r17_points(1e9)], traces=["LH-R12", "LH-R10"])
+
+
+def r17_computed(b):
+    e1 = (b + 0.1) + 0.2
+    e2 = b + 0.3
+    assert exact_relation(e1, Fraction(e2), min(e1 - b, b + 1 - e2)) == "equivalent"
+    return case([cst(b, e1, 1), cst(e2, b + 1, 2)],
+                evaluations=[at(e2, 2, governing=[1, None]), at(e1, 2, governing=[1, None]), at(e2, 1, side="left"), at(e1, 1, side="left")])
+
+
+cfg10("R17-F", "Equivalent explicit and computed boundary coordinates (an outgoing stage ending at 0.1 + 0.2 s and an incoming stage beginning at the explicit 0.3 s, also at 10^6 s): one shared boundary; the incoming stage governs both representations and the left limit is the outgoing value.", "Consistent ownership",
+      [r17_computed(0), r17_computed(1e6)], traces=["LH-R15"])
+G_B = 1e6
+cfg10("R17-G", "Short interval (0.5 ms at 10^6 s) within a long-duration history ([0, 10^6] and [10^6 + 0.5 ms, 2 x 10^6]): the short interval is preserved and owns its domain (LH-R17.6, LH-R17.16).", "Interval preserved",
+      [case([cst(0, G_B, 1), cst(G_B, G_B + 5e-4, 2), cst(G_B + 5e-4, 2e6, 3)],
+            evaluations=[at(G_B + 2.5e-4, 2, governing=[1, None]), at(G_B, 2, governing=[1, None]), at(G_B, 1, side="left"),
+                         at(G_B + 5e-4, 3, governing=[2, None]), at(G_B + 5e-4, 2, side="left"), at(G_B - 1e-4, 1, governing=[0, None])])])
+
+
+def r17_short(b):
+    seq_ = sq(b, [cst(b, b + 1e-6, 1), cst(b + 1e-6, b + 1, 2)], 1, 3)
+    o = Fraction(b + 1e-6) - Fraction(b)
+    q = b + 1 + 1e-6
+    rel = exact_relation(q, Fraction(b) + 1 + o, 1e-6)
+    right = 2 if rel == "equivalent" or (rel == "distinct" and Fraction(q) > Fraction(b) + 1 + o) else None if rel == "unresolved" else 1
+    left = 1 if rel != "unresolved" else None
+    return case([seq_], evaluations=[at(b + 1 + 5e-7, 1, governing=[0, 0]), at(q, right), at(q, left, side="left"), at(b + 1.5, 2, governing=[0, 1])])
+
+
+cfg10("R17-H", "Short constituents (1 microsecond) within a repeated sequence of period 1 s, at the origin and at 10^6 s: the constituent boundaries of every repetition are resolved locally, never merged by the absolute time or the period.", "Local resolution preserved",
+      [r17_short(0), r17_short(1e6)], traces=["LH-R15"])
+I_SEQ = sq(0, [cst(0, 0.5, 1), pt(0.5, 2), cst(0.5, 1, 3)], 1, 1e9)
+cfg10("R17-I", "Very large repetition count (10^9 repetitions of 1 kN, an internal 2 kN point and 3 kN, period 1 s): constituent boundaries at 10^8 + 0.5 s and the terminal coordinate 10^9 s are resolved as in the first repetition; a query 10^-7 s from the boundary is not merged with it.", "No progressive tolerance inflation",
+      [case([I_SEQ], evaluations=[at(1e8 + 0.5, 3, governing=[0, 2]), at(1e8 + 0.5, 1, side="left"), at(1e8 + 0.5 + 1e-7, 3, governing=[0, 2]),
+                                  at(1e8 + 0.5 - 1e-7, 1, governing=[0, 0]), at(1e9, 3, governing=[0, 2]), at(1e9 - 0.75, 1, governing=[0, 0])])],
+      traces=["LH-R09", "LH-R15"])
+J_B = 1e9
+cfg10("R17-J", "Coincident points arising solely from successive translations of one reference sequence at 10^9 s (points at the reference beginning, 4 kN, and end, 6 kN): admissible; the incoming repetition governs internally and the final executed point governs the terminal coordinate.", "Admissible under LH-R10",
+      [case([sq(J_B, [pt(J_B, 4), cst(J_B, J_B + 1, 1), pt(J_B + 1, 6)], 1, 3)],
+            evaluations=[at(J_B + 1, 1, governing=[0, 1]), at(J_B + 1, 1, side="left"), at(J_B + 3, 6, governing=[0, 2]), at(J_B, 1, governing=[0, 1])])],
+      traces=["LH-R10", "LH-R12"])
+
+
+def r17_near(b):
+    p = b + 1 + 1e-6
+    assert exact_relation(p, Fraction(b + 1), 1) == "distinct"
+    return case([cst(b, b + 1, 1), pt(p, 5), cst(p, b + 2, 2)],
+                evaluations=[at(b + 1, 1, governing=[0, None]), at(p, 2, governing=[2, None]), at(b + 1 + 5e-7, None, governing=None), at(p, None, side="left")])
+
+
+cfg10("R17-K", "A point domain 1 microsecond after an interval end, at the beginning of the next interval (at the origin and at 10^6 s): the distinct boundaries are preserved; the outgoing interval keeps its terminal value, the incoming interval governs the point coordinate (LH-R10), and the microsecond between them is undocumented.", "Approved ownership preserved",
+      [r17_near(0), r17_near(1e6)], traces=["LH-R09", "LH-R10"])
+
+
+def r17_frac(b):
+    return case([sq(b, [cst(b, b + 0.5, 1), pt(b + 0.5, 2), cst(b + 0.5, b + 1, 3)], 1, 2.5)],
+                evaluations=[at(b + 2.5, 2, governing=[0, 1]), at(b + 2.5, 1, side="left"), at(b + 1.5, 3, governing=[0, 2]), at(b + 1.5, 1, side="left")])
+
+
+cfg10("R17-L", "Fractional repetition termination (2.5 repetitions of 1 kN, an internal 2 kN point at 0.5 s and 3 kN; at the origin and at 10^6 s): the point at the truncation governs the terminal coordinate (LH-R09.8); internally the incoming constituent governs and the left limit is the outgoing constituent.", "Correct terminal ownership",
+      [r17_frac(0), r17_frac(1e6)], traces=["LH-R09", "LH-R10"])
+M_B = 1e9
+M_END = M_B + 3 * 0.1
+assert Fraction(M_B) + 3 * Fraction(0.1) != Fraction(M_END), "the derived end is rounded"
+M_NEXT = math.nextafter(M_END, math.inf)
+assert exact_relation(M_NEXT, Fraction(M_END), min(0.1, 1), uncertainty=ulp(M_END)) == "unresolved"
+M_SEQ = sq(M_B, [cst(M_B, M_B + 0.001, 1)], 0.001, 10)
+M_K = next(k for k in range(1, 10) if exact_relation(M_B + k * 0.001, Fraction(M_B) + k * Fraction(0.001), min(0.001, M_B + 0.001 - M_B)) == "unresolved")
+M_Q = M_B + M_K * 0.001
+cfg10("R17-M", f"Numerically unresolved temporal distinctions at 10^9 s: (1) an explicit beginning one representation step after a terminal coordinate derived inexactly from 3 cycles of period 0.1 s, which binary64 cannot resolve at that magnitude: no definitive gap or transition error, and no left limit is selected there; (2) the query {M_Q!r} s, within one representation step of the internal repetition boundary of a 0.001 s period that is not representable there: the sequence governs, but no constituent and no value are selected.", "Conservative undetermined treatment",
+      [case([{"type": "sinusoidal", "begin_time": M_B, "parameters": {"midpoint_value": 0, "amplitude": 1, "period": 0.1, "phase": 0, "number_of_cycles": 3}},
+             cst(M_NEXT, M_NEXT + 1, 2, transition="continuous")],
+            evaluations=[at(M_NEXT, 2, governing=[1, None]), at(M_NEXT, None, side="left"), at(M_B + 0.025, periodic(g_sin, 0, 1, 0.1, 0, M_B, M_B + 0.025), governing=[0, None])]),
+       case([M_SEQ], evaluations=[at(M_Q, None), at(M_B + 0.0045, 1, governing=[0, 0])])], traces=["LH-R15"])
+cfg10("R17-N", "Unresolved redundant temporal parameters at 10^9 s: an explicit tabulated begin_time one representation step before the first tabulated time, and a repeated sequence whose explicit end disagrees with its number of repetitions: warnings, no silent reconciliation, and no value is selected from the ambiguous domains.", "No silent reconciliation",
+      [case([{"type": "tabulated", "begin_time": 1e9, "parameters": {"values": [[1e9 + 2.0 ** -23, 0], [1e9 + 1, 4]], "interpolation": "linear"}}],
+            warnings=["tabulated_endpoint_inconsistent"], evaluations=[at(1e9 + 0.5, None)]),
+       case([sq(1e9, [cst(1e9, 1e9 + 0.5, 1), cst(1e9 + 0.5, 1e9 + 1, 2)], 1, 3, end_time=1e9 + 3.5)], warnings=["sequence_duration_inconsistent"],
+            evaluations=[at(1e9 + 3, None), at(1e9 + 3.5, None)])], traces=["LH-R03"])
+NONMONO = {"nonmonotonic": CO, "periodic": CO, "cyclic": CO}
+cfg10("R17-O", "Nonmonotonic history (two sinusoidal cycles of period 1 s) at 0, 10^6 and 10^9 s: nonmonotonic, periodic and cyclic consistent at every origin where the turning points are resolvable.", "Classification preserved where numerically resolvable",
+      [case([sinA(b, b + 2, 1)], qualifier=NONMONO) for b in (0, 1e6, 1e9)], consumers=("qualifier verification",))
+cfg10("R17-P", "LH-F30 original reproduction (sinusoid of two cycles, period 1 s, beginning at 10^8 and 10^9 s, qualifiers periodic, cyclic, nonmonotonic): the false nonmonotonic contradiction at 10^9 s was caused by the absolute-magnitude comparison of turning points and is corrected by the shared local comparison (LH-R17.23).", "Corrected if attributable to the shared comparison mechanism; otherwise formally referred",
+      [case([sinA(b, b + 2, 1)], qualifier=NONMONO) for b in (1e8, 1e9)], consumers=("qualifier verification",),
+      note="Corrected within LH-T08.10: the cause is the shared comparison mechanism (LH-R17.23); no referral under LH-R17.24.")
+Q_B = 1e9
+cfg10("R17-Q", "Validator, evaluator, sampler and Browser comparison: the LH-F33 reference sequence (1 kN on [0, 0.105], a 2 kN point at 0.105 s and 3 kN on [0.105, 0.3], period 0.3 s) at 10^9 s gives one result through every consumer.", "Consistent results",
+      [case([sq(Q_B, [cst(Q_B, Q_B + 0.125, 1), pt(Q_B + 0.125, 2), cst(Q_B + 0.125, Q_B + 0.25, 3)], 0.25, 4)],
+            evaluations=[at(Q_B + 0.375, 3, governing=[0, 2]), at(Q_B + 0.375, 1, side="left"), at(Q_B + 0.625, 3, governing=[0, 2]), at(Q_B + 0.625, 1, side="left"),
+                         at(Q_B + 0.125, 3, governing=[0, 2]), at(Q_B + 1, 3, governing=[0, 2])])],
+      consumers=ALLC + ("Browser",), traces=["LH-R10", "LH-R12", "LH-R15"])
+cfg10("R17-R", "Original records before and after verification: unchanged (LH-R17.19).", "Unchanged",
+      [r17_points(1e9), r17_cross(1e9), r17_computed(1e6)])
+
+# LH-R18: representation-independent identification of loading-unloading cycles (LH-F31).
+TRI_N = lambda n, **kw: dict(TRI, parameters=dict(TRI["parameters"], number_of_cycles=n), **kw)
+TRAP_N = lambda n: dict(TRAP, parameters=dict(TRAP["parameters"], number_of_cycles=n))
+UPDOWN2 = lambda b=0: [lin_st(b, b + 1, 0, 2), lin_st(b + 1, b + 2, 2, -2)]
+C_ = lambda v: {"cyclic": v}
+cfg10("R18-A", "Single triangular excursion (0 to 2 to 0 kN, one cycle) without an established cyclic prescription: cyclic undetermined.", "Undetermined",
+      [case([TRI_N(1)], qualifier=C_(UN))], consumers=("qualifier verification",))
+cfg10("R18-B", "Equivalent two-stage linear excursion (0 to 2 to 0 kN): cyclic undetermined.", "Undetermined",
+      [case(UPDOWN2(), qualifier=C_(UN))], consumers=("qualifier verification",))
+cfg10("R18-C", "Equivalent tabulated excursion (linear interpolation of 0, 2, 0 kN at 0, 1, 2 s): cyclic undetermined.", "Undetermined",
+      [case([{"type": "tabulated", "parameters": {"values": [[0, 0], [1, 2], [2, 0]], "interpolation": "linear"}}], qualifier=C_(UN))], consumers=("qualifier verification",))
+cfg10("R18-D", "Single trapezoidal excursion (rise, dwell, fall and lower dwell of 1 s each, one cycle) without an established cyclic prescription: cyclic undetermined.", "Undetermined",
+      [case([TRAP_N(1)], qualifier=C_(UN))], consumers=("qualifier verification",))
+cfg10("R18-E", "Equivalent loading-hold-unloading stages (0 to 1 kN, hold, 1 to 0 kN, hold): cyclic undetermined.", "Undetermined",
+      [case([lin_st(0, 1, 0, 1), cst(1, 2, 1), lin_st(2, 3, 1, -1), cst(3, 4, 0)], qualifier=C_(UN))], consumers=("qualifier verification",))
+cfg10("R18-F", "Single complete excursion belonging to an explicitly established cyclic prescription. CONDITIONAL: the existing schema cannot represent an established execution of exactly one excursion of a longer explicit prescription (no property records the executed extent of an event-terminated stage); the closest representable record, a triangular law prescribing 10 cycles whose execution is terminated by specimen failure, is cyclic consistent (LH-R18.5, LH-R18.17). Referred to the project leader.", "Consistent",
+      [case([TRI_N(10, termination_criteria=FAIL)], qualifier=C_(CO))], consumers=("qualifier verification",), status="conditional",
+      note="Not an unconditional pass: the configuration as specified is not representable unambiguously with existing schema information; no criterion was invented.")
+cfg10("R18-G", "Fractional execution of an explicitly established cyclic prescription (2.4 triangular cycles; 2.5 repetitions of a loading-unloading reference; 10 prescribed triangular cycles terminated by specimen failure): cyclic consistent.", "Consistent",
+      [case([TRI_N(2.4)], qualifier=C_(CO)), case([sq(0, UPDOWN2(), 2, 2.5)], qualifier=C_(CO)), case([TRI_N(10, termination_criteria=FAIL)], qualifier=C_(CO))],
+      consumers=("qualifier verification",))
+cfg10("R18-H", "Multiple identical loading-unloading excursions (3 triangular cycles; 3 repetitions of a loading-unloading reference): cyclic consistent.", "Consistent",
+      [case([TRI_N(3)], qualifier=C_(CO)), case([sq(0, UPDOWN2(), 2, 3)], qualifier=C_(CO))], consumers=("qualifier verification",))
+cfg10("R18-I", "Multiple excursions with increasing amplitudes (0 to 1 to 0, then 0 to 2 to 0 kN): cyclic consistent.", "Consistent",
+      [case([lin_st(0, 1, 0, 1), lin_st(1, 2, 1, -1), lin_st(2, 3, 0, 2), lin_st(3, 4, 2, -2)], qualifier=C_(CO))], consumers=("qualifier verification",))
+cfg10("R18-J", "Multiple excursions with changing mean values (0 to 2 to 1, then 1 to 3 to 2 kN): cyclic consistent.", "Consistent",
+      [case([lin_st(0, 1, 0, 2), lin_st(1, 2, 2, -1), lin_st(2, 3, 1, 2), lin_st(3, 4, 3, -1)], qualifier=C_(CO))], consumers=("qualifier verification",))
+cfg10("R18-K", "Established cyclic structure without sign reversal (sinusoid between 1 and 3 kN, three cycles): cyclic consistent.", "Consistent",
+      [case([{"type": "sinusoidal", "begin_time": 0, "parameters": {"minimum_value": 1, "maximum_value": 3, "period": 2, "phase": 0, "number_of_cycles": 3}}], qualifier=C_(CO))],
+      consumers=("qualifier verification",))
+cfg10("R18-L", "Established cyclic structure without exact recovery of initial values (0 to 2 to 0.5, then 0.5 to 2.5 to 1 kN): cyclic consistent.", "Consistent",
+      [case([lin_st(0, 1, 0, 2), lin_st(1, 2, 2, -1.5), lin_st(2, 3, 0.5, 2), lin_st(3, 4, 2.5, -1.5)], qualifier=C_(CO))], consumers=("qualifier verification",))
+cfg10("R18-M", "Single excursion encoded as a repeated sequence with repetition count one: cyclic undetermined.", "Undetermined absent additional cyclic evidence",
+      [case([sq(0, UPDOWN2(), 2, 1)], qualifier=C_(UN))], consumers=("qualifier verification",))
+cfg10("R18-N", "Complete monotonic scalar histories without an established cyclic prescription (a linear ramp; a quarter-cycle sinusoid): cyclic contradicted.", "Contradicted absent established cyclic prescription",
+      [case([lin_st(0, 10, 0, 1)], qualifier=C_(CN)), case([sin_st(0, None, 0, 0.25)], qualifier=C_(CN))], consumers=("qualifier verification",))
+cfg10("R18-O", "Complete constant history (3 kN): cyclic contradicted.", "Contradicted", [case([cst(0, 10, 3)], qualifier=C_(CN))], consumers=("qualifier verification",))
+cfg10("R18-P", "Isolated reversal with unknown continuation (0 to 1 kN, then an unloading stage terminated by specimen failure): cyclic undetermined.", "Undetermined",
+      [case([lin_st(0, 1, 0, 1), lin_st(1, 2, 1, -1, termination_criteria=FAIL)], qualifier=C_(UN))], consumers=("qualifier verification",))
+cfg10("R18-Q", "Potential cyclic structure requiring assumed unloading within undocumented intervals (three 0 to 1 kN ramps separated by undocumented intervals): cyclic undetermined; the cross-gap decreases establish nonmonotonicity only (LH-R19.7).", "Undetermined",
+      [case([lin_st(0, 1, 0, 1), lin_st(2, 3, 0, 1), lin_st(4, 5, 0, 1)], qualifier={"cyclic": UN, "nonmonotonic": CO})], consumers=("qualifier verification",), traces=["LH-R19"])
+cfg10("R18-R", "Apparent reversal between incomparable effective control quantities (direct force rising, then a CMOD feedback target or a nominal-stress target falling): cyclic undetermined.", "Undetermined",
+      [case([lin_st(0, 1, 0, 2), lin_st(1, 2, 0.5, -0.25, control=CMOD)], qualifier=C_(UN)), case([lin_st(0, 1, 0, 1), lin_st(1, 2, 0.5, -0.5, control=STRESS)], qualifier=C_(UN))],
+      consumers=("qualifier verification",))
+VLIN = lambda b, q0, r: {"type": "linear", "begin_time": b, "end_time": b + 1, "parameters": {"initial_value": q0, "rate": r}}
+cfg10("R18-S", "Vector-component reversals without established vector cyclic structure (component 1 rises and falls twice): scalar reversal criteria do not apply; cyclic undetermined.", "Undetermined",
+      [case([VLIN(0, [0, 0, 0], [1, 0, 0]), VLIN(1, [1, 0, 0], [-1, 0, 0]), VLIN(2, [0, 0, 0], [1, 0, 0]), VLIN(3, [1, 0, 0], [-1, 0, 0])], qualifier=C_(UN), value_type="vector")],
+      consumers=("qualifier verification",))
+cfg10("R18-T", "Apparent cyclic structure relying on overridden point-domain values (0 kN points at 1 s and 2 s between rising ramps, overridden by the incoming ramps): no false cyclicity; the complete monotonic history is cyclic contradicted and monotonic consistent.", "No false establishment of cyclicity",
+      [case([lin_st(0, 1, 0, 1), pt(1, 0), lin_st(1, 2, 1, 1), pt(2, 0), lin_st(2, 3, 2, 1)], qualifier={"cyclic": CN, "monotonic": CO})], consumers=("qualifier verification",), traces=["LH-R10"])
+cfg10("R18-U", "Apparent cyclic structure relying on unexecuted constituents (0.5 and 1.5 repetitions of a loading-unloading reference): no false cyclicity (contradicted and undetermined respectively).", "No false establishment of cyclicity",
+      [case([sq(0, UPDOWN2(), 2, 0.5)], qualifier=C_(CN)), case([sq(0, UPDOWN2(), 2, 1.5)], qualifier=C_(UN))], consumers=("qualifier verification",), traces=["LH-R09"])
+DIRECT3 = UPDOWN2(0) + UPDOWN2(2) + UPDOWN2(4)
+cfg10("R18-V", "Equivalent direct and repeated-sequence representations (three and one loading-unloading excursions, each compact and direct): identical classifications (consistent; undetermined).", "Identical classification",
+      [case([sq(0, UPDOWN2(), 2, 3)], qualifier=C_(CO)), case(DIRECT3, qualifier=C_(CO)), case([sq(0, UPDOWN2(), 2, 1)], qualifier=C_(UN)), case(UPDOWN2(), qualifier=C_(UN))],
+      consumers=("qualifier verification",))
+cfg10("R18-W", "Submitted cyclic qualifier without independent supporting evidence (two rising ramps separated by an undocumented interval; a ramp followed by a stage whose value is not established): cyclic undetermined, no error.", "Undetermined absent definitive contradiction",
+      [case([lin_st(0, 1, 0, 1), lin_st(2, 3, 2, 1)], qualifier=C_(UN)), case([lin_st(0, 1, 0, 1), cst(1, 2, None)], qualifier=C_(UN))], consumers=("qualifier verification",))
+cfg10("R18-X", "Original records before and after verification: unchanged (LH-R18.30).", "Unchanged",
+      [case([TRI_N(1)], qualifier=C_(UN)), case([sq(0, UPDOWN2(), 2, 3)], qualifier=C_(CO))], consumers=("qualifier verification",))
+
+# LH-R19: evidence of nonmonotonicity and cyclicity across undocumented intervals (LH-F32).
+NM = lambda v: {"nonmonotonic": v}
+MO = lambda v: {"monotonic": v}
+cfg10("R19-A", "Increasing intervals (0 to 1 kN, 0.5 to 1.5 kN) separated by an undocumented interval with an established net decrease: nonmonotonic consistent.", "Nonmonotonic consistent",
+      [case([lin_st(0, 1, 0, 1), lin_st(2, 3, 0.5, 1)], qualifier=NM(CO))], consumers=("qualifier verification",))
+cfg10("R19-B", "Decreasing intervals (1 to 0 kN, 0.5 to -0.5 kN) separated by an established net increase: nonmonotonic consistent.", "Nonmonotonic consistent",
+      [case([lin_st(0, 1, 1, -1), lin_st(2, 3, 0.5, -1)], qualifier=NM(CO))], consumers=("qualifier verification",))
+cfg10("R19-C", "Increasing interval followed by a lower established value across a gap (0 to 1 kN, then 0.5 kN): monotonic contradicted.", "Monotonically nondecreasing contradicted",
+      [case([lin_st(0, 1, 0, 1), cst(2, 3, 0.5)], qualifier=MO(CN))], consumers=("qualifier verification",))
+cfg10("R19-D", "Decreasing interval followed by a higher established value across a gap (1 to 0 kN, then 0.5 kN): monotonic contradicted.", "Monotonically nonincreasing contradicted",
+      [case([lin_st(0, 1, 1, -1), cst(2, 3, 0.5)], qualifier=MO(CN))], consumers=("qualifier verification",))
+cfg10("R19-E", "Increasing intervals separated by an increasing net change (0 to 1 kN, then 2 to 3 kN): global monotonicity undetermined.", "Global monotonicity undetermined",
+      [case([lin_st(0, 1, 0, 1), lin_st(2, 3, 2, 1)], qualifier=MO(UN)), case([lin_st(0, 1, 0, 1), lin_st(2, 3, 2, 1)], qualifier=NM(UN))], consumers=("qualifier verification",))
+cfg10("R19-F", "Equal values on opposite sides of a gap (2 kN, gap, 2 kN): constant undetermined.", "Constant behavior undetermined",
+      [case([cst(0, 1, 2), cst(2, 3, 2)], qualifier={"constant": UN})], consumers=("qualifier verification",))
+cfg10("R19-G", "Single apparent loading-unloading excursion requiring an undocumented unloading branch (0 to 1 kN, gap, 0 kN): cyclic undetermined; nonmonotonic consistent.", "Cyclicity undetermined",
+      [case([lin_st(0, 1, 0, 1), cst(2, 3, 0)], qualifier={"cyclic": UN, "nonmonotonic": CO})], consumers=("qualifier verification",))
+ALT = [cst(0, 1, 0), cst(2, 3, 1), cst(4, 5, 0), cst(6, 7, 1), cst(8, 9, 0)]
+cfg10("R19-H", "Multiple alternating cross-gap changes without established cyclic structure (levels 0, 1, 0, 1, 0 kN separated by undocumented intervals): cyclic undetermined.", "Cyclicity undetermined",
+      [case(ALT, qualifier={"cyclic": UN, "nonmonotonic": CO})], consumers=("qualifier verification",))
+cfg10("R19-I", "Established cyclic prescriptions with incomplete execution documentation (5 triangular cycles terminated by specimen failure; 3 repetitions of a reference with a loading-unloading excursion followed by an undocumented interval): cyclic consistent.", "Cyclicity consistent",
+      [case([TRI_N(5, termination_criteria=FAIL)], qualifier=C_(CO)), case([sq(0, [lin_st(0, 0.5, 0, 4), lin_st(0.5, 1, 2, -4)], 2, 3)], qualifier=C_(CO))],
+      consumers=("qualifier verification",), traces=["LH-R18"])
+cfg10("R19-J", "Independently established cyclic excursions outside an undocumented interval (0 to 1 to 0 kN, gap, 0 to 1 to 0 kN): cyclic consistent.", "Cyclicity consistent",
+      [case(UPDOWN2(0) + UPDOWN2(3), qualifier=C_(CO))], consumers=("qualifier verification",), traces=["LH-R18"])
+cfg10("R19-K", "One record demonstrating nonmonotonicity but lacking cyclic structure (0 to 2 to 0 kN, gap, 0 to 2 kN): nonmonotonic consistent; cyclic undetermined.", "Nonmonotonic consistent; cyclic undetermined",
+      [case(UPDOWN2(0) + [lin_st(3, 4, 0, 2)], qualifier={"nonmonotonic": CO, "cyclic": UN})], consumers=("qualifier verification",))
+cfg10("R19-L", "Cross-gap values with unresolved temporal ordering (a 0 to 1 kN ramp, then a tabulated stage whose explicit begin_time disagrees with its first tabulated time): undetermined.", "Undetermined",
+      [case([lin_st(0, 1, 0, 1), {"type": "tabulated", "begin_time": 3, "parameters": {"values": [[2, 0.5], [4, 0.5]], "interpolation": "linear"}}],
+            warnings=["tabulated_endpoint_inconsistent"], qualifier=NM(UN)),
+       case([lin_st(0, 1, 0, 1), {"type": "tabulated", "begin_time": 3, "parameters": {"values": [[2, 0.5], [4, 0.5]], "interpolation": "linear"}}],
+            warnings=["tabulated_endpoint_inconsistent"], qualifier=MO(UN))], consumers=("qualifier verification",))
+cfg10("R19-M", "Cross-gap values involving incomparable effective controls (force ramp, gap, CMOD feedback level): undetermined.", "Undetermined",
+      [case([lin_st(0, 1, 0, 1), cst(2, 3, 0.1, control=CMOD)], qualifier=NM(UN)), case([lin_st(0, 1, 0, 1), cst(2, 3, 0.1, control=CMOD)], qualifier=MO(UN))], consumers=("qualifier verification",))
+cfg10("R19-N", "Cross-gap values requiring an unavailable conversion (force ramp, gap, nominal-stress target level whose force values are not established): undetermined.", "Undetermined",
+      [case([lin_st(0, 1, 0, 1), cst(2, 3, 0.1, control=STRESS)], qualifier=NM(UN)), case([lin_st(0, 1, 0, 1), cst(2, 3, 0.1, control=STRESS)], qualifier=MO(UN))], consumers=("qualifier verification",))
+cfg10("R19-O", "Apparent reversal relying on an overridden point-domain value (-5 kN point at 1 s between rising ramps, overridden by the incoming ramp): no false reversal; monotonic consistent, nonmonotonic contradicted.", "No false reversal evidence",
+      [case([lin_st(0, 1, 0, 1), pt(1, -5), lin_st(1, 2, 1, 1)], qualifier=MO(CO)), case([lin_st(0, 1, 0, 1), pt(1, -5), lin_st(1, 2, 1, 1)], qualifier=NM(CN))], consumers=("qualifier verification",), traces=["LH-R10"])
+cfg10("R19-P", "Apparent reversal relying on an unexecuted constituent (0.5 repetitions of a loading-unloading reference): no false reversal; monotonic consistent, nonmonotonic contradicted.", "No false reversal evidence",
+      [case([sq(0, UPDOWN2(), 2, 0.5)], qualifier=MO(CO)), case([sq(0, UPDOWN2(), 2, 0.5)], qualifier=NM(CN))], consumers=("qualifier verification",), traces=["LH-R09"])
+cfg10("R19-Q", "Cross-gap comparisons translated to 10^9 s (R19-A and R19-C): classifications preserved.", "Classification preserved where numerically resolvable",
+      [case([lin_st(1e9, 1e9 + 1, 0, 1), lin_st(1e9 + 2, 1e9 + 3, 0.5, 1)], qualifier=NM(CO)), case([lin_st(1e9, 1e9 + 1, 0, 1), cst(1e9 + 2, 1e9 + 3, 0.5)], qualifier=MO(CN))],
+      consumers=("qualifier verification",), traces=["LH-R17"])
+cfg10("R19-R", "Apparent periodicity inferred exclusively from cross-gap values (levels 0, 1, 0, 1 kN separated by undocumented intervals): periodic undetermined.", "Undetermined",
+      [case(ALT[:4], qualifier={"periodic": UN})], consumers=("qualifier verification",))
+cfg10("R19-S", "Apparent stepwise behavior inferred exclusively from cross-gap values (0 kN, gap, 1 kN): stepwise undetermined.", "Undetermined",
+      [case([cst(0, 1, 0), cst(2, 3, 1)], qualifier={"stepwise": UN})], consumers=("qualifier verification",))
+cfg10("R19-T", "Original REG-N22 configuration (levels 1 and 2 kN separated by undocumented intervals, period 4 s, 2 repetitions) reassessed under LH-R18 and LH-R19: nonmonotonic consistent from the established cross-gap decrease; cyclic undetermined.", "Reassessed according to LH-R18 and LH-R19",
+      [case([sq(0, [cst(0, 1, 1), cst(2, 3, 2)], 4, 2)], qualifier={"nonmonotonic": CO, "cyclic": UN})], consumers=("qualifier verification",), traces=["LH-R18"])
+cfg10("R19-U", "Original R13-J configuration (a 1 s ramp repeated every 2 s; and REG-N22): insufficient cyclic evidence remains undetermined.", "Insufficient cyclic evidence remains undetermined",
+      [case([sq(0, [RAMP], 2, 3)], qualifier=C_(UN)), case([sq(0, [cst(0, 1, 1), cst(2, 3, 2)], 4, 2)], qualifier=C_(UN))], consumers=("qualifier verification",), traces=["LH-R18"])
+cfg10("R19-V", "Original records before and after verification: unchanged (LH-R19.30).", "Unchanged",
+      [case([lin_st(0, 1, 0, 1), lin_st(2, 3, 0.5, 1)], qualifier=NM(CO)), case(ALT, qualifier={"cyclic": UN})], consumers=("qualifier verification",))
+
+REQUIRED_CONFIGURATIONS_10 = {"R17": "ABCDEFGHIJKLMNOPQR", "R18": "ABCDEFGHIJKLMNOPQRSTUVWX", "R19": "ABCDEFGHIJKLMNOPQRSTUV"}
+assert sorted(q["id"] for q in Q10) == sorted(f"LH-{d}-{x}" for d, xs in REQUIRED_CONFIGURATIONS_10.items() for x in xs), "every mandatory configuration once"
+assert len(Q10) == 64
 
 
 # Vocabulary metadata expectations of LH-R01 (value types and SI reference units of the 20 additional control quantities).
@@ -2009,6 +2321,8 @@ outputs = {
                                                     additional_control_quantities=R01),
     "loading_histories_lh_t08_7_configurations.json": dict(document("lh_t08_7_configurations", "The 76 mandatory regression configurations of the approved corrective decisions LH-R12 to LH-R16 (LH-T08.7; LH-F24 to LH-F28), each with synthetic records, expected outcome codes, values, governing stages, qualifier classifications and, for LH-R16, expected analytical equivalence results. " + SYNTHETIC, "configurations", Q),
                                                              required=REQUIRED_CONFIGURATIONS),
+    "loading_histories_lh_t08_10_configurations.json": dict(document("lh_t08_10_configurations", "The 64 mandatory regression configurations of the approved decisions LH-R17 (Option A), LH-R18 (Option B2) and LH-R19 (Option A) (LH-T08.10; LH-F29 to LH-F33), each with synthetic records, expected outcome codes, values, governing stages and qualifier classifications, the required result, the verification status (verified or conditional) and the consumers exercised. " + SYNTHETIC, "configurations", Q10),
+                                                              required=REQUIRED_CONFIGURATIONS_10),
 }
 
 
@@ -2030,5 +2344,5 @@ if __name__ == "__main__":
             path.write_text(text, encoding="utf-8")
     ids = [c["id"] for c in C] + [g["id"] for g in G]
     assert len(ids) == len(set(ids)), "duplicate case identifiers"
-    print(f"{len(S)} scenarios, {len(N)} numerical cases, {len(C)} validation cases, {len(G)} regression cases, {len(Q)} LH-T08.7 configurations" + (" checked" if check else " written"))
+    print(f"{len(S)} scenarios, {len(N)} numerical cases, {len(C)} validation cases, {len(G)} regression cases, {len(Q)} LH-T08.7 configurations, {len(Q10)} LH-T08.10 configurations" + (" checked" if check else " written"))
     sys.exit(status)

@@ -1565,10 +1565,11 @@
    "id": "LH-R13-E",
    "decision": "LH-R13",
    "traces": [
-    "LH-R13"
+    "LH-R13",
+    "LH-R18"
    ],
    "synthetic": true,
-   "description": "One complete triangular cycle: cyclic consistent (LH-R13.4).",
+   "description": "One complete triangular cycle. Expectation revised under LH-T08.10 (LH-R18, Option B2; LH-II42): cyclic undetermined (LH-R13.4 superseded by LH-R18.4, LH-R18.11, LH-R18.13; R18-A).",
    "cases": [
     {
      "record": {
@@ -1603,7 +1604,7 @@
       "error_codes": [],
       "warning_codes": [],
       "qualifier_classification": {
-       "cyclic": "consistent"
+       "cyclic": "undetermined"
       }
      },
      "evaluations": []
@@ -1735,10 +1736,11 @@
    "id": "LH-R13-H",
    "decision": "LH-R13",
    "traces": [
-    "LH-R13"
+    "LH-R13",
+    "LH-R18"
    ],
    "synthetic": true,
-   "description": "Partial execution of an explicit cyclic law (0.4 of a triangular cycle, and 0.75 of a repeated 1, 2, 3, 2 kN sequence): cyclic consistent (LH-R13.16).",
+   "description": "Partial execution of a prescribed law (0.4 of a triangular cycle, and 0.75 of a repeated 1, 2, 3, 2 kN sequence). Expectation revised under LH-T08.10 (LH-R18, Option B2; LH-II42): neither prescribes two cycles, so neither is an established cyclic prescription; each complete monotonic scalar history is cyclic contradicted (LH-R18.11 to LH-R18.14, LH-R18.24). Added case: partial (event-terminated) execution of an explicitly established cyclic prescription, a triangular law of 5 cycles terminated by specimen failure, is cyclic consistent (LH-R18.5, LH-R18.17).",
    "cases": [
     {
      "record": {
@@ -1769,11 +1771,13 @@
       ]
      },
      "expected": {
-      "valid": true,
-      "error_codes": [],
+      "valid": false,
+      "error_codes": [
+       "qualifier_cyclic_violated"
+      ],
       "warning_codes": [],
       "qualifier_classification": {
-       "cyclic": "consistent"
+       "cyclic": "contradicted"
       }
      },
      "evaluations": []
@@ -1830,6 +1834,51 @@
          ]
         },
         "begin_time": 0
+       }
+      ],
+      "qualifiers": [
+       "cyclic"
+      ]
+     },
+     "expected": {
+      "valid": false,
+      "error_codes": [
+       "qualifier_cyclic_violated"
+      ],
+      "warning_codes": [],
+      "qualifier_classification": {
+       "cyclic": "contradicted"
+      }
+     },
+     "evaluations": []
+    },
+    {
+     "record": {
+      "loading_id": "LDG0201",
+      "source_id": "SRC0001",
+      "test_id": "TST0201",
+      "loading_category": "mechanical",
+      "loading_quantity": "force",
+      "unit": "kN",
+      "value_type": "scalar",
+      "notes": "Synthetic record for CIVITA regression testing; not a published experimental measurement.",
+      "temporal_evolution": [
+       {
+        "type": "triangular",
+        "begin_time": 0,
+        "parameters": {
+         "minimum_value": 0,
+         "maximum_value": 2,
+         "period": 2,
+         "rise_fraction": 0.5,
+         "phase": 0,
+         "number_of_cycles": 5
+        },
+        "termination_criteria": [
+         {
+          "type": "specimen_failure"
+         }
+        ]
        }
       ],
       "qualifiers": [
@@ -2065,10 +2114,11 @@
    "id": "LH-R13-K",
    "decision": "LH-R13",
    "traces": [
-    "LH-R13"
+    "LH-R13",
+    "LH-R18"
    ],
    "synthetic": true,
-   "description": "Discontinuous reset within a recurring prescription (levels 0 and 5 kN for 1.5 repetitions; ramp-hold repeated twice): cyclic consistent (LH-R13.8).",
+   "description": "Discontinuous reset within a recurring prescription (levels 0 and 5 kN for 1.5 repetitions; ramp-hold repeated twice). Expectation revised under LH-T08.10 (LH-R18, Option B2; LH-II42): each executes a single loading-unloading excursion (0, 5, 0 kN; and 0 to 1 kN, reset, 0 to 1 kN) and its reference cycle contains no reversal, so cyclic is undetermined (LH-R18.4, LH-R18.12, LH-R18.26). Added case: discontinuous resets establishing two excursions (levels 0 and 5 kN for 2.5 repetitions: 0, 5, 0, 5, 0 kN) are cyclic consistent (LH-R18.6, LH-R13.8).",
    "cases": [
     {
      "record": {
@@ -2117,7 +2167,7 @@
       "error_codes": [],
       "warning_codes": [],
       "qualifier_classification": {
-       "cyclic": "consistent"
+       "cyclic": "undetermined"
       }
      },
      "evaluations": []
@@ -2152,6 +2202,58 @@
            "type": "constant",
            "parameters": {
             "value": 1
+           },
+           "begin_time": 1,
+           "end_time": 2
+          }
+         ]
+        },
+        "begin_time": 0
+       }
+      ],
+      "qualifiers": [
+       "cyclic"
+      ]
+     },
+     "expected": {
+      "valid": true,
+      "error_codes": [],
+      "warning_codes": [],
+      "qualifier_classification": {
+       "cyclic": "undetermined"
+      }
+     },
+     "evaluations": []
+    },
+    {
+     "record": {
+      "loading_id": "LDG0201",
+      "source_id": "SRC0001",
+      "test_id": "TST0201",
+      "loading_category": "mechanical",
+      "loading_quantity": "force",
+      "unit": "kN",
+      "value_type": "scalar",
+      "notes": "Synthetic record for CIVITA regression testing; not a published experimental measurement.",
+      "temporal_evolution": [
+       {
+        "type": "repeated_sequence",
+        "parameters": {
+         "period": 2,
+         "number_of_cycles": 2.5,
+         "sequence": [
+          {
+           "type": "constant",
+           "parameters": {
+            "value": 0
+           },
+           "begin_time": 0,
+           "end_time": 1
+          },
+          {
+           "type": "constant",
+           "parameters": {
+            "value": 5
            },
            "begin_time": 1,
            "end_time": 2
@@ -7142,10 +7244,11 @@
    "id": "LH-R16-P",
    "decision": "LH-R16",
    "traces": [
-    "LH-R16"
+    "LH-R16",
+    "LH-R18"
    ],
    "synthetic": true,
-   "description": "Fractional execution (1.5 cycles) of equivalent triangular and zero-dwell trapezoidal laws: the executed domains, terminal values and classifications coincide.",
+   "description": "Fractional execution (1.5 cycles) of equivalent triangular and zero-dwell trapezoidal laws: the executed domains, terminal values and classifications coincide. Expectation revised under LH-T08.10 (LH-R18, Option B2; LH-II42): 1.5 cycles from the minimum execute a single excursion (one maximum) without an established cyclic prescription: cyclic undetermined for both (LH-R18.4, LH-R18.14).",
    "cases": [
     {
      "record": {
@@ -7185,7 +7288,7 @@
       "warning_codes": [],
       "qualifier_classification": {
        "periodic": "consistent",
-       "cyclic": "consistent",
+       "cyclic": "undetermined",
        "stepwise": "contradicted"
       }
      },
@@ -7250,7 +7353,7 @@
       "warning_codes": [],
       "qualifier_classification": {
        "periodic": "consistent",
-       "cyclic": "consistent",
+       "cyclic": "undetermined",
        "stepwise": "contradicted"
       }
      },

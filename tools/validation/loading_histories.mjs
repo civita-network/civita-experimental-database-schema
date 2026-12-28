@@ -19,7 +19,7 @@ import { isAbsolute, join, resolve } from "node:path";
 import { CANONICAL_IDENTIFIER } from "./tests.mjs";
 import {
   PERIODIC_PARAMETRIZATIONS, TEMPORAL_PARAMETRIZATIONS, canonicalLawsEqual, comparable, effectiveStages, evolutionEvidence, externalMapping, prescriptionEvidence,
-  externalRepresentation, maxAbs, periodicPlacementCompatible, nearlyEqual, observedRepresentations, resolveHistory, resolveStage, stageDomain, stageRepresentation,
+  externalRepresentation, maxAbs, periodicPlacementCompatible, nearlyEqual, compareTemporal, coordinateUncertainty, initialScale, minPositive, terminalScale, observedRepresentations, resolveHistory, resolveStage, stageDomain, stageRepresentation,
 } from "../loading_histories/temporal.mjs";
 
 export { CANONICAL_IDENTIFIER };
@@ -534,11 +534,21 @@ function checkContinuity(resolved, k, warnings, mappingOf) {
   const s = resolved[k];
   if (k === 0 || s.transition !== "continuous") return;
   const prev = resolved[k - 1];
-  if (prev.eventDependent || prev.end === undefined || s.begin === undefined || !nearlyEqual(prev.end, s.begin, 0)) return;
+  if (prev.eventDependent || prev.end === undefined || s.begin === undefined || !boundaryMeets(prev, s)) return;
   const outgoing = boundaryValue(prev, prev.end, "left");
   const incoming = boundaryValue(s, s.begin, "right");
   compareAcross(outgoing, incoming, mappingOf, warnings, `${s.path}/transition`, "transition_continuity_discrepancy");
 }
+
+/**
+ * Established shared boundary of two consecutive resolved stages or constituents (LH-R06, LH-R17.4 to LH-R17.8): the relation of the
+ * outgoing terminal coordinate and the incoming initial coordinate at the local scale of the two domains. Returns the relation.
+ */
+function boundaryRelation(prev, cur) {
+  const L = minPositive(terminalScale(prev), cur.pointDomain ? 0 : initialScale(cur));
+  return compareTemporal(prev.end, cur.begin, L, { uncertainty: coordinateUncertainty(prev, "end") + coordinateUncertainty(cur, "begin") });
+}
+const boundaryMeets = (prev, cur) => boundaryRelation(prev, cur) === "equivalent";
 
 function boundaryValue(s, t, side) {
   if (s.type === "repeated_sequence" && s.locateDetailed) {
@@ -571,12 +581,12 @@ function checkSequenceContinuity(s, errors, warnings, mappingOf) {
   const cs = s.constituents;
   for (let i = 1; i < cs.length; i += 1) {
     const prev = cs[i - 1], cur = cs[i];
-    if (cur.transition !== undefined && prev.end !== undefined && cur.begin !== undefined && cur.begin > prev.end && !nearlyEqual(cur.begin, prev.end, 0)) {
+    if (cur.transition !== undefined && prev.end !== undefined && cur.begin !== undefined && cur.begin > prev.end && boundaryRelation(prev, cur) === "distinct") {
       errors.push(err("transition_across_gap", `${cur.path}/transition`,
         `A ${cur.transition} transition establishes adjacency, but an undocumented interval separates the constituents.`, { preceding_end: prev.end, begin: cur.begin }));
       continue;
     }
-    if (cur.transition === "continuous" && prev.end !== undefined && cur.begin !== undefined && nearlyEqual(prev.end, cur.begin, 0)) {
+    if (cur.transition === "continuous" && prev.end !== undefined && cur.begin !== undefined && boundaryMeets(prev, cur)) {
       const a = prev.evaluate(prev.end, "left", { openEnded: true }), b = cur.evaluate(cur.begin, "right", { openEnded: true });
       compareAcross(a && { value: a, temporal: prev.temporal, control: prev.control, stage: prev }, b && { value: b, temporal: cur.temporal, control: cur.control, stage: cur },
         mappingOf, warnings, `${cur.path}/transition`, "transition_continuity_discrepancy");
@@ -598,7 +608,10 @@ function boundaryValueSequence(s, tau, side) {
     const c = cs[i];
     if (c.begin === undefined) continue;
     if (side === "left" ? !(c.begin < tau) : c.begin > tau) continue;
-    if (side === "left" ? !(c.end !== undefined && nearlyEqual(c.end, tau, 0)) : !nearlyEqual(c.begin, tau, 0)) return undefined;
+    // The repetition boundary at the local scale of the constituent and the reference cycle (LH-R17.9), never the absolute time.
+    const L = minPositive(s.law.period, side === "left" ? terminalScale(c) : initialScale(c));
+    if (side === "left" ? !(c.end !== undefined && compareTemporal(c.end - s.begin, tau - s.begin, L) === "equivalent")
+      : compareTemporal(c.begin - s.begin, tau - s.begin, L) !== "equivalent") return undefined;
     const value = c.evaluate(side === "left" ? c.end : c.begin, side, { openEnded: true });
     return value ? { value, temporal: c.temporal, control: c.control, stage: c } : undefined;
   }
@@ -652,21 +665,20 @@ export function classifyQualifier(qualifier, evidence) {
     return "undetermined";
   }
   if (qualifier === "cyclic") {
-    // Identifiable loading-cycle structure of the fundamental external quantity (LH-R13). An explicitly prescribed nonconstant
-    // periodic law, or a repeated sequence establishing a cyclic prescription, is cyclic, including a partial execution of it
-    // (LH-R13.15, LH-R13.16); repetition or a repetition count alone is insufficient (LH-R13.9, LH-R13.10).
-    const cyclicLaw = prescriptions.some((p) => (p.kind === "periodic" && p.status === "nonconstant") || (p.kind === "sequence" && p.cyclic === true));
-    if (cyclicLaw) return "consistent";
-    // Recurring established reversals of a scalar quantity, such as repeated unidirectional ramps with established resets, are
-    // consistent with cyclicity (LH-R13.11, LH-R13-C, LH-R13-M); an isolated reversal alone does not establish it (LH-R11.25).
-    // Componentwise scalar reversal does not establish vector cyclicity (LH-R13.23).
-    if (!evidence.vector && (evidence.reversals ?? 0) >= 2) return "consistent";
-    // A complete monotonic scalar history contradicts cyclicity unless it is a partial execution of a possible cyclic prescription
-    // (LH-R13.18): a periodic law that is not definitively constant, or a repeated sequence whose cyclicity is not excluded. A vector
-    // history is never contradicted through componentwise monotonicity (LH-R13.23, LH-R13-O).
-    const possibleCyclic = prescriptions.some((p) => (p.kind === "periodic" && p.status !== "constant") ||
-      (p.kind === "sequence" && p.status !== "constant" && p.cyclic !== false));
-    if (!evidence.vector && evidence.monotonicComplete && !possibleCyclic) return "contradicted";
+    // Identifiable loading-unloading cycle structure of the fundamental external quantity, independent of temporal parametrization
+    // and segmentation (LH-R18 Option B2, LH-R19; implementation interpretation LH-II42, replacing LH-II35):
+    // - an explicitly established cyclic prescription (a nonconstant periodic law prescribing at least two cycles, or a repeated
+    //   sequence whose reference reverses and which prescribes at least two repetitions), including its partial execution, is
+    //   consistent (LH-R18.5, LH-R18.17);
+    // - at least two established excursions of a scalar quantity along contiguous established evidence are consistent (LH-R18.6 to
+    //   LH-R18.10), never inferred across undocumented intervals (LH-R18.19, LH-R19);
+    // - a complete monotonic scalar history without an established cyclic prescription is contradicted (LH-R18.24);
+    // - a single excursion, an isolated reversal or any other insufficient evidence is undetermined (LH-R18.4, LH-R18.15, LH-R18.26).
+    // Parametrization, repetition and a repetition count of one establish nothing by themselves (LH-R18.11 to LH-R18.13); the
+    // submitted qualifier is never evidence (LH-R18.29). Scalar criteria do not apply to vectors (LH-R18.21).
+    if (prescriptions.some((p) => p.cyclicPrescription === true)) return "consistent";
+    if (!evidence.vector && (evidence.excursions ?? 0) >= 2) return "consistent";
+    if (!evidence.vector && evidence.monotonicComplete) return "contradicted";
     return "undetermined";
   }
   // Stepwise: constant levels of positive duration separated by at least one discrete change, over the complete history, with
@@ -729,7 +741,7 @@ function checkQualifierConsistency(record, resolved, qualifiers, errors, mapping
     // Every component without reversal and at least one changing, over the complete history (LH-R11.24).
     monotonicComplete: evidence.every((e) => e.complete && e.directions.size <= 1) && evidence.some((e) => e.changed),
     // Reversals of a scalar quantity along contiguous established evidence (LH-R13.7, LH-R13.8); not used for vectors (LH-R13.23).
-    vector, reversals: vector ? 0 : evidence[0].reversals,
+    vector, reversals: vector ? 0 : evidence[0].reversals, excursions: vector ? 0 : evidence[0].excursions,
     prescriptions: prescriptionEvidence(resolved, mappingOf, components.length) };
   if (!vector) for (const d of evidence[0].directions) combined.directions.add(d);
   const codes = { constant: "qualifier_constant_violated", monotonic: "qualifier_monotonic_violated", nonmonotonic: "qualifier_nonmonotonic_violated",
@@ -739,7 +751,7 @@ function checkQualifierConsistency(record, resolved, qualifiers, errors, mapping
     monotonic: "The qualifier monotonic contradicts the established prescribed history: it either reverses or never changes.",
     nonmonotonic: "The qualifier nonmonotonic contradicts the complete established prescribed history, which has no reversal.",
     periodic: "The qualifier periodic contradicts the complete established prescribed history: it is definitively constant, or monotonic without any periodic prescription, or it violates its explicitly prescribed governing periodic law, or its cycle evolution is explicitly nonrepeating (LH-R11, LH-R14). A zero-amplitude periodic parametrization does not establish periodic behaviour.",
-    cyclic: "The qualifier cyclic contradicts the complete established prescribed history: it is definitively constant, or it is a complete monotonic history that is not a partial execution of an established cyclic prescription, so it has no identifiable loading cycle (LH-R11, LH-R13).",
+    cyclic: "The qualifier cyclic contradicts the complete established prescribed history: it is definitively constant, or it is a complete monotonic scalar history without an explicitly established cyclic prescription, so it has no identifiable loading cycle (LH-R11, LH-R13, LH-R18.24, LH-R18.25).",
     stepwise: "The qualifier stepwise contradicts the established prescribed history: it contains a nonconstant continuously varying interval, or it is definitively constant (LH-R11).",
   };
   for (const q of ["constant", "monotonic", "nonmonotonic", "periodic", "cyclic", "stepwise"]) {

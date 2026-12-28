@@ -67,7 +67,7 @@ test("the 76 mandatory LH-R12 to LH-R16 configurations are present once and trac
   for (const c of fixture.configurations) {
     assert.equal(c.synthetic, true, c.id);
     assert.ok(c.traces.includes(c.decision), c.id);
-    assert.ok(c.traces.every((x) => /^LH-R(0[1-9]a?|1[0-6])$/.test(x)), c.id);
+    assert.ok(c.traces.every((x) => /^LH-R(0[1-9]a?|1[0-9])$/.test(x)), c.id);
     assert.ok(c.cases.length + c.equivalence.length > 0, `${c.id}: verified by at least one record or comparison`);
   }
   assert.equal(fixture.metadata.synthetic, true);

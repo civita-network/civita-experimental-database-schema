@@ -338,7 +338,7 @@ test("corrective regression lists A to P are present and traceable", () => {
   const lists = new Set(regression.cases.map((c) => c.id.split("-")[1][0]));
   assert.deepEqual([...lists].sort(), ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "P"]);
   for (const c of regression.cases) {
-    assert.ok(c.traces.length > 0 && c.traces.every((x) => /^LH-(R0[1-9]a?|R1[0-6]|F[0-2][0-9]|II[0-3][0-9]|AC[01][0-9])$/.test(x)), c.id);
+    assert.ok(c.traces.length > 0 && c.traces.every((x) => /^LH-(R0[1-9]a?|R1[0-9]|F[0-2][0-9]|II[0-3][0-9]|AC[01][0-9])$/.test(x)), c.id);
     assert.equal(c.synthetic, true, c.id);
   }
   assert.equal(regression.metadata.synthetic, true);
