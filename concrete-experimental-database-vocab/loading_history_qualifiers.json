@@ -34,7 +34,7 @@
     {
       "term": "cyclic",
       "display_name": "Cyclic",
-      "definition": "Recurring excursions, potentially with varying amplitude, frequency, midpoint or waveform. A single explicitly prescribed cycle may be classified as cyclic."
+      "definition": "A loading history characterized by identifiable loading-unloading cycles, which may vary in amplitude, mean value, duration and waveform. A single excursion may be classified as cyclic when its membership in an established cyclic loading protocol is identifiable."
     },
     {
       "term": "periodic",
