@@ -1,0 +1,1462 @@
+{
+  "metadata": {
+    "synthetic": true,
+    "description": "Invented fixtures for intrinsic candidate validation only; not experimental observations."
+  },
+  "cases": [
+    {
+      "id": "V01",
+      "description": "Minimal",
+      "expected_valid": true,
+      "record": {
+        "boundary_interface_id": "BIN0001",
+        "source_id": "SRC0001",
+        "test_id": "TST0001",
+        "boundary_interface_type": "platen",
+        "parameters": {
+          "normal_direction": "+z"
+        }
+      }
+    },
+    {
+      "id": "V02",
+      "description": "Circular steel platen",
+      "expected_valid": true,
+      "record": {
+        "boundary_interface_id": "BIN0002",
+        "source_id": "SRC0001",
+        "test_id": "TST0002",
+        "boundary_interface_type": "platen",
+        "parameters": {
+          "shape": "circular",
+          "diameter": 160,
+          "thickness": 25,
+          "center": [
+            0,
+            0,
+            200
+          ],
+          "normal_direction": "+z",
+          "material": "steel",
+          "elastic_modulus": 200000,
+          "poisson_ratio": 0.3,
+          "density": 7850,
+          "contact_condition": "Direct dry contact",
+          "seating_type": "spherical"
+        }
+      }
+    },
+    {
+      "id": "V03",
+      "description": "Rectangular reaction platen with compliant layer",
+      "expected_valid": true,
+      "record": {
+        "boundary_interface_id": "BIN0003",
+        "source_id": "SRC0001",
+        "test_id": "TST0003",
+        "boundary_interface_type": "platen",
+        "parameters": {
+          "shape": "rectangular",
+          "length": 120,
+          "width": 100,
+          "thickness": 20,
+          "center": [
+            50,
+            50,
+            -5
+          ],
+          "normal_direction": "-z",
+          "material": "steel",
+          "contact_condition": "Contact through an elastomeric pad",
+          "intermediate_layers": [
+            {
+              "material": "neoprene",
+              "thickness": 5
+            }
+          ],
+          "seating_type": "fixed"
+        }
+      }
+    },
+    {
+      "id": "V04",
+      "description": "Rectangular, width only",
+      "expected_valid": true,
+      "record": {
+        "boundary_interface_id": "BIN0004",
+        "source_id": "SRC0001",
+        "test_id": "TST0004",
+        "boundary_interface_type": "platen",
+        "parameters": {
+          "normal_direction": "+z",
+          "shape": "rectangular",
+          "width": 100
+        }
+      }
+    },
+    {
+      "id": "V05",
+      "description": "Circular without diameter",
+      "expected_valid": true,
+      "record": {
+        "boundary_interface_id": "BIN0005",
+        "source_id": "SRC0001",
+        "test_id": "TST0005",
+        "boundary_interface_type": "platen",
+        "parameters": {
+          "normal_direction": "+z",
+          "shape": "circular"
+        }
+      }
+    },
+    {
+      "id": "V06",
+      "description": "Lubricated, zero friction coefficient",
+      "expected_valid": true,
+      "record": {
+        "boundary_interface_id": "BIN0006",
+        "source_id": "SRC0001",
+        "test_id": "TST0006",
+        "boundary_interface_type": "platen",
+        "parameters": {
+          "normal_direction": "+z",
+          "contact_condition": "Lubricated contact",
+          "lubricant": "Reported lubricant",
+          "friction_coefficient": 0
+        }
+      }
+    },
+    {
+      "id": "V07",
+      "description": "Ordered multiple layers",
+      "expected_valid": true,
+      "record": {
+        "boundary_interface_id": "BIN0007",
+        "source_id": "SRC0001",
+        "test_id": "TST0007",
+        "boundary_interface_type": "platen",
+        "parameters": {
+          "normal_direction": "+z",
+          "intermediate_layers": [
+            {
+              "material": "capping mortar",
+              "thickness": 2
+            },
+            {
+              "material": "elastomer",
+              "elastic_modulus": 2,
+              "poisson_ratio": 0.49
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "V08",
+      "description": "Bonded",
+      "expected_valid": true,
+      "record": {
+        "boundary_interface_id": "BIN0008",
+        "source_id": "SRC0001",
+        "test_id": "TST0008",
+        "boundary_interface_type": "platen",
+        "parameters": {
+          "normal_direction": "+z",
+          "contact_condition": "Bonded contact",
+          "bonding_material": "Reported adhesive"
+        }
+      }
+    },
+    {
+      "id": "V09",
+      "description": "Remaining signed axis +x",
+      "expected_valid": true,
+      "record": {
+        "boundary_interface_id": "BIN0009",
+        "source_id": "SRC0001",
+        "test_id": "TST0009",
+        "boundary_interface_type": "platen",
+        "parameters": {
+          "normal_direction": "+x"
+        }
+      }
+    },
+    {
+      "id": "V10",
+      "description": "Remaining signed axis -x",
+      "expected_valid": true,
+      "record": {
+        "boundary_interface_id": "BIN0010",
+        "source_id": "SRC0001",
+        "test_id": "TST0010",
+        "boundary_interface_type": "platen",
+        "parameters": {
+          "normal_direction": "-x"
+        }
+      }
+    },
+    {
+      "id": "V11",
+      "description": "Remaining signed axis +y",
+      "expected_valid": true,
+      "record": {
+        "boundary_interface_id": "BIN0011",
+        "source_id": "SRC0001",
+        "test_id": "TST0011",
+        "boundary_interface_type": "platen",
+        "parameters": {
+          "normal_direction": "+y"
+        }
+      }
+    },
+    {
+      "id": "V12",
+      "description": "Remaining signed axis -y",
+      "expected_valid": true,
+      "record": {
+        "boundary_interface_id": "BIN0012",
+        "source_id": "SRC0001",
+        "test_id": "TST0012",
+        "boundary_interface_type": "platen",
+        "parameters": {
+          "normal_direction": "-y"
+        }
+      }
+    },
+    {
+      "id": "V13",
+      "description": "Negative Poisson ratio",
+      "expected_valid": true,
+      "record": {
+        "boundary_interface_id": "BIN0013",
+        "source_id": "SRC0001",
+        "test_id": "TST0013",
+        "boundary_interface_type": "platen",
+        "parameters": {
+          "normal_direction": "+z",
+          "poisson_ratio": -0.5
+        }
+      }
+    },
+    {
+      "id": "V14",
+      "description": "Upper Poisson ratio",
+      "expected_valid": true,
+      "record": {
+        "boundary_interface_id": "BIN0014",
+        "source_id": "SRC0001",
+        "test_id": "TST0014",
+        "boundary_interface_type": "platen",
+        "parameters": {
+          "normal_direction": "+z",
+          "poisson_ratio": 0.5
+        }
+      }
+    },
+    {
+      "id": "V15",
+      "description": "Negative and zero coordinates",
+      "expected_valid": true,
+      "record": {
+        "boundary_interface_id": "BIN0015",
+        "source_id": "SRC0001",
+        "test_id": "TST0015",
+        "boundary_interface_type": "platen",
+        "parameters": {
+          "normal_direction": "+z",
+          "center": [
+            -2,
+            0,
+            3
+          ]
+        }
+      }
+    },
+    {
+      "id": "V16",
+      "description": "Supporting documentation",
+      "expected_valid": true,
+      "record": {
+        "boundary_interface_id": "BIN0016",
+        "source_id": "SRC0001",
+        "test_id": "TST0016",
+        "boundary_interface_type": "platen",
+        "parameters": {
+          "normal_direction": "+z"
+        },
+        "supporting_files": [
+          "synthetic_setup.png"
+        ],
+        "notes": "Synthetic example; no real file implied."
+      }
+    },
+    {
+      "id": "V17",
+      "description": "Hinged seating",
+      "expected_valid": true,
+      "record": {
+        "boundary_interface_id": "BIN0017",
+        "source_id": "SRC0001",
+        "test_id": "TST0017",
+        "boundary_interface_type": "platen",
+        "parameters": {
+          "normal_direction": "+z",
+          "seating_type": "hinged"
+        }
+      }
+    },
+    {
+      "id": "V18",
+      "description": "Layer Poisson boundary",
+      "expected_valid": true,
+      "record": {
+        "boundary_interface_id": "BIN0018",
+        "source_id": "SRC0001",
+        "test_id": "TST0018",
+        "boundary_interface_type": "platen",
+        "parameters": {
+          "normal_direction": "+z",
+          "intermediate_layers": [
+            {
+              "poisson_ratio": 0.5
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "V19",
+      "description": "Layer negative Poisson",
+      "expected_valid": true,
+      "record": {
+        "boundary_interface_id": "BIN0019",
+        "source_id": "SRC0001",
+        "test_id": "TST0019",
+        "boundary_interface_type": "platen",
+        "parameters": {
+          "normal_direction": "+z",
+          "intermediate_layers": [
+            {
+              "poisson_ratio": -0.8
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "V20",
+      "description": "Partial length only",
+      "expected_valid": true,
+      "record": {
+        "boundary_interface_id": "BIN0020",
+        "source_id": "SRC0001",
+        "test_id": "TST0020",
+        "boundary_interface_type": "platen",
+        "parameters": {
+          "normal_direction": "+z",
+          "shape": "rectangular",
+          "length": 50
+        }
+      }
+    },
+    {
+      "id": "V21",
+      "description": "Small positive dimension",
+      "expected_valid": true,
+      "record": {
+        "boundary_interface_id": "BIN0021",
+        "source_id": "SRC0001",
+        "test_id": "TST0021",
+        "boundary_interface_type": "platen",
+        "parameters": {
+          "normal_direction": "+z",
+          "shape": "circular",
+          "diameter": 0.0001,
+          "thickness": 0.0001
+        }
+      }
+    },
+    {
+      "id": "I01",
+      "description": "Missing normal",
+      "expected_valid": false,
+      "expected_error": {
+        "keyword": "required",
+        "path": "/parameters"
+      },
+      "record": {
+        "boundary_interface_id": "BIN0001",
+        "source_id": "SRC0001",
+        "test_id": "TST0001",
+        "boundary_interface_type": "platen",
+        "parameters": {
+          "material": "steel"
+        }
+      }
+    },
+    {
+      "id": "I02",
+      "description": "Missing parameters",
+      "expected_valid": false,
+      "expected_error": {
+        "keyword": "required",
+        "path": ""
+      },
+      "record": {
+        "boundary_interface_id": "BIN0001",
+        "source_id": "SRC0001",
+        "test_id": "TST0001",
+        "boundary_interface_type": "platen"
+      }
+    },
+    {
+      "id": "I03",
+      "description": "Empty parameters",
+      "expected_valid": false,
+      "expected_error": {
+        "keyword": "minProperties",
+        "path": "/parameters"
+      },
+      "record": {
+        "boundary_interface_id": "BIN0001",
+        "source_id": "SRC0001",
+        "test_id": "TST0001",
+        "boundary_interface_type": "platen",
+        "parameters": {}
+      }
+    },
+    {
+      "id": "I04",
+      "description": "Unsigned normal",
+      "expected_valid": false,
+      "expected_error": {
+        "keyword": "enum",
+        "path": "/parameters/normal_direction"
+      },
+      "record": {
+        "boundary_interface_id": "BIN0001",
+        "source_id": "SRC0001",
+        "test_id": "TST0001",
+        "boundary_interface_type": "platen",
+        "parameters": {
+          "normal_direction": "z"
+        }
+      }
+    },
+    {
+      "id": "I05",
+      "description": "Vector normal",
+      "expected_valid": false,
+      "expected_error": {
+        "keyword": "type",
+        "path": "/parameters/normal_direction"
+      },
+      "record": {
+        "boundary_interface_id": "BIN0001",
+        "source_id": "SRC0001",
+        "test_id": "TST0001",
+        "boundary_interface_type": "platen",
+        "parameters": {
+          "normal_direction": [
+            0,
+            0,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": "I06",
+      "description": "Negative diameter",
+      "expected_valid": false,
+      "expected_error": {
+        "keyword": "exclusiveMinimum",
+        "path": "/parameters/diameter"
+      },
+      "record": {
+        "boundary_interface_id": "BIN0001",
+        "source_id": "SRC0001",
+        "test_id": "TST0001",
+        "boundary_interface_type": "platen",
+        "parameters": {
+          "normal_direction": "+z",
+          "shape": "circular",
+          "diameter": -1
+        }
+      }
+    },
+    {
+      "id": "I07",
+      "description": "Zero thickness",
+      "expected_valid": false,
+      "expected_error": {
+        "keyword": "exclusiveMinimum",
+        "path": "/parameters/thickness"
+      },
+      "record": {
+        "boundary_interface_id": "BIN0001",
+        "source_id": "SRC0001",
+        "test_id": "TST0001",
+        "boundary_interface_type": "platen",
+        "parameters": {
+          "normal_direction": "+z",
+          "thickness": 0
+        }
+      }
+    },
+    {
+      "id": "I08",
+      "description": "Circular with width",
+      "expected_valid": false,
+      "expected_error": {
+        "keyword": "const",
+        "path": "/parameters/shape"
+      },
+      "record": {
+        "boundary_interface_id": "BIN0001",
+        "source_id": "SRC0001",
+        "test_id": "TST0001",
+        "boundary_interface_type": "platen",
+        "parameters": {
+          "normal_direction": "+z",
+          "shape": "circular",
+          "width": 10
+        }
+      }
+    },
+    {
+      "id": "I09",
+      "description": "Rectangular with diameter",
+      "expected_valid": false,
+      "expected_error": {
+        "keyword": "const",
+        "path": "/parameters/shape"
+      },
+      "record": {
+        "boundary_interface_id": "BIN0001",
+        "source_id": "SRC0001",
+        "test_id": "TST0001",
+        "boundary_interface_type": "platen",
+        "parameters": {
+          "normal_direction": "+z",
+          "shape": "rectangular",
+          "diameter": 10
+        }
+      }
+    },
+    {
+      "id": "I10",
+      "description": "Diameter without shape",
+      "expected_valid": false,
+      "expected_error": {
+        "keyword": "required",
+        "path": "/parameters"
+      },
+      "record": {
+        "boundary_interface_id": "BIN0001",
+        "source_id": "SRC0001",
+        "test_id": "TST0001",
+        "boundary_interface_type": "platen",
+        "parameters": {
+          "normal_direction": "+z",
+          "diameter": 10
+        }
+      }
+    },
+    {
+      "id": "I11",
+      "description": "Unsupported shape",
+      "expected_valid": false,
+      "expected_error": {
+        "keyword": "enum",
+        "path": "/parameters/shape"
+      },
+      "record": {
+        "boundary_interface_id": "BIN0001",
+        "source_id": "SRC0001",
+        "test_id": "TST0001",
+        "boundary_interface_type": "platen",
+        "parameters": {
+          "normal_direction": "+z",
+          "shape": "elliptical"
+        }
+      }
+    },
+    {
+      "id": "I12",
+      "description": "Short center",
+      "expected_valid": false,
+      "expected_error": {
+        "keyword": "minItems",
+        "path": "/parameters/center"
+      },
+      "record": {
+        "boundary_interface_id": "BIN0001",
+        "source_id": "SRC0001",
+        "test_id": "TST0001",
+        "boundary_interface_type": "platen",
+        "parameters": {
+          "normal_direction": "+z",
+          "center": [
+            1,
+            2
+          ]
+        }
+      }
+    },
+    {
+      "id": "I13",
+      "description": "Long center",
+      "expected_valid": false,
+      "expected_error": {
+        "keyword": "maxItems",
+        "path": "/parameters/center"
+      },
+      "record": {
+        "boundary_interface_id": "BIN0001",
+        "source_id": "SRC0001",
+        "test_id": "TST0001",
+        "boundary_interface_type": "platen",
+        "parameters": {
+          "normal_direction": "+z",
+          "center": [
+            1,
+            2,
+            3,
+            4
+          ]
+        }
+      }
+    },
+    {
+      "id": "I14",
+      "description": "Zero modulus",
+      "expected_valid": false,
+      "expected_error": {
+        "keyword": "exclusiveMinimum",
+        "path": "/parameters/elastic_modulus"
+      },
+      "record": {
+        "boundary_interface_id": "BIN0001",
+        "source_id": "SRC0001",
+        "test_id": "TST0001",
+        "boundary_interface_type": "platen",
+        "parameters": {
+          "normal_direction": "+z",
+          "elastic_modulus": 0
+        }
+      }
+    },
+    {
+      "id": "I15",
+      "description": "Poisson ratio above max",
+      "expected_valid": false,
+      "expected_error": {
+        "keyword": "maximum",
+        "path": "/parameters/poisson_ratio"
+      },
+      "record": {
+        "boundary_interface_id": "BIN0001",
+        "source_id": "SRC0001",
+        "test_id": "TST0001",
+        "boundary_interface_type": "platen",
+        "parameters": {
+          "normal_direction": "+z",
+          "poisson_ratio": 0.5001
+        }
+      }
+    },
+    {
+      "id": "I16",
+      "description": "Poisson ratio at lower bound",
+      "expected_valid": false,
+      "expected_error": {
+        "keyword": "exclusiveMinimum",
+        "path": "/parameters/poisson_ratio"
+      },
+      "record": {
+        "boundary_interface_id": "BIN0001",
+        "source_id": "SRC0001",
+        "test_id": "TST0001",
+        "boundary_interface_type": "platen",
+        "parameters": {
+          "normal_direction": "+z",
+          "poisson_ratio": -1
+        }
+      }
+    },
+    {
+      "id": "I17",
+      "description": "Zero density",
+      "expected_valid": false,
+      "expected_error": {
+        "keyword": "exclusiveMinimum",
+        "path": "/parameters/density"
+      },
+      "record": {
+        "boundary_interface_id": "BIN0001",
+        "source_id": "SRC0001",
+        "test_id": "TST0001",
+        "boundary_interface_type": "platen",
+        "parameters": {
+          "normal_direction": "+z",
+          "density": 0
+        }
+      }
+    },
+    {
+      "id": "I18",
+      "description": "Negative friction",
+      "expected_valid": false,
+      "expected_error": {
+        "keyword": "minimum",
+        "path": "/parameters/friction_coefficient"
+      },
+      "record": {
+        "boundary_interface_id": "BIN0001",
+        "source_id": "SRC0001",
+        "test_id": "TST0001",
+        "boundary_interface_type": "platen",
+        "parameters": {
+          "normal_direction": "+z",
+          "friction_coefficient": -0.1
+        }
+      }
+    },
+    {
+      "id": "I19",
+      "description": "Empty layers",
+      "expected_valid": false,
+      "expected_error": {
+        "keyword": "minItems",
+        "path": "/parameters/intermediate_layers"
+      },
+      "record": {
+        "boundary_interface_id": "BIN0001",
+        "source_id": "SRC0001",
+        "test_id": "TST0001",
+        "boundary_interface_type": "platen",
+        "parameters": {
+          "normal_direction": "+z",
+          "intermediate_layers": []
+        }
+      }
+    },
+    {
+      "id": "I20",
+      "description": "Empty layer",
+      "expected_valid": false,
+      "expected_error": {
+        "keyword": "minProperties",
+        "path": "/parameters/intermediate_layers/0"
+      },
+      "record": {
+        "boundary_interface_id": "BIN0001",
+        "source_id": "SRC0001",
+        "test_id": "TST0001",
+        "boundary_interface_type": "platen",
+        "parameters": {
+          "normal_direction": "+z",
+          "intermediate_layers": [
+            {}
+          ]
+        }
+      }
+    },
+    {
+      "id": "I21",
+      "description": "Negative layer thickness",
+      "expected_valid": false,
+      "expected_error": {
+        "keyword": "exclusiveMinimum",
+        "path": "/parameters/intermediate_layers/0/thickness"
+      },
+      "record": {
+        "boundary_interface_id": "BIN0001",
+        "source_id": "SRC0001",
+        "test_id": "TST0001",
+        "boundary_interface_type": "platen",
+        "parameters": {
+          "normal_direction": "+z",
+          "intermediate_layers": [
+            {
+              "thickness": -1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "I22",
+      "description": "Unapproved seating",
+      "expected_valid": false,
+      "expected_error": {
+        "keyword": "enum",
+        "path": "/parameters/seating_type"
+      },
+      "record": {
+        "boundary_interface_id": "BIN0001",
+        "source_id": "SRC0001",
+        "test_id": "TST0001",
+        "boundary_interface_type": "platen",
+        "parameters": {
+          "normal_direction": "+z",
+          "seating_type": "sliding"
+        }
+      }
+    },
+    {
+      "id": "I23",
+      "description": "Empty material",
+      "expected_valid": false,
+      "expected_error": {
+        "keyword": "minLength",
+        "path": "/parameters/material"
+      },
+      "record": {
+        "boundary_interface_id": "BIN0001",
+        "source_id": "SRC0001",
+        "test_id": "TST0001",
+        "boundary_interface_type": "platen",
+        "parameters": {
+          "normal_direction": "+z",
+          "material": ""
+        }
+      }
+    },
+    {
+      "id": "I24",
+      "description": "Whitespace contact",
+      "expected_valid": false,
+      "expected_error": {
+        "keyword": "pattern",
+        "path": "/parameters/contact_condition"
+      },
+      "record": {
+        "boundary_interface_id": "BIN0001",
+        "source_id": "SRC0001",
+        "test_id": "TST0001",
+        "boundary_interface_type": "platen",
+        "parameters": {
+          "normal_direction": "+z",
+          "contact_condition": " \t "
+        }
+      }
+    },
+    {
+      "id": "I25",
+      "description": "Unknown platen property",
+      "expected_valid": false,
+      "expected_error": {
+        "keyword": "additionalProperties",
+        "path": "/parameters"
+      },
+      "record": {
+        "boundary_interface_id": "BIN0001",
+        "source_id": "SRC0001",
+        "test_id": "TST0001",
+        "boundary_interface_type": "platen",
+        "parameters": {
+          "normal_direction": "+z",
+          "rotation": 5
+        }
+      }
+    },
+    {
+      "id": "I26",
+      "description": "Unknown layer property",
+      "expected_valid": false,
+      "expected_error": {
+        "keyword": "additionalProperties",
+        "path": "/parameters/intermediate_layers/0"
+      },
+      "record": {
+        "boundary_interface_id": "BIN0001",
+        "source_id": "SRC0001",
+        "test_id": "TST0001",
+        "boundary_interface_type": "platen",
+        "parameters": {
+          "normal_direction": "+z",
+          "intermediate_layers": [
+            {
+              "material": "pad",
+              "hardness": 50
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "I27",
+      "description": "Unapproved identifier",
+      "expected_valid": false,
+      "expected_error": {
+        "keyword": "enum",
+        "path": "/boundary_interface_type"
+      },
+      "record": {
+        "boundary_interface_id": "BIN0001",
+        "source_id": "SRC0001",
+        "test_id": "TST0001",
+        "boundary_interface_type": "loading_platen",
+        "parameters": {
+          "normal_direction": "+z"
+        }
+      }
+    },
+    {
+      "id": "I28",
+      "description": "Bad interface id",
+      "expected_valid": false,
+      "expected_error": {
+        "keyword": "pattern",
+        "path": "/boundary_interface_id"
+      },
+      "record": {
+        "boundary_interface_id": "BIN123",
+        "source_id": "SRC0001",
+        "test_id": "TST0001",
+        "boundary_interface_type": "platen",
+        "parameters": {
+          "normal_direction": "+z"
+        }
+      }
+    },
+    {
+      "id": "I29",
+      "description": "zero length",
+      "expected_valid": false,
+      "expected_error": {
+        "keyword": "exclusiveMinimum",
+        "path": "/parameters/length"
+      },
+      "record": {
+        "boundary_interface_id": "BIN0001",
+        "source_id": "SRC0001",
+        "test_id": "TST0001",
+        "boundary_interface_type": "platen",
+        "parameters": {
+          "normal_direction": "+z",
+          "shape": "rectangular",
+          "length": 0
+        }
+      }
+    },
+    {
+      "id": "I30",
+      "description": "zero width",
+      "expected_valid": false,
+      "expected_error": {
+        "keyword": "exclusiveMinimum",
+        "path": "/parameters/width"
+      },
+      "record": {
+        "boundary_interface_id": "BIN0001",
+        "source_id": "SRC0001",
+        "test_id": "TST0001",
+        "boundary_interface_type": "platen",
+        "parameters": {
+          "normal_direction": "+z",
+          "shape": "rectangular",
+          "width": 0
+        }
+      }
+    },
+    {
+      "id": "I31",
+      "description": "length missing shape",
+      "expected_valid": false,
+      "expected_error": {
+        "keyword": "required",
+        "path": "/parameters"
+      },
+      "record": {
+        "boundary_interface_id": "BIN0001",
+        "source_id": "SRC0001",
+        "test_id": "TST0001",
+        "boundary_interface_type": "platen",
+        "parameters": {
+          "normal_direction": "+z",
+          "length": 1
+        }
+      }
+    },
+    {
+      "id": "I32",
+      "description": "width missing shape",
+      "expected_valid": false,
+      "expected_error": {
+        "keyword": "required",
+        "path": "/parameters"
+      },
+      "record": {
+        "boundary_interface_id": "BIN0001",
+        "source_id": "SRC0001",
+        "test_id": "TST0001",
+        "boundary_interface_type": "platen",
+        "parameters": {
+          "normal_direction": "+z",
+          "width": 1
+        }
+      }
+    },
+    {
+      "id": "I33",
+      "description": "circular with length",
+      "expected_valid": false,
+      "expected_error": {
+        "keyword": "const",
+        "path": "/parameters/shape"
+      },
+      "record": {
+        "boundary_interface_id": "BIN0001",
+        "source_id": "SRC0001",
+        "test_id": "TST0001",
+        "boundary_interface_type": "platen",
+        "parameters": {
+          "normal_direction": "+z",
+          "shape": "circular",
+          "length": 1
+        }
+      }
+    },
+    {
+      "id": "I34",
+      "description": "layer modulus zero",
+      "expected_valid": false,
+      "expected_error": {
+        "keyword": "exclusiveMinimum",
+        "path": "/parameters/intermediate_layers/0/elastic_modulus"
+      },
+      "record": {
+        "boundary_interface_id": "BIN0001",
+        "source_id": "SRC0001",
+        "test_id": "TST0001",
+        "boundary_interface_type": "platen",
+        "parameters": {
+          "normal_direction": "+z",
+          "intermediate_layers": [
+            {
+              "elastic_modulus": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "I35",
+      "description": "layer Poisson high",
+      "expected_valid": false,
+      "expected_error": {
+        "keyword": "maximum",
+        "path": "/parameters/intermediate_layers/0/poisson_ratio"
+      },
+      "record": {
+        "boundary_interface_id": "BIN0001",
+        "source_id": "SRC0001",
+        "test_id": "TST0001",
+        "boundary_interface_type": "platen",
+        "parameters": {
+          "normal_direction": "+z",
+          "intermediate_layers": [
+            {
+              "poisson_ratio": 0.6
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "I36",
+      "description": "layer Poisson low",
+      "expected_valid": false,
+      "expected_error": {
+        "keyword": "exclusiveMinimum",
+        "path": "/parameters/intermediate_layers/0/poisson_ratio"
+      },
+      "record": {
+        "boundary_interface_id": "BIN0001",
+        "source_id": "SRC0001",
+        "test_id": "TST0001",
+        "boundary_interface_type": "platen",
+        "parameters": {
+          "normal_direction": "+z",
+          "intermediate_layers": [
+            {
+              "poisson_ratio": -1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "I37",
+      "description": "layer whitespace material",
+      "expected_valid": false,
+      "expected_error": {
+        "keyword": "pattern",
+        "path": "/parameters/intermediate_layers/0/material"
+      },
+      "record": {
+        "boundary_interface_id": "BIN0001",
+        "source_id": "SRC0001",
+        "test_id": "TST0001",
+        "boundary_interface_type": "platen",
+        "parameters": {
+          "normal_direction": "+z",
+          "intermediate_layers": [
+            {
+              "material": " "
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "I38",
+      "description": "center nonnumber",
+      "expected_valid": false,
+      "expected_error": {
+        "keyword": "type",
+        "path": "/parameters/center/1"
+      },
+      "record": {
+        "boundary_interface_id": "BIN0001",
+        "source_id": "SRC0001",
+        "test_id": "TST0001",
+        "boundary_interface_type": "platen",
+        "parameters": {
+          "normal_direction": "+z",
+          "center": [
+            0,
+            "0",
+            0
+          ]
+        }
+      }
+    },
+    {
+      "id": "I39",
+      "description": "lubricant whitespace",
+      "expected_valid": false,
+      "expected_error": {
+        "keyword": "pattern",
+        "path": "/parameters/lubricant"
+      },
+      "record": {
+        "boundary_interface_id": "BIN0001",
+        "source_id": "SRC0001",
+        "test_id": "TST0001",
+        "boundary_interface_type": "platen",
+        "parameters": {
+          "normal_direction": "+z",
+          "lubricant": " "
+        }
+      }
+    },
+    {
+      "id": "I40",
+      "description": "bonding material whitespace",
+      "expected_valid": false,
+      "expected_error": {
+        "keyword": "pattern",
+        "path": "/parameters/bonding_material"
+      },
+      "record": {
+        "boundary_interface_id": "BIN0001",
+        "source_id": "SRC0001",
+        "test_id": "TST0001",
+        "boundary_interface_type": "platen",
+        "parameters": {
+          "normal_direction": "+z",
+          "bonding_material": " "
+        }
+      }
+    },
+    {
+      "id": "I41",
+      "description": "null thickness",
+      "expected_valid": false,
+      "expected_error": {
+        "keyword": "type",
+        "path": "/parameters/thickness"
+      },
+      "record": {
+        "boundary_interface_id": "BIN0001",
+        "source_id": "SRC0001",
+        "test_id": "TST0001",
+        "boundary_interface_type": "platen",
+        "parameters": {
+          "normal_direction": "+z",
+          "thickness": null
+        }
+      }
+    },
+    {
+      "id": "I42",
+      "description": "string modulus",
+      "expected_valid": false,
+      "expected_error": {
+        "keyword": "type",
+        "path": "/parameters/elastic_modulus"
+      },
+      "record": {
+        "boundary_interface_id": "BIN0001",
+        "source_id": "SRC0001",
+        "test_id": "TST0001",
+        "boundary_interface_type": "platen",
+        "parameters": {
+          "normal_direction": "+z",
+          "elastic_modulus": "200000"
+        }
+      }
+    },
+    {
+      "id": "I43",
+      "description": "negative zero bound for layer thickness",
+      "expected_valid": false,
+      "expected_error": {
+        "keyword": "exclusiveMinimum",
+        "path": "/parameters/intermediate_layers/0/thickness"
+      },
+      "record": {
+        "boundary_interface_id": "BIN0001",
+        "source_id": "SRC0001",
+        "test_id": "TST0001",
+        "boundary_interface_type": "platen",
+        "parameters": {
+          "normal_direction": "+z",
+          "intermediate_layers": [
+            {
+              "thickness": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "I44",
+      "description": "invalid lowercase",
+      "expected_valid": false,
+      "expected_error": {
+        "keyword": "enum",
+        "path": "/parameters/normal_direction"
+      },
+      "record": {
+        "boundary_interface_id": "BIN0001",
+        "source_id": "SRC0001",
+        "test_id": "TST0001",
+        "boundary_interface_type": "platen",
+        "parameters": {
+          "normal_direction": "+Z"
+        }
+      }
+    },
+    {
+      "id": "I45",
+      "description": "nonobject layer",
+      "expected_valid": false,
+      "expected_error": {
+        "keyword": "type",
+        "path": "/parameters/intermediate_layers/0"
+      },
+      "record": {
+        "boundary_interface_id": "BIN0001",
+        "source_id": "SRC0001",
+        "test_id": "TST0001",
+        "boundary_interface_type": "platen",
+        "parameters": {
+          "normal_direction": "+z",
+          "intermediate_layers": [
+            "pad"
+          ]
+        }
+      }
+    },
+    {
+      "id": "I46",
+      "description": "Missing source_id",
+      "expected_valid": false,
+      "expected_error": {
+        "keyword": "required",
+        "path": ""
+      },
+      "record": {
+        "boundary_interface_id": "BIN0001",
+        "test_id": "TST0001",
+        "boundary_interface_type": "platen",
+        "parameters": {
+          "normal_direction": "+z"
+        }
+      }
+    },
+    {
+      "id": "I47",
+      "description": "Missing test_id",
+      "expected_valid": false,
+      "expected_error": {
+        "keyword": "required",
+        "path": ""
+      },
+      "record": {
+        "boundary_interface_id": "BIN0001",
+        "source_id": "SRC0001",
+        "boundary_interface_type": "platen",
+        "parameters": {
+          "normal_direction": "+z"
+        }
+      }
+    },
+    {
+      "id": "I48",
+      "description": "Missing boundary_interface_id",
+      "expected_valid": false,
+      "expected_error": {
+        "keyword": "required",
+        "path": ""
+      },
+      "record": {
+        "source_id": "SRC0001",
+        "test_id": "TST0001",
+        "boundary_interface_type": "platen",
+        "parameters": {
+          "normal_direction": "+z"
+        }
+      }
+    },
+    {
+      "id": "I49",
+      "description": "Missing boundary_interface_type",
+      "expected_valid": false,
+      "expected_error": {
+        "keyword": "required",
+        "path": ""
+      },
+      "record": {
+        "boundary_interface_id": "BIN0001",
+        "source_id": "SRC0001",
+        "test_id": "TST0001",
+        "parameters": {
+          "normal_direction": "+z"
+        }
+      }
+    },
+    {
+      "id": "I50",
+      "description": "Malformed source_id",
+      "expected_valid": false,
+      "expected_error": {
+        "keyword": "pattern",
+        "path": "/source_id"
+      },
+      "record": {
+        "boundary_interface_id": "BIN0001",
+        "source_id": "SRC12",
+        "test_id": "TST0001",
+        "boundary_interface_type": "platen",
+        "parameters": {
+          "normal_direction": "+z"
+        }
+      }
+    },
+    {
+      "id": "I51",
+      "description": "Malformed test_id",
+      "expected_valid": false,
+      "expected_error": {
+        "keyword": "pattern",
+        "path": "/test_id"
+      },
+      "record": {
+        "boundary_interface_id": "BIN0001",
+        "source_id": "SRC0001",
+        "test_id": "TSTx",
+        "boundary_interface_type": "platen",
+        "parameters": {
+          "normal_direction": "+z"
+        }
+      }
+    },
+    {
+      "id": "I52",
+      "description": "Invalid supporting files",
+      "expected_valid": false,
+      "expected_error": {
+        "keyword": "minItems",
+        "path": "/supporting_files"
+      },
+      "record": {
+        "boundary_interface_id": "BIN0001",
+        "source_id": "SRC0001",
+        "test_id": "TST0001",
+        "boundary_interface_type": "platen",
+        "parameters": {
+          "normal_direction": "+z"
+        },
+        "supporting_files": []
+      }
+    },
+    {
+      "id": "I53",
+      "description": "Invalid supporting files",
+      "expected_valid": false,
+      "expected_error": {
+        "keyword": "uniqueItems",
+        "path": "/supporting_files"
+      },
+      "record": {
+        "boundary_interface_id": "BIN0001",
+        "source_id": "SRC0001",
+        "test_id": "TST0001",
+        "boundary_interface_type": "platen",
+        "parameters": {
+          "normal_direction": "+z"
+        },
+        "supporting_files": [
+          "a",
+          "a"
+        ]
+      }
+    },
+    {
+      "id": "I54",
+      "description": "Invalid supporting files",
+      "expected_valid": false,
+      "expected_error": {
+        "keyword": "minLength",
+        "path": "/supporting_files/0"
+      },
+      "record": {
+        "boundary_interface_id": "BIN0001",
+        "source_id": "SRC0001",
+        "test_id": "TST0001",
+        "boundary_interface_type": "platen",
+        "parameters": {
+          "normal_direction": "+z"
+        },
+        "supporting_files": [
+          ""
+        ]
+      }
+    },
+    {
+      "id": "I55",
+      "description": "Unapproved common property",
+      "expected_valid": false,
+      "expected_error": {
+        "keyword": "additionalProperties",
+        "path": ""
+      },
+      "record": {
+        "boundary_interface_id": "BIN0001",
+        "source_id": "SRC0001",
+        "test_id": "TST0001",
+        "boundary_interface_type": "platen",
+        "parameters": {
+          "normal_direction": "+z"
+        },
+        "specimen_id": "SPC0001"
+      }
+    }
+  ]
+}

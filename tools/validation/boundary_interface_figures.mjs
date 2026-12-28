@@ -9,11 +9,19 @@
 //   4. the shared and pinned styles recorded in integrity.json and in the standard,
 // verifies every recorded SHA-256 checksum and Git blob, and checks candidate isolation against the production Boundary
 // Interface Types vocabulary: a candidate term must not be a vocabulary entry and no entry may reference a file of this
-// directory while it is a candidate; an adopted term must be a vocabulary entry. The function only reads what it is given
-// and returns a list of findings (empty when consistent). It never modifies files.
+// directory while it is a candidate; an adopted term must be a vocabulary entry whose illustration reference is its
+// adopted SVG (BI-F13). The function only reads what it is given and returns a list of findings (empty when consistent).
+// It never modifies files.
+//
+// Command line (maintenance finding F2): `node tools/validation/boundary_interface_figures.mjs [--root <repository>]`
+// loads the standard, integrity register and production vocabulary of the repository (default: this checkout), runs
+// validateStandard() and validateBoundaryInterfaceFigureFiles(), prints the result and exits with 0 only when there is
+// no finding (1: findings; 2: the resources cannot be loaded or the arguments are invalid). Importing the module runs
+// nothing and never terminates the importing process.
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
-import { join } from "node:path";
+import { existsSync, readFileSync, readdirSync, realpathSync, statSync } from "node:fs";
+import { join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 
 export const ILLUSTRATION_DIRECTORIES = ["tikz", "generated"];
 export const STATUSES = ["candidate_pending_adoption", "adopted"];
@@ -236,5 +244,67 @@ export function validateBoundaryInterfaceFigureFiles({ figuresDir, standard, voc
       findings.push(`the production Boundary Interface Types vocabulary references ${reference}, which is not an adopted illustration`);
     }
   }
+  // BI-F13: an adopted illustration is referenced by its own vocabulary entry through exactly its SVG path.
+  const entries = Array.isArray(vocabulary?.entries) ? vocabulary.entries : [];
+  for (const [term, record] of Object.entries(records)) {
+    if (record?.status !== "adopted") continue;
+    const entry = entries.find((candidate) => candidate?.term === term);
+    if (!entry) continue; // reported above
+    const files = Array.isArray(entry.illustrations) ? entry.illustrations.map((item) => item?.file) : [];
+    const expected = `${PREFIX}${illustrationFiles(term).svg}`;
+    if (!files.includes(expected)) findings.push(`${term} is recorded as adopted but its vocabulary entry does not reference ${expected}`);
+    for (const file of files) {
+      if (typeof file === "string" && file.includes(PREFIX) && file !== expected) {
+        findings.push(`the vocabulary entry ${term} references ${file}; its adopted illustration reference must be ${expected}`);
+      }
+    }
+  }
   return [...new Set(findings)];
 }
+
+/**
+ * Validates the authoritative resources of a repository checkout (default: this one) as the command line does.
+ * Returns { findings, illustrations } where illustrations maps each recorded term to its status. Throws when the
+ * standard, the integrity register or the vocabulary cannot be read.
+ */
+export function validateRepositoryFigures(root = fileURLToPath(new URL("../../", import.meta.url))) {
+  const figuresDir = join(root, "boundary-interface-figures");
+  const readJson = (path) => JSON.parse(readFileSync(path, "utf8"));
+  const standard = readJson(join(figuresDir, "boundary_interface_figure_design_standard.json"));
+  const vocabulary = readJson(join(root, "concrete-experimental-database-vocab", "boundary_interface_types.json"));
+  let illustrations = {};
+  try { illustrations = Object.fromEntries(Object.entries(readJson(join(figuresDir, "integrity.json")).illustrations ?? {})
+    .map(([term, record]) => [term, record?.status])); } catch { /* reported as a finding */ }
+  const findings = [...new Set([...validateStandard(standard), ...validateBoundaryInterfaceFigureFiles({ figuresDir, standard, vocabulary })])];
+  return { findings, illustrations };
+}
+
+export function main(argv = process.argv.slice(2), { log = console.log, error = console.error } = {}) {
+  let root = fileURLToPath(new URL("../../", import.meta.url));
+  for (let index = 0; index < argv.length; index += 1) {
+    if (argv[index] === "--root" && typeof argv[index + 1] === "string") root = resolve(argv[++index]);
+    else if (argv[index] === "--help" || argv[index] === "-h") {
+      log("Usage: node tools/validation/boundary_interface_figures.mjs [--root <repository checkout>]");
+      return 0;
+    } else { error(`Unknown argument: ${argv[index]}`); return 2; }
+  }
+  let result;
+  try { result = validateRepositoryFigures(root); } catch (failure) {
+    error(`Boundary Interface figure validation could not load its resources from ${root}: ${failure.message}`);
+    return 2;
+  }
+  const recorded = Object.entries(result.illustrations).map(([term, status]) => `${term} (${status})`).join(", ") || "none";
+  if (result.findings.length === 0) {
+    log(`Boundary Interface figure validation passed: standard, styles, integrity register, README checksums, files and vocabulary consistent. Illustrations: ${recorded}.`);
+    return 0;
+  }
+  error(`Boundary Interface figure validation failed with ${result.findings.length} finding(s). Illustrations: ${recorded}.`);
+  for (const finding of result.findings) error(`- ${finding}`);
+  return 1;
+}
+
+const invokedDirectly = (() => {
+  try { return typeof process.argv[1] === "string" && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url)); }
+  catch { return false; }
+})();
+if (invokedDirectly) process.exitCode = main();

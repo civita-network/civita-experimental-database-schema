@@ -1,7 +1,7 @@
 {
   "illustrations": {
     "platen": {
-      "status": "candidate_pending_adoption",
+      "status": "adopted",
       "source": "boundary-interface-figures/tikz/platen.tex",
       "source_sha256": "adbaa7ad801fa3a4b6b0721610e29b86a2e7d31892b277b35b2a2190536ad967",
       "pdf": "boundary-interface-figures/generated/platen.pdf",

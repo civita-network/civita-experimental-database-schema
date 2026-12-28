@@ -1,7 +1,10 @@
 // Boundary Interfaces entity (CIVITA-ADR-EDB-0014): resource integrity, validation schema
 // generation, structural validation and local intrinsic semantic validation.
-import { existsSync, readFileSync, statSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { lstatSync, readFileSync, realpathSync, statSync } from "node:fs";
 import { createRequire } from "node:module";
+import { join, resolve, sep } from "node:path";
+import { fileURLToPath } from "node:url";
 // The authoritative CIVITA canonical identifier rule, shared with the Tests entity (TST-20, BI-12).
 import { CANONICAL_IDENTIFIER } from "./tests.mjs";
 
@@ -24,18 +27,41 @@ const SYNTHETIC_TERM_PREFIX = "synthetic_";
 const CUSTOM_KEYWORDS = ["metadata", "x-civita-vocabulary", "x-civita-unit"];
 const METADATA_KEYS = ["id", "title", "description", "type", "version", "status", "repository"];
 const DEFINITION_KEYS = ["type", "description", "$comment", "properties", "required"];
-// A companion file path: relative, slash-separated segments of letters, digits, dots, hyphens and
-// underscores, each starting with a letter or digit. No absolute paths, URLs, backslashes or "..".
-const COMPANION_PATH = /^[A-Za-z0-9][A-Za-z0-9._-]*(?:\/[A-Za-z0-9][A-Za-z0-9._-]*)*$/;
+
+// BI-F13 (CIVITA-ADR-EDB-0018, Option B): companion file references of Boundary Interface Type vocabulary entries are
+// repository-root-relative paths, resolved against the root of civita-experimental-database-schema and restricted to
+// the authorized directories below, with integrity verification and no parent-directory traversal. The convention
+// applies to Boundary Interface Type companion resources only.
+//   documentation: concrete-experimental-database-vocab/boundary_interface_types/{term}/{name}.md
+//   illustrations: boundary-interface-figures/generated/{term}.svg, an illustration recorded as adopted in
+//                  boundary-interface-figures/integrity.json, whose TikZ source and PDF are taken from that record.
+export const repositoryRootUrl = new URL("../../", import.meta.url);
+export const AUTHORIZED_COMPANION_DIRECTORIES = Object.freeze({
+  documentation: "concrete-experimental-database-vocab/boundary_interface_types",
+  illustrations: "boundary-interface-figures/generated",
+});
+export const FIGURE_DIRECTORY = "boundary-interface-figures";
+export const FIGURE_INTEGRITY_FILE = `${FIGURE_DIRECTORY}/integrity.json`;
+export const ADOPTED_ILLUSTRATION_STATUS = "adopted";
+/** Paths of the three assets of the canonical illustration of a term, relative to the repository root (BIF-D12). */
+export const illustrationAssetPaths = (term) => ({
+  source: `${FIGURE_DIRECTORY}/tikz/${term}.tex`,
+  pdf: `${FIGURE_DIRECTORY}/generated/${term}.pdf`,
+  svg: `${FIGURE_DIRECTORY}/generated/${term}.svg`,
+});
+const SAFE_SEGMENT = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
+const DOCUMENTATION_FILE_NAME = /^[a-z0-9][a-z0-9_-]*\.md$/;
+const sha256 = (buffer) => createHash("sha256").update(buffer).digest("hex");
 
 /**
  * Type-specific intrinsic semantic validators, keyed by canonical boundary interface type. Every
  * approved type needs an entry: a function, or null when its approved definition has no semantic
  * constraints beyond the schema (BI-14). A function receives a frozen copy of a structurally valid
  * record and returns { errors, warnings }, arrays of { code, path, message }.
- * Empty until the first boundary interface type definition is approved.
+ * platen: null. Its approved intrinsic constraints are expressed entirely in JSON Schema (PL-D10); no
+ * platen-specific semantic validator is defined. Dataset-level compatibility checks are separate (BI-15).
  */
-export const boundaryInterfaceTypeSemanticValidators = Object.freeze({});
+export const boundaryInterfaceTypeSemanticValidators = Object.freeze({ platen: null });
 
 export class BoundaryInterfacesResourceError extends Error {
   constructor(issues) {
@@ -61,26 +87,139 @@ export function loadAuthoritativeBoundaryInterfacesResources() {
   };
 }
 
-/** Resolves companion files relative to the authoritative vocabulary directory. */
-export function authoritativeCompanionFileExists(path) {
-  const schema = readJson(boundaryInterfacesSchemaUrl);
-  const url = new URL(path, new URL(vocabularyOf(schema), boundaryInterfacesSchemaUrl));
-  return existsSync(url) && statSync(url).isFile();
+/**
+ * Syntactic BI-F13 check of one companion reference of the vocabulary entry of term. kind is "documentation" or
+ * "illustrations". Returns null when the reference follows the convention, otherwise the reason it is refused:
+ * URLs, absolute paths, backslashes, parent-directory traversal, empty or "." segments, characters outside
+ * [A-Za-z0-9._-], unauthorized directories, a canonical identifier other than the entry's own, or a wrong format.
+ */
+export function companionReferenceIssue(kind, term, reference) {
+  if (typeof reference !== "string" || reference === "") return "must be a nonempty repository-root-relative path";
+  if (/[^\x21-\x7e]/.test(reference)) return "must consist of printable ASCII characters without spaces";
+  if (/^[A-Za-z][A-Za-z0-9+.-]*:/.test(reference) || reference.startsWith("//")) return "must not be a URL";
+  if (reference.startsWith("/") || /^[A-Za-z]:/.test(reference)) return "must not be an absolute path";
+  if (reference.includes("\\")) return "must use / as the only path separator";
+  const segments = reference.split("/");
+  if (segments.includes("..")) return "must not traverse to a parent directory (..)";
+  if (segments.some((segment) => segment === "" || segment === ".")) return "must not contain empty or . segments";
+  if (segments.some((segment) => !SAFE_SEGMENT.test(segment))) {
+    return "path segments must consist of letters, digits, dots, hyphens and underscores, starting with a letter or digit";
+  }
+  const directory = AUTHORIZED_COMPANION_DIRECTORIES[kind];
+  if (!reference.startsWith(`${directory}/`)) return `must be in the authorized directory ${directory}/`;
+  if (kind === "illustrations") {
+    if (!reference.endsWith(".svg")) return "must reference the SVG format of the illustration (.svg)";
+    const expected = illustrationAssetPaths(term).svg;
+    if (reference !== expected) return `must be ${expected}: the illustration file name is the canonical identifier`;
+    return null;
+  }
+  const own = `${directory}/${term}/`;
+  if (!reference.startsWith(own)) return `must be in the companion directory of its canonical identifier, ${own}`;
+  if (!DOCUMENTATION_FILE_NAME.test(reference.slice(own.length))) {
+    return `must be a Markdown file (.md, lowercase name) directly in ${own}`;
+  }
+  return null;
 }
 
-function checkCompanions(entry, path, companionFileExists, issues) {
-  const checkPath = (value, at) => {
-    if (typeof value !== "string" || !COMPANION_PATH.test(value) || value.split("/").some((part) => /^\.+$/.test(part))) {
-      issues.push({ path: at, message: "must be a relative companion file path within the vocabulary directory" });
-      return;
+/**
+ * Securely reads a repository file below one authorized directory: the path is joined to the real repository root,
+ * every component is checked to exist and not to be a symbolic link, the real path must remain inside the real
+ * authorized directory, and the target must be a regular file. Returns { bytes } or { error }.
+ */
+export function readContainedRepositoryFile(reference, directory, { root = fileURLToPath(repositoryRootUrl) } = {}) {
+  if (typeof reference !== "string" || !reference.startsWith(`${directory}/`)
+    || reference.split("/").some((segment) => !SAFE_SEGMENT.test(segment) || /^\.+$/.test(segment))) {
+    return { error: `must be a path below ${directory}/` };
+  }
+  let rootReal;
+  try { rootReal = realpathSync(root); } catch { return { error: "the repository root cannot be resolved" }; }
+  const authorized = resolve(rootReal, ...directory.split("/"));
+  const absolute = resolve(rootReal, ...reference.split("/"));
+  if (!absolute.startsWith(authorized + sep)) return { error: `resolves outside the authorized directory ${directory}/` };
+  let current = rootReal;
+  for (const segment of reference.split("/")) {
+    current = join(current, segment);
+    let stats;
+    try { stats = lstatSync(current); } catch { return { error: `companion file ${reference} does not exist` }; }
+    if (stats.isSymbolicLink()) return { error: `${reference} must not resolve through a symbolic link` };
+  }
+  let real;
+  let authorizedReal;
+  try { real = realpathSync(absolute); authorizedReal = realpathSync(authorized); } catch { return { error: `companion file ${reference} does not exist` }; }
+  if (!real.startsWith(authorizedReal + sep)) return { error: `resolves outside the authorized directory ${directory}/` };
+  if (!statSync(real).isFile()) return { error: `${reference} is not a regular file` };
+  return { bytes: readFileSync(real) };
+}
+
+/**
+ * Companion file access for the authoritative repository (BI-F13): read(reference) returns { bytes } or { error } for
+ * a file below an authorized companion directory or the figure directory; integrity() returns the parsed figure
+ * integrity register or { error }. Tests inject an equivalent in-memory object.
+ */
+export function authoritativeCompanionFiles({ root = fileURLToPath(repositoryRootUrl) } = {}) {
+  return {
+    read(reference) {
+      const directory = [...Object.values(AUTHORIZED_COMPANION_DIRECTORIES), FIGURE_DIRECTORY]
+        .find((candidate) => typeof reference === "string" && reference.startsWith(`${candidate}/`));
+      if (directory === undefined) return { error: "is outside the authorized companion directories" };
+      return readContainedRepositoryFile(reference, directory, { root });
+    },
+    integrity() {
+      const result = readContainedRepositoryFile(FIGURE_INTEGRITY_FILE, FIGURE_DIRECTORY, { root });
+      if (result.error) return { error: result.error };
+      try { return JSON.parse(result.bytes.toString("utf8")); } catch (error) { return { error: `is not valid JSON: ${error.message}` }; }
+    },
+  };
+}
+
+const isSvg = (bytes) => /^(?:\uFEFF)?(?:<\?xml[^>]*\?>\s*)?<svg\b/.test(bytes.subarray(0, 512).toString("utf8"));
+const isPdf = (bytes) => bytes.subarray(0, 5).equals(Buffer.from("%PDF-"));
+
+// BI-F13 integrity verification of an illustration reference against boundary-interface-figures/integrity.json.
+function checkIllustrationIntegrity(term, reference, svgBytes, companions, at, issues) {
+  const report = (message) => issues.push({ path: at, message });
+  if (!isSvg(svgBytes)) report(`${reference} is not an SVG document`);
+  const integrity = companions.integrity();
+  if (!isObject(integrity) || integrity.error !== undefined) {
+    return report(`${FIGURE_INTEGRITY_FILE} ${integrity?.error ?? "is unavailable"}`);
+  }
+  const record = integrity.illustrations?.[term];
+  if (!isObject(record)) return report(`has no illustration record for ${term} in ${FIGURE_INTEGRITY_FILE}`);
+  if (record.status !== ADOPTED_ILLUSTRATION_STATUS) {
+    return report(`references an illustration that has not been canonically adopted (${FIGURE_INTEGRITY_FILE} status ${record.status})`);
+  }
+  const expected = illustrationAssetPaths(term);
+  for (const key of ["source", "pdf", "svg"]) {
+    if (record[key] !== expected[key]) report(`${FIGURE_INTEGRITY_FILE} ${term}.${key} must be ${expected[key]}`);
+  }
+  if (record.svg_sha256 !== sha256(svgBytes)) report(`${reference}: checksum mismatch with ${FIGURE_INTEGRITY_FILE}`);
+  for (const key of ["source", "pdf"]) {
+    const asset = companions.read(expected[key]);
+    if (asset.error !== undefined) { report(`${expected[key]}: ${asset.error}`); continue; }
+    if (record[`${key}_sha256`] !== sha256(asset.bytes)) report(`${expected[key]}: checksum mismatch with ${FIGURE_INTEGRITY_FILE}`);
+    if (key === "pdf" && !isPdf(asset.bytes)) report(`${expected[key]} is not a PDF document`);
+  }
+}
+
+function checkCompanions(entry, term, path, companions, issues) {
+  const checkReference = (kind, value, at) => {
+    const problem = companionReferenceIssue(kind, term, value);
+    if (problem !== null) {
+      issues.push({ path: at, message: `${JSON.stringify(value)} ${problem} (BI-F13 repository-root-relative companion reference)` });
+      return null;
     }
-    if (!companionFileExists(value)) issues.push({ path: at, message: `companion file ${value} does not exist` });
+    const result = companions.read(value);
+    if (result.error !== undefined) {
+      issues.push({ path: at, message: result.error.startsWith("companion file") ? result.error : `${value} ${result.error}` });
+      return null;
+    }
+    return result.bytes;
   };
   if (Object.hasOwn(entry, "documentation")) {
     const list = entry.documentation;
     if (!Array.isArray(list) || list.length === 0 || new Set(list).size !== list.length) {
       issues.push({ path: `${path}/documentation`, message: "must be a nonempty array of distinct companion file paths" });
-    } else list.forEach((file, index) => checkPath(file, `${path}/documentation/${index}`));
+    } else list.forEach((file, index) => checkReference("documentation", file, `${path}/documentation/${index}`));
   }
   if (Object.hasOwn(entry, "illustrations")) {
     const list = entry.illustrations;
@@ -98,12 +237,13 @@ function checkCompanions(entry, path, companionFileExists, issues) {
       if (!isText(item.caption)) issues.push({ path: `${at}/caption`, message: "must be a nonempty string" });
       if (files.has(item.file)) issues.push({ path: `${at}/file`, message: `repeats illustration ${item.file}` });
       files.add(item.file);
-      checkPath(item.file, `${at}/file`);
+      const bytes = checkReference("illustrations", item.file, `${at}/file`);
+      if (bytes !== null) checkIllustrationIntegrity(term, item.file, bytes, companions, `${at}/file`, issues);
     });
   }
 }
 
-function checkVocabulary(vocabulary, synthetic, companionFileExists, issues) {
+function checkVocabulary(vocabulary, synthetic, companions, issues) {
   const file = VOCABULARY_FILE;
   const report = (path, message) => issues.push({ path: file + path, message });
   if (!isObject(vocabulary)) {
@@ -149,7 +289,7 @@ function checkVocabulary(vocabulary, synthetic, companionFileExists, issues) {
     }
     const pointer = `${SCHEMA_FILE}${BOUNDARY_INTERFACE_TYPE_DEFINITION_POINTER}${term}`;
     if (entry.schema !== pointer) report(`${path}/schema`, `must be ${pointer}`);
-    checkCompanions(entry, file + path, companionFileExists, issues);
+    if (CANONICAL_IDENTIFIER.test(term)) checkCompanions(entry, term, file + path, companions, issues);
     terms.push(term);
   });
   return terms;
@@ -280,11 +420,11 @@ function checkDefinitions(schema, terms, issues) {
 /**
  * Checks the consistency of boundary_interfaces.schema.json and boundary_interface_types.json.
  * Returns issues { path, message }; an empty array means the resources are consistent.
- * companionFileExists(path) resolves companion documentation and illustrations relative to the
- * vocabulary directory; it defaults to the authoritative repository files.
+ * companionFiles resolves companion documentation and illustrations under the BI-F13 convention (see
+ * authoritativeCompanionFiles); it defaults to the authoritative repository files.
  */
 export function checkBoundaryInterfacesResources({ schema, boundaryInterfaceTypes },
-  { syntheticTestFixture = false, companionFileExists = authoritativeCompanionFileExists } = {}) {
+  { syntheticTestFixture = false, companionFiles = authoritativeCompanionFiles() } = {}) {
   const issues = [];
   const synthetic = syntheticTestFixture === true;
   if (!isObject(schema) || !isObject(schema.properties) || !isObject(schema.properties.boundary_interface_type)) {
@@ -295,7 +435,7 @@ export function checkBoundaryInterfacesResources({ schema, boundaryInterfaceType
     issues.push({ path: `${SCHEMA_FILE}/properties/boundary_interface_type/x-civita-vocabulary`,
       message: `must be concrete-experimental-database-vocab/${VOCABULARY_FILE}` });
   }
-  const terms = checkVocabulary(boundaryInterfaceTypes, synthetic, companionFileExists, issues);
+  const terms = checkVocabulary(boundaryInterfaceTypes, synthetic, companionFiles, issues);
   if (Array.isArray(boundaryInterfaceTypes?.entries)) checkAliases(boundaryInterfaceTypes, terms, issues);
   checkDefinitions(schema, terms, issues);
   return issues;
@@ -372,7 +512,7 @@ export function createBoundaryInterfacesValidator(options = {}) {
   const resources = injected.length === 3 ? options : { ...loadAuthoritativeBoundaryInterfacesResources(), ...options };
   const semanticValidators = resources.semanticValidators ?? boundaryInterfaceTypeSemanticValidators;
   const checkOptions = { syntheticTestFixture };
-  if (typeof options.companionFileExists === "function") checkOptions.companionFileExists = options.companionFileExists;
+  if (options.companionFiles !== undefined) checkOptions.companionFiles = options.companionFiles;
 
   const ajv = createBoundaryInterfacesAjv();
   if (!ajv.validateSchema(resources.schema)) {

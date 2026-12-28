@@ -1,7 +1,7 @@
 {
   "metadata": {
     "synthetic": true,
-    "description": "SYNTHETIC regression fixture for the Boundary Interfaces entity infrastructure. These boundary interface types, aliases, parameters, companion files and constraints are invented to exercise the architecture. They are not scientific definitions, do not represent the platen, roller, bearing pad or moisture sealing pilots, are excluded from authoritative resources and are not admissible in production records."
+    "description": "SYNTHETIC regression fixture for the Boundary Interfaces entity infrastructure. These boundary interface types, aliases, parameters, companion files and constraints are invented to exercise the architecture. They are not scientific definitions, do not represent the platen, roller, bearing pad or moisture sealing pilots, are excluded from authoritative resources and are not admissible in production records. Companion files and the figure integrity record follow the BI-F13 repository-root-relative convention and exist only in memory in the tests."
   },
   "boundary_interface_types": {
     "metadata": {
@@ -28,9 +28,9 @@
           { "alias": "synthetic_alpha_term", "ambiguous": false }
         ],
         "schema": "boundary_interfaces.schema.json#/$defs/boundary_interface_types/$defs/synthetic_alpha",
-        "documentation": ["synthetic-docs/synthetic_alpha.md"],
+        "documentation": ["concrete-experimental-database-vocab/boundary_interface_types/synthetic_alpha/synthetic_alpha.md"],
         "illustrations": [
-          { "file": "synthetic-figures/synthetic_alpha.svg", "caption": "Synthetic reference illustration." }
+          { "file": "boundary-interface-figures/generated/synthetic_alpha.svg", "caption": "Synthetic reference illustration." }
         ]
       },
       {
@@ -55,10 +55,25 @@
       }
     ]
   },
-  "companion_files": [
-    "synthetic-docs/synthetic_alpha.md",
-    "synthetic-figures/synthetic_alpha.svg"
-  ],
+  "companion_files": {
+    "concrete-experimental-database-vocab/boundary_interface_types/synthetic_alpha/synthetic_alpha.md": "SYNTHETIC companion documentation (test only).\n",
+    "boundary-interface-figures/generated/synthetic_alpha.svg": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<svg xmlns=\"http://www.w3.org/2000/svg\"/>\n",
+    "boundary-interface-figures/generated/synthetic_alpha.pdf": "%PDF-1.5\n% SYNTHETIC test fixture\n",
+    "boundary-interface-figures/tikz/synthetic_alpha.tex": "% SYNTHETIC TEST FIXTURE, not a boundary interface type.\n"
+  },
+  "figure_integrity": {
+    "illustrations": {
+      "synthetic_alpha": {
+        "status": "adopted",
+        "source": "boundary-interface-figures/tikz/synthetic_alpha.tex",
+        "source_sha256": "a17ae169267916a40ec1dbc63ab93825bb2beec92a37d9a115dc79abe93fd284",
+        "pdf": "boundary-interface-figures/generated/synthetic_alpha.pdf",
+        "pdf_sha256": "beecbcb7b248344e3e83840467ec27a5860c3f162346d665f77f034bbe4c3b0e",
+        "svg": "boundary-interface-figures/generated/synthetic_alpha.svg",
+        "svg_sha256": "7e0d2cc5ff252218cc8b5a7e1e5c7f202e8b6fd519dff2e5064ade1c0d5b1f39"
+      }
+    }
+  },
   "shared_definitions": {
     "synthetic_positive_thickness_mm": {
       "type": "number",

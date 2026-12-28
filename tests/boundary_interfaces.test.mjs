@@ -1,10 +1,14 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { readFileSync, readdirSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import test from "node:test";
 import {
   BOUNDARY_INTERFACE_TYPE_DEFINITION_POINTER, BoundaryInterfacesResourceError, CANONICAL_IDENTIFIER, OPTIONAL_ENTRY_KEYS,
-  REQUIRED_ENTRY_KEYS, authoritativeCompanionFileExists, boundaryInterfaceTypeSemanticValidators,
+  AUTHORIZED_COMPANION_DIRECTORIES, REQUIRED_ENTRY_KEYS, authoritativeCompanionFiles, boundaryInterfaceTypeSemanticValidators,
+  companionReferenceIssue,
   buildBoundaryInterfacesValidationSchema, checkBoundaryInterfacesResources, createBoundaryInterfacesAjv,
   createBoundaryInterfacesValidator, loadAuthoritativeBoundaryInterfacesResources,
 } from "../tools/validation/boundary_interfaces.mjs";
@@ -20,7 +24,13 @@ const generated = JSON.parse(execFileSync(process.execPath, ["build_boundary_int
 const COMMON = ["boundary_interface_id", "source_id", "test_id", "boundary_interface_type", "parameters", "supporting_files", "notes"];
 const REQUIRED = ["boundary_interface_id", "source_id", "test_id", "boundary_interface_type"];
 const PILOTS = ["platen", "roller", "bearing_pad", "moisture_sealing"];
-const companionFileExists = (path) => fixture.companion_files.includes(path);
+const UNAPPROVED_PILOTS = PILOTS.filter((pilot) => pilot !== "platen");
+// In-memory companion files and figure integrity register of the synthetic fixture (BI-F13 convention).
+const inMemoryCompanionFiles = (files = fixture.companion_files, integrity = fixture.figure_integrity) => ({
+  read: (path) => (Object.hasOwn(files, path) ? { bytes: Buffer.from(files[path]) } : { error: `companion file ${path} does not exist` }),
+  integrity: () => structuredClone(integrity),
+});
+const companionFiles = inMemoryCompanionFiles();
 
 // Builds synthetic resources from the authoritative common schema and the isolated fixture.
 function syntheticResources(mutate = () => {}) {
@@ -47,8 +57,8 @@ function syntheticResources(mutate = () => {}) {
   mutate(resources);
   return resources;
 }
-const synthetic = (mutate) => createBoundaryInterfacesValidator({ ...syntheticResources(mutate), syntheticTestFixture: true, companionFileExists });
-const issuesOf = (mutate) => checkBoundaryInterfacesResources(syntheticResources(mutate), { syntheticTestFixture: true, companionFileExists });
+const synthetic = (mutate) => createBoundaryInterfacesValidator({ ...syntheticResources(mutate), syntheticTestFixture: true, companionFiles });
+const issuesOf = (mutate) => checkBoundaryInterfacesResources(syntheticResources(mutate), { syntheticTestFixture: true, companionFiles });
 const { validateBoundaryInterfaceRecord: validate } = synthetic();
 
 const base = { boundary_interface_id: "BIN0001", source_id: "SRC0001", test_id: "TST0001", boundary_interface_type: "synthetic_beta" };
@@ -143,7 +153,7 @@ test("hierarchy agrees with the schema and records the BI-01 definition", () => 
   assert.ok(h.literature_sources.children.includes("boundary_interfaces"));
   assert.equal(document.source_association.applies_to, "all_entities");
   assert.equal(document.source_association.submission_scope, "single_source");
-  assert.ok(entity.description.startsWith(source.description.split(" Common infrastructure only")[0]));
+  assert.ok(entity.description.startsWith(source.description.split(" Only scientifically approved")[0]));
   // EDB-LIB-07: no direct interface, device or loading history relationships.
   assert.equal(h.loading_histories.parent, "tests");
   assert.equal(h.measurement_devices.parent, "tests");
@@ -165,22 +175,25 @@ test("vocabulary metadata, naming and schema reference", () => {
   assert.deepEqual(OPTIONAL_ENTRY_KEYS, ["documentation", "illustrations"]);
 });
 
-test("authoritative resources are consistent, empty, fail closed and contain no synthetic or pilot definitions", () => {
+test("authoritative resources are consistent, admit exactly the approved platen and contain no synthetic definitions (BI-T07)", () => {
   const resources = loadAuthoritativeBoundaryInterfacesResources();
   assert.deepEqual(checkBoundaryInterfacesResources(resources), []);
-  assert.deepEqual(resources.boundaryInterfaceTypes.entries, []);
-  assert.deepEqual(source.$defs.boundary_interface_types.$defs, {});
+  assert.deepEqual(resources.boundaryInterfaceTypes.entries.map(({ term }) => term), ["platen"]);
+  assert.deepEqual(Object.keys(source.$defs.boundary_interface_types.$defs), ["platen"]);
   assert.equal(source.$defs.shared, undefined);
-  assert.deepEqual(boundaryInterfaceTypeSemanticValidators, {});
+  // PL-D10: no platen-specific intrinsic semantic validator; the registry entry is null.
+  assert.deepEqual(boundaryInterfaceTypeSemanticValidators, { platen: null });
   assert.ok(Object.isFrozen(boundaryInterfaceTypeSemanticValidators));
-  for (const schema of [source, generated]) {
-    assert.deepEqual(schema.properties.boundary_interface_type.not, {});
-    assert.equal(schema.properties.boundary_interface_type.enum, undefined);
-  }
+  // The source schema still fails closed; only the generated schema resolves the approved vocabulary.
+  assert.deepEqual(source.properties.boundary_interface_type.not, {});
+  assert.equal(source.properties.boundary_interface_type.enum, undefined);
+  assert.equal(generated.properties.boundary_interface_type.not, undefined);
+  assert.deepEqual(generated.properties.boundary_interface_type.enum, ["platen"]);
   const production = createBoundaryInterfacesValidator();
-  assert.deepEqual(production.admissibleBoundaryInterfaceTypes, []);
-  for (const boundary_interface_type of [...PILOTS, "synthetic_alpha", "synthetic_beta", "unknown", "other", "generic",
-    "pad_support", "roller_support", "pin_support", "fixed_support", "sealed", "insulated"]) {
+  assert.deepEqual(production.admissibleBoundaryInterfaceTypes, ["platen"]);
+  assert.equal(production.validateBoundaryInterfaceRecord({ ...base, boundary_interface_type: "platen", parameters: { normal_direction: "+z" } }).valid, true);
+  for (const boundary_interface_type of [...UNAPPROVED_PILOTS, "synthetic_alpha", "synthetic_beta", "unknown", "other", "generic",
+    "pad_support", "roller_support", "pin_support", "fixed_support", "sealed", "insulated", "Platen", "platens", "loading_platen", "plate"]) {
     const result = production.validateBoundaryInterfaceRecord({ ...base, boundary_interface_type });
     assert.equal(result.valid, false);
     assert.equal(result.errors[0].code, "boundary_interface_type_not_approved");
@@ -189,17 +202,22 @@ test("authoritative resources are consistent, empty, fail closed and contain no 
     "build_boundary_interfaces_schema.mjs"]) {
     const text = readFileSync(new URL(file, root), "utf8");
     assert.equal(/synthetic/i.test(text), false, file);
-    for (const pilot of PILOTS) assert.equal(text.includes(`"${pilot}"`), false, `${pilot} in ${file}`);
+    for (const pilot of UNAPPROVED_PILOTS) assert.equal(text.includes(`"${pilot}"`), false, `${pilot} in ${file}`);
   }
 });
 
-test("empty vocabulary yields a valid generated schema without empty enums or dispatch", () => {
+test("the generated schema has no empty enum and dispatches exactly the approved platen", () => {
   assert.equal(JSON.stringify(generated).includes("\"enum\":[]"), false);
-  assert.equal(generated.allOf, undefined);
+  assert.deepEqual(generated.allOf, [{
+    if: { required: ["boundary_interface_type"], properties: { boundary_interface_type: { const: "platen" } } },
+    then: { $ref: "#/$defs/boundary_interface_types/$defs/platen" },
+  }]);
   const validateGenerated = createBoundaryInterfacesAjv().compile(generated);
-  for (const boundary_interface_type of ["anything", ...PILOTS]) {
+  for (const boundary_interface_type of ["anything", ...UNAPPROVED_PILOTS]) {
     assert.equal(validateGenerated({ ...base, boundary_interface_type }), false);
   }
+  assert.equal(validateGenerated({ ...base, boundary_interface_type: "platen" }), false, "parameters with normal_direction are required");
+  assert.equal(validateGenerated({ ...base, boundary_interface_type: "platen", parameters: { normal_direction: "-x" } }), true);
 });
 
 test("generic validators reading the source schema alone reject every record", () => {
@@ -212,7 +230,7 @@ test("generic validators reading the source schema alone reject every record", (
 test("synthetic resources are refused outside isolated fixtures and vice versa", () => {
   const resources = syntheticResources();
   assert.throws(() => createBoundaryInterfacesValidator(resources), BoundaryInterfacesResourceError);
-  assert.throws(() => buildBoundaryInterfacesValidationSchema(resources, { companionFileExists }), BoundaryInterfacesResourceError);
+  assert.throws(() => buildBoundaryInterfacesValidationSchema(resources, { companionFiles }), BoundaryInterfacesResourceError);
   assert.throws(() => createBoundaryInterfacesValidator({ syntheticTestFixture: true }), TypeError);
   assert.throws(() => createBoundaryInterfacesValidator({ ...loadAuthoritativeBoundaryInterfacesResources(), semanticValidators: {},
     syntheticTestFixture: true }), BoundaryInterfacesResourceError);
@@ -221,7 +239,7 @@ test("synthetic resources are refused outside isolated fixtures and vice versa",
   assert.deepEqual(issuesOf(), []);
   // Synthetic terms are refused in authoritative resources even without the metadata flag.
   const unflagged = syntheticResources((r) => { delete r.boundaryInterfaceTypes.metadata.synthetic; });
-  assert.ok(checkBoundaryInterfacesResources(unflagged, { companionFileExists })
+  assert.ok(checkBoundaryInterfacesResources(unflagged, { companionFiles })
     .some(({ path, message }) => path.endsWith("/term") && message.includes("synthetic terms are not admissible")));
   // Fixture terms must be identifiable as synthetic.
   assert.ok(issuesOf((r) => { defsRename(r, "synthetic_beta", "beta_interface"); })
@@ -318,32 +336,137 @@ test("vocabulary structure checks", () => {
   cases.forEach((mutate, index) => assert.ok(issuesOf(mutate).length > 0, `case ${index}`));
 });
 
-test("companion documentation and illustration references", () => {
+// BI-F13 (CIVITA-ADR-EDB-0018, Option B): repository-root-relative companion references restricted to authorized
+// directories, with integrity verification and no parent-directory traversal.
+const DOC = "concrete-experimental-database-vocab/boundary_interface_types/synthetic_alpha/synthetic_alpha.md";
+const SVG = "boundary-interface-figures/generated/synthetic_alpha.svg";
+const PDF = "boundary-interface-figures/generated/synthetic_alpha.pdf";
+const issuesWith = (mutate, { files = fixture.companion_files, integrity = fixture.figure_integrity } = {}) =>
+  checkBoundaryInterfacesResources(syntheticResources(mutate),
+    { syntheticTestFixture: true, companionFiles: inMemoryCompanionFiles(files, integrity) });
+const reports = (issues, pattern, label) => assert.ok(issues.some(({ message }) => pattern.test(message)),
+  `${label}: ${pattern} not in ${JSON.stringify(issues)}`);
+
+test("companion documentation and illustration references (BI-F13)", () => {
   const entry = (r) => r.boundaryInterfaceTypes.entries[0];
-  // Optional: entries without companions are complete.
+  assert.deepEqual(issuesOf(), []);
+  // Optional: entries without companions, or with only one kind, are complete (BI-F02).
   assert.deepEqual(issuesOf((r) => { delete entry(r).documentation; delete entry(r).illustrations; }), []);
-  const cases = [
-    (r) => { entry(r).documentation = []; },
-    (r) => { entry(r).documentation = "synthetic-docs/synthetic_alpha.md"; },
-    (r) => { entry(r).documentation = ["synthetic-docs/synthetic_alpha.md", "synthetic-docs/synthetic_alpha.md"]; },
-    (r) => { entry(r).documentation = ["synthetic-docs/absent.md"]; },
-    (r) => { entry(r).documentation = ["../tests.schema.json"]; },
-    (r) => { entry(r).documentation = ["/etc/passwd"]; },
-    (r) => { entry(r).documentation = ["https://example.org/doc.md"]; },
-    (r) => { entry(r).documentation = ["synthetic-docs\\synthetic_alpha.md"]; },
-    (r) => { entry(r).illustrations = []; },
-    (r) => { entry(r).illustrations = ["synthetic-figures/synthetic_alpha.svg"]; },
-    (r) => { entry(r).illustrations[0].caption = ""; },
-    (r) => { delete entry(r).illustrations[0].caption; },
-    (r) => { entry(r).illustrations[0].width = 10; },
-    (r) => { entry(r).illustrations[0].file = "synthetic-figures/absent.svg"; },
-    (r) => { entry(r).illustrations.push(structuredClone(entry(r).illustrations[0])); },
+  assert.deepEqual(issuesOf((r) => { delete entry(r).illustrations; }), []);
+  assert.deepEqual(issuesOf((r) => { delete entry(r).documentation; }), []);
+  const documentation = [
+    [[], /nonempty array/], ["x", /nonempty array/], [[DOC, DOC], /distinct/],
+    [["concrete-experimental-database-vocab/boundary_interface_types/synthetic_alpha/absent.md"], /does not exist/],
+    [["synthetic-docs/synthetic_alpha.md"], /authorized directory concrete-experimental-database-vocab\/boundary_interface_types\//],
+    [["../concrete-experimental-database-vocab/boundary_interface_types/synthetic_alpha/synthetic_alpha.md"], /parent directory/],
+    [["concrete-experimental-database-vocab/boundary_interface_types/synthetic_alpha/../synthetic_alpha/synthetic_alpha.md"], /parent directory/],
+    [["/etc/passwd"], /absolute path/], [["C:/civita/synthetic_alpha.md"], /absolute path|URL/],
+    [["https://example.org/synthetic_alpha.md"], /URL/], [["file:///etc/passwd"], /URL/], [["//example.org/x.md"], /URL/],
+    [[DOC.replaceAll("/", "\\")], /separator/], [[DOC.replace("synthetic_alpha/", "synthetic_alpha//")], /empty or \. segments/],
+    [[DOC.replace("synthetic_alpha/", "synthetic_alpha/./")], /empty or \. segments/], [[`${DOC}/`], /empty or \. segments/],
+    [[DOC.replace("synthetic_alpha.md", "synthetic alpha.md")], /printable ASCII/], [[DOC.replace("synthetic_alpha.md", "s%2e%2e.md")], /segments/],
+    [["concrete-experimental-database-vocab/boundary_interface_types/synthetic_beta/synthetic_alpha.md"], /companion directory of its canonical identifier/],
+    [["concrete-experimental-database-vocab/units_types.json"], /authorized directory/],
+    [["boundary-interface-figures/README.md"], /authorized directory/],
+    [[DOC.replace(".md", ".pdf")], /Markdown file/], [[DOC.replace("synthetic_alpha.md", "sub/synthetic_alpha.md")], /Markdown file/],
+    [["Concrete-experimental-database-vocab/boundary_interface_types/synthetic_alpha/synthetic_alpha.md"], /authorized directory/],
   ];
-  cases.forEach((mutate, index) => assert.ok(issuesOf(mutate).length > 0, `case ${index}`));
-  // Authoritative companion resolution is relative to the vocabulary directory.
-  assert.equal(authoritativeCompanionFileExists("README.md"), true);
-  assert.equal(authoritativeCompanionFileExists("absent_companion.svg"), false);
-  assert.equal(authoritativeCompanionFileExists("OLD"), false);
+  documentation.forEach(([value, pattern], index) => reports(issuesOf((r) => { entry(r).documentation = value; }), pattern, `documentation ${index}`));
+  const illustrations = [
+    [(r) => { entry(r).illustrations = []; }, /nonempty array/],
+    [(r) => { entry(r).illustrations = [SVG]; }, /exactly file and caption/],
+    [(r) => { entry(r).illustrations[0].caption = ""; }, /nonempty string/],
+    [(r) => { delete entry(r).illustrations[0].caption; }, /exactly file and caption/],
+    [(r) => { entry(r).illustrations[0].width = 10; }, /exactly file and caption/],
+    [(r) => { entry(r).illustrations.push(structuredClone(entry(r).illustrations[0])); }, /repeats illustration/],
+    [(r) => { entry(r).illustrations[0].file = "synthetic-figures/synthetic_alpha.svg"; }, /authorized directory boundary-interface-figures\/generated\//],
+    [(r) => { entry(r).illustrations[0].file = `../${SVG}`; }, /parent directory/],
+    [(r) => { entry(r).illustrations[0].file = `/${SVG}`; }, /absolute path/],
+    [(r) => { entry(r).illustrations[0].file = `https://raw.githubusercontent.com/civita-network/civita-experimental-database-schema/main/${SVG}`; }, /URL/],
+    [(r) => { entry(r).illustrations[0].file = PDF; }, /SVG format/],
+    [(r) => { entry(r).illustrations[0].file = "boundary-interface-figures/tikz/synthetic_alpha.tex"; }, /authorized directory/],
+    [(r) => { entry(r).illustrations[0].file = "boundary-interface-figures/generated/synthetic_beta.svg"; }, /file name is the canonical identifier/],
+    [(r) => { entry(r).illustrations[0].file = "boundary-interface-figures/generated/Synthetic_alpha.svg"; }, /canonical identifier/],
+    [(r) => { entry(r).illustrations[0].file = SVG.replace("generated/", "generated/./"); }, /empty or \. segments/],
+  ];
+  illustrations.forEach(([mutate, pattern], index) => reports(issuesOf(mutate), pattern, `illustration ${index}`));
+});
+
+test("illustration references require an adopted, integrity-consistent illustration (BI-F13)", () => {
+  const record = (edit) => { const integrity = structuredClone(fixture.figure_integrity); edit(integrity.illustrations.synthetic_alpha, integrity); return integrity; };
+  const without = (path) => Object.fromEntries(Object.entries(fixture.companion_files).filter(([key]) => key !== path));
+  const cases = [
+    [{ integrity: record((r) => { r.status = "candidate_pending_adoption"; }) }, /not been canonically adopted/],
+    [{ integrity: record((r, all) => { delete all.illustrations.synthetic_alpha; }) }, /no illustration record for synthetic_alpha/],
+    [{ integrity: { error: "is unavailable for the test" } }, /integrity\.json is unavailable for the test/],
+    [{ integrity: record((r) => { r.svg_sha256 = "0".repeat(64); }) }, /synthetic_alpha\.svg: checksum mismatch/],
+    [{ integrity: record((r) => { r.pdf_sha256 = "0".repeat(64); }) }, /synthetic_alpha\.pdf: checksum mismatch/],
+    [{ integrity: record((r) => { r.source_sha256 = "0".repeat(64); }) }, /synthetic_alpha\.tex: checksum mismatch/],
+    [{ integrity: record((r) => { r.svg = "boundary-interface-figures/generated/other.svg"; }) }, /synthetic_alpha\.svg must be boundary-interface-figures\/generated\/synthetic_alpha\.svg/],
+    [{ integrity: record((r) => { r.pdf = "boundary-interface-figures/other.pdf"; }) }, /synthetic_alpha\.pdf must be/],
+    [{ files: without(SVG) }, /does not exist/],
+    [{ files: without(PDF) }, /synthetic_alpha\.pdf: companion file .* does not exist/],
+    [{ files: without("boundary-interface-figures/tikz/synthetic_alpha.tex") }, /synthetic_alpha\.tex: companion file .* does not exist/],
+    [{ files: { ...fixture.companion_files, [SVG]: "<svg>modified</svg>" } }, /checksum mismatch/],
+  ];
+  // Wrong formats with self-consistent checksums.
+  const forged = (path, text) => {
+    const files = { ...fixture.companion_files, [path]: text };
+    const integrity = record((r) => { r[path === SVG ? "svg_sha256" : "pdf_sha256"] = createHash("sha256").update(text).digest("hex"); });
+    return { files, integrity };
+  };
+  cases.push([forged(SVG, "PNG not an svg"), /is not an SVG document/], [forged(PDF, "not a pdf"), /is not a PDF document/]);
+  cases.forEach(([options, pattern], index) => reports(issuesWith(undefined, options), pattern, `integrity ${index}`));
+  // Entries without illustrations need no integrity record.
+  assert.deepEqual(issuesWith((r) => { delete r.boundaryInterfaceTypes.entries[0].illustrations; }, { integrity: { illustrations: {} } }), []);
+});
+
+test("companion reference convention is explicit and specific to Boundary Interface Types (BI-F13)", () => {
+  assert.deepEqual(AUTHORIZED_COMPANION_DIRECTORIES, {
+    documentation: "concrete-experimental-database-vocab/boundary_interface_types",
+    illustrations: "boundary-interface-figures/generated",
+  });
+  assert.ok(Object.isFrozen(AUTHORIZED_COMPANION_DIRECTORIES));
+  assert.equal(companionReferenceIssue("documentation", "platen", "concrete-experimental-database-vocab/boundary_interface_types/platen/platen.md"), null);
+  assert.equal(companionReferenceIssue("illustrations", "platen", "boundary-interface-figures/generated/platen.svg"), null);
+  assert.match(companionReferenceIssue("illustrations", "platen", "boundary-interface-figures/generated/platen.pdf"), /SVG/);
+  // The production vocabulary uses the convention.
+  const [platen] = vocabulary.entries;
+  assert.deepEqual(platen.documentation, ["concrete-experimental-database-vocab/boundary_interface_types/platen/platen.md"]);
+  assert.deepEqual(platen.illustrations.map(({ file }) => file), ["boundary-interface-figures/generated/platen.svg"]);
+});
+
+test("authoritative companion resolution is contained, rejects symbolic links and reads only authorized directories (BI-F13)", () => {
+  const authoritative = authoritativeCompanionFiles();
+  assert.ok(authoritative.read("concrete-experimental-database-vocab/boundary_interface_types/platen/platen.md").bytes.length > 0);
+  assert.ok(authoritative.read("boundary-interface-figures/generated/platen.svg").bytes.length > 0);
+  assert.equal(authoritative.integrity().illustrations.platen.status, "adopted");
+  for (const outside of ["README.md", "concrete-experimental-database-vocab/units_types.json", "tests/fixtures/synthetic_boundary_interfaces_resources.json"]) {
+    assert.match(authoritative.read(outside).error, /outside the authorized companion directories/);
+  }
+  assert.match(authoritative.read("concrete-experimental-database-vocab/boundary_interface_types/platen/absent.md").error, /does not exist/);
+  assert.match(authoritative.read("concrete-experimental-database-vocab/boundary_interface_types/platen").error, /not a regular file/);
+  // Isolated temporary repository: symbolic-link escapes of files and directories.
+  const temporary = mkdtempSync(join(tmpdir(), "civita-bi-f13-"));
+  try {
+    const documents = join(temporary, "concrete-experimental-database-vocab", "boundary_interface_types");
+    mkdirSync(join(documents, "real_term"), { recursive: true });
+    writeFileSync(join(documents, "real_term", "real_term.md"), "SYNTHETIC\n");
+    const outside = join(temporary, "outside");
+    mkdirSync(outside);
+    writeFileSync(join(outside, "secret.md"), "outside\n");
+    symlinkSync(join(outside, "secret.md"), join(documents, "real_term", "linked.md"));
+    symlinkSync(outside, join(documents, "linked_term"));
+    symlinkSync(join(documents, "real_term", "real_term.md"), join(documents, "real_term", "inside_link.md"));
+    const files = authoritativeCompanionFiles({ root: temporary });
+    assert.equal(files.read("concrete-experimental-database-vocab/boundary_interface_types/real_term/real_term.md").bytes.toString(), "SYNTHETIC\n");
+    assert.match(files.read("concrete-experimental-database-vocab/boundary_interface_types/real_term/linked.md").error, /symbolic link/);
+    assert.match(files.read("concrete-experimental-database-vocab/boundary_interface_types/linked_term/secret.md").error, /symbolic link/);
+    assert.match(files.read("concrete-experimental-database-vocab/boundary_interface_types/real_term/inside_link.md").error, /symbolic link/);
+    assert.match(files.integrity().error, /does not exist/);
+  } finally {
+    rmSync(temporary, { recursive: true, force: true });
+  }
 });
 
 // 10.2 Common record validation

@@ -1,13 +1,14 @@
-# Boundary Interfaces entity: common infrastructure
+# Boundary Interfaces entity: common infrastructure and approved types
 
-This document describes the common infrastructure of the Experimental Database Boundary Interfaces entity under [CIVITA-ADR-EDB-0014](https://github.com/civita-network/civita-project-management/blob/main/decisions/ADR-EDB-0014-boundary-interfaces-entity.md) (BI-01 to BI-17, including BI-11a and BI-11b). The common infrastructure is implemented and tested. The Boundary Interfaces entity itself is **not operational**: no boundary interface type has been scientifically approved, so every Boundary Interface record is currently rejected. It is not ready for scientific dataset ingestion.
+This document describes the common infrastructure of the Experimental Database Boundary Interfaces entity under [CIVITA-ADR-EDB-0014](https://github.com/civita-network/civita-project-management/blob/main/decisions/ADR-EDB-0014-boundary-interfaces-entity.md) (BI-01 to BI-17, including BI-11a and BI-11b). The common infrastructure is implemented and tested. The first canonical boundary interface type, `platen`, is integrated under BI-T07 (CIVITA-ADR-EDB-0018), so local Boundary Interface records of type `platen` can be validated; every other type is rejected. Local record validation is not dataset ingestion: dataset-level checks, Submission and Search adoption remain pending.
 
 | Status | Content |
 | --- | --- |
 | Approved (ADR-EDB-0014, Phase 1) | Scientific definition, classification by physical interface configuration, one record per physical interface, minimal closed common record, specimen geometry coordinate system, fully type-specific geometry, multiple phenomena per interface, progressive quantitative characterization, partial records, independent representation from Test parameters, component-specific vocabulary and documentation, optional interface-specific documentation, Tests alias architecture, thermal and hygral reconciliation, structural and intrinsic semantic validation, dataset-level deferral, pilot order, component-level draft lifecycle. |
-| Implemented and tested (Phase 2) | `boundary_interfaces.schema.json`, the empty `boundary_interface_types.json`, the schema generator, the local validator with its semantic validator registry, and a focused regression suite using an isolated synthetic fixture. |
-| Pending scientific approval | Every canonical boundary interface type: canonical identifier, definition, scope, limitations, aliases and ambiguity, geometrical and physical parametrization, units, constraints, intrinsic semantic rules and reference illustrations. The four approved development pilots (platen, roller, bearing pad, moisture sealing) are candidates only (BI-16); none is admissible. |
-| Technical implementation choice, not a scientific decision | The vocabulary entry format, the companion file convention and the validator interface described below. |
+| Implemented and tested (Phase 2) | `boundary_interfaces.schema.json`, `boundary_interface_types.json`, the schema generator, the local validator with its semantic validator registry, and a focused regression suite using an isolated synthetic fixture. |
+| Approved and integrated (BI-T07) | `platen`: scientific decisions PL-D01 to PL-D15 including PL-D12a, accepted under BI-T02; definition, vocabulary entry, companion documentation and adopted reference illustration (see [Adopted boundary interface types](#adopted-boundary-interface-types)). |
+| Pending scientific approval | Every other canonical boundary interface type. Roller, bearing pad and moisture sealing remain provisional researcher contribution priorities (BI-16, CIVITA-ADR-EDB-0018), not admissible types. |
+| Technical implementation choice, not a scientific decision | The vocabulary entry format and the validator interface described below. The companion reference convention is the approved BI-F13 (Option B). |
 
 ## Applicable decisions
 
@@ -43,10 +44,13 @@ There are no direct relationships between Boundary Interfaces, Loading Histories
 | File | Authority |
 | --- | --- |
 | [`boundary_interfaces.schema.json`](boundary_interfaces.schema.json) | Common record structure (draft 1.0.0). Also holds every approved type definition under `$defs/boundary_interface_types/$defs/<term>` and any shared technical subschemas under `$defs/shared/$defs/<name>`. |
-| [`boundary_interface_types.json`](concrete-experimental-database-vocab/boundary_interface_types.json) | Canonical identifier, scientific definition, scope, limitations, aliases with `ambiguous` flags, the pointer to the type definition and optional companion documentation and illustrations. Currently empty. |
+| [`boundary_interface_types.json`](concrete-experimental-database-vocab/boundary_interface_types.json) | Canonical identifier, scientific definition, scope, limitations, aliases with `ambiguous` flags, the pointer to the type definition and optional companion documentation and illustrations. Contains `platen`. |
 | [`build_boundary_interfaces_schema.mjs`](build_boundary_interfaces_schema.mjs) | Prints the standard Draft 2020-12 validation schema. |
 | [`tools/validation/boundary_interfaces.mjs`](tools/validation/boundary_interfaces.mjs) | Resource integrity checks, schema generation, structural and semantic validation, and the registry of type-specific intrinsic semantic validators. |
 | [`tests/boundary_interfaces.test.mjs`](tests/boundary_interfaces.test.mjs), [`tests/fixtures/synthetic_boundary_interfaces_resources.json`](tests/fixtures/synthetic_boundary_interfaces_resources.json) | Regression tests and the clearly identified synthetic fixture. |
+| [`tests/platen.test.mjs`](tests/platen.test.mjs), [`tests/fixtures/platen_validation_cases.json`](tests/fixtures/platen_validation_cases.json), [`tests/fixtures/platen_accepted_candidate_fragment.json`](tests/fixtures/platen_accepted_candidate_fragment.json) | Replay of the 76 accepted synthetic platen candidate cases and semantic equivalence with the accepted candidate fragment (byte-identical copies of the package files). |
+| [`concrete-experimental-database-vocab/boundary_interface_types/`](concrete-experimental-database-vocab/boundary_interface_types/) | Authorized directory of companion documentation, one subdirectory per canonical identifier (BI-F13). |
+| [`boundary-interface-figures/`](boundary-interface-figures/README.md) | Figure Design Standard, integrity register and canonical reference illustrations (CIVITA-ADR-EDB-0019). |
 | [`BOUNDARY_INTERFACE_DEVELOPMENT_GUIDELINES.md`](BOUNDARY_INTERFACE_DEVELOPMENT_GUIDELINES.md), [`BOUNDARY_INTERFACE_AUDIT_CHECKLIST.md`](BOUNDARY_INTERFACE_AUDIT_CHECKLIST.md) | Scientific development guidelines and independent audit checklist for individual candidate types (BI-F11, CIVITA-ADR-EDB-0018). They define no scientific content. |
 
 Each scientific item has one location (BI-11a). The vocabulary names a type and states its definition, scope, limitations and aliases, and references its companion documentation. The schema definition states its parameters, units and constraints. The validator module holds executable semantic rules. Nothing is duplicated between them. There is no independent Boundary Interface parametrization library.
@@ -88,7 +92,22 @@ An approved entry in `boundary_interface_types.json` has this form:
 }
 ```
 
-`term`, `definition`, `scope`, `limitations`, `aliases` and `schema` are required; `documentation` and `illustrations` are optional. No other key is admissible: individual types have no version or lifecycle status (BI-17), and parameters are never stated in the vocabulary. Companion paths are relative to `concrete-experimental-database-vocab/`, use slash-separated segments of letters, digits, `.`, `-` and `_`, and must resolve to an existing file; absolute paths, URLs, backslashes and `..` are rejected. `documentation` is a nonempty array of distinct paths; `illustrations` is a nonempty array of `{ file, caption }` with distinct files. The location and format of companion files for individual types are decided with each approved definition.
+`term`, `definition`, `scope`, `limitations`, `aliases` and `schema` are required; `documentation` and `illustrations` are optional. No other key is admissible: individual types have no version or lifecycle status (BI-17), and parameters are never stated in the vocabulary. `documentation` is a nonempty array of distinct paths; `illustrations` is a nonempty array of `{ file, caption }` with distinct files. A definition without documentation companions or illustrations remains valid (BI-F02).
+
+### Companion file references (BI-F13)
+
+The project leader approved BI-F13, Option B (2026-12-28, recorded in CIVITA-ADR-EDB-0018): **repository-root-relative companion file references restricted to authorized directories, with integrity verification and no parent-directory traversal.** The convention applies to Boundary Interface Type companion resources only; other vocabularies keep their own conventions.
+
+| Resource | Reference and resolution |
+| --- | --- |
+| Scientific documentation | `documentation` entry `concrete-experimental-database-vocab/boundary_interface_types/<term>/<name>.md`, a Markdown file directly in the subdirectory named by the entry's own canonical identifier |
+| SVG illustration | `illustrations[].file` exactly `boundary-interface-figures/generated/<term>.svg` |
+| PDF illustration and TikZ source | Not referenced by the vocabulary: the `boundary-interface-figures/integrity.json` record of `<term>` names `generated/<term>.pdf` and `tikz/<term>.tex` with their SHA-256 checksums |
+| Caption | `illustrations[].caption`, the exact accepted caption. It may use the restricted inline markup of the accepted captions: code spans for schema identifiers, `**bold**` vector symbols and `<sub>` subscripts |
+| Manual PDF | Derived copy synchronized by civita-documentation from the adopted PDF, with source revision and checksum |
+| Browser SVG | The authoritative SVG of this repository, at a recorded source revision |
+
+All paths are resolved against the root of civita-experimental-database-schema. `checkBoundaryInterfacesResources` refuses URLs, absolute paths (including drive letters), backslashes, `..`, empty or `.` segments, characters other than ASCII letters, digits, `.`, `-` and `_` in a segment, paths outside the authorized directory of the reference kind, documentation outside the subdirectory of the entry's own canonical identifier or not in Markdown, illustrations that are not `<term>.svg` of the entry's own identifier, and missing files. Authoritative resolution (`authoritativeCompanionFiles`, `readContainedRepositoryFile`) joins the path to the real repository root, refuses any symbolic link along the path, requires the real path to remain inside the real authorized directory and requires a regular file. An illustration reference additionally requires an `integrity.json` record with status `adopted`, recorded paths consistent with the convention, SHA-256 checksums of the SVG, PDF and TikZ source matching the files, and SVG and PDF content of the right format; candidate illustrations (`candidate_pending_adoption`) cannot be referenced. Consumers in other repositories (civita-documentation generators, CIVITA Browser) apply the same convention and resolve resources only within these directories at a recorded revision; no consumer constructs a path or URL from an unchecked vocabulary value.
 
 ### Aliases
 
@@ -102,9 +121,9 @@ Aliases follow the Tests alias architecture (TST-05/05a, TST-20):
 
 Natural-language query normalization and alias discovery belong to future Search and Submission applications. Terms used as illustrations in the Phase 1 discussion are not approved aliases.
 
-## Admissibility and the empty vocabulary
+## Admissibility
 
-Only approved, complete definitions are admissible (BI-14, BI-17). The source schema fails closed: `boundary_interface_type` carries `"not": {}`, so a generic validator reading the source alone rejects every record. The generator replaces this with an exact `enum` once the vocabulary has entries and keeps `"not": {}` while it is empty, because an empty `enum` is not a valid schema.
+Only approved, complete definitions are admissible (BI-14, BI-17). The source schema fails closed: `boundary_interface_type` carries `"not": {}`, so a generic validator reading the source alone rejects every record. The generator replaces this with the exact `enum` of the vocabulary (currently `["platen"]`) and one dispatch clause per type; it would keep `"not": {}` for an empty vocabulary, because an empty `enum` is not a valid schema.
 
 A completed zero-parameter definition states `"parameters": false`; records of that type omit `parameters`. A definition without a `parameters` entry is incomplete and is refused. In records `parameters` is omitted when no type-specific parameter is required or supplied; when present it must be a nonempty object (`minProperties: 1`), as in TST-18. The resource check also refuses a vocabulary entry without a definition, a definition without a vocabulary entry, a schema pointer that does not name the entry's own definition, unresolved shared subschemas, open parameter objects, parameters without a physical description, numerical parameters without `x-civita-unit`, and a `required` list inconsistent with the mandatory parameters.
 
@@ -128,14 +147,15 @@ Semantic checks run only on structurally valid records. Type-specific validators
 ```sh
 npm install --no-save --no-package-lock ajv@8.20.0
 node build_boundary_interfaces_schema.mjs
-node --test tests/boundary_interfaces.test.mjs
+node --test tests/boundary_interfaces.test.mjs tests/platen.test.mjs tests/boundary_interface_figures.test.mjs
+node tools/validation/boundary_interface_figures.mjs
 ```
 
 **Deferred dataset-level validation** (BI-15, not implemented): identifier uniqueness, parent Test resolution and same-source consistency, specimen geometry compatibility, physical compatibility among interfaces (geometrical overlap alone is not a failure), consistency with independently reported Test parameters with appropriate tolerances (BI-10), supporting file existence and storage limits, graphical reconstruction of the specimen and its interfaces, and human scientific acceptance. Human acceptance cannot override mandatory automated constraints. Missing optional information that prevents full reconstruction does not invalidate an otherwise admissible record.
 
 ## Synthetic testing approach
 
-The regression suite builds synthetic resources from the authoritative common schema and the isolated fixture, whose metadata declares `synthetic: true` and whose terms all start with `synthetic_`. The three synthetic types exercise mandatory, optional, conditional, categorical and bounded parameters (`synthetic_alpha`), an approved zero-parameter definition (`synthetic_beta`) and an optional-only definition with a shared subschema (`synthetic_gamma`), with ambiguous, unambiguous and shared aliases, companion files and semantic errors and warnings. The synthetic types do not represent the four pilots, are never placed in authoritative resources and are never exposed in the Browser. Tests also confirm that the authoritative vocabulary is empty, that the generated and source schemas fail closed and that the pilot candidate names are inadmissible.
+The regression suite builds synthetic resources from the authoritative common schema and the isolated fixture, whose metadata declares `synthetic: true` and whose terms all start with `synthetic_`. The three synthetic types exercise mandatory, optional, conditional, categorical and bounded parameters (`synthetic_alpha`), an approved zero-parameter definition (`synthetic_beta`) and an optional-only definition with a shared subschema (`synthetic_gamma`), with ambiguous, unambiguous and shared aliases, companion files following BI-F13 (held in memory with an in-memory figure integrity record) and semantic errors and warnings. The synthetic types do not represent any pilot, are never placed in authoritative resources and are never exposed in the Browser. Tests also confirm that the authoritative vocabulary contains exactly `platen`, that the source schema fails closed, that the generated schema dispatches only `platen` and that the other pilot names are inadmissible. BI-F13 negative tests cover traversal, absolute paths, URLs, separators, unauthorized directories, symbolic-link escapes in a temporary repository, missing resources, mismatched identifiers, wrong formats, checksum mismatches and candidate status.
 
 ## Integrating an approved boundary interface type
 
@@ -169,10 +189,10 @@ Prerequisite: a scientific approval record covering the canonical name, definiti
 
    Use `"parameters": false` for an approved zero-parameter definition. Include `"required": ["parameters"]` exactly when there are mandatory parameters. Numerical parameters need `x-civita-unit`. Express conditional requirements inside the parameters schema with standard keywords (`if`/`then`/`else`, `dependentRequired`, `oneOf`). Put a technical subschema used by several types under `$defs/shared/$defs/` and reference it with `$ref` only where its scientific applicability is established.
 3. **Semantic rules**: add an entry to `boundaryInterfaceTypeSemanticValidators` in `tools/validation/boundary_interfaces.mjs`, either `null` or a function for approved intrinsic relationships that JSON Schema cannot express.
-4. **Companion files**: add approved documentation and illustrations under `concrete-experimental-database-vocab/` and reference them from the entry.
-5. **Regression tests** in `tests/boundary_interfaces.test.mjs`: valid minimal and complete records, each mandatory parameter, each bound and condition, closed parameters, semantic rules, and update the assertions that currently expect an empty authoritative vocabulary.
-6. **Documentation**: update this document and the README. In civita-documentation, write the authored catalog entry `boundary-interface-types/<term>.tex` and regenerate the manual. The first approved type also activates the dedicated Boundary Interface Types Catalog appendix (BI-T07 under ADR-EDB-0018 BI-F12); the manual generators stop with an error when an approved type exists while the catalog is inactive, and publish only illustrations whose status is `adopted` in `boundary-interface-figures/integrity.json` (see Limitations).
-7. **Integration**: run `node --test tests/*.test.mjs`, commit, integrate the latest `main` and publish under the Agent Development Policy. Update the project-management records. The Browser discovers approved definitions from the schema automatically. Public Browser presentation of the Boundary Interface Types vocabulary is a separate milestone that requires approved definitions and publication authorization (BI-17).
+4. **Companion files** (BI-F13): add approved documentation as `concrete-experimental-database-vocab/boundary_interface_types/<term>/<name>.md`; build the approved illustration in `boundary-interface-figures/` under CIVITA-ADR-EDB-0019, promote its `integrity.json` status to `adopted` in the same revision as the vocabulary entry, and reference `boundary-interface-figures/generated/<term>.svg` with the accepted caption. Illustrations are optional (BI-F02).
+5. **Regression tests**: a `tests/<term>.test.mjs` replaying the accepted validation cases (valid minimal and complete records, each mandatory parameter, each bound and condition, closed parameters, semantic rules), and update the assertions on the authoritative vocabulary in `tests/boundary_interfaces.test.mjs` and `tests/boundary_interface_figures.test.mjs`.
+6. **Documentation**: update this document and the README. In civita-documentation, write the authored catalog entry `boundary-interface-types/<term>.tex` and regenerate the manual at the new source revision. The dedicated Boundary Interface Types Catalog appendix was activated with the platen under BI-T07; the manual generators publish only illustrations whose status is `adopted` in `boundary-interface-figures/integrity.json`.
+7. **Integration**: run `node --test tests/*.test.mjs`, commit, integrate the latest `main` and publish under the Agent Development Policy. Update the project-management records. The Browser reads the vocabulary, definitions and adopted SVG illustrations from this repository at runtime.
 
 ## Legacy resources
 
@@ -182,10 +202,26 @@ Prerequisite: a scientific approval record covering the canonical name, definiti
 | `thermal_boundary_conditions.json`, `hygral_boundary_conditions.json` (three terms each, including `unknown`) | Retained for review under BI-13. Describe broad exposure states rather than physical interface configurations. | Scientific Manual Appendix B lists them as retained for review. Consolidate concepts such as sealing, insulation and exposure into individually approved types; unknown conditions are omitted, not modeled. Archive as nonauthoritative and remove from active validation and presentation once dependencies are resolved. |
 | `concrete_data_collection_template.xlsx` | Manually maintained by the project owner; not modified. | Still uses the combined apparatus worksheet and legacy environmental fields. Proposed changes are reported to the project leader in the project-management records. |
 
+## Adopted boundary interface types
+
+### `platen` (BI-T07)
+
+| Item | Record |
+| --- | --- |
+| Scientific approval | PL-D01 to PL-D14 including PL-D12a, and final package acceptance PL-D15 (2026-12-27), after independent verification under BI-T02.4; canonical integration authorized under BI-T07 (2026-12-28) |
+| Source package | `cusatis_2026_12_27_1_platen.zip`, SHA-256 `b132152ce2d97263585b9e586044cb57ba3b8a9dba726e8ab95e279bdcc12388` (private contribution record, not published here; internal `SHA256SUMS.txt` verified) |
+| Vocabulary entry | Definition, scope, limitations and empty alias list of `candidate/platen.vocabulary.entry.json`, unchanged; companion references rewritten to the BI-F13 convention; caption replaced by the accepted revised caption (schema revision `b454eba`, accepted under PL-D15) |
+| Definition | `candidate/platen.schema.fragment.json` under `$defs/boundary_interface_types/$defs/platen`, with two documented adaptations: the description references the approval record, and the unit annotations `1` and `kg/m³` are written as the equivalent CIVITA-wide Units Library identifiers `dimensionless` and `kg_m3` (CIVITA-ADR-0017). No property, requirement, constraint, enumeration or condition changed; `tests/platen.test.mjs` verifies the equivalence |
+| Semantic registry | `platen: null` (PL-D10: no additional intrinsic semantic validator) |
+| Companion documentation | [`platen.md`](concrete-experimental-database-vocab/boundary_interface_types/platen/platen.md) from the package overlay, with editorial adaptations only: the reference illustration link and caption location (now the authoritative SVG and the vocabulary entry; the PNG preview and `caption.txt` are not used), the location of the authoritative definition with the Units Library identifiers, and the approval and integration statement |
+| Illustration | `boundary-interface-figures/` `tikz/platen.tex`, `generated/platen.pdf`, `generated/platen.svg`, byte-identical to the accepted assets, promoted from `candidate_pending_adoption` to `adopted` |
+| Validation cases | 76 accepted synthetic cases (21 valid, 55 invalid) replayed unchanged against the production validator |
+
 ## Current limitations
 
-- No admissible boundary interface type; every Boundary Interface record is rejected. Common infrastructure readiness is not operational scientific data ingestion readiness.
-- Units are free strings; there is no approved unit vocabulary for parameters.
+- Only `platen` is admissible. Local record validation is not operational scientific data ingestion readiness.
+- `x-civita-unit` values are not validated against the CIVITA-wide Units Library by the generator; the platen uses Units Library identifiers, verified by its tests. Dimensional verification is a Task 08.09 matter.
 - No dataset-level validation, graphical reconstruction, storage, Submission or Search adoption, Authoring or Auditing Skill, or formal release.
-- The Scientific Manual infrastructure for the Boundary Interface Types Catalog is implemented but inactive (BI-T06, ADR-EDB-0018 BI-F12): its generators document every vocabulary entry key and every type definition, but no dedicated appendix is published until the first type is approved and the catalog is activated under BI-T07. The empty vocabulary remains documented in Appendix C.
-- Public CIVITA Browser presentation is limited to the read-only draft common entity, authorized for scientific inspection. The Boundary Interface Types vocabulary is not publicly presented until approved definitions exist and publication is authorized.
+- The Boundary Interface Types Catalog of the Scientific Manual is activated with the platen under BI-T07 (dedicated appendix under CIVITA-ADR-DOC-0001); Appendix C points to it.
+- The CIVITA Browser presents the Boundary Interface Types vocabulary, with the platen and its adopted SVG, under BI-T07.
+- BI-T07 is implemented and awaits formal project-leader acceptance; BI-T08 (legacy reconciliation and workbook recommendations) and BI-T09 (final audit and entity closure) are pending.

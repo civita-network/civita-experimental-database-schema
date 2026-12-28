@@ -99,9 +99,33 @@ test("the shared style only adds civita/bi/ and CivitaBI definitions and redefin
   for (const name of [...colors, ...macros]) assert.equal(inherited.includes(name), false, `${name} must not exist upstream`);
 });
 
-test("candidate isolation: the production vocabulary is unchanged in scope and registers no figure asset", () => {
-  assert.deepEqual(vocabulary.entries, [], "no boundary interface type is approved; admission remains fail-closed");
-  assert.equal(JSON.stringify(vocabulary).includes("boundary-interface-figures"), false);
+test("adoption and candidate isolation: the production vocabulary registers exactly the adopted platen and its adopted SVG (BI-T07, BI-F13)", () => {
+  const integrity = readJson(new URL("integrity.json", figures));
+  assert.deepEqual(vocabulary.entries.map(({ term }) => term), ["platen"]);
+  assert.deepEqual(Object.fromEntries(Object.entries(integrity.illustrations).map(([term, record]) => [term, record.status])), { platen: "adopted" });
+  const references = JSON.stringify(vocabulary).match(/boundary-interface-figures\/[^"]*/g);
+  assert.deepEqual(references, ["boundary-interface-figures/generated/platen.svg"]);
+  // Accepted illustration assets are preserved byte-for-byte (BI-T02, PL-D15).
+  assert.deepEqual({ source: integrity.illustrations.platen.source_sha256, pdf: integrity.illustrations.platen.pdf_sha256, svg: integrity.illustrations.platen.svg_sha256 }, {
+    source: "adbaa7ad801fa3a4b6b0721610e29b86a2e7d31892b277b35b2a2190536ad967",
+    pdf: "0af202d20e2226543385958d63249b6e3e65dd927059632c208f12be26e0f136",
+    svg: "e0b6e871ce401c375b7f41178aa86b9b60429f009b63d418269316f0cc6d7152",
+  });
+  for (const [key, path] of Object.entries(illustrationFiles("platen"))) {
+    assert.equal(sha256(readFileSync(join(figuresPath, path))), integrity.illustrations.platen[`${key}_sha256`], path);
+  }
+});
+
+test("F3: the reference implementation status records the adopted platen without claiming every role is qualified", () => {
+  assert.match(standard.reference_implementation.status, /^adopted: the platen illustration/);
+  assert.match(standard.reference_implementation.status, /environmental and other nonmechanical roles await future qualification/);
+  assert.deepEqual(standard.roles.qualification.qualified_by_an_adopted_illustration,
+    ["specimen", "defined_interface_component", "intermediate_layer", "orientation_vector", "hidden_edges"]);
+  for (const role of ["surrounding_medium", "treated_or_exposed_surface", "contextual_component", "contact_surface"]) {
+    assert.equal(standard.roles.qualification.qualified_by_an_adopted_illustration.includes(role), false, role);
+    assert.ok(standard.roles.qualification.exercised_by_style_self_test.includes(role), role);
+  }
+  assert.match(standard.roles.qualification.limitation, /Not every graphical role is scientifically qualified/);
 });
 
 // Isolated negative tests: a temporary copy of boundary-interface-figures/ with a SYNTHETIC candidate illustration.
@@ -261,6 +285,80 @@ test("negative: unintended registration of a candidate in the production vocabul
   detects(fixture(null, { vocabulary: referenced }), /references \.\.\/boundary-interface-figures\/generated\/synthetic_fixture_interface\.svg, which is not an adopted illustration/);
   detects(fixture((dir) => editIntegrity(dir, (integrity) => { integrity.illustrations[TERM].status = "adopted"; })),
     new RegExp(`^${TERM} is recorded as adopted but is not an entry of the production Boundary Interface Types vocabulary`));
+});
+
+test("negative: inconsistent adoption and illustration references of the production vocabulary are detected (BI-F13)", () => {
+  const unreferenced = clone(vocabulary);
+  delete unreferenced.entries[0].illustrations;
+  detects(fixture(null, { vocabulary: unreferenced }), /^platen is recorded as adopted but its vocabulary entry does not reference boundary-interface-figures\/generated\/platen\.svg/);
+  const pdfReference = clone(vocabulary);
+  pdfReference.entries[0].illustrations[0].file = "boundary-interface-figures/generated/platen.pdf";
+  detects(fixture(null, { vocabulary: pdfReference }), /references boundary-interface-figures\/generated\/platen\.pdf; its adopted illustration reference must be/);
+  // A candidate illustration cannot be published as adopted through the vocabulary.
+  const candidateReference = clone(vocabulary);
+  candidateReference.entries[0].illustrations.push({ file: `boundary-interface-figures/${files.svg}`, caption: "x" });
+  detects(fixture(null, { vocabulary: candidateReference }), /references boundary-interface-figures\/generated\/synthetic_fixture_interface\.svg, which is not an adopted illustration/);
+  detects(fixture((dir) => editIntegrity(dir, (integrity) => { integrity.illustrations.platen.status = "candidate_pending_adoption"; })),
+    /^platen is a candidate illustration but is registered in the production Boundary Interface Types vocabulary/,
+    /references boundary-interface-figures\/generated\/platen\.svg, which is not an adopted illustration/);
+  detects(fixture((dir) => writeFileSync(join(dir, "generated/platen.svg"), `${readFileSync(join(figuresPath, "generated/platen.svg"), "utf8")} `)),
+    /generated\/platen\.svg: checksum mismatch/);
+  detects(fixture((dir) => rmSync(join(dir, "generated/platen.pdf"))), /generated\/platen\.pdf is missing \(required\)/);
+});
+
+// F2: the validator runs from the command line, reports findings and fails with a nonzero exit code.
+const validatorPath = fileURLToPath(new URL("tools/validation/boundary_interface_figures.mjs", root));
+const runCli = (args = []) => spawnSync(process.execPath, [validatorPath, ...args], { encoding: "utf8" });
+function cliRoot(defect) {
+  const directory = join(fixtureRoot, `cli-${++fixtureCount}`);
+  cpSync(figuresPath, join(directory, "boundary-interface-figures"), { recursive: true });
+  mkdirSync(join(directory, "concrete-experimental-database-vocab"), { recursive: true });
+  cpSync(fileURLToPath(vocabularyUrl), join(directory, "concrete-experimental-database-vocab", "boundary_interface_types.json"));
+  defect?.(directory);
+  return directory;
+}
+
+test("F2: the command line validates the authoritative resources and exits with 0", () => {
+  const result = runCli();
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /Boundary Interface figure validation passed/);
+  assert.match(result.stdout, /platen \(adopted\)/);
+  assert.equal(result.stderr, "");
+  const copy = runCli(["--root", cliRoot()]);
+  assert.equal(copy.status, 0, copy.stderr);
+});
+
+test("F2: the command line reports findings and exits nonzero on invalid resources", () => {
+  const svg = runCli(["--root", cliRoot((dir) => appendFileSync(join(dir, "boundary-interface-figures/generated/platen.svg"), " "))]);
+  assert.equal(svg.status, 1);
+  assert.match(svg.stderr, /failed with \d+ finding/);
+  assert.match(svg.stderr, /generated\/platen\.svg: checksum mismatch/);
+  const status = runCli(["--root", cliRoot((dir) => {
+    const path = join(dir, "boundary-interface-figures/integrity.json");
+    writeFileSync(path, readFileSync(path, "utf8").replace("\"adopted\"", "\"candidate_pending_adoption\""));
+  })]);
+  assert.equal(status.status, 1);
+  assert.match(status.stderr, /platen is a candidate illustration but is registered/);
+  const metadata = runCli(["--root", cliRoot((dir) => {
+    const path = join(dir, "boundary-interface-figures/boundary_interface_figure_design_standard.json");
+    const edited = JSON.parse(readFileSync(path, "utf8"));
+    edited.metadata.status = "released";
+    writeFileSync(path, JSON.stringify(edited));
+  })]);
+  assert.equal(metadata.status, 1);
+  assert.match(metadata.stderr, /metadata\.status must be draft/);
+  const missing = runCli(["--root", cliRoot((dir) => rmSync(join(dir, "concrete-experimental-database-vocab"), { recursive: true }))]);
+  assert.equal(missing.status, 2);
+  assert.match(missing.stderr, /could not load its resources/);
+  assert.equal(runCli(["--unknown"]).status, 2);
+});
+
+test("F2: importing the validator runs no validation and does not terminate the importer", () => {
+  const script = `await import(${JSON.stringify(new URL("tools/validation/boundary_interface_figures.mjs", root).href)}); console.log("importer continued");`;
+  const result = spawnSync(process.execPath, ["--input-type=module", "-e", script], { encoding: "utf8" });
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.stdout, "importer continued\n");
+  assert.equal(result.stderr, "");
 });
 
 // Compilation of the synthetic style self-test (BIF-D11, BIF-D13), when the documented toolchain is installed.

@@ -2,11 +2,11 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://civita.network/schemas/experimental/boundary_interfaces.schema.json",
   "title": "CIVITA Experimental Boundary Interfaces Schema",
-  "description": "A Boundary Interface represents a physical interface through which interactions between an experimental specimen and its external environment are established, controlled, or restricted during testing. It may involve a distinct physical component, a surrounding medium, or a treated or exposed specimen surface. Its interface function does not provide measurements. Common infrastructure only: no boundary interface type is admissible until its scientific definition is approved.",
+  "description": "A Boundary Interface represents a physical interface through which interactions between an experimental specimen and its external environment are established, controlled, or restricted during testing. It may involve a distinct physical component, a surrounding medium, or a treated or exposed specimen surface. Its interface function does not provide measurements. Only scientifically approved boundary interface types, defined under $defs/boundary_interface_types, are admissible.",
   "metadata": {
     "id": "civita.experimental.boundary_interfaces",
     "title": "CIVITA Experimental Boundary Interfaces Schema",
-    "description": "A Boundary Interface represents a physical interface through which interactions between an experimental specimen and its external environment are established, controlled, or restricted during testing. It may involve a distinct physical component, a surrounding medium, or a treated or exposed specimen surface. Its interface function does not provide measurements. Common infrastructure only: no boundary interface type is admissible until its scientific definition is approved.",
+    "description": "A Boundary Interface represents a physical interface through which interactions between an experimental specimen and its external environment are established, controlled, or restricted during testing. It may involve a distinct physical component, a surrounding medium, or a treated or exposed specimen surface. Its interface function does not provide measurements. Only scientifically approved boundary interface types, defined under $defs/boundary_interface_types, are admissible.",
     "type": "record_schema",
     "version": "1.0.0",
     "status": "draft",
@@ -65,8 +65,233 @@
   },
   "$defs": {
     "boundary_interface_types": {
-      "$comment": "Approved boundary interface type definitions, one per boundary_interface_types.json entry, keyed by canonical identifier under $defs. Each constrains parameters only. Empty until the first definition is approved.",
-      "$defs": {}
+      "$comment": "Approved boundary interface type definitions, one per boundary_interface_types.json entry, keyed by canonical identifier under $defs. Each constrains parameters only.",
+      "$defs": {
+        "platen": {
+          "type": "object",
+          "description": "Canonical Boundary Interface Type platen. Approved scientific decisions PL-D01 to PL-D15, including PL-D12a (2026-12-27; Workstream 01.09, BI-T02, CIVITA-ADR-EDB-0018); canonically integrated under BI-T07. Intrinsic constraints are expressed entirely in this definition (PL-D10); dataset-level compatibility checks are separate (BI-15).",
+          "properties": {
+            "parameters": {
+              "type": "object",
+              "description": "Reported platen geometrical, physical and seating characteristics.",
+              "additionalProperties": false,
+              "required": [
+                "normal_direction"
+              ],
+              "properties": {
+                "shape": {
+                  "type": "string",
+                  "description": "Nominal bearing-surface shape of the uniform-thickness plate.",
+                  "enum": [
+                    "circular",
+                    "rectangular"
+                  ]
+                },
+                "diameter": {
+                  "type": "number",
+                  "description": "Diameter of the circular platen.",
+                  "x-civita-unit": "mm",
+                  "exclusiveMinimum": 0
+                },
+                "length": {
+                  "type": "number",
+                  "description": "First in-plane dimension of the rectangular platen; the x, y, z normal axes correspond to y, z, x length directions, respectively.",
+                  "x-civita-unit": "mm",
+                  "exclusiveMinimum": 0
+                },
+                "width": {
+                  "type": "number",
+                  "description": "Second in-plane dimension of the rectangular platen; the x, y, z normal axes correspond to z, x, y width directions, respectively.",
+                  "x-civita-unit": "mm",
+                  "exclusiveMinimum": 0
+                },
+                "thickness": {
+                  "type": "number",
+                  "description": "Uniform platen thickness along the signed normal direction.",
+                  "x-civita-unit": "mm",
+                  "exclusiveMinimum": 0
+                },
+                "center": {
+                  "type": "array",
+                  "description": "Three coordinates of the geometric center of the specimen-facing bearing surface in the inherited specimen Geometry coordinate system, ordered x, y, z.",
+                  "minItems": 3,
+                  "maxItems": 3,
+                  "x-civita-unit": "mm",
+                  "items": {
+                    "type": "number",
+                    "description": "Coordinate component in the specimen Geometry coordinate system.",
+                    "x-civita-unit": "mm"
+                  }
+                },
+                "normal_direction": {
+                  "type": "string",
+                  "description": "Signed specimen Geometry coordinate axis directed from the specimen-facing bearing surface toward the platen body.",
+                  "enum": [
+                    "+x",
+                    "-x",
+                    "+y",
+                    "-y",
+                    "+z",
+                    "-z"
+                  ]
+                },
+                "material": {
+                  "type": "string",
+                  "description": "Reported platen material designation, including grade when available.",
+                  "minLength": 1,
+                  "pattern": "\\S"
+                },
+                "elastic_modulus": {
+                  "type": "number",
+                  "description": "Young's modulus of the platen material.",
+                  "x-civita-unit": "MPa",
+                  "exclusiveMinimum": 0
+                },
+                "poisson_ratio": {
+                  "type": "number",
+                  "description": "Conventional isotropic Poisson's ratio of the platen material.",
+                  "x-civita-unit": "dimensionless",
+                  "exclusiveMinimum": -1,
+                  "maximum": 0.5
+                },
+                "density": {
+                  "type": "number",
+                  "description": "Mass density of the platen material.",
+                  "x-civita-unit": "kg_m3",
+                  "exclusiveMinimum": 0
+                },
+                "contact_condition": {
+                  "type": "string",
+                  "description": "Reported physical contact configuration, including combinations of surface treatments and intermediate layers.",
+                  "minLength": 1,
+                  "pattern": "\\S"
+                },
+                "lubricant": {
+                  "type": "string",
+                  "description": "Reported lubricant identification.",
+                  "minLength": 1,
+                  "pattern": "\\S"
+                },
+                "bonding_material": {
+                  "type": "string",
+                  "description": "Reported bonding material identification.",
+                  "minLength": 1,
+                  "pattern": "\\S"
+                },
+                "friction_coefficient": {
+                  "type": "number",
+                  "description": "Reported, experimentally characterized coefficient of friction.",
+                  "x-civita-unit": "dimensionless",
+                  "minimum": 0
+                },
+                "intermediate_layers": {
+                  "type": "array",
+                  "description": "Ordered intermediate layers from the specimen surface toward the platen body.",
+                  "minItems": 1,
+                  "items": {
+                    "type": "object",
+                    "description": "One reported intermediate layer.",
+                    "additionalProperties": false,
+                    "minProperties": 1,
+                    "properties": {
+                      "material": {
+                        "type": "string",
+                        "description": "Reported layer material identification.",
+                        "minLength": 1,
+                        "pattern": "\\S"
+                      },
+                      "thickness": {
+                        "type": "number",
+                        "description": "Layer thickness.",
+                        "x-civita-unit": "mm",
+                        "exclusiveMinimum": 0
+                      },
+                      "elastic_modulus": {
+                        "type": "number",
+                        "description": "Young's modulus of the layer material.",
+                        "x-civita-unit": "MPa",
+                        "exclusiveMinimum": 0
+                      },
+                      "poisson_ratio": {
+                        "type": "number",
+                        "description": "Conventional isotropic Poisson's ratio of the layer material.",
+                        "x-civita-unit": "dimensionless",
+                        "exclusiveMinimum": -1,
+                        "maximum": 0.5
+                      }
+                    }
+                  }
+                },
+                "seating_type": {
+                  "type": "string",
+                  "description": "Reported physical seating arrangement; fixed denotes no intentional articulation, not a stationary platen; spherical permits angular adjustment, hinged permits rotation about an axis.",
+                  "enum": [
+                    "fixed",
+                    "spherical",
+                    "hinged"
+                  ]
+                }
+              },
+              "allOf": [
+                {
+                  "if": {
+                    "required": [
+                      "diameter"
+                    ]
+                  },
+                  "then": {
+                    "required": [
+                      "shape"
+                    ],
+                    "properties": {
+                      "shape": {
+                        "const": "circular"
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "required": [
+                      "length"
+                    ]
+                  },
+                  "then": {
+                    "required": [
+                      "shape"
+                    ],
+                    "properties": {
+                      "shape": {
+                        "const": "rectangular"
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "required": [
+                      "width"
+                    ]
+                  },
+                  "then": {
+                    "required": [
+                      "shape"
+                    ],
+                    "properties": {
+                      "shape": {
+                        "const": "rectangular"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "required": [
+            "parameters"
+          ]
+        }
+      }
     }
   }
 }

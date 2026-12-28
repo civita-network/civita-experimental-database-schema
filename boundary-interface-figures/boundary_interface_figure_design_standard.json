@@ -151,8 +151,8 @@
     "local_styles": "Local styles are permitted when justified in the illustration source and README and compliant with this standard; they do not redefine inherited roles (BIF-D09).",
     "qualification": {
       "exercised_by_style_self_test": ["defined_interface_component", "contact_surface", "intermediate_layer", "surrounding_medium", "treated_or_exposed_surface", "contextual_component", "orientation_vector", "hidden_edges"],
-      "qualified_by_an_adopted_illustration": [],
-      "limitation": "No canonical illustration has been adopted. The extension roles are verified for compilation, PDF/SVG conversion and grayscale distinguishability by the synthetic style self-test only. Qualification of environmental and nonmechanical roles is expected through future contributions and is not a closure prerequisite (BIF-D16)."
+      "qualified_by_an_adopted_illustration": ["specimen", "defined_interface_component", "intermediate_layer", "orientation_vector", "hidden_edges"],
+      "limitation": "Qualified by the adopted platen illustration (BI-T07, 2026-12-28): specimen, defined_interface_component, intermediate_layer, orientation_vector and hidden_edges, all in a mechanical interface. Exercised only by the synthetic style self-test (compilation, PDF/SVG conversion and grayscale distinguishability): defined_interface_component_schematic, contact_surface, surrounding_medium, treated_or_exposed_surface and contextual_component. Not every graphical role is scientifically qualified. Qualification of environmental and nonmechanical roles is expected through future reviewed contributions and is not a closure prerequisite (BIF-D16)."
     }
   },
   "spatial_reference": {
@@ -329,7 +329,7 @@
     "baseline": "The existing project-leader platen pilot package is the baseline; audit conformity and revise only necessary graphical and technical aspects.",
     "preserve": ["approved scientific definition", "schema", "parametrization"],
     "panel_organization": "Retain the three-panel organization unless a nonconformity is identified.",
-    "status": "pending: no candidate asset is present in this directory (see README.md, Known limitations).",
+    "status": "adopted: the platen illustration (tikz/platen.tex, generated/platen.pdf, generated/platen.svg; status adopted in integrity.json) is the first authoritative reference implementation of this standard, adopted with the canonical Boundary Interface Type platen under BI-T07 (2026-12-28). It qualifies the specimen, defined interface component, intermediate layer, orientation vector and hidden-edge roles; the other roles are verified only by the synthetic style self-test, and environmental and other nonmechanical roles await future qualification (roles.qualification). Resolves maintenance finding F3.",
     "on_adoption": "First authoritative reference implementation of this standard."
   },
   "versioning": {

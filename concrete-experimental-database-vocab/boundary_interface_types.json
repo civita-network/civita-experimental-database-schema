@@ -2,7 +2,7 @@
   "metadata": {
     "id": "civita.experimental.boundary_interface_types",
     "title": "CIVITA Boundary Interface Types",
-    "description": "Scientifically approved canonical boundary interface types of the Experimental Database Boundary Interfaces entity, distinguished by physical interface configuration, with their scope, limitations, aliases and companion documentation. Geometrical and physical parameters are defined in boundary_interfaces.schema.json. No boundary interface type has been approved yet.",
+    "description": "Scientifically approved canonical boundary interface types of the Experimental Database Boundary Interfaces entity, distinguished by physical interface configuration, with their scope, limitations, aliases and companion documentation. Geometrical and physical parameters are defined in boundary_interfaces.schema.json. Companion documentation and illustration references are repository-root-relative paths restricted to authorized directories (BI-F13, CIVITA-ADR-EDB-0018).",
     "type": "vocabulary",
     "version": "1.0.0",
     "status": "draft",
@@ -11,5 +11,23 @@
   "vocabulary_name": "boundary_interface_types",
   "field_name": "boundary_interface_type",
   "naming_convention": "lowercase_underscore_separated",
-  "entries": []
+  "entries": [
+    {
+      "term": "platen",
+      "definition": "A platen is a plate-like mechanical component with a nominally planar bearing surface through which mechanical interactions between a specimen and its external environment are established.",
+      "scope": "Loading, reaction, stationary and moving platens independently of experimental function; circular or rectangular plates of uniform thickness with axis-aligned signed normals; direct, lubricated and bonded contact, capping and intermediate layers, differing materials and seating arrangements; full-area and partial-area loading. No rigidity, uniform stresses, frictionless contact or idealized kinematic restraint is assumed.",
+      "limitations": "Nonplanar surfaces, other plate shapes, variable thickness, normals not aligned with specimen axes, arbitrary in-plane rotation of rectangular plates, detailed nonlinear constitutive properties, testing-machine compliance, computational contact laws, loading histories and measurement configurations are not represented by this parametrization. Partial records satisfying mandatory requirements are admissible.",
+      "aliases": [],
+      "schema": "boundary_interfaces.schema.json#/$defs/boundary_interface_types/$defs/platen",
+      "documentation": [
+        "concrete-experimental-database-vocab/boundary_interface_types/platen/platen.md"
+      ],
+      "illustrations": [
+        {
+          "file": "boundary-interface-figures/generated/platen.svg",
+          "caption": "Illustrative geometrical and physical configurations of the Boundary Interface Type `platen`. (a) Position and orientation relative to the specimen coordinate system, with origin O and axes x, y and z: C is the center of the specimen-facing bearing surface, its position vector **c** = (c<sub>x</sub>, c<sub>y</sub>, c<sub>z</sub>) corresponds to `center` (mm), and the unit normal **n**, directed from the bearing surface toward the platen body, corresponds to `normal_direction` (here +z); hidden edges are dashed. (b) Geometrical parametrization (`shape`) of circular and rectangular platens of uniform thickness. The geometrical dimensions are identified directly by their schema identifiers: `diameter` (D), `length` (L), `width` (W), and `thickness` (h), all expressed in mm. For a normal along z, length is measured along x and width along y. (c) Representative direct, lubricated and intermediate-layer contact configurations (`contact_condition`, `lubricant`, `intermediate_layers`); intermediate layers are ordered from the specimen toward the platen body and are characterized within the platen record. Only `normal_direction` is required; all other parameters are optional. The cube specimen (Geometry Library configuration GLOB-GEO0002), the relative dimensions, the platen offset, the positive z orientation, the number and materials of layers, and full-area loading are representative and do not constitute requirements of the canonical type. The figure prescribes no rigidity, seating arrangement, motion, loading function or control, friction or bonding idealization, and implies no computational contact law. Layer and film thicknesses are exaggerated for clarity."
+        }
+      ]
+    }
+  ]
 }
