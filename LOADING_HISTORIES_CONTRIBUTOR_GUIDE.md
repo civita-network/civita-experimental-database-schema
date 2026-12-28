@@ -50,6 +50,8 @@ If a stage ends on an event, such as specimen failure, a force threshold or the 
 
 For a tabulated stage, the first and last rows define its domain; leave out `begin_time` and `end_time`, or give exactly those times. The last row is the final value of the stage. For a repeated sequence, give `period` or `frequency` when known. Set `reference_extent_complete: true` only when the constituents cover the complete reference cycle from its first beginning to its last end; the period is then derived from them.
 
+A single tabulated row is a point observation. Two point stages at the same time are an error, even with equal values or different control; so are two point constituents at the same time within a reference sequence. Do not place a point inside an interval stage; a point at the boundary of an interval is allowed. At a shared boundary the following stage governs, so a point immediately before a stage that begins at the same time is kept in the record but does not supply the value there; a point at the end of the last stage governs the end. In a repeated sequence the last executed constituent governs the end, even for a fractional final repetition: the constituent that would start exactly at the end is not started.
+
 Use one representation throughout: if the history is scalar, every stage is scalar, even when `value_type` is omitted.
 
 ## 5. Check the record
@@ -62,7 +64,7 @@ import("./tools/validation/loading_histories.mjs").then(({ createLoadingHistorie
 });' record.json
 ```
 
-Errors must be fixed. Warnings point to possible inconsistencies worth checking, such as redundant parameters that disagree beyond the computational tolerance of $10^{-9}$ (relative); the record keeps the values as reported and the affected stage is not reconstructed. Qualifiers such as `monotonic` are checked against the established history and are an error only when contradicted. The `unit_dimension_unverified` notice is expected, because unit dimensions cannot be verified yet. Derived values, such as a period computed from the frequency, are reported for checking and are not added to the record.
+Errors must be fixed. Warnings point to possible inconsistencies worth checking, such as redundant parameters that disagree beyond the computational tolerance of $10^{-9}$ (relative); the record keeps the values as reported and the affected stage is not reconstructed. Qualifiers such as `monotonic`, `periodic`, `cyclic` and `stepwise` are checked against the established history and the prescribed laws and are an error only when contradicted; when the record does not establish them, no diagnostic is given. For example, `periodic` on a single constant stage, `cyclic` on a monotonic ramp, or `stepwise` on a linear ramp is an error. Qualifiers are never added or removed for you. The `unit_dimension_unverified` notice is expected, because unit dimensions cannot be verified yet. Derived values, such as a period computed from the frequency, are reported for checking and are not added to the record.
 
 ## 6. Ask when unsure
 

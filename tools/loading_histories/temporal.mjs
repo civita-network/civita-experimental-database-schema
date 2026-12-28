@@ -46,6 +46,18 @@
 // - Qualifier evidence (LH-F16): only the executed history is evidence; a terminal observation is excluded where an
 //   incoming stage or repetition governs that time; a definitively constant history contradicts periodic.
 // - Numerical phase (LH-F22): periodic positions are reduced to a local cycle coordinate before breakpoint comparison.
+//
+// Final scientific clarifications under LH-T08.3a (decisions LH-R09, LH-R10, LH-R11; no new schema concept, parametrization
+// or tolerance):
+// - Terminal ownership (LH-R09): at the terminal boundary of a repeated sequence the final executed constituent governs; a
+//   positive-duration constituent beginning at that boundary is not activated, while an explicitly included single-point
+//   constituent located there governs it (finalExecuted, sequencePieces).
+// - Point domains (LH-R10): two point domains at one established coordinate are a structural chronology error, among stages
+//   (assessChronology) and among the constituents of a reference sequence before repetition; no value is selected at the
+//   contradictory coordinate. Coincidence produced only by translating repetitions is not a duplication.
+// - Qualifier evidence (LH-R11): each evidence piece records whether its executed domain is established as constant,
+//   piecewise constant or continuously varying (form), and prescriptionEvidence identifies explicitly prescribed periodic laws
+//   and repeated reference cycles, so that the validator can verify periodic, cyclic and stepwise conservatively.
 
 export const LIBRARY_VERSION = "1.0.0";
 export const RELATIVE_TOLERANCE = 1e-9;
@@ -310,6 +322,15 @@ export function assessChronology(stages) {
       issues.push(issue("error", "transition_without_preceding_stage", `${s.path}/transition`, "The first stage has no preceding stage."));
     }
   });
+  // Point-domain uniqueness (LH-R10.4 to LH-R10.7, LH-R10.18): two point domains at one established coordinate are a definitive
+  // structural chronology error, whatever their values or control configurations. Only established coordinates (explicit or
+  // unambiguously derived) participate; a coincidence that depends on an unresolved discrepancy is not definitive.
+  for (const [j, k, t] of duplicatePoints(stages, domains)) {
+    issues.push(issue("error", "stage_point_domain_duplicate", `${stages[k].path}`,
+      `Stages ${j} and ${k} are both point domains at ${t} s; two point domains cannot occupy the same coordinate of one history, even with equal values (LH-R10).`,
+      { stage: k, preceding_stage: j, time: t }));
+    conflicts.push({ stages: [j, k], from: t, to: t, point: true });
+  }
   stages.forEach((s, k) => {
     const d = domains[k];
     const path = s.path;
@@ -346,6 +367,18 @@ export function assessChronology(stages) {
     }
   });
   return { issues, conflicts };
+}
+
+/** Pairs [j, k, t] of point domains (j < k) at one established coordinate t (LH-R10); shared by stages and constituents. */
+export function duplicatePoints(items, domains = items.map(stageDomain)) {
+  const out = [];
+  const points = items.map((s, i) => ({ s, i, d: domains[i] })).filter(({ s, d }) => s.pointDomain && d.status === "established" && d.begin !== undefined);
+  for (let a = 0; a < points.length; a += 1) {
+    for (let b = a + 1; b < points.length; b += 1) {
+      if (nearlyEqual(points[a].d.begin, points[b].d.begin, 0)) out.push([points[a].i, points[b].i, points[b].d.begin]);
+    }
+  }
+  return out;
 }
 
 const chronologyCache = new WeakMap();
@@ -964,6 +997,13 @@ function resolveRepeatedSequence(stage, p, resolved, options) {
     }
     if (c.begin !== undefined || c.end !== undefined) previous = c;
   });
+  // Point-domain uniqueness within the reference sequence, verified before repetition (LH-R10.14); translated repetitions
+  // whose terminal and initial points coincide are not compared (LH-R10.15).
+  for (const [j, k, t] of duplicatePoints(constituents)) {
+    resolved.issues.push(issue("error", "sequence_point_domain_duplicate", `${path}/parameters/sequence/${k}`,
+      `Constituents ${j} and ${k} are both point domains at reference time ${t} s; two point domains cannot occupy the same coordinate of a reference sequence (LH-R10).`,
+      { constituent: k, preceding_constituent: j, time: t }));
+  }
   const lawKnown = T > 0 && tb !== undefined && constituents.length > 0;
   resolved.law = lawKnown ? { kind: "repeated_sequence", period: T, cycles: known.N } : undefined;
   // Reference coordinate of t: repetition k and tau in [t_b, t_b + T); x snapped at repetition boundaries.
@@ -1002,21 +1042,26 @@ function resolveRepeatedSequence(stage, p, resolved, options) {
 }
 
 /**
- * Terminal convention of a repeated sequence ending at reference time tauEnd (LH-R05): the final executed
- * constituent is the last constituent that began before tauEnd. At its own end it applies its terminal
- * convention (the final supplied value of a tabulated constituent); truncated within its domain it gives
- * the supplied value at a tabulated coordinate and otherwise its left limit. Within an undocumented
- * interval the value is unspecified. closed: the final repetition is complete, so the reference domain
- * [t_b, t_b + T] is executed including its end, and a single-point constituent located exactly at t_b + T
- * is the final executed constituent and governs the terminal boundary (incoming ownership among constituents;
- * specification section 15.9). Truncation of a fractional repetition exactly at a constituent beginning is not
- * covered by this rule; the outgoing constituent's convention is retained there (referred for clarification).
+ * Terminal convention of a repeated sequence ending at reference time tauEnd (LH-R05, LH-R09): the final executed
+ * constituent governs the terminal boundary. A constituent of positive duration is executed only when it begins before
+ * tauEnd; one beginning exactly at tauEnd is not activated and no additional constituent or repetition is introduced
+ * (LH-R09.4, LH-R09.5). A single-point constituent explicitly located at tauEnd is executed and governs the terminal boundary,
+ * whether the final repetition is complete (closed, tauEnd = t_b + T) or fractional (LH-R09.8, LH-R10.12). Otherwise the last
+ * constituent that began before tauEnd applies its terminal convention at its own end (the final supplied value of a
+ * tabulated constituent, LH-R09.7) and, truncated within its domain, the supplied value at a tabulated coordinate or its left
+ * limit (LH-R09.6). Within an undocumented interval the value is unspecified (LH-R09.9); an unknown value of the governing
+ * constituent is never replaced by another constituent's value (LH-R09.10). The closed flag is kept for the callers.
  */
 function finalExecuted(constituents, tauEnd, closed = false) {
+  void closed;
   for (let i = constituents.length - 1; i >= 0; i -= 1) {
     const c = constituents[i];
     if (c.begin === undefined) continue;
-    if (closed && c.pointDomain && nearlyEqual(c.begin, tauEnd, 0)) return { index: i, value: c.terminal(c.begin) };
+    if (c.pointDomain && nearlyEqual(c.begin, tauEnd, 0)) {
+      // Duplicate point domains at the terminal coordinate are contradictory (LH-R10): no value is selected.
+      if (constituents.filter((x) => x.pointDomain && x.begin !== undefined && nearlyEqual(x.begin, tauEnd, 0)).length > 1) return undefined;
+      return { index: i, value: c.terminal(c.begin) };
+    }
     if (!(c.begin < tauEnd)) continue;
     if (c.end !== undefined && c.end < tauEnd && !nearlyEqual(c.end, tauEnd, 0)) return undefined; // undocumented interval
     if (c.end === undefined) return { index: i, value: undefined };
@@ -1064,8 +1109,11 @@ export function evaluateStages(resolvedStages, t, side = "right", options = {}) 
 export function locateStage(resolvedStages, t, side = "right", options = {}) {
   if (!isNumber(t)) return undefined;
   // Definitive chronological contradictions (LH-F17): no governing stage is selected within the contradictory interval.
-  const inConflict = (i) => chronologyConflicts(resolvedStages).some((c) => c.stages.includes(i) &&
+  const conflicts = chronologyConflicts(resolvedStages);
+  const inConflict = (i) => conflicts.some((c) => !c.point && c.stages.includes(i) &&
     (side === "left" ? t > c.from && t <= c.to : t >= c.from && t < c.to));
+  // Duplicate point domains (LH-R10): no value is selected at the contradictory coordinate, by any stage.
+  if (side !== "left" && conflicts.some((c) => c.point && nearlyEqual(t, c.from, 0))) return undefined;
   for (let i = resolvedStages.length - 1; i >= 0; i -= 1) {
     const s = resolvedStages[i];
     const domain = stageDomain(s);
@@ -1342,11 +1390,18 @@ export function evaluateHistory(record, t, side = "right", options = {}) {
  * repetition begins at the same time. An observation excluded by incoming ownership, or lying in the unexecuted part of
  * a reference sequence, never creates a reversal, extremum or change.
  */
-export function evolutionEvidence(resolvedStages, mappingOf, component = 0) {
-  const pieces = [];
+export function evolutionEvidence(resolvedStages, mappingOf, component = 0, options = {}) {
+  let pieces = [];
   for (const s of resolvedStages) {
     if (s.type === "repeated_sequence") pieces.push(...sequencePieces(s, mappingOf, component));
     else pieces.push(stagePiece(s, mappingOf(s), s.begin, s.end, component));
+  }
+  // Evidence of an underlying reference cycle on [t_b, t_b + T) (LH-R11): the closed end belongs to the next cycle, so a point
+  // or terminal observation located there is not part of the cycle.
+  if (options.excludeAt !== undefined) {
+    const at = (t) => t !== undefined && nearlyEqual(t, options.excludeAt, 0);
+    pieces = pieces.filter((p) => !(p && !p.unknown && p.form === "point" && at(p.begin)));
+    for (const p of pieces) if (p && p.terminalObservation && at(p.terminalObservation[0])) p.excludeTerminal = true;
   }
   const directions = new Set();
   let changed = false;
@@ -1354,6 +1409,15 @@ export function evolutionEvidence(resolvedStages, mappingOf, component = 0) {
   const last = new Map();
   let previous;
   const step = (a, b) => { if (!nearlyEqual(a, b, 0)) directions.add(Math.sign(b - a)); };
+  // LH-R11: changes between values attained over positive durations (levels), excluding point domains and terminal
+  // observations, which never establish a sustained level (LH-R10.3, LH-R11 section 8.5).
+  let levelChanged = false;
+  const lastLevel = new Map();
+  const levelStep = (a, b) => { if (!nearlyEqual(a, b, 0)) levelChanged = true; };
+  const known = pieces.filter((p) => p && !p.unknown);
+  const continuous = known.some((p) => p.form === "continuous");
+  const stepForms = pieces.length > 0 && pieces.every((p) => p && !p.unknown && ["constant", "piecewise_constant", "point"].includes(p.form));
+  const positive = known.some((p) => p.form !== "point");
   // Incoming ownership: a piece placed at the end time of the preceding piece governs that boundary.
   const incomingAt = (index, t) => {
     const next = pieces[index + 1];
@@ -1370,6 +1434,13 @@ export function evolutionEvidence(resolvedStages, mappingOf, component = 0) {
     for (let i = 1; i < pts.length; i += 1) step(pts[i - 1][1], pts[i][1]);
     const before = last.get(piece.mapping.key);
     if (before && pts.length) step(before[1], pts[0][1]);
+    if (piece.form !== "point") {
+      const lv = piece.points.map(([t, v]) => [t, v * f]);
+      for (let i = 1; i < lv.length; i += 1) levelStep(lv[i - 1][1], lv[i][1]);
+      const lb = lastLevel.get(piece.mapping.key);
+      if (lb && lv.length) levelStep(lb[1], lv[0][1]);
+      if (lv.length) lastLevel.set(piece.mapping.key, lv[lv.length - 1]);
+    }
     if (!piece.complete) complete = false;
     if (previous) {
       const adjacent = previous.end !== undefined && piece.begin !== undefined && nearlyEqual(previous.end, piece.begin, 0);
@@ -1378,7 +1449,67 @@ export function evolutionEvidence(resolvedStages, mappingOf, component = 0) {
     if (pts.length) last.set(piece.mapping.key, pts[pts.length - 1]);
     previous = piece;
   });
-  return { directions, changed: changed || directions.size > 0, complete };
+  // A history of point domains only establishes no evolution over a positive duration (LH-R10.3).
+  return { directions, changed: changed || directions.size > 0, complete: complete && positive, continuous, stepForms, levelChanged: levelChanged || continuous };
+}
+
+/**
+ * Explicit prescriptions of the complete history for the verification of periodic and cyclic (LH-R11.12 to LH-R11.18,
+ * LH-R11.21 to LH-R11.24). Returns one entry per stage of positive duration (point-domain stages are observations, not
+ * prescriptions; LH-R10.3), in array order:
+ * - kind "periodic" (a canonical periodic parametrization), "sequence" (a repeated sequence) or "other";
+ * - status "nonconstant", "constant" or "unknown": whether the explicitly prescribed underlying law (the waveform, or the
+ *   reference cycle [t_b, t_b + T) of a repeated sequence) is established as nonconstant or as constant for the external
+ *   quantity. A feedback target, an unestablished mapping, a reconstruction-limited stage or missing parameters give
+ *   "unknown" (LH-R11.6, LH-R11.34). The status describes the prescribed law, not the attained executed segment (section 8.2).
+ * - completeCycle (sequence): the reference cycle is completely established, from t_b to t_b + T, without undocumented
+ *   intervals or unknown values (LH-R11.13);
+ * - signature (periodic, law established): { key, type, shape, period, midpoint, amplitude } of the external quantity, with
+ *   fullCycles true when at least one complete cycle of the intrinsic domain is prescribed, for the conservative comparison of
+ *   successive periodic stages (LH-R11.17).
+ * No fundamental period is discovered and no cycle is counted (LH-R11.18, LH-R11.27).
+ */
+export function prescriptionEvidence(resolvedStages, mappingOf, components = 1) {
+  const comps = Array.from({ length: components }, (_, i) => i);
+  return resolvedStages.filter((s) => !s.pointDomain).map((s) => {
+    if (PERIODIC_PARAMETRIZATIONS.includes(s.type)) {
+      const mapping = mappingOf(s);
+      if (!mapping || s.representationConflict || s.reconstructionLimited || !s.periodic) return { kind: "periodic", status: "unknown" };
+      const amplitudeOf = (i) => {
+        if (s.law) return s.law.amplitude[i];
+        const band = s.periodic.band;
+        if (band && isNumber(band.max[i]) && isNumber(band.min[i])) return (band.max[i] - band.min[i]) / 2;
+        const derived = s.derived && s.derived.amplitude !== undefined ? [].concat(s.derived.amplitude)[i] : undefined;
+        return isNumber(derived) ? derived : isNumber(s.periodic.amplitude[i]) ? s.periodic.amplitude[i] : undefined;
+      };
+      const amplitudes = comps.map(amplitudeOf);
+      const status = amplitudes.some((a) => a > 0) ? "nonconstant" : amplitudes.every((a) => a === 0) ? "constant" : "unknown";
+      const entry = { kind: "periodic", status };
+      if (s.law && mapping.kind === "numeric") {
+        const f = mapping.factor;
+        entry.signature = { key: mapping.key, type: s.law.type, shape: s.law.shape, period: s.law.period,
+          midpoint: s.law.midpoint.map((m) => m * f), amplitude: s.law.amplitude.map((a) => a * Math.abs(f)) };
+      } else if (s.law) {
+        entry.signature = { key: mapping.key, type: s.law.type, shape: s.law.shape, period: s.law.period, midpoint: s.law.midpoint.slice(), amplitude: s.law.amplitude.slice() };
+      }
+      entry.fullCycles = Boolean(s.law) && s.begin !== undefined && s.end !== undefined && !s.eventDependent &&
+        (s.end - s.begin >= s.law.period || nearlyEqual(s.end - s.begin, s.law.period, 0));
+      return entry;
+    }
+    if (s.type === "repeated_sequence") {
+      if (!s.law || s.begin === undefined || !s.constituents) return { kind: "sequence", status: "unknown", completeCycle: false };
+      const T = s.law.period;
+      const tb = s.begin;
+      const evidence = comps.map((i) => evolutionEvidence(s.constituents, mappingOf, i, { excludeAt: tb + T }));
+      const intervals = s.constituents.filter((c) => !c.pointDomain);
+      const covered = intervals.length > 0 && intervals[0].begin !== undefined && nearlyEqual(intervals[0].begin - tb, 0, T) &&
+        intervals[intervals.length - 1].end !== undefined && nearlyEqual(intervals[intervals.length - 1].end - tb, T, T);
+      const completeCycle = covered && evidence.every((e) => e.complete);
+      const status = evidence.some((e) => e.changed) ? "nonconstant" : completeCycle ? "constant" : "unknown";
+      return { kind: "sequence", status, completeCycle };
+    }
+    return { kind: "other", status: "unknown" };
+  });
 }
 
 /**
@@ -1404,13 +1535,64 @@ function initialDirection(s, law, comp) {
   }
 }
 
+/**
+ * Established form of the executed domain of a piece (LH-R11.28 to LH-R11.33): "constant", "piecewise_constant" (constant levels
+ * separated by discrete changes), "continuous" (a nonconstant continuously varying interval of positive duration is
+ * established), "point" (a zero-duration point domain) or undefined (not established). Determined analytically from the
+ * prescribed law over the executed domain, never from the parametrization identifier alone or from graphical sampling.
+ */
+function pieceForm(s, law, b, e, comp) {
+  const positive = e === undefined || b === undefined || e > b;
+  if (!positive) return undefined;
+  const nonzero = (x) => isNumber(x) && x !== 0;
+  if (!law) {
+    if (s.type === "linear" || s.type === "constant_with_initial_ramp") {
+      const r = s.suppliedRates ? s.suppliedRates[comp] : undefined;
+      return isNumber(r) ? (r !== 0 ? "continuous" : "constant") : undefined;
+    }
+    if (PERIODIC_PARAMETRIZATIONS.includes(s.type)) {
+      const band = s.periodic && s.periodic.band;
+      const amplitude = band && isNumber(band.max[comp]) && isNumber(band.min[comp]) ? (band.max[comp] - band.min[comp]) / 2
+        : s.derived && isNumber([].concat(s.derived.amplitude ?? [])[comp]) ? [].concat(s.derived.amplitude)[comp] : undefined;
+      if (amplitude === undefined) return undefined;
+      if (amplitude === 0) return "constant";
+      if (s.type === "sinusoidal" || s.type === "triangular") return "continuous";
+      if (s.type === "rectangular") return "piecewise_constant";
+      const T = s.periodic ? s.periodic.period : undefined;
+      return (T > 0 && b !== undefined && e !== undefined && e - b >= T) || (s.periodic && s.periodic.cycles >= 1) ? "continuous" : undefined;
+    }
+    return undefined;
+  }
+  switch (law.kind) {
+    case "constant": return "constant";
+    case "linear": return nonzero(law.rate[comp]) ? "continuous" : "constant";
+    case "constant_with_initial_ramp": return nonzero(law.rate[comp]) && law.rampDuration > 0 ? "continuous" : "constant";
+    case "periodic": {
+      if (!(law.amplitude[comp] > 0)) return "constant";
+      if (law.type === "sinusoidal" || law.type === "triangular") return "continuous";
+      if (law.type === "rectangular") return "piecewise_constant";
+      // Trapezoidal: continuous when the executed phase interval contains part of the rise or the fall.
+      const { a, b: dwell, c } = law.shape;
+      const T = law.period;
+      if (b === undefined) return undefined;
+      if (e === undefined) return initialDirection(s, law, comp) ? "continuous" : undefined;
+      if (e - b >= T) return "continuous";
+      const u0 = localPhase(0, T, law.phase[comp], waveformBreakpoints(law.type, law.shape).map((x) => x.u));
+      const u1 = u0 + (e - b) / T;
+      const ramps = [[0, a], [a + dwell, a + dwell + c]].flatMap(([x, y]) => [[x, y], [x + 1, y + 1]]);
+      return ramps.some(([x, y]) => Math.min(y, u1) - Math.max(x, u0) > BREAKPOINT_TOLERANCE) ? "continuous" : "piecewise_constant";
+    }
+    default: return undefined;
+  }
+}
+
 function stagePiece(s, mapping, b, e, comp, law = s.law) {
   const unknown = { unknown: true };
   if (!mapping || s.representationConflict || s.reconstructionLimited) return unknown;
   // Unplaced stages keep the chronology of the array order: their established values and directions are
   // evidence, but they never establish complete coverage.
   const placed = b !== undefined;
-  const piece = { mapping, begin: b, end: e, points: [], directions: [], changed: false, complete: placed };
+  const piece = { mapping, begin: b, end: e, points: [], directions: [], changed: false, complete: placed, form: law && law.kind === "tabulated" ? undefined : pieceForm(s, law, b, e, comp) };
   const at = (t, side) => { const v = s.evaluate(t, side, { openEnded: true }); return v ? v[comp] : undefined; };
   const nonconstantEverywhere = s.type === "sinusoidal" || s.type === "triangular";
   if (!law) {
@@ -1505,6 +1687,15 @@ function stagePiece(s, mapping, b, e, comp, law = s.law) {
       const terminal = s.terminal(end);
       if (terminal && isNumber(terminal[comp])) piece.terminalObservation = [end, terminal[comp]];
       piece.complete = law.interpolation !== undefined && end > first;
+      if (s.pointDomain) {
+        // A point domain (LH-R10.1 to LH-R10.3): zero duration, no sustained value; it covers its own coordinate only.
+        piece.form = "point";
+        piece.complete = true;
+      } else if (end > first) {
+        const levels = piece.points.map(([, v]) => v);
+        const varies = levels.some((v, i) => i > 0 && !nearlyEqual(v, levels[i - 1], 0));
+        piece.form = law.interpolation === "previous" ? "piecewise_constant" : law.interpolation === "linear" ? (varies ? "continuous" : "constant") : undefined;
+      }
       return piece;
     }
     default: return unknown;
@@ -1542,10 +1733,12 @@ function sequencePieces(s, mappingOf, comp) {
     let cursor = tb;
     for (const c of s.constituents) {
       if (c.begin === undefined) { pieces.push({ unknown: true }); continue; }
-      const point = c.pointDomain && nearlyEqual(c.begin, tb + T, T);
-      // Executed constituents: those beginning before the truncation, and a single-point constituent at the closed end
-      // of a complete repetition (it governs only at the terminal boundary; the incoming repetition governs internally).
-      if (!(c.begin < limit && !nearlyEqual(c.begin, limit, T)) && !(point && fraction === 1)) continue;
+      const point = c.pointDomain && nearlyEqual(c.begin - tb, limit - tb, T);
+      // Executed constituents: those beginning before the truncation, and a single-point constituent located exactly at the
+      // truncation, at the closed end of a complete repetition or at the terminal coordinate of a fractional final repetition
+      // (it governs only at the terminal boundary; the incoming repetition governs internally). A constituent of positive
+      // duration beginning at the truncation is not activated (LH-R09.4, LH-R09.8).
+      if (!(c.begin < limit && !nearlyEqual(c.begin - tb, limit - tb, T)) && !point) continue;
       if (c.begin > cursor && !nearlyEqual(c.begin, cursor, T)) pieces.push({ unknown: true });
       const end = c.end === undefined ? undefined : Math.min(c.end, limit);
       const piece = stagePiece(c, mappingOf(c), c.begin, end, comp);

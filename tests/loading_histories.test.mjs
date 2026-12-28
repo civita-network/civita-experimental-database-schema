@@ -334,11 +334,11 @@ test("decimation keeps the extrema of every bucket", () => {
 
 // ------------------------------------------------------------------------- corrective regression cases (LH-T08.1d)
 
-test("corrective regression lists A to K are present and traceable", () => {
+test("corrective regression lists A to P are present and traceable", () => {
   const lists = new Set(regression.cases.map((c) => c.id.split("-")[1][0]));
-  assert.deepEqual([...lists].sort(), ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K"]);
+  assert.deepEqual([...lists].sort(), ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "P"]);
   for (const c of regression.cases) {
-    assert.ok(c.traces.length > 0 && c.traces.every((x) => /^LH-(R0[1-8]a?|F[0-2][0-9]|II[0-2][0-9]|AC[01][0-9])$/.test(x)), c.id);
+    assert.ok(c.traces.length > 0 && c.traces.every((x) => /^LH-(R0[1-9]a?|R1[01]|F[0-2][0-9]|II[0-2][0-9]|AC[01][0-9])$/.test(x)), c.id);
     assert.equal(c.synthetic, true, c.id);
   }
   assert.equal(regression.metadata.synthetic, true);
@@ -613,6 +613,116 @@ test("invariant: every sampled point lies within its stage domain and equals the
     }
   }
   assert.ok(checked > 500, `${checked} samples checked`);
+});
+
+// ------------------------------------------------------------- LH-T08.3a: LH-R09, LH-R10 and LH-R11
+
+test("LH-R09: the mandatory example governs 10 N at the fractional terminal boundary without activating B", () => {
+  const { record } = regressionCase("REG-L01");
+  const [stage] = resolveHistory(record);
+  assert.ok(nearlyEqual(stage.end, 6));
+  assert.deepEqual(stage.evaluate(6, "right"), [10]);
+  assert.deepEqual(stage.evaluate(6, "left"), [10]);
+  assert.deepEqual(evaluateHistory(record, 6)?.value, 10);
+  assert.equal(evaluateHistory(record, 6.5), undefined, "no further constituent or repetition");
+  const sample = sampleStage(stage, { tMin: 0, tMax: 6 });
+  assert.ok(!sample.segments.flat().some(([t, v]) => t === 6 && v[0] === 20), "B is not drawn at 6 s");
+});
+
+test("LH-R09 / LH-R10: an explicitly included single point at the fractional terminal coordinate governs it", () => {
+  const { record } = regressionCase("REG-L11");
+  const [stage] = resolveHistory(record);
+  assert.deepEqual(stage.evaluate(2, "right"), [20], "the incoming constituent B governs the internal boundary");
+  assert.deepEqual(stage.evaluate(6, "right"), [30], "the terminal point governs the terminal boundary");
+  assert.deepEqual(stage.evaluate(6, "left"), [10], "the left limit is that of the final executed interval");
+  const sample = sampleStage(stage, { tMin: 0, tMax: 6 });
+  const key = (points) => points.map(([t, v]) => `${t}:${v[0]}`).sort();
+  assert.deepEqual(key(sample.points), ["6:30"]);
+  assert.deepEqual(key(sample.openMarkers), ["2:30"], "the excluded point at the internal boundary is preserved as an open marker");
+});
+
+test("LH-R09: the individual sequence keeps its own terminal value; the assembled history uses the incoming stage", () => {
+  const { record } = regressionCase("REG-L12");
+  const [sequence, next] = resolveHistory(record);
+  assert.deepEqual(sequence.evaluate(6, "right"), [10], "terminal value of the individual repeated sequence");
+  assert.deepEqual(next.evaluate(6, "right"), [50]);
+  assert.deepEqual(evaluateHistory(record, 6)?.value, 50);
+  assert.equal(locateHistory(record, 6)?.stageIndex, 1);
+  assert.deepEqual(evaluateHistory(record, 6, "left")?.value, 10);
+});
+
+test("LH-R10: duplicate point domains select no governing value and identify both stages", () => {
+  for (const id of ["REG-M01", "REG-M03", "REG-M05", "REG-M18"]) {
+    const { record } = regressionCase(id);
+    const result = validateLoadingHistory(record);
+    const duplicate = result.errors.find((e) => e.code === "stage_point_domain_duplicate");
+    assert.ok(duplicate, `${id}: ${JSON.stringify(result.errors)}`);
+    assert.ok(nearlyEqual(duplicate.details.time, 2));
+    assert.notEqual(duplicate.details.stage, duplicate.details.preceding_stage);
+    assert.equal(evaluateHistory(record, 2), undefined, `${id}: no value is selected at 2 s`);
+    assert.equal(locateHistory(record, 2, "right", { openEnded: true })?.stageIndex, undefined, id);
+  }
+  const { record } = regressionCase("REG-M02");
+  const sequence = validateLoadingHistory(record).errors.find((e) => e.code === "sequence_point_domain_duplicate");
+  assert.ok(sequence && nearlyEqual(sequence.details.time, 2));
+  assert.equal(evaluateHistory(record, 2), undefined);
+});
+
+test("LH-R10: independent loading histories may report point observations at the same time", () => {
+  const point = (id, value) => base({ loading_id: id, loading_quantity: "force", temporal_evolution: [{ type: "tabulated", parameters: { values: [[2, value]] } }] });
+  const a = point("LDG0001", 10);
+  const b = point("LDG0002", 20);
+  assert.equal(validateLoadingHistory(a).valid, true);
+  assert.equal(validateLoadingHistory(b).valid, true);
+  assert.deepEqual(evaluateHistory(a, 2)?.value, 10);
+  assert.deepEqual(evaluateHistory(b, 2)?.value, 20);
+});
+
+test("LH-R10: translated reference points at internal repetition boundaries are not duplicates", () => {
+  const { record } = regressionCase("REG-M13");
+  assert.equal(validateLoadingHistory(record).valid, true);
+  assert.deepEqual([2, 4].map((t) => evaluateHistory(record, t)?.value), [5, 5], "the initial point of the incoming repetition governs");
+  assert.deepEqual(evaluateHistory(record, 6)?.value, 9, "the terminal point governs the final boundary");
+});
+
+test("LH-R10: points are preserved; validation neither deletes, merges, reorders nor perturbs them", () => {
+  for (const id of ["REG-M01", "REG-M02", "REG-M10", "REG-M13", "REG-M15"]) {
+    const { record } = regressionCase(id);
+    const copy = structuredClone(record);
+    validateLoadingHistory(record);
+    classifyLoadingHistoryQualifiers(record);
+    resolveHistory(record);
+    assert.deepEqual(record, copy, id);
+  }
+});
+
+test("invariant: no governing value at a coordinate shared by duplicate point domains", () => {
+  let checked = 0;
+  for (const c of regression.cases) {
+    if (c.expected.error_codes.some((e) => e.startsWith("schema_"))) continue;
+    const { conflicts } = assessChronology(resolveHistory(c.record));
+    for (const conflict of conflicts.filter((x) => x.point)) {
+      assert.equal(evaluateHistory(c.record, conflict.from), undefined, `${c.id} at ${conflict.from}`);
+      checked += 1;
+    }
+  }
+  assert.ok(checked >= 4, `${checked} duplicate point coordinates checked`);
+});
+
+test("LH-R11: periodic, cyclic and stepwise contradictions are errors; undetermined classifications add no diagnostic", () => {
+  const qualifierCodes = new Set(["qualifier_periodic_violated", "qualifier_cyclic_violated", "qualifier_stepwise_violated"]);
+  let undetermined = 0;
+  for (const c of regression.cases.filter((x) => x.id.startsWith("REG-N"))) {
+    const classes = classifyLoadingHistoryQualifiers(c.record);
+    const errors = validateLoadingHistory(c.record).errors.map((e) => e.code).filter((code) => qualifierCodes.has(code));
+    for (const q of ["periodic", "cyclic", "stepwise"]) {
+      if (!(q in classes)) continue;
+      assert.equal(errors.includes(`qualifier_${q}_violated`), classes[q] === "contradicted", `${c.id} ${q}: ${classes[q]}`);
+      if (classes[q] === "undetermined") undetermined += 1;
+    }
+    assert.deepEqual(c.record.qualifiers, regressionCase(c.id).record.qualifiers, `${c.id}: qualifiers are never assigned or removed`);
+  }
+  assert.ok(undetermined >= 5, `${undetermined} undetermined classifications`);
 });
 
 test("committed fixtures match the independent Python reference", { skip: !hasPython() && "python3 is unavailable" }, () => {
