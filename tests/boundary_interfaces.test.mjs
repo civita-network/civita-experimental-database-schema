@@ -838,3 +838,39 @@ test("legacy interface resources and the workbook are preserved", () => {
   }
   assert.ok(readdirSync(root).includes("concrete_data_collection_template.xlsx"));
 });
+
+test("legacy interface resources are superseded and nonauthoritative under BI-F14 and none of their terms is admissible", () => {
+  const devices = read("concrete-experimental-database-vocab/devices_and_supports_library.json");
+  const thermal = read("concrete-experimental-database-vocab/thermal_boundary_conditions.json");
+  const hygral = read("concrete-experimental-database-vocab/hygral_boundary_conditions.json");
+  for (const legacy of [devices, thermal, hygral]) {
+    assert.match(legacy.notice, /^NONAUTHORITATIVE LEGACY MATERIAL\. Superseded under BI-F14 \(CIVITA-ADR-EDB-0018/);
+    assert.match(legacy.notice, /without conferring canonical admissibility/);
+    assert.match(legacy.notice, /not classified, reconciled, mapped or migrated automatically/);
+  }
+  // Legacy content is preserved: the notice is the only added key.
+  assert.deepEqual(Object.keys(devices), ["library_name", "version", "description", "notice", "field_name", "naming_convention",
+    "common_parameters", "entries"]);
+  assert.equal(devices.common_parameters.length, 4);
+  assert.deepEqual(devices.entries.filter((entry) => entry.parameter_schema_status === "defined").map(({ term }) => term), ["pad_support"]);
+  for (const legacy of [thermal, hygral]) {
+    assert.deepEqual(Object.keys(legacy), ["vocabulary_name", "version", "description", "notice", "applicable_fields", "naming_convention", "terms"]);
+  }
+  assert.deepEqual(thermal.terms.map(({ term }) => term), ["insulated", "uninsulated", "unknown"]);
+  assert.deepEqual(hygral.terms.map(({ term }) => term), ["sealed", "unsealed", "unknown"]);
+  // Canonical admission stays fail-closed: no legacy term becomes a Boundary Interface type, alias or mapping.
+  const production = createBoundaryInterfacesValidator();
+  assert.deepEqual(production.admissibleBoundaryInterfaceTypes, ["platen"]);
+  const legacyTerms = [...devices.entries, ...thermal.terms, ...hygral.terms].map(({ term }) => term);
+  assert.equal(legacyTerms.length, 65);
+  for (const boundary_interface_type of legacyTerms) {
+    const result = production.validateBoundaryInterfaceRecord({ ...base, boundary_interface_type });
+    assert.equal(result.valid, false, boundary_interface_type);
+    assert.equal(result.errors[0].code, "boundary_interface_type_not_approved", boundary_interface_type);
+  }
+  const authoritative = JSON.stringify(read("concrete-experimental-database-vocab/boundary_interface_types.json"));
+  for (const file of ["devices_and_supports", "thermal_boundary_conditions", "hygral_boundary_conditions"]) {
+    assert.equal(authoritative.includes(file), false, file);
+    assert.equal(JSON.stringify(source).includes(file), false, file);
+  }
+});

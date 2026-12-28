@@ -2,6 +2,7 @@
   "vocabulary_name": "thermal_boundary_conditions",
   "version": "1.0",
   "description": "Controlled vocabulary defining thermal boundary conditions used to describe the environmental exposure state of specimens during testing.",
+  "notice": "NONAUTHORITATIVE LEGACY MATERIAL. Superseded under BI-F14 (CIVITA-ADR-EDB-0018, 2026-12-28): the approved and implemented entity schemas and controlled vocabularies are the authoritative foundation for future development. Thermal interface configurations are developed independently as individually approved Boundary Interface Types (boundary_interface_types.json, CIVITA-ADR-EDB-0014, BI-13); unknown or unreported conditions are omitted, not modeled. Retained temporarily and unchanged for existing consumers (collection workbook thermal_boundary_condition_list, Submission v9.02 and its digitize skill schema, demonstration datasets) without conferring canonical admissibility. Its terms are not admissible in canonical Boundary Interface records, are excluded from canonical validation and Browser navigation, and are not classified, reconciled, mapped or migrated automatically. Removal is deferred until consumer dependencies are eliminated.",
   "applicable_fields": [
     "thermal_boundary_condition"
   ],

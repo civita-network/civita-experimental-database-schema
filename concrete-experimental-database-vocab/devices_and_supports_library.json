@@ -2,6 +2,7 @@
   "library_name": "devices_and_supports",
   "version": "1.0",
   "description": "Combined controlled vocabulary and parametrization library for experimental devices, supports, fixtures, and instrumentation components used in the Concrete Grand Challenge Experimental Database.",
+  "notice": "NONAUTHORITATIVE LEGACY MATERIAL. Superseded under BI-F14 (CIVITA-ADR-EDB-0018, 2026-12-28): the approved and implemented entity schemas and controlled vocabularies are the authoritative foundation for future development. Replaced by the Boundary Interfaces entity (boundary_interfaces.schema.json and boundary_interface_types.json, CIVITA-ADR-EDB-0014) and the Measurement Devices entity (CIVITA-ADR-EDB-0011), whose types are developed independently under their approved scientific architectures and development procedures. Retained temporarily and unchanged for existing consumers (collection workbook device_type_list and devices_and_supports worksheet, Submission v9.02 and its digitize skill schema, demonstration datasets) without conferring canonical admissibility. Its device_type terms, common parameters and parametrizations are not admissible in canonical Boundary Interface or Measurement Device records, are excluded from canonical validation and Browser navigation, and are not classified, reconciled, mapped or migrated automatically. Removal is deferred until consumer dependencies are eliminated.",
   "field_name": "device_type",
   "naming_convention": "lowercase_underscore_separated",
   "common_parameters": [
