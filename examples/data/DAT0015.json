@@ -1,0 +1,94 @@
+{
+  "data_id": "DAT0015",
+  "source_id": "SRC0001",
+  "test_id": "TST0001",
+  "name": "Statistical stress-strain summary",
+  "description": "Statistics of one quantity on one y axis: the mean and standard deviation share the dimension of stress; the variance and the coefficient of variation do not and are not plotted with them.",
+  "number_of_specimens": 3,
+  "columns": [
+    {
+      "name": "axial_strain",
+      "data_type": "number",
+      "quantity": "strain",
+      "units": "microstrain"
+    },
+    {
+      "name": "stress_mean",
+      "data_type": "number",
+      "quantity": "stress",
+      "units": "MPa",
+      "statistic": "mean"
+    },
+    {
+      "name": "stress_standard_deviation",
+      "data_type": "number",
+      "quantity": "stress",
+      "units": "MPa",
+      "statistic": "standard_deviation"
+    },
+    {
+      "name": "stress_variance",
+      "data_type": "number",
+      "quantity": "stress",
+      "statistic": "variance",
+      "description": "Units omitted: the Units Library has no identifier for the square of MPa."
+    },
+    {
+      "name": "stress_coefficient_of_variation",
+      "data_type": "number",
+      "quantity": "stress",
+      "units": "%",
+      "statistic": "coefficient_of_variation"
+    }
+  ],
+  "storage": {
+    "type": "inline",
+    "rows": [
+      [
+        500,
+        14.6,
+        0.6,
+        0.36,
+        4.1
+      ],
+      [
+        1000,
+        26.4,
+        0.9,
+        0.81,
+        3.4
+      ],
+      [
+        1500,
+        34.6,
+        1.2,
+        1.44,
+        3.5
+      ],
+      [
+        2000,
+        38.4,
+        1.3,
+        1.69,
+        3.4
+      ]
+    ]
+  },
+  "plots": [
+    {
+      "x_column": "axial_strain",
+      "y_columns": [
+        "stress_mean",
+        "stress_standard_deviation"
+      ]
+    }
+  ],
+  "provenance": {
+    "source_presentation": "plot",
+    "extraction_methods": [
+      "digitized"
+    ],
+    "quantity_origin": "derived",
+    "source_location": "Figure 7"
+  }
+}

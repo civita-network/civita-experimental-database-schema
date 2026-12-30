@@ -1,0 +1,131 @@
+{
+  "data_id": "DAT0008",
+  "source_id": "SRC0001",
+  "test_id": "TST0001",
+  "name": "Cyclic response",
+  "description": "Cyclic response; observation order is preserved and x values are neither monotonic nor unique.",
+  "test_repeat_id": "R2",
+  "columns": [
+    {
+      "name": "time",
+      "data_type": "number",
+      "quantity": "time",
+      "units": "s"
+    },
+    {
+      "name": "displacement",
+      "data_type": "number",
+      "quantity": "displacement",
+      "units": "mm"
+    },
+    {
+      "name": "force",
+      "data_type": "number",
+      "quantity": "force",
+      "units": "kN"
+    },
+    {
+      "name": "cycle",
+      "data_type": "integer",
+      "description": "Loading cycle index as numbered by the source; nonphysical."
+    }
+  ],
+  "storage": {
+    "type": "inline",
+    "rows": [
+      [
+        0,
+        0.0,
+        0.0,
+        1
+      ],
+      [
+        1,
+        0.1,
+        8.1,
+        1
+      ],
+      [
+        2,
+        0.2,
+        15.9,
+        1
+      ],
+      [
+        3,
+        0.1,
+        9.0,
+        1
+      ],
+      [
+        4,
+        0.0,
+        1.2,
+        1
+      ],
+      [
+        5,
+        0.15,
+        11.5,
+        2
+      ],
+      [
+        6,
+        0.3,
+        22.4,
+        2
+      ],
+      [
+        7,
+        0.15,
+        12.8,
+        2
+      ],
+      [
+        8,
+        0.0,
+        1.9,
+        2
+      ],
+      [
+        9,
+        0.2,
+        14.6,
+        3
+      ],
+      [
+        10,
+        0.4,
+        27.8,
+        3
+      ],
+      [
+        11,
+        0.2,
+        15.1,
+        3
+      ],
+      [
+        12,
+        0.0,
+        2.4,
+        3
+      ]
+    ]
+  },
+  "plots": [
+    {
+      "x_column": "displacement",
+      "y_columns": [
+        "force"
+      ]
+    }
+  ],
+  "provenance": {
+    "source_presentation": "digital_file",
+    "extraction_methods": [
+      "imported"
+    ],
+    "quantity_origin": "measured"
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "data_id": "DAT0010",
+  "source_id": "SRC0001",
+  "test_id": "TST0001",
+  "name": "Mixed observations",
+  "description": "Numerical, textual, logical and expression columns.",
+  "columns": [
+    {
+      "name": "specimen",
+      "data_type": "string",
+      "role": "specimen_label"
+    },
+    {
+      "name": "cracked",
+      "data_type": "boolean"
+    },
+    {
+      "name": "crack_width",
+      "data_type": "number",
+      "quantity": "crack_opening_displacement",
+      "units": "mm"
+    },
+    {
+      "name": "crack_count",
+      "data_type": "integer",
+      "description": "Number of visible cracks; nonphysical count."
+    },
+    {
+      "name": "observation",
+      "data_type": "string"
+    },
+    {
+      "name": "reported_relation",
+      "data_type": "expression",
+      "description": "Relation reported by the source; stored as text and never evaluated."
+    }
+  ],
+  "storage": {
+    "type": "inline",
+    "rows": [
+      [
+        "B-1",
+        true,
+        0.21,
+        3,
+        "flexural cracks at midspan",
+        "w = 0.1 * (sigma_s / E_s) * l_cr"
+      ],
+      [
+        "B-2",
+        false,
+        null,
+        0,
+        "no visible cracking",
+        "w = 0"
+      ]
+    ]
+  },
+  "provenance": {
+    "source_presentation": "table",
+    "extraction_methods": [
+      "transcribed"
+    ]
+  }
+}

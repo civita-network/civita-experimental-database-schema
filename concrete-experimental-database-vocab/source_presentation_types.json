@@ -1,0 +1,36 @@
+{
+  "metadata": {
+    "id": "civita.experimental.source_presentation_types",
+    "title": "CIVITA Data Source Presentation Types",
+    "description": "Original presentation of the information in the literature source (CIVITA-ADR-EDB-0023, DAT-D09). Independent of the extraction method and the quantity origin.",
+    "type": "vocabulary",
+    "version": "1.0.0",
+    "status": "draft",
+    "repository": "https://github.com/civita-network/civita-experimental-database-schema"
+  },
+  "vocabulary_name": "source_presentation_types",
+  "field_name": "source_presentation",
+  "naming_convention": "lowercase_underscore_separated",
+  "entries": [
+    {
+      "term": "text",
+      "definition": "Information stated in running text."
+    },
+    {
+      "term": "table",
+      "definition": "Information presented in a table."
+    },
+    {
+      "term": "plot",
+      "definition": "Information presented graphically in a plot."
+    },
+    {
+      "term": "digital_file",
+      "definition": "Information provided in a digital data file."
+    },
+    {
+      "term": "equation",
+      "definition": "Information presented as a mathematical equation."
+    }
+  ]
+}

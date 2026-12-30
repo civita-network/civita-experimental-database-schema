@@ -1,0 +1,51 @@
+{
+  "data_id": "DAT0002",
+  "source_id": "SRC0001",
+  "test_id": "TST0001",
+  "name": "Peak response of specimen C-1",
+  "description": "Multiple physical quantities and a textual observation within one observation.",
+  "specimen_label": "C-1",
+  "columns": [
+    {
+      "name": "peak_force",
+      "data_type": "number",
+      "quantity": "force",
+      "units": "kN"
+    },
+    {
+      "name": "compressive_strength",
+      "data_type": "number",
+      "quantity": "strength",
+      "units": "MPa"
+    },
+    {
+      "name": "elastic_modulus",
+      "data_type": "number",
+      "quantity": "elastic_modulus",
+      "units": "GPa"
+    },
+    {
+      "name": "failure_mode",
+      "data_type": "string",
+      "description": "Failure mode as described by the source."
+    }
+  ],
+  "storage": {
+    "type": "inline",
+    "rows": [
+      [
+        302.1,
+        38.46,
+        31.2,
+        "cone and split"
+      ]
+    ]
+  },
+  "provenance": {
+    "source_presentation": "table",
+    "extraction_methods": [
+      "transcribed"
+    ],
+    "source_location": "Table 4"
+  }
+}

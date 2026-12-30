@@ -1,0 +1,28 @@
+{
+  "metadata": {
+    "id": "civita.experimental.quantity_origins",
+    "title": "CIVITA Data Quantity Origins",
+    "description": "Scientific origin of a reported quantity (CIVITA-ADR-EDB-0023, DAT-D09). Ordinary instrument calibration and signal conversion remain compatible with measured. Scientific transformations and statistical aggregation are classified as derived. Supersedes, for the Data entity, the legacy quantity_reported_types.json (raw, derived, unknown).",
+    "type": "vocabulary",
+    "version": "1.0.0",
+    "status": "draft",
+    "repository": "https://github.com/civita-network/civita-experimental-database-schema"
+  },
+  "vocabulary_name": "quantity_origins",
+  "field_name": "quantity_origin",
+  "naming_convention": "lowercase_underscore_separated",
+  "entries": [
+    {
+      "term": "measured",
+      "definition": "Quantity obtained by experimental measurement, including ordinary instrument calibration and signal conversion."
+    },
+    {
+      "term": "derived",
+      "definition": "Quantity obtained from other quantities by scientific transformation or statistical aggregation."
+    },
+    {
+      "term": "specified",
+      "definition": "Quantity stated as a prescribed, nominal or target value rather than observed."
+    }
+  ]
+}

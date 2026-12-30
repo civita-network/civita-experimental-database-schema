@@ -1,0 +1,26 @@
+{
+  "data_id": "DAT0016",
+  "source_id": "SRC0001",
+  "test_id": "TST0001",
+  "name": "Reported precision",
+  "description": "Values with significant trailing zeros, exponents, a negative zero and text requiring CSV quoting, for lossless inline and CSV conversion.",
+  "columns": [
+    { "name": "label", "data_type": "string" },
+    { "name": "value", "data_type": "number" },
+    { "name": "count", "data_type": "integer" },
+    { "name": "flag", "data_type": "boolean" },
+    { "name": "relation", "data_type": "expression" }
+  ],
+  "storage": {
+    "type": "inline",
+    "rows": [
+      ["plain", 1.50, 10, true, "a + b"],
+      ["comma, inside", 2.000, -3, false, "f(x, y)"],
+      ["quote \"inside\"", 1.0e-3, 0, null, ""],
+      ["line\nbreak", -0, 9007199254740993, true, null],
+      ["", 6.02E23, null, false, "x^2"],
+      [null, null, 1E3, null, "sigma = E * epsilon"]
+    ]
+  },
+  "provenance": { "source_presentation": "digital_file", "extraction_methods": ["imported"] }
+}

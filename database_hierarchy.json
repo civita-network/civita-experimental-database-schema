@@ -183,11 +183,8 @@
       "identifier": "measurement_device_id",
       "format": "DEV0001",
       "parent": "tests",
-      "children": [
-        "data"
-      ],
       "relationship": "many_to_one",
-      "description": "Instrumentation component or system used to measure one or more physical quantities associated with the specimen, experimental apparatus or external environment (CIVITA-ADR-EDB-0022, MD-01). Tests is the sole mandatory parent; Loading Histories reference Measurement Devices through measurement_device_ids, and Data may optionally reference them.",
+      "description": "Instrumentation component or system used to measure one or more physical quantities associated with the specimen, experimental apparatus or external environment (CIVITA-ADR-EDB-0022, MD-01). Tests is the sole mandatory parent; Loading Histories reference Measurement Devices through measurement_device_ids, and Data columns may reference them through measurement_device_ids (CIVITA-ADR-EDB-0023, DAT-D08).",
       "validation_rules": [
         "measurement_device_id is unique within the literature source.",
         "Resolve test_id within the same literature source.",
@@ -204,15 +201,15 @@
     "data": {
       "identifier": "data_id",
       "format": "DAT0001",
-      "parents": [
-        "tests",
-        "measurement_devices"
-      ],
-      "relationship": {
-        "tests": "many_to_one",
-        "measurement_devices": "many_to_one_optional"
-      },
-      "description": "Experimental observation or dataset associated with a test and, where applicable, a measurement device, including individual repetition results and statistical summaries of multiple specimens; may contain scalar quantities, curves, tables, images, videos, and multidimensional fields."
+      "parent": "tests",
+      "relationship": "many_to_one",
+      "description": "One scientifically coherent, typed two-dimensional table of experimental observations belonging to exactly one Test (CIVITA-ADR-EDB-0023, DAT-D01, DAT-D02). Scalar values, experimental curves and conventional tables are configurations of the same representation; multiple Data records may belong to the same Test. Tests is the sole mandatory parent. Columns may reference zero, one or multiple Measurement Devices through measurement_device_ids; these are references, not parent relationships (DAT-D08). Images, videos, spatially resolved fields and multidimensional arrays are deferred.",
+      "validation_rules": [
+        "data_id is unique within the literature source.",
+        "Resolve test_id within the same literature source.",
+        "Resolve every column measurement_device_ids entry to a Measurement Device of the same literature source and the same Test.",
+        "Resolve a CSV storage path within the dataset package; a missing referenced file in a complete dataset package is an error."
+      ]
     }
   }
 }

@@ -1,0 +1,43 @@
+{
+  "data_id": "DAT0007",
+  "source_id": "SRC0001",
+  "test_id": "TST0001",
+  "name": "Stress-strain curve (external CSV)",
+  "description": "The curve of DAT0006 stored in an external CSV file.",
+  "test_repeat_id": "R1",
+  "columns": [
+    {
+      "name": "axial_strain",
+      "data_type": "number",
+      "quantity": "strain",
+      "units": "microstrain"
+    },
+    {
+      "name": "axial_stress",
+      "data_type": "number",
+      "quantity": "stress",
+      "units": "MPa"
+    }
+  ],
+  "storage": {
+    "type": "csv",
+    "path": "files/DAT0007_stress_strain.csv"
+  },
+  "plots": [
+    {
+      "x_column": "axial_strain",
+      "y_columns": [
+        "axial_stress"
+      ]
+    }
+  ],
+  "provenance": {
+    "source_presentation": "plot",
+    "extraction_methods": [
+      "digitized"
+    ],
+    "quantity_origin": "derived",
+    "source_location": "Figure 5",
+    "extraction_date": "2026-12-30"
+  }
+}

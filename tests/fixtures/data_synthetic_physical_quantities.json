@@ -1,0 +1,190 @@
+{
+  "metadata": {
+    "id": "civita.tests.data_synthetic_physical_quantities",
+    "title": "Synthetic physical quantities for Data regression tests",
+    "description": "SYNTHETIC TEST FIXTURE, not a CIVITA scientific definition. A subset of the entries proposed as decision PQ-P01 (Task 08.10), which are NOT adopted; used only so that the Data regression configurations exercise quantity and dimensional checks. The authoritative civita-schema Physical Quantities Library has no adopted entry at this revision.",
+    "type": "test_fixture",
+    "version": "1.0.0",
+    "status": "draft",
+    "repository": "https://github.com/civita-network/civita-experimental-database-schema"
+  },
+  "library_name": "physical_quantities",
+  "field_name": "quantity",
+  "naming_convention": "lowercase_underscore_separated",
+  "categories_vocabulary": "physical_quantity_categories.json",
+  "conventions": {
+    "fixture": "Synthetic test data derived from the unadopted PQ-P01 proposal."
+  },
+  "entries": [
+    {
+      "term": "length",
+      "definition": "Extent of a body or region along a line, or the distance between two points.",
+      "dimension": {
+        "length": 1,
+        "mass": 0,
+        "time": 0,
+        "electric_current": 0,
+        "thermodynamic_temperature": 0,
+        "amount_of_substance": 0,
+        "luminous_intensity": 0
+      },
+      "category": "geometric"
+    },
+    {
+      "term": "displacement",
+      "definition": "Change of position of a material point, surface or apparatus component relative to a reference position.",
+      "dimension": {
+        "length": 1,
+        "mass": 0,
+        "time": 0,
+        "electric_current": 0,
+        "thermodynamic_temperature": 0,
+        "amount_of_substance": 0,
+        "luminous_intensity": 0
+      },
+      "category": "kinematic"
+    },
+    {
+      "term": "crack_opening_displacement",
+      "definition": "Relative displacement of the two faces of a crack, measured across the crack.",
+      "dimension": {
+        "length": 1,
+        "mass": 0,
+        "time": 0,
+        "electric_current": 0,
+        "thermodynamic_temperature": 0,
+        "amount_of_substance": 0,
+        "luminous_intensity": 0
+      },
+      "category": "kinematic",
+      "aliases": [
+        "COD"
+      ],
+      "broader_quantity": "displacement"
+    },
+    {
+      "term": "crack_mouth_opening_displacement",
+      "definition": "Crack opening displacement measured at the crack mouth.",
+      "dimension": {
+        "length": 1,
+        "mass": 0,
+        "time": 0,
+        "electric_current": 0,
+        "thermodynamic_temperature": 0,
+        "amount_of_substance": 0,
+        "luminous_intensity": 0
+      },
+      "category": "kinematic",
+      "aliases": [
+        "CMOD"
+      ],
+      "broader_quantity": "crack_opening_displacement"
+    },
+    {
+      "term": "strain",
+      "definition": "Dimensionless measure of the relative deformation of a material.",
+      "dimension": {
+        "length": 0,
+        "mass": 0,
+        "time": 0,
+        "electric_current": 0,
+        "thermodynamic_temperature": 0,
+        "amount_of_substance": 0,
+        "luminous_intensity": 0
+      },
+      "category": "mechanical",
+      "notes": "Normal, shear and volumetric strain and nominal strain are candidate specializations deferred to demonstrated need; direction and measurement location do not generate specializations (DAT-D14)."
+    },
+    {
+      "term": "force",
+      "definition": "Vector quantity describing the mechanical interaction that changes or tends to change the state of motion or deformation of a body.",
+      "dimension": {
+        "length": 1,
+        "mass": 1,
+        "time": -2,
+        "electric_current": 0,
+        "thermodynamic_temperature": 0,
+        "amount_of_substance": 0,
+        "luminous_intensity": 0
+      },
+      "category": "mechanical",
+      "aliases": [
+        "load"
+      ]
+    },
+    {
+      "term": "stress",
+      "definition": "Force per unit area acting on a surface within or on the boundary of a material.",
+      "dimension": {
+        "length": -1,
+        "mass": 1,
+        "time": -2,
+        "electric_current": 0,
+        "thermodynamic_temperature": 0,
+        "amount_of_substance": 0,
+        "luminous_intensity": 0
+      },
+      "category": "mechanical",
+      "notes": "Nominal and true stress, and normal and shear components, are distinguished by context or by future approved specializations, not by direction or sign convention."
+    },
+    {
+      "term": "strength",
+      "definition": "Maximum stress that a material or specimen sustains under a specified loading condition.",
+      "dimension": {
+        "length": -1,
+        "mass": 1,
+        "time": -2,
+        "electric_current": 0,
+        "thermodynamic_temperature": 0,
+        "amount_of_substance": 0,
+        "luminous_intensity": 0
+      },
+      "category": "mechanical",
+      "notes": "The loading condition (for example compression or splitting tension) is identified by the associated Test, not by a specialized identifier.",
+      "broader_quantity": "stress"
+    },
+    {
+      "term": "elastic_modulus",
+      "definition": "Ratio of stress to the corresponding elastic strain under specified conditions.",
+      "dimension": {
+        "length": -1,
+        "mass": 1,
+        "time": -2,
+        "electric_current": 0,
+        "thermodynamic_temperature": 0,
+        "amount_of_substance": 0,
+        "luminous_intensity": 0
+      },
+      "category": "mechanical"
+    },
+    {
+      "term": "temperature",
+      "definition": "Thermodynamic temperature, or a temperature on a scale differing from it by a constant offset.",
+      "dimension": {
+        "length": 0,
+        "mass": 0,
+        "time": 0,
+        "electric_current": 0,
+        "thermodynamic_temperature": 1,
+        "amount_of_substance": 0,
+        "luminous_intensity": 0
+      },
+      "category": "thermal",
+      "notes": "Temperature differences share the dimension; whether to distinguish temperature_difference is left to demonstrated need."
+    },
+    {
+      "term": "time",
+      "definition": "Duration, or the instant of an event relative to a reference instant.",
+      "dimension": {
+        "length": 0,
+        "mass": 0,
+        "time": 1,
+        "electric_current": 0,
+        "thermodynamic_temperature": 0,
+        "amount_of_substance": 0,
+        "luminous_intensity": 0
+      },
+      "category": "temporal"
+    }
+  ]
+}

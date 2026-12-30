@@ -1,0 +1,355 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://civita.network/schemas/experimental/data.schema.json",
+  "title": "CIVITA Experimental Data Schema",
+  "description": "A Data record contains exactly one scientifically coherent, typed two-dimensional table of experimental observations belonging to exactly one Test (CIVITA-ADR-EDB-0023, DAT-D01, DAT-D02). Scalar values, experimental curves and conventional tables are configurations of the same representation.",
+  "metadata": {
+    "id": "civita.experimental.data",
+    "title": "CIVITA Experimental Data Schema",
+    "description": "A Data record contains exactly one scientifically coherent, typed two-dimensional table of experimental observations belonging to exactly one Test (CIVITA-ADR-EDB-0023, DAT-D01, DAT-D02). Scalar values, experimental curves and conventional tables are configurations of the same representation.",
+    "type": "record_schema",
+    "version": "1.0.0",
+    "status": "draft",
+    "repository": "https://github.com/civita-network/civita-experimental-database-schema"
+  },
+  "$comment": "CIVITA-ADR-EDB-0023 (DAT-D01 to DAT-D15). This source fails closed: every vocabulary-controlled value is rejected until build_data_schema.mjs resolves the approved vocabularies. Run tools/validation/data.mjs for local scientific consistency (column identifiers, observation shape, computational types, roles and association levels, aggregate repetition identifiers, provenance inheritance, quantity and unit library membership, plot references and dimensional compatibility) and external CSV validation. Dataset-level validation (identifier uniqueness, Test and Measurement Device resolution) is documented and deferred (DAT-D13). Expressions are never evaluated and records are never modified.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "data_id",
+    "source_id",
+    "test_id",
+    "columns",
+    "storage"
+  ],
+  "properties": {
+    "data_id": {
+      "type": "string",
+      "description": "Data identifier unique within the literature source.",
+      "pattern": "^DAT[0-9]{4}$"
+    },
+    "source_id": {
+      "type": "string",
+      "description": "Literature source shared by all associated records; equal to the source of the parent Test.",
+      "pattern": "^SRC[0-9]{4}$"
+    },
+    "test_id": {
+      "type": "string",
+      "description": "The single parent Test. Multiple Data records may belong to the same Test.",
+      "pattern": "^TST[0-9]{4}$"
+    },
+    "name": {
+      "type": "string",
+      "description": "Optional short name of the table.",
+      "minLength": 1
+    },
+    "description": {
+      "type": "string",
+      "description": "Optional description of the table.",
+      "minLength": 1
+    },
+    "test_repeat_id": {
+      "type": "string",
+      "description": "Common identifier of the independent experimental execution of the Test to which every observation belongs (DAT-D03). Not admissible together with a test_repeat_id role column, nor for records holding aggregate observations.",
+      "minLength": 1
+    },
+    "specimen_label": {
+      "type": "string",
+      "description": "Common specimen label of every observation (DAT-D03). Not admissible together with a specimen_label role column.",
+      "minLength": 1
+    },
+    "number_of_specimens": {
+      "type": "integer",
+      "description": "Common number of specimens contributing to every observation (DAT-D03); distinct from the Test number_of_repeats. Not admissible together with a number_of_specimens role column.",
+      "minimum": 1
+    },
+    "columns": {
+      "type": "array",
+      "description": "Ordered column definitions; at least one. No functional dependence among columns is implied.",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/column"
+      }
+    },
+    "storage": {
+      "$ref": "#/$defs/storage"
+    },
+    "provenance": {
+      "$ref": "#/$defs/provenance"
+    },
+    "plots": {
+      "type": "array",
+      "description": "Optional graphical representations of the table. Multiple plots may reference the same columns with different roles.",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/plot"
+      }
+    },
+    "notes": {
+      "type": "string",
+      "description": "Optional free-text notes.",
+      "minLength": 1
+    }
+  },
+  "$defs": {
+    "provenance": {
+      "type": "object",
+      "description": "Provenance classifications and supplementary provenance (DAT-D09, DAT-D10). At record level it states common provenance; at column level each specified property replaces only the corresponding common property, independently of the others. Missing provenance is never inferred.",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "source_presentation": {
+          "type": "string",
+          "description": "Original presentation of the information in the literature source.",
+          "x-civita-vocabulary": "concrete-experimental-database-vocab/source_presentation_types.json",
+          "not": {}
+        },
+        "extraction_methods": {
+          "type": "array",
+          "description": "Distinct extraction methods, as an array also when only one method is specified.",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "description": "Extraction method.",
+            "x-civita-vocabulary": "concrete-experimental-database-vocab/extraction_methods.json",
+            "not": {}
+          }
+        },
+        "quantity_origin": {
+          "type": "string",
+          "description": "Scientific origin of the quantity: measured, derived or specified. Statistical aggregation is derived.",
+          "x-civita-vocabulary": "concrete-experimental-database-vocab/quantity_origins.json",
+          "not": {}
+        },
+        "source_location": {
+          "type": "string",
+          "description": "Free-text locator of the information in the source, for example a figure, table or page.",
+          "minLength": 1
+        },
+        "extraction_date": {
+          "type": "string",
+          "description": "ISO 8601 calendar date of extraction, YYYY-MM-DD.",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "processing_notes": {
+          "type": "string",
+          "description": "Free-text description of extraction, transformation or data reduction procedures. Not an executable workflow.",
+          "minLength": 1
+        }
+      }
+    },
+    "column": {
+      "type": "object",
+      "description": "Scientific definition of one column. Definitions are identical for inline and CSV storage.",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "data_type"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Unique column identifier within the record; the exact CSV header field for external storage. Lowercase, underscore-separated.",
+          "pattern": "^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$"
+        },
+        "data_type": {
+          "type": "string",
+          "description": "Exactly one computational type (DAT-D06). Types are never inferred.",
+          "x-civita-vocabulary": "concrete-experimental-database-vocab/data_column_types.json",
+          "not": {}
+        },
+        "description": {
+          "type": "string",
+          "description": "Optional description of the column.",
+          "minLength": 1
+        },
+        "quantity": {
+          "type": "string",
+          "description": "Identifier of the physical quantity in the CIVITA-wide Physical Quantities Library (civita-schema libraries/physical_quantities/physical_quantities.json). Required for physical quantity columns, in particular whenever units are stated; nonphysical columns have none (DAT-D05).",
+          "pattern": "^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$",
+          "x-civita-physical-quantities-library": "libraries/physical_quantities/physical_quantities.json"
+        },
+        "units": {
+          "type": "string",
+          "description": "Identifier of the CIVITA-wide Units Library (civita-schema libraries/units/units_types.json), specified when known and applicable. Reported units are preserved; values are never converted.",
+          "minLength": 1,
+          "x-civita-units-library": "libraries/units/units_types.json"
+        },
+        "statistic": {
+          "type": "string",
+          "description": "Optional statistical descriptor of every value of the column (DAT-D04). Never inferred.",
+          "x-civita-vocabulary": "concrete-experimental-database-vocab/statistical_descriptors.json",
+          "not": {}
+        },
+        "statistic_parameters": {
+          "type": "object",
+          "description": "Parameters of the statistical descriptor: required for quantile, inadmissible otherwise.",
+          "additionalProperties": false,
+          "required": [
+            "probability"
+          ],
+          "properties": {
+            "probability": {
+              "type": "number",
+              "description": "Quantile probability, between zero and one inclusive.",
+              "minimum": 0,
+              "maximum": 1
+            }
+          }
+        },
+        "role": {
+          "type": "string",
+          "description": "Optional controlled experimental association of the column (DAT-D03, DAT-D12); at most once per record.",
+          "x-civita-vocabulary": "concrete-experimental-database-vocab/data_column_roles.json",
+          "not": {}
+        },
+        "measurement_device_ids": {
+          "type": "array",
+          "description": "Measurement Devices contributing to the column, for directly measured or derived quantities (DAT-D08). Duplicate references are prohibited. A missing association does not imply that the quantity was not measured.",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^DEV[0-9]{4}$"
+          }
+        },
+        "provenance": {
+          "$ref": "#/$defs/provenance"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "statistic"
+            ],
+            "properties": {
+              "statistic": {
+                "const": "quantile"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "statistic_parameters"
+            ],
+            "properties": {
+              "statistic_parameters": true
+            }
+          },
+          "else": {
+            "properties": {
+              "statistic_parameters": false
+            }
+          }
+        }
+      ]
+    },
+    "storage": {
+      "type": "object",
+      "description": "Exactly one storage mechanism (DAT-D11): inline JSON rows or an external CSV file of the dataset package.",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "type": "string",
+          "description": "Storage mechanism.",
+          "x-civita-vocabulary": "concrete-experimental-database-vocab/data_storage_types.json",
+          "not": {}
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "inline"
+              }
+            }
+          },
+          "then": {
+            "additionalProperties": false,
+            "required": [
+              "type",
+              "rows"
+            ],
+            "properties": {
+              "type": true,
+              "rows": {
+                "type": "array",
+                "description": "Ordered observations; each is an array with one value per declared column, in declared order. Missing values are JSON null.",
+                "minItems": 1,
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": [
+                      "number",
+                      "string",
+                      "boolean",
+                      "null"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "csv"
+              }
+            }
+          },
+          "then": {
+            "additionalProperties": false,
+            "required": [
+              "type",
+              "path"
+            ],
+            "properties": {
+              "type": true,
+              "path": {
+                "type": "string",
+                "description": "Dataset-relative POSIX path of the CSV file, restricted to the dataset package: relative segments of letters, digits, '.', '_' and '-', no segment starting with '.', ending in .csv.",
+                "pattern": "^(?:[A-Za-z0-9][A-Za-z0-9._-]*/)*[A-Za-z0-9][A-Za-z0-9._-]*\\.csv$"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "plot": {
+      "type": "object",
+      "description": "Two-dimensional graphical representation of existing numerical columns (DAT-D07). It implies no causality, experimental control or functional dependence; observation order is preserved and neither monotonicity nor unique x values are required.",
+      "additionalProperties": false,
+      "required": [
+        "x_column",
+        "y_columns"
+      ],
+      "properties": {
+        "x_column": {
+          "type": "string",
+          "description": "Name of the numerical column on the x axis."
+        },
+        "y_columns": {
+          "type": "array",
+          "description": "Names of one or more numerical columns on the single y axis, with compatible dimensions and units.",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          }
+        },
+        "description": {
+          "type": "string",
+          "description": "Optional description of the plot.",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

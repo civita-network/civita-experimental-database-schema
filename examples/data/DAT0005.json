@@ -1,0 +1,81 @@
+{
+  "data_id": "DAT0005",
+  "source_id": "SRC0001",
+  "test_id": "TST0001",
+  "name": "Individual and aggregate strengths",
+  "description": "Individual results and their aggregate within one table; the aggregate observation has no repetition identifier.",
+  "columns": [
+    {
+      "name": "repeat",
+      "data_type": "string",
+      "role": "test_repeat_id"
+    },
+    {
+      "name": "specimens",
+      "data_type": "integer",
+      "role": "number_of_specimens"
+    },
+    {
+      "name": "compressive_strength",
+      "data_type": "number",
+      "quantity": "strength",
+      "units": "MPa",
+      "statistic": "individual"
+    },
+    {
+      "name": "strength_mean",
+      "data_type": "number",
+      "quantity": "strength",
+      "units": "MPa",
+      "statistic": "mean"
+    },
+    {
+      "name": "strength_standard_deviation",
+      "data_type": "number",
+      "quantity": "strength",
+      "units": "MPa",
+      "statistic": "standard_deviation"
+    }
+  ],
+  "storage": {
+    "type": "inline",
+    "rows": [
+      [
+        "R1",
+        1,
+        41.2,
+        null,
+        null
+      ],
+      [
+        "R2",
+        1,
+        43.0,
+        null,
+        null
+      ],
+      [
+        "R3",
+        1,
+        42.1,
+        null,
+        null
+      ],
+      [
+        null,
+        3,
+        null,
+        42.1,
+        0.9
+      ]
+    ]
+  },
+  "provenance": {
+    "source_presentation": "table",
+    "extraction_methods": [
+      "transcribed"
+    ],
+    "quantity_origin": "derived",
+    "source_location": "Table 2"
+  }
+}

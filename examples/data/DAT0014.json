@@ -1,0 +1,104 @@
+{
+  "data_id": "DAT0014",
+  "source_id": "SRC0001",
+  "test_id": "TST0001",
+  "name": "Three-point bending response",
+  "description": "Multiple graphical representations of one table; column roles differ among plots.",
+  "test_repeat_id": "R1",
+  "columns": [
+    {
+      "name": "time",
+      "data_type": "number",
+      "quantity": "time",
+      "units": "s"
+    },
+    {
+      "name": "force",
+      "data_type": "number",
+      "quantity": "force",
+      "units": "kN"
+    },
+    {
+      "name": "deflection",
+      "data_type": "number",
+      "quantity": "displacement",
+      "units": "mm"
+    },
+    {
+      "name": "cmod",
+      "data_type": "number",
+      "quantity": "crack_mouth_opening_displacement",
+      "units": "mm"
+    }
+  ],
+  "storage": {
+    "type": "inline",
+    "rows": [
+      [
+        0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        10,
+        2.1,
+        0.05,
+        0.01
+      ],
+      [
+        20,
+        3.9,
+        0.11,
+        0.032
+      ],
+      [
+        30,
+        4.4,
+        0.19,
+        0.081
+      ],
+      [
+        40,
+        3.2,
+        0.3,
+        0.17
+      ],
+      [
+        50,
+        2.0,
+        0.45,
+        0.29
+      ]
+    ]
+  },
+  "plots": [
+    {
+      "x_column": "deflection",
+      "y_columns": [
+        "force"
+      ]
+    },
+    {
+      "x_column": "cmod",
+      "y_columns": [
+        "force"
+      ]
+    },
+    {
+      "x_column": "time",
+      "y_columns": [
+        "deflection",
+        "cmod"
+      ],
+      "description": "Deflection and CMOD share the length dimension and the unit mm."
+    }
+  ],
+  "provenance": {
+    "source_presentation": "digital_file",
+    "extraction_methods": [
+      "imported"
+    ],
+    "quantity_origin": "measured"
+  }
+}

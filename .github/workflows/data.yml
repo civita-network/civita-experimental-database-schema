@@ -1,0 +1,73 @@
+name: Data
+
+# Regression tests of the Data entity (CIVITA-ADR-EDB-0023, Workstream 01.12, DAT-T04): resource integrity, structural,
+# local scientific and external CSV validation, the representative configurations DAT-R01 to DAT-R16 and lossless
+# storage conversion, against the CIVITA-wide Units and Physical Quantities Libraries on civita-schema main.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - data.schema.json
+      - build_data_schema.mjs
+      - concrete-experimental-database-vocab/data_column_types.json
+      - concrete-experimental-database-vocab/statistical_descriptors.json
+      - concrete-experimental-database-vocab/data_column_roles.json
+      - concrete-experimental-database-vocab/source_presentation_types.json
+      - concrete-experimental-database-vocab/extraction_methods.json
+      - concrete-experimental-database-vocab/quantity_origins.json
+      - concrete-experimental-database-vocab/data_storage_types.json
+      - tools/data/**
+      - tools/validation/data.mjs
+      - examples/data/**
+      - tests/data.test.mjs
+      - tests/fixtures/data_synthetic_physical_quantities.json
+      - database_hierarchy.json
+      - .github/workflows/data.yml
+  pull_request:
+    branches: [main]
+    paths:
+      - data.schema.json
+      - build_data_schema.mjs
+      - concrete-experimental-database-vocab/**
+      - tools/data/**
+      - tools/validation/data.mjs
+      - examples/data/**
+      - tests/data.test.mjs
+      - tests/fixtures/data_synthetic_physical_quantities.json
+      - database_hierarchy.json
+      - .github/workflows/data.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Check out civita-schema main
+        uses: actions/checkout@v6
+        with:
+          repository: civita-network/civita-schema
+          ref: main
+          path: .civita-schema
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - name: Install Ajv
+        run: npm install --no-save --no-package-lock ajv@8.20.0
+      - name: Generate the validation schema
+        env:
+          CIVITA_COMMON_SCHEMA_DIR: ${{ github.workspace }}/.civita-schema
+        run: node build_data_schema.mjs > /dev/null
+      - name: Run the Data tests
+        env:
+          CIVITA_COMMON_SCHEMA_DIR: ${{ github.workspace }}/.civita-schema
+        run: node --test tests/data.test.mjs
+      - name: Run the Data tests without the CIVITA-wide libraries
+        run: node --test tests/data.test.mjs

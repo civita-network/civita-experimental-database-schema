@@ -1,0 +1,46 @@
+{
+  "data_id": "DAT0003",
+  "source_id": "SRC0001",
+  "test_id": "TST0001",
+  "name": "Individual strengths",
+  "description": "Individual results from multiple specimens.",
+  "columns": [
+    {
+      "name": "specimen",
+      "data_type": "string",
+      "role": "specimen_label"
+    },
+    {
+      "name": "compressive_strength",
+      "data_type": "number",
+      "quantity": "strength",
+      "units": "MPa",
+      "statistic": "individual"
+    }
+  ],
+  "storage": {
+    "type": "inline",
+    "rows": [
+      [
+        "C-1",
+        41.2
+      ],
+      [
+        "C-2",
+        43.0
+      ],
+      [
+        "C-3",
+        42.1
+      ]
+    ]
+  },
+  "provenance": {
+    "source_presentation": "table",
+    "extraction_methods": [
+      "transcribed"
+    ],
+    "quantity_origin": "derived",
+    "source_location": "Table 2"
+  }
+}

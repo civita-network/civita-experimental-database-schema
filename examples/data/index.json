@@ -1,0 +1,95 @@
+{
+  "metadata": {
+    "id": "civita.experimental.data_examples",
+    "title": "Representative synthetic Data records",
+    "description": "SYNTHETIC records, not experimental data, implementing the representative regression configurations DAT-R01 to DAT-R16 of the Data entity (CIVITA-ADR-EDB-0023, DAT-T03 and DAT-T04). This directory is a dataset package: CSV references are resolved relative to it. Physical quantity identifiers are those proposed as PQ-P01 (Task 08.10), which are not adopted; the records validate against the synthetic test library tests/fixtures/data_synthetic_physical_quantities.json and are rejected by the authoritative library until PQ-P01 is approved.",
+    "type": "examples",
+    "version": "1.0.0",
+    "status": "draft",
+    "repository": "https://github.com/civita-network/civita-experimental-database-schema"
+  },
+  "package_root": "examples/data",
+  "synthetic_physical_quantities": "tests/fixtures/data_synthetic_physical_quantities.json",
+  "records": [
+    {
+      "configuration": "DAT-R01",
+      "label": "Single scalar experimental value",
+      "file": "DAT0001.json"
+    },
+    {
+      "configuration": "DAT-R02",
+      "label": "Multiple physical quantities within one observation",
+      "file": "DAT0002.json"
+    },
+    {
+      "configuration": "DAT-R03",
+      "label": "Individual results from multiple specimens",
+      "file": "DAT0003.json"
+    },
+    {
+      "configuration": "DAT-R04",
+      "label": "Statistical summary with specimen count",
+      "file": "DAT0004.json"
+    },
+    {
+      "configuration": "DAT-R05",
+      "label": "Individual and aggregate results within one table",
+      "file": "DAT0005.json"
+    },
+    {
+      "configuration": "DAT-R06",
+      "label": "Inline stress-strain curve",
+      "file": "DAT0006.json"
+    },
+    {
+      "configuration": "DAT-R07",
+      "label": "External CSV stress-strain curve",
+      "file": "DAT0007.json"
+    },
+    {
+      "configuration": "DAT-R08",
+      "label": "Cyclic experimental response with preserved observation order",
+      "file": "DAT0008.json"
+    },
+    {
+      "configuration": "DAT-R09",
+      "label": "Multichannel time history",
+      "file": "DAT0009.json"
+    },
+    {
+      "configuration": "DAT-R10",
+      "label": "Mixed numerical, textual, logical and expression columns",
+      "file": "DAT0010.json"
+    },
+    {
+      "configuration": "DAT-R11",
+      "label": "Missing values and valid empty strings",
+      "file": "DAT0011.json"
+    },
+    {
+      "configuration": "DAT-R12",
+      "label": "Common and column-specific provenance",
+      "file": "DAT0012.json"
+    },
+    {
+      "configuration": "DAT-R13",
+      "label": "Multiple Measurement Device associations",
+      "file": "DAT0013.json"
+    },
+    {
+      "configuration": "DAT-R14",
+      "label": "Multiple graphical representations of one table",
+      "file": "DAT0014.json"
+    },
+    {
+      "configuration": "DAT-R15",
+      "label": "Statistical dimensional compatibility",
+      "file": "DAT0015.json"
+    },
+    {
+      "configuration": "DAT-R16",
+      "label": "Lossless inline JSON and CSV conversion",
+      "file": "DAT0016.json"
+    }
+  ]
+}

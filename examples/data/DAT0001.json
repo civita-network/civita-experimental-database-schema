@@ -1,0 +1,33 @@
+{
+  "data_id": "DAT0001",
+  "source_id": "SRC0001",
+  "test_id": "TST0001",
+  "name": "Compressive strength",
+  "description": "Single scalar experimental value.",
+  "test_repeat_id": "R1",
+  "columns": [
+    {
+      "name": "compressive_strength",
+      "data_type": "number",
+      "quantity": "strength",
+      "units": "MPa",
+      "statistic": "individual"
+    }
+  ],
+  "storage": {
+    "type": "inline",
+    "rows": [
+      [
+        42.7
+      ]
+    ]
+  },
+  "provenance": {
+    "source_presentation": "text",
+    "extraction_methods": [
+      "transcribed"
+    ],
+    "quantity_origin": "derived",
+    "source_location": "Section 3.2"
+  }
+}

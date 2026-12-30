@@ -1,0 +1,48 @@
+{
+  "data_id": "DAT0004",
+  "source_id": "SRC0001",
+  "test_id": "TST0001",
+  "name": "Strength summary",
+  "description": "Statistical summary with specimen count.",
+  "number_of_specimens": 3,
+  "columns": [
+    {
+      "name": "strength_mean",
+      "data_type": "number",
+      "quantity": "strength",
+      "units": "MPa",
+      "statistic": "mean"
+    },
+    {
+      "name": "strength_standard_deviation",
+      "data_type": "number",
+      "quantity": "strength",
+      "units": "MPa",
+      "statistic": "standard_deviation"
+    },
+    {
+      "name": "strength_coefficient_of_variation",
+      "data_type": "number",
+      "quantity": "strength",
+      "units": "%",
+      "statistic": "coefficient_of_variation"
+    }
+  ],
+  "storage": {
+    "type": "inline",
+    "rows": [
+      [
+        42.1,
+        0.9,
+        2.1
+      ]
+    ]
+  },
+  "provenance": {
+    "source_presentation": "text",
+    "extraction_methods": [
+      "transcribed"
+    ],
+    "quantity_origin": "derived"
+  }
+}

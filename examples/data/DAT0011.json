@@ -1,0 +1,40 @@
+{
+  "data_id": "DAT0011",
+  "source_id": "SRC0001",
+  "test_id": "TST0001",
+  "name": "Missing values and empty strings",
+  "description": "Unquoted empty fields are missing values; quoted empty fields are empty strings.",
+  "columns": [
+    {
+      "name": "specimen",
+      "data_type": "string",
+      "role": "specimen_label"
+    },
+    {
+      "name": "remark",
+      "data_type": "string",
+      "description": "Remark; an empty string means the source printed an empty remark cell."
+    },
+    {
+      "name": "peak_force",
+      "data_type": "number",
+      "quantity": "force",
+      "units": "kN"
+    },
+    {
+      "name": "cracked",
+      "data_type": "boolean"
+    }
+  ],
+  "storage": {
+    "type": "csv",
+    "path": "files/DAT0011_missing_values.csv"
+  },
+  "provenance": {
+    "source_presentation": "table",
+    "extraction_methods": [
+      "transcribed"
+    ],
+    "quantity_origin": "measured"
+  }
+}

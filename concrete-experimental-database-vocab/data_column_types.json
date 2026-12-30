@@ -1,0 +1,36 @@
+{
+  "metadata": {
+    "id": "civita.experimental.data_column_types",
+    "title": "CIVITA Data Column Computational Types",
+    "description": "Computational type of a Data column (CIVITA-ADR-EDB-0023, DAT-D06). Each column has exactly one declared type. Missing values are permitted for every type and remain distinct from zero, false and empty strings. Types are never inferred. Supersedes, for the Data entity, the legacy data_types.json of the Excel Data tab, which classified records as scalar, curve, table, image or field data.",
+    "type": "vocabulary",
+    "version": "1.0.0",
+    "status": "draft",
+    "repository": "https://github.com/civita-network/civita-experimental-database-schema"
+  },
+  "vocabulary_name": "data_column_types",
+  "field_name": "data_type",
+  "naming_convention": "lowercase_underscore_separated",
+  "entries": [
+    {
+      "term": "number",
+      "definition": "Finite real numerical value."
+    },
+    {
+      "term": "integer",
+      "definition": "Integer numerical value."
+    },
+    {
+      "term": "string",
+      "definition": "Textual value."
+    },
+    {
+      "term": "boolean",
+      "definition": "Logical value."
+    },
+    {
+      "term": "expression",
+      "definition": "Mathematical expression stored as text. Expressions are never evaluated."
+    }
+  ]
+}

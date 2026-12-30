@@ -1,0 +1,31 @@
+{
+  "metadata": {
+    "id": "civita.experimental.data_column_roles",
+    "title": "CIVITA Data Column Roles",
+    "description": "Optional controlled experimental association of a Data column (CIVITA-ADR-EDB-0023, DAT-D03 and DAT-D12). Each role occurs at most once per Data record, and the corresponding record-level property and role column are never specified simultaneously.",
+    "type": "vocabulary",
+    "version": "1.0.0",
+    "status": "draft",
+    "repository": "https://github.com/civita-network/civita-experimental-database-schema"
+  },
+  "vocabulary_name": "data_column_roles",
+  "field_name": "role",
+  "naming_convention": "lowercase_underscore_separated",
+  "entries": [
+    {
+      "term": "test_repeat_id",
+      "definition": "Column identifying, for each observation, the independent experimental execution of the Test that produced it.",
+      "data_type": "string"
+    },
+    {
+      "term": "specimen_label",
+      "definition": "Column identifying, for each observation, the specimen as labelled by the source.",
+      "data_type": "string"
+    },
+    {
+      "term": "number_of_specimens",
+      "definition": "Column stating, for each observation, the number of specimens contributing to it; distinct from the number of independent experimental executions.",
+      "data_type": "integer"
+    }
+  ]
+}

@@ -1,0 +1,122 @@
+{
+  "data_id": "DAT0009",
+  "source_id": "SRC0001",
+  "test_id": "TST0001",
+  "name": "Multichannel time history",
+  "description": "Simultaneous channels of one sustained-load test.",
+  "test_repeat_id": "R1",
+  "columns": [
+    {
+      "name": "time",
+      "data_type": "number",
+      "quantity": "time",
+      "units": "s"
+    },
+    {
+      "name": "force",
+      "data_type": "number",
+      "quantity": "force",
+      "units": "kN",
+      "measurement_device_ids": [
+        "DEV0001"
+      ]
+    },
+    {
+      "name": "lvdt_1",
+      "data_type": "number",
+      "quantity": "displacement",
+      "units": "mm",
+      "measurement_device_ids": [
+        "DEV0002"
+      ]
+    },
+    {
+      "name": "lvdt_2",
+      "data_type": "number",
+      "quantity": "displacement",
+      "units": "mm",
+      "measurement_device_ids": [
+        "DEV0003"
+      ]
+    },
+    {
+      "name": "specimen_temperature",
+      "data_type": "number",
+      "quantity": "temperature",
+      "units": "degC",
+      "measurement_device_ids": [
+        "DEV0004"
+      ]
+    }
+  ],
+  "storage": {
+    "type": "inline",
+    "rows": [
+      [
+        0,
+        100.0,
+        0.112,
+        0.108,
+        21.4
+      ],
+      [
+        60,
+        100.0,
+        0.115,
+        0.111,
+        21.5
+      ],
+      [
+        120,
+        100.0,
+        0.118,
+        0.114,
+        21.4
+      ],
+      [
+        180,
+        100.0,
+        0.121,
+        0.117,
+        21.5
+      ],
+      [
+        240,
+        100.0,
+        0.124,
+        0.12,
+        21.4
+      ],
+      [
+        300,
+        100.0,
+        0.127,
+        0.123,
+        21.5
+      ]
+    ]
+  },
+  "plots": [
+    {
+      "x_column": "time",
+      "y_columns": [
+        "lvdt_1",
+        "lvdt_2"
+      ],
+      "description": "Both displacement channels."
+    },
+    {
+      "x_column": "time",
+      "y_columns": [
+        "force"
+      ]
+    }
+  ],
+  "provenance": {
+    "source_presentation": "digital_file",
+    "extraction_methods": [
+      "imported"
+    ],
+    "quantity_origin": "measured"
+  }
+}

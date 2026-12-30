@@ -1,0 +1,73 @@
+{
+  "metadata": {
+    "id": "civita.experimental.statistical_descriptors",
+    "title": "CIVITA Data Statistical Descriptors",
+    "description": "Optional column-level statistical descriptor of a Data column (CIVITA-ADR-EDB-0023, DAT-D04), independent of physical quantity, units, provenance and Measurement Device associations. Descriptors, distributions, estimators and averaging algorithms are never inferred, and no statistic is computed. effective_dimension states how the descriptor transforms the dimension D of the column quantity for dimensional compatibility checks.",
+    "type": "vocabulary",
+    "version": "1.0.0",
+    "status": "draft",
+    "repository": "https://github.com/civita-network/civita-experimental-database-schema"
+  },
+  "vocabulary_name": "statistical_descriptors",
+  "field_name": "statistic",
+  "naming_convention": "lowercase_underscore_separated",
+  "conventions": {
+    "aggregation": "Every descriptor other than individual denotes a statistical aggregate. Aggregate observations are never assigned individual repetition identifiers (DAT-D03), and statistical aggregation is classified as derived (DAT-D09).",
+    "dimensions": "D is the dimension of the quantity of the column. D^2 denotes its square and 1 denotes dimension one."
+  },
+  "entries": [
+    {
+      "term": "individual",
+      "definition": "Value of an individual observation, not a statistical aggregate.",
+      "effective_dimension": "D"
+    },
+    {
+      "term": "mean",
+      "definition": "Arithmetic mean of the contributing observations.",
+      "effective_dimension": "D"
+    },
+    {
+      "term": "standard_deviation",
+      "definition": "Standard deviation of the contributing observations.",
+      "effective_dimension": "D"
+    },
+    {
+      "term": "variance",
+      "definition": "Variance of the contributing observations: the square of the standard deviation.",
+      "effective_dimension": "D^2"
+    },
+    {
+      "term": "median",
+      "definition": "Median of the contributing observations.",
+      "effective_dimension": "D"
+    },
+    {
+      "term": "minimum",
+      "definition": "Smallest of the contributing observations.",
+      "effective_dimension": "D"
+    },
+    {
+      "term": "maximum",
+      "definition": "Largest of the contributing observations.",
+      "effective_dimension": "D"
+    },
+    {
+      "term": "coefficient_of_variation",
+      "definition": "Standard deviation divided by mean.",
+      "effective_dimension": "1"
+    },
+    {
+      "term": "standard_error",
+      "definition": "Standard error of the reported estimate, as reported by the source; the estimator is not inferred.",
+      "effective_dimension": "D"
+    },
+    {
+      "term": "quantile",
+      "definition": "Quantile of the contributing observations at the probability stated by the statistic_parameters property probability, between zero and one inclusive.",
+      "effective_dimension": "D",
+      "parameters": [
+        "probability"
+      ]
+    }
+  ]
+}

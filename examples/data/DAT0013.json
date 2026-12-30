@@ -1,0 +1,57 @@
+{
+  "data_id": "DAT0013",
+  "source_id": "SRC0001",
+  "test_id": "TST0001",
+  "name": "Strain from two extensometers",
+  "description": "A derived quantity associated with multiple Measurement Devices.",
+  "test_repeat_id": "R1",
+  "columns": [
+    {
+      "name": "force",
+      "data_type": "number",
+      "quantity": "force",
+      "units": "kN",
+      "measurement_device_ids": [
+        "DEV0001"
+      ]
+    },
+    {
+      "name": "average_axial_strain",
+      "data_type": "number",
+      "quantity": "strain",
+      "units": "microstrain",
+      "measurement_device_ids": [
+        "DEV0005",
+        "DEV0006"
+      ],
+      "provenance": {
+        "quantity_origin": "derived",
+        "processing_notes": "Mean of the two extensometer readings, as reported by the source."
+      }
+    }
+  ],
+  "storage": {
+    "type": "inline",
+    "rows": [
+      [
+        0.0,
+        0
+      ],
+      [
+        100.0,
+        412
+      ],
+      [
+        200.0,
+        851
+      ]
+    ]
+  },
+  "provenance": {
+    "source_presentation": "table",
+    "extraction_methods": [
+      "transcribed"
+    ],
+    "quantity_origin": "measured"
+  }
+}

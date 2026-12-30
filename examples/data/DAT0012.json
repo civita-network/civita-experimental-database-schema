@@ -1,0 +1,71 @@
+{
+  "data_id": "DAT0012",
+  "source_id": "SRC0001",
+  "test_id": "TST0001",
+  "name": "Force and stress histories",
+  "description": "Common record-level provenance with column-specific overrides of individual properties.",
+  "test_repeat_id": "R1",
+  "columns": [
+    {
+      "name": "time",
+      "data_type": "number",
+      "quantity": "time",
+      "units": "s",
+      "provenance": {
+        "source_presentation": "digital_file",
+        "extraction_methods": [
+          "imported"
+        ]
+      }
+    },
+    {
+      "name": "force",
+      "data_type": "number",
+      "quantity": "force",
+      "units": "kN"
+    },
+    {
+      "name": "nominal_stress",
+      "data_type": "number",
+      "quantity": "stress",
+      "units": "MPa",
+      "provenance": {
+        "quantity_origin": "derived",
+        "extraction_methods": [
+          "digitized",
+          "computed"
+        ],
+        "processing_notes": "Force divided by the nominal cross-sectional area reported in Table 1."
+      }
+    }
+  ],
+  "storage": {
+    "type": "inline",
+    "rows": [
+      [
+        0,
+        0.0,
+        0.0
+      ],
+      [
+        30,
+        150.2,
+        8.5
+      ],
+      [
+        60,
+        300.1,
+        16.98
+      ]
+    ]
+  },
+  "provenance": {
+    "source_presentation": "plot",
+    "extraction_methods": [
+      "digitized"
+    ],
+    "quantity_origin": "measured",
+    "source_location": "Figure 3",
+    "extraction_date": "2026-12-29"
+  }
+}

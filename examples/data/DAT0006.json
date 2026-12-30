@@ -1,0 +1,96 @@
+{
+  "data_id": "DAT0006",
+  "source_id": "SRC0001",
+  "test_id": "TST0001",
+  "name": "Stress-strain curve",
+  "description": "Inline experimental stress-strain curve.",
+  "test_repeat_id": "R1",
+  "columns": [
+    {
+      "name": "axial_strain",
+      "data_type": "number",
+      "quantity": "strain",
+      "units": "microstrain"
+    },
+    {
+      "name": "axial_stress",
+      "data_type": "number",
+      "quantity": "stress",
+      "units": "MPa"
+    }
+  ],
+  "storage": {
+    "type": "inline",
+    "rows": [
+      [
+        0,
+        0.0
+      ],
+      [
+        250,
+        7.6
+      ],
+      [
+        500,
+        14.6
+      ],
+      [
+        750,
+        20.9
+      ],
+      [
+        1000,
+        26.4
+      ],
+      [
+        1250,
+        31.0
+      ],
+      [
+        1500,
+        34.6
+      ],
+      [
+        1750,
+        37.1
+      ],
+      [
+        2000,
+        38.4
+      ],
+      [
+        2250,
+        38.2
+      ],
+      [
+        2500,
+        36.5
+      ],
+      [
+        2750,
+        33.4
+      ],
+      [
+        3000,
+        29.6
+      ]
+    ]
+  },
+  "plots": [
+    {
+      "x_column": "axial_strain",
+      "y_columns": [
+        "axial_stress"
+      ]
+    }
+  ],
+  "provenance": {
+    "source_presentation": "plot",
+    "extraction_methods": [
+      "digitized"
+    ],
+    "quantity_origin": "derived",
+    "source_location": "Figure 5",
+    "extraction_date": "2026-12-30"
+  }
+}

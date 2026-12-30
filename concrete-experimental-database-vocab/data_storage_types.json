@@ -1,0 +1,24 @@
+{
+  "metadata": {
+    "id": "civita.experimental.data_storage_types",
+    "title": "CIVITA Data Storage Types",
+    "description": "Physical storage mechanism of the observations of a Data record (CIVITA-ADR-EDB-0023, DAT-D11). Each record uses exactly one mechanism; the scientific column definitions are identical for both.",
+    "type": "vocabulary",
+    "version": "1.0.0",
+    "status": "draft",
+    "repository": "https://github.com/civita-network/civita-experimental-database-schema"
+  },
+  "vocabulary_name": "data_storage_types",
+  "field_name": "type",
+  "naming_convention": "lowercase_underscore_separated",
+  "entries": [
+    {
+      "term": "inline",
+      "definition": "Inline JSON array of ordered rows, one array of values per observation in declared column order; missing values are JSON null."
+    },
+    {
+      "term": "csv",
+      "definition": "External UTF-8 CSV file within the dataset package, with a mandatory header of the exact column identifiers in declared order."
+    }
+  ]
+}

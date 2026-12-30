@@ -1,0 +1,32 @@
+{
+  "metadata": {
+    "id": "civita.experimental.extraction_methods",
+    "title": "CIVITA Data Extraction Methods",
+    "description": "Methods by which the information was obtained from the source (CIVITA-ADR-EDB-0023, DAT-D09). Represented as an array of distinct entries, including when only one method is specified. Supersedes, for the Data entity, the legacy extraction_method_types.json.",
+    "type": "vocabulary",
+    "version": "1.0.0",
+    "status": "draft",
+    "repository": "https://github.com/civita-network/civita-experimental-database-schema"
+  },
+  "vocabulary_name": "extraction_methods",
+  "field_name": "extraction_methods",
+  "naming_convention": "lowercase_underscore_separated",
+  "entries": [
+    {
+      "term": "transcribed",
+      "definition": "Values copied from the source as presented."
+    },
+    {
+      "term": "digitized",
+      "definition": "Values extracted from a graphical representation."
+    },
+    {
+      "term": "imported",
+      "definition": "Values imported from a digital data file."
+    },
+    {
+      "term": "computed",
+      "definition": "Values calculated from information available in the source."
+    }
+  ]
+}
