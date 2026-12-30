@@ -63,7 +63,7 @@
     },
     "measurement_direction": {
       "type": "array",
-      "description": "Dimensionless unit vector of the positive measurement direction in the specimen Geometry coordinate system, components ordered x, y, z. Its Euclidean norm must equal 1 within the relative tolerance 1e-9 (CIVITA LH-R03 computational tolerance); submitted vectors are never normalized.",
+      "description": "Dimensionless unit vector of the positive measurement direction in the specimen Geometry coordinate system, components ordered x, y, z. All three components must be finite numbers. The direction is admissible when the absolute difference between its Euclidean norm and 1 is at most 1e-3 (MD-09); the tolerance accommodates numerical rounding and is not an angular measurement uncertainty. Submitted components are never normalized, rounded or otherwise modified.",
       "minItems": 3,
       "maxItems": 3,
       "x-civita-unit": "dimensionless",

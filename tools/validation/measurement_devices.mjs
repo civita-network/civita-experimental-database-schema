@@ -51,8 +51,18 @@ export const APPROVED_PARAMETERS = Object.freeze({
   strain_gauge: Object.freeze({ gauge_length: "length" }),
   pressure_transducer: Object.freeze({ pressure_capacity: "pressure" }),
 });
-/** IC-04: unit-vector tolerance, the approved CIVITA computational relative tolerance (LH-R03), with scale 1. */
-export const UNIT_VECTOR_TOLERANCE = 1e-9;
+/**
+ * MD-09 (approved 2026-12-30, supersedes IC-04): a measurement direction is admissible when the absolute difference
+ * between its Euclidean norm and unity is at most 10^-3. The tolerance accommodates numerical rounding of reported
+ * components; it is not an angular measurement uncertainty. Submitted components are never normalized or rounded.
+ */
+export const UNIT_VECTOR_TOLERANCE = 1e-3;
+/**
+ * Binary floating-point allowance of the MD-09 comparison only: a few units in the last place of 1, so that decimal
+ * components whose norm lies exactly on the approved boundary (for example [0.999, 0, 0] or [1.001, 0, 0]) are
+ * admitted as MD-09 principle 3 states. It is not part of the scientific tolerance and has no physical meaning.
+ */
+const UNIT_VECTOR_COMPARISON_ALLOWANCE = 4 * Number.EPSILON;
 
 const CUSTOM_KEYWORDS = ["metadata", "x-civita-vocabulary", "x-civita-unit", "x-civita-dimension"];
 const METADATA_KEYS = ["id", "title", "description", "type", "version", "status", "repository"];
@@ -325,9 +335,9 @@ export function createMeasurementDevicesValidator(options = {}) {
     }
     if (record.measurement_direction !== undefined) {
       const norm = euclideanNorm(record.measurement_direction);
-      if (!(Math.abs(norm - 1) <= UNIT_VECTOR_TOLERANCE)) {
+      if (!(Math.abs(norm - 1) <= UNIT_VECTOR_TOLERANCE + UNIT_VECTOR_COMPARISON_ALLOWANCE)) {
         errors.push({ code: "measurement_direction_not_unit", path: "/measurement_direction",
-          message: `must be a unit vector: Euclidean norm ${norm} differs from 1 by more than ${UNIT_VECTOR_TOLERANCE}. Submitted vectors are not normalized.` });
+          message: `must be a unit vector: Euclidean norm ${norm} differs from 1 by more than ${UNIT_VECTOR_TOLERANCE} (MD-09). Submitted vectors are not normalized.` });
       }
     }
     return { valid: errors.length === 0, errors, warnings: [] };

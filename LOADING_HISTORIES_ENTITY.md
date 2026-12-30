@@ -91,7 +91,7 @@ Numerical conventions (LH-R03 to LH-R07a):
 - Derived values are reported, for example the period from the frequency, the ramp duration, or a boundary established by adjacency. They are never written into the record.
 - Incomplete information is admissible and produces no diagnostic.
 
-Dataset-level checks are deferred. They include identifier uniqueness, the existence of the referenced Test, Boundary Interfaces and Measurement Devices, and agreement of their `source_id` and `test_id`. Downstream suitability, such as whether a record is complete enough for Parameter Identification, is not assessed.
+Measurement Device references (`measurement_device_ids` in the control configuration and in termination criteria) are resolved at dataset level by `validateMeasurementDeviceReferences` of the [Measurement Devices validator](MEASUREMENT_DEVICES_ENTITY.md#validation-md-07) (CIVITA-ADR-EDB-0022): each reference must resolve to a device of the same Test and literature source (`measurement_device_unresolved`, `measurement_device_cross_test_reference`, `measurement_device_cross_source_reference`). The other dataset-level checks of Loading Histories remain deferred: identifier uniqueness, the existence of the referenced Test and Boundary Interfaces, and agreement of their `source_id` and `test_id`. Downstream suitability, such as whether a record is complete enough for Parameter Identification, is not assessed.
 
 ## Units Library dependency
 

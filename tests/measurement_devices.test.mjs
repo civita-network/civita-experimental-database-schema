@@ -214,12 +214,12 @@ test("MD-I18 empty measurement point array", () => invalid(base({ measurement_po
 
 test("MD-I19 malformed or nonunit measurement directions are rejected and never normalized", () => {
   for (const direction of [[1, 0], [1, 0, 0, 0], [1, "0", 0], { x: 1 }, "+z", []]) invalid(base({ measurement_direction: direction }));
-  for (const direction of [[0, 0, 0], [0, 0, 2], [1, 1, 0], [0.7071, 0.7071, 0], [1 + 1e-8, 0, 0], [0.6, 0.8, 1e-4]]) {
+  for (const direction of [[0, 0, 0], [0, 0, 2], [1, 1, 0], [0.707, 0.7, 0], [1 + 2e-3, 0, 0], [0.6, 0.8, 0.1]]) {
     const record = base({ measurement_direction: direction });
     invalid(record, "measurement_direction_not_unit", "/measurement_direction");
     assert.deepEqual(record.measurement_direction, direction);
   }
-  assert.equal(UNIT_VECTOR_TOLERANCE, 1e-9);
+  assert.equal(UNIT_VECTOR_TOLERANCE, 1e-3);
   invalid(base({ measurement_direction: [1, 0, Number.NaN] }), "nonfinite_number");
 });
 
@@ -297,4 +297,44 @@ test("legacy devices_and_supports_library.json is unchanged and not referenced (
   assert.ok(legacy.length > 0);
   assert.ok(!JSON.stringify(resources.schema).includes("devices_and_supports"));
   assert.ok(!JSON.stringify(resources.measurementDeviceTypes).includes("devices_and_supports"));
+});
+
+// MD-09 (approved 2026-12-30; supersedes IC-04): |‖d‖ − 1| ≤ 10⁻³, finite components, no normalization or rounding.
+test("MD-09 measurement direction tolerance 1e-3: exact, rounded, boundary, zero, malformed and nonfinite vectors", () => {
+  const accepted = [
+    [1, 0, 0], [0, -1, 0], [0, 0, 1], [0.6, 0.8, 0], [0.7071067811865476, 0.7071067811865476, 0], // exact unit vectors
+    [0.707, 0.707, 0], [0.7071, 0.7071, 0], [0.577, 0.577, 0.577], [0.5774, -0.5774, 0.5774], [0.866, 0.5, 0], // rounded, inside
+    [0.6, 0.8, 1e-4], [1 + 1e-8, 0, 0], [1.0009, 0, 0], [0.9991, 0, 0], // inside the boundary
+    [1.001, 0, 0], [0.999, 0, 0], [0, 0, -1.001], [0, -0.999, 0], // on the decimal boundary |n − 1| = 1e-3
+  ];
+  const rejected = [
+    [0.7, 0.7, 0], [0.71, 0.71, 0], [0.57, 0.57, 0.57], [0.58, 0.58, 0.58], [0.87, 0.5, 0], // rounded, outside
+    [1.0011, 0, 0], [0.9989, 0, 0], [0, 0, -1.0011], [1.00101, 0, 0], [0.99899, 0, 0], // immediately outside the boundary
+    [0, 0, 0], [0, 0, -0], [1e-300, 0, 0], [2, 0, 0], [1e300, 1e300, 1e300], // zero, tiny and large vectors
+  ];
+  for (const direction of accepted) {
+    const record = base({ measurement_direction: direction });
+    const before = structuredClone(record);
+    valid(record);
+    assert.deepEqual(record, before, `components of ${JSON.stringify(direction)} must be preserved`);
+  }
+  for (const direction of rejected) {
+    const record = base({ measurement_direction: direction });
+    const before = structuredClone(record);
+    const result = invalid(record, "measurement_direction_not_unit", "/measurement_direction");
+    assert.match(result.errors.find((e) => e.code === "measurement_direction_not_unit").message, /1e-3|0\.001/);
+    assert.deepEqual(record, before, `components of ${JSON.stringify(direction)} must be preserved`);
+  }
+  for (const direction of [[1, 0], [1, 0, 0, 0], [], [1, null, 0], [1, "0", 0], ["1", "0", "0"], [true, 0, 0], [[1], 0, 0], { x: 1, y: 0, z: 0 }, "+z", null, 1]) {
+    invalid(base({ measurement_direction: direction }));
+  }
+  for (const nonfinite of [Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY]) {
+    const record = base({ measurement_direction: [1, 0, nonfinite] });
+    invalid(record, "nonfinite_number");
+    assert.ok(Object.is(record.measurement_direction[2], nonfinite));
+  }
+  const schemaDescription = JSON.parse(readFileSync(new URL("../measurement_devices.schema.json", import.meta.url), "utf8"))
+    .properties.measurement_direction.description;
+  assert.match(schemaDescription, /1e-3 \(MD-09\)/);
+  assert.doesNotMatch(schemaDescription, /1e-9/);
 });
