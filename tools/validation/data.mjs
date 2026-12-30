@@ -182,7 +182,7 @@ export function decodeUtf8(bytes) {
 
 export function createDataValidator(resources = loadAuthoritativeDataResources()) {
   const validationSchema = buildDataValidationSchema(resources);
-  const ajv = new Ajv2020({ allErrors: true, strict: true, allowUnionTypes: true });
+  const ajv = new Ajv2020({ allErrors: true, strict: true, strictRequired: false, allowUnionTypes: true });
   for (const keyword of CUSTOM_KEYWORDS) ajv.addKeyword(keyword);
   const validateStructure = ajv.compile(validationSchema);
   const context = createContext({ physicalQuantities: resources.physicalQuantities, units: resources.units });

@@ -233,10 +233,7 @@
           "then": {
             "required": [
               "statistic_parameters"
-            ],
-            "properties": {
-              "statistic_parameters": true
-            }
+            ]
           },
           "else": {
             "properties": {
@@ -249,6 +246,7 @@
     "storage": {
       "type": "object",
       "description": "Exactly one storage mechanism (DAT-D11): inline JSON rows or an external CSV file of the dataset package.",
+      "additionalProperties": false,
       "required": [
         "type"
       ],
@@ -258,11 +256,35 @@
           "description": "Storage mechanism.",
           "x-civita-vocabulary": "concrete-experimental-database-vocab/data_storage_types.json",
           "not": {}
+        },
+        "rows": {
+          "type": "array",
+          "description": "Ordered observations; each is an array with one value per declared column, in declared order. Missing values are JSON null.",
+          "minItems": 1,
+          "items": {
+            "type": "array",
+            "items": {
+              "type": [
+                "number",
+                "string",
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "path": {
+          "type": "string",
+          "description": "Dataset-relative POSIX path of the CSV file, restricted to the dataset package: relative segments of letters, digits, '.', '_' and '-', no segment starting with '.', ending in .csv.",
+          "pattern": "^(?:[A-Za-z0-9][A-Za-z0-9._-]*/)*[A-Za-z0-9][A-Za-z0-9._-]*\\.csv$"
         }
       },
       "allOf": [
         {
           "if": {
+            "required": [
+              "type"
+            ],
             "properties": {
               "type": {
                 "const": "inline"
@@ -270,34 +292,19 @@
             }
           },
           "then": {
-            "additionalProperties": false,
             "required": [
-              "type",
               "rows"
             ],
             "properties": {
-              "type": true,
-              "rows": {
-                "type": "array",
-                "description": "Ordered observations; each is an array with one value per declared column, in declared order. Missing values are JSON null.",
-                "minItems": 1,
-                "items": {
-                  "type": "array",
-                  "items": {
-                    "type": [
-                      "number",
-                      "string",
-                      "boolean",
-                      "null"
-                    ]
-                  }
-                }
-              }
+              "path": false
             }
           }
         },
         {
           "if": {
+            "required": [
+              "type"
+            ],
             "properties": {
               "type": {
                 "const": "csv"
@@ -305,18 +312,11 @@
             }
           },
           "then": {
-            "additionalProperties": false,
             "required": [
-              "type",
               "path"
             ],
             "properties": {
-              "type": true,
-              "path": {
-                "type": "string",
-                "description": "Dataset-relative POSIX path of the CSV file, restricted to the dataset package: relative segments of letters, digits, '.', '_' and '-', no segment starting with '.', ending in .csv.",
-                "pattern": "^(?:[A-Za-z0-9][A-Za-z0-9._-]*/)*[A-Za-z0-9][A-Za-z0-9._-]*\\.csv$"
-              }
+              "rows": false
             }
           }
         }
