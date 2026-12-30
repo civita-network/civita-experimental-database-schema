@@ -187,7 +187,12 @@
         "data"
       ],
       "relationship": "many_to_one",
-      "description": "Instrumentation component of a test configuration used to measure physical quantities associated with the specimen, experimental apparatus or external environment."
+      "description": "Instrumentation component or system used to measure one or more physical quantities associated with the specimen, experimental apparatus or external environment (CIVITA-ADR-EDB-0022, MD-01). Tests is the sole mandatory parent; Loading Histories reference Measurement Devices through measurement_device_ids, and Data may optionally reference them.",
+      "validation_rules": [
+        "measurement_device_id is unique within the literature source.",
+        "Resolve test_id within the same literature source.",
+        "Resolve every Loading History measurement_device_ids entry to a Measurement Device of the same literature source and the same Test."
+      ]
     },
     "loading_histories": {
       "identifier": "loading_id",

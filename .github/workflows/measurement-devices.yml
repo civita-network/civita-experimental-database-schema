@@ -1,0 +1,65 @@
+name: Measurement Devices
+
+# Regression tests of the Measurement Devices entity (CIVITA-ADR-EDB-0022, Workstream 01.11 MD-T02): resource
+# integrity against the authoritative CIVITA-wide Units Library on civita-schema main, record validation and
+# dataset-level reference validation, including Loading History measurement_device_ids.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - measurement_devices.schema.json
+      - build_measurement_devices_schema.mjs
+      - concrete-experimental-database-vocab/measurement_device_types.json
+      - tools/validation/measurement_devices.mjs
+      - tools/validation/loading_histories.mjs
+      - tools/loading_histories/**
+      - loading_histories.schema.json
+      - database_hierarchy.json
+      - tests/measurement_devices.test.mjs
+      - .github/workflows/measurement-devices.yml
+  pull_request:
+    branches: [main]
+    paths:
+      - measurement_devices.schema.json
+      - build_measurement_devices_schema.mjs
+      - concrete-experimental-database-vocab/measurement_device_types.json
+      - tools/validation/measurement_devices.mjs
+      - tools/validation/loading_histories.mjs
+      - tools/loading_histories/**
+      - loading_histories.schema.json
+      - database_hierarchy.json
+      - tests/measurement_devices.test.mjs
+      - .github/workflows/measurement-devices.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Check out civita-schema main
+        uses: actions/checkout@v6
+        with:
+          repository: civita-network/civita-schema
+          ref: main
+          path: .civita-schema
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - name: Install Ajv
+        run: npm install --no-save --no-package-lock ajv@8.20.0
+      - name: Generate the validation schema
+        env:
+          CIVITA_COMMON_SCHEMA_DIR: ${{ github.workspace }}/.civita-schema
+        run: node build_measurement_devices_schema.mjs > /dev/null
+      - name: Run the Measurement Devices tests
+        env:
+          CIVITA_COMMON_SCHEMA_DIR: ${{ github.workspace }}/.civita-schema
+        run: node --test tests/measurement_devices.test.mjs

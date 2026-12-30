@@ -4,7 +4,8 @@
 // Validation levels (specification section 18): (1) structural validation against the generated Draft 2020-12 schema;
 // (2) local scientific validation of one record, implemented here; (3) dataset-level reference
 // validation (identifier uniqueness, same-source and same-Test resolution of test_id,
-// boundary_interface_id and measurement_device_ids), deferred to ingestion; (4) downstream
+// boundary_interface_id and measurement_device_ids), deferred to ingestion, except that measurement_device_ids are
+// resolved by validateMeasurementDeviceReferences in measurement_devices.mjs (CIVITA-ADR-EDB-0022); (4) downstream
 // application-specific suitability, outside the database. Incomplete information alone produces no
 // error and no warning. Definite structural, mathematical-domain, chronological and scientific
 // contradictions are errors; independently reported redundant values that disagree beyond the

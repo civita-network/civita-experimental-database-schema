@@ -1,0 +1,285 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://civita.network/schemas/experimental/measurement_devices.schema.json",
+  "title": "CIVITA Experimental Measurement Devices Schema",
+  "description": "A Measurement Device is an instrumentation component or system used to measure one or more physical quantities associated with the specimen, experimental apparatus, or external environment. Only scientifically approved measurement device types, defined under $defs/measurement_device_types, are admissible.",
+  "metadata": {
+    "id": "civita.experimental.measurement_devices",
+    "title": "CIVITA Experimental Measurement Devices Schema",
+    "description": "A Measurement Device is an instrumentation component or system used to measure one or more physical quantities associated with the specimen, experimental apparatus, or external environment. Only scientifically approved measurement device types, defined under $defs/measurement_device_types, are admissible.",
+    "type": "record_schema",
+    "version": "1.0.0",
+    "status": "draft",
+    "repository": "https://github.com/civita-network/civita-experimental-database-schema"
+  },
+  "$comment": "CIVITA-ADR-EDB-0022 (MD-01 to MD-08). One record per instrument or integrated measurement system, or per group of reported instruments of the same type when individual information is unavailable (MD-03). This source fails closed: measurement_device_type admits no value until build_measurement_devices_schema.mjs resolves the approved vocabulary and type definitions. Run tools/validation/measurement_devices.mjs for the unit-vector, finiteness and dataset-level reference checks (identifier uniqueness within the literature source, same-source Test resolution and same-Test, same-source resolution of Loading History measurement_device_ids). Points and directions are expressed in the coordinate system of the Geometry of the Specimen tested by the parent Test (MD-05).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "measurement_device_id",
+    "source_id",
+    "test_id",
+    "measurement_device_type"
+  ],
+  "properties": {
+    "measurement_device_id": {
+      "type": "string",
+      "description": "Measurement device identifier unique within the literature source. Loading Histories and, in future, Data reference the device by this identifier.",
+      "pattern": "^DEV[0-9]{4}$"
+    },
+    "source_id": {
+      "type": "string",
+      "description": "Literature source shared by all associated records; equal to the source of the parent Test.",
+      "pattern": "^SRC[0-9]{4}$"
+    },
+    "test_id": {
+      "type": "string",
+      "description": "The single parent Test. The Test resolves the associated Specimen and Geometry, whose coordinate system is the spatial reference of the measurement points and direction.",
+      "pattern": "^TST[0-9]{4}$"
+    },
+    "measurement_device_type": {
+      "type": "string",
+      "description": "Canonical identifier of a scientifically approved measurement device type, classified by scientific measurement function. Aliases and fallback types are not admissible; document the sensing technology and original terminology in notes.",
+      "x-civita-vocabulary": "concrete-experimental-database-vocab/measurement_device_types.json",
+      "not": {}
+    },
+    "measurement_points": {
+      "type": "array",
+      "description": "Ordered, nonempty array of points characterizing the location of the measurement (not of the instrumentation hardware) in the specimen Geometry coordinate system. Points may lie inside, on or outside the specimen geometry. Ordering is preserved.",
+      "minItems": 1,
+      "x-civita-unit": "mm",
+      "items": {
+        "type": "array",
+        "description": "One point as three finite Cartesian coordinates ordered x, y, z.",
+        "minItems": 3,
+        "maxItems": 3,
+        "x-civita-unit": "mm",
+        "items": {
+          "type": "number",
+          "description": "Cartesian coordinate in the specimen Geometry coordinate system.",
+          "x-civita-unit": "mm"
+        }
+      }
+    },
+    "measurement_direction": {
+      "type": "array",
+      "description": "Dimensionless unit vector of the positive measurement direction in the specimen Geometry coordinate system, components ordered x, y, z. Its Euclidean norm must equal 1 within the relative tolerance 1e-9 (CIVITA LH-R03 computational tolerance); submitted vectors are never normalized.",
+      "minItems": 3,
+      "maxItems": 3,
+      "x-civita-unit": "dimensionless",
+      "items": {
+        "type": "number",
+        "description": "Direction component.",
+        "x-civita-unit": "dimensionless"
+      }
+    },
+    "parameters": {
+      "type": "object",
+      "description": "Type-specific parameters defined by the measurement device type definition. Omit when none is reported; arbitrary parameters are rejected.",
+      "minProperties": 1
+    },
+    "notes": {
+      "type": "string",
+      "description": "Supplementary information, including the sensing technology, original terminology and other characteristics. Notes are not machine-readable parametrization.",
+      "minLength": 1
+    }
+  },
+  "$defs": {
+    "measurement_device_types": {
+      "$comment": "Approved measurement device type definitions, one per measurement_device_types.json entry, keyed by canonical identifier under $defs. Each constrains parameters only.",
+      "$defs": {
+        "load_cell": {
+          "type": "object",
+          "description": "Canonical Measurement Device Type load_cell: Instrument used to measure force. Approved type-specific parameter: force_capacity (MD-04, CIVITA-ADR-EDB-0022).",
+          "properties": {
+            "parameters": {
+              "type": "object",
+              "description": "Approved type-specific parameters. All are optional; undefined parameters are rejected.",
+              "additionalProperties": false,
+              "properties": {
+                "force_capacity": {
+                  "type": "number",
+                  "description": "Rated maximum magnitude of force that the device is designed to measure. Optional; strictly positive when provided.",
+                  "x-civita-dimension": "force",
+                  "x-civita-unit": "N",
+                  "exclusiveMinimum": 0
+                }
+              }
+            }
+          }
+        },
+        "displacement_transducer": {
+          "type": "object",
+          "description": "Canonical Measurement Device Type displacement_transducer: Instrument used to measure displacement or relative displacement. Approved type-specific parameter: measurement_range (MD-04, CIVITA-ADR-EDB-0022).",
+          "properties": {
+            "parameters": {
+              "type": "object",
+              "description": "Approved type-specific parameters. All are optional; undefined parameters are rejected.",
+              "additionalProperties": false,
+              "properties": {
+                "measurement_range": {
+                  "type": "number",
+                  "description": "Total span of the rated displacement measurement interval. Optional; strictly positive when provided.",
+                  "x-civita-dimension": "length",
+                  "x-civita-unit": "mm",
+                  "exclusiveMinimum": 0
+                }
+              }
+            }
+          }
+        },
+        "extensometer": {
+          "type": "object",
+          "description": "Canonical Measurement Device Type extensometer: Instrument or system used to measure deformation over a specified gauge length. Approved type-specific parameter: gauge_length (MD-04, CIVITA-ADR-EDB-0022).",
+          "properties": {
+            "parameters": {
+              "type": "object",
+              "description": "Approved type-specific parameters. All are optional; undefined parameters are rejected.",
+              "additionalProperties": false,
+              "properties": {
+                "gauge_length": {
+                  "type": "number",
+                  "description": "Reference length over which relative displacement or strain is measured. Optional; strictly positive when provided.",
+                  "x-civita-dimension": "length",
+                  "x-civita-unit": "mm",
+                  "exclusiveMinimum": 0
+                }
+              }
+            }
+          }
+        },
+        "strain_gauge": {
+          "type": "object",
+          "description": "Canonical Measurement Device Type strain_gauge: Instrument used to measure local strain over a finite gauge length. Approved type-specific parameter: gauge_length (MD-04, CIVITA-ADR-EDB-0022).",
+          "properties": {
+            "parameters": {
+              "type": "object",
+              "description": "Approved type-specific parameters. All are optional; undefined parameters are rejected.",
+              "additionalProperties": false,
+              "properties": {
+                "gauge_length": {
+                  "type": "number",
+                  "description": "Reference length over which relative displacement or strain is measured. Optional; strictly positive when provided.",
+                  "x-civita-dimension": "length",
+                  "x-civita-unit": "mm",
+                  "exclusiveMinimum": 0
+                }
+              }
+            }
+          }
+        },
+        "pressure_transducer": {
+          "type": "object",
+          "description": "Canonical Measurement Device Type pressure_transducer: Instrument used to measure pressure. Approved type-specific parameter: pressure_capacity (MD-04, CIVITA-ADR-EDB-0022).",
+          "properties": {
+            "parameters": {
+              "type": "object",
+              "description": "Approved type-specific parameters. All are optional; undefined parameters are rejected.",
+              "additionalProperties": false,
+              "properties": {
+                "pressure_capacity": {
+                  "type": "number",
+                  "description": "Rated maximum magnitude of pressure that the device is designed to measure. Optional; strictly positive when provided.",
+                  "x-civita-dimension": "pressure",
+                  "x-civita-unit": "MPa",
+                  "exclusiveMinimum": 0
+                }
+              }
+            }
+          }
+        },
+        "rotation_sensor": {
+          "type": "object",
+          "description": "Canonical Measurement Device Type rotation_sensor: Instrument used to measure angular displacement. No type-specific parameter is approved (MD-04, CIVITA-ADR-EDB-0022).",
+          "properties": {
+            "parameters": false
+          }
+        },
+        "accelerometer": {
+          "type": "object",
+          "description": "Canonical Measurement Device Type accelerometer: Instrument used to measure acceleration. No type-specific parameter is approved (MD-04, CIVITA-ADR-EDB-0022).",
+          "properties": {
+            "parameters": false
+          }
+        },
+        "torque_transducer": {
+          "type": "object",
+          "description": "Canonical Measurement Device Type torque_transducer: Instrument used to measure torque. No type-specific parameter is approved (MD-04, CIVITA-ADR-EDB-0022).",
+          "properties": {
+            "parameters": false
+          }
+        },
+        "temperature_sensor": {
+          "type": "object",
+          "description": "Canonical Measurement Device Type temperature_sensor: Instrument used to measure temperature. No type-specific parameter is approved (MD-04, CIVITA-ADR-EDB-0022).",
+          "properties": {
+            "parameters": false
+          }
+        },
+        "humidity_sensor": {
+          "type": "object",
+          "description": "Canonical Measurement Device Type humidity_sensor: Instrument used to measure relative humidity in the specimen pore space or external environment. No type-specific parameter is approved (MD-04, CIVITA-ADR-EDB-0022).",
+          "properties": {
+            "parameters": false
+          }
+        },
+        "moisture_sensor": {
+          "type": "object",
+          "description": "Canonical Measurement Device Type moisture_sensor: Instrument used to measure moisture content within a material. No type-specific parameter is approved (MD-04, CIVITA-ADR-EDB-0022).",
+          "properties": {
+            "parameters": false
+          }
+        },
+        "heat_flux_sensor": {
+          "type": "object",
+          "description": "Canonical Measurement Device Type heat_flux_sensor: Instrument used to measure the rate of heat transfer per unit area. No type-specific parameter is approved (MD-04, CIVITA-ADR-EDB-0022).",
+          "properties": {
+            "parameters": false
+          }
+        },
+        "balance": {
+          "type": "object",
+          "description": "Canonical Measurement Device Type balance: Instrument used to measure mass. No type-specific parameter is approved (MD-04, CIVITA-ADR-EDB-0022).",
+          "properties": {
+            "parameters": false
+          }
+        },
+        "digital_image_correlation": {
+          "type": "object",
+          "description": "Canonical Measurement Device Type digital_image_correlation: Image-based measurement system used to determine displacement fields and associated kinematic quantities. No type-specific parameter is approved (MD-04, CIVITA-ADR-EDB-0022).",
+          "properties": {
+            "parameters": false
+          }
+        },
+        "camera": {
+          "type": "object",
+          "description": "Canonical Measurement Device Type camera: Imaging instrument used to acquire spatially resolved visual observations of the specimen or experimental apparatus. No type-specific parameter is approved (MD-04, CIVITA-ADR-EDB-0022).",
+          "properties": {
+            "parameters": false
+          }
+        },
+        "acoustic_emission": {
+          "type": "object",
+          "description": "Canonical Measurement Device Type acoustic_emission: Measurement system used to detect transient elastic waves generated by physical processes within a material or structure. No type-specific parameter is approved (MD-04, CIVITA-ADR-EDB-0022).",
+          "properties": {
+            "parameters": false
+          }
+        },
+        "adiabatic_calorimeter": {
+          "type": "object",
+          "description": "Canonical Measurement Device Type adiabatic_calorimeter: Instrument used to characterize heat evolution under nominally adiabatic conditions, typically through measurements of temperature evolution. No type-specific parameter is approved (MD-04, CIVITA-ADR-EDB-0022).",
+          "properties": {
+            "parameters": false
+          }
+        },
+        "isothermal_calorimeter": {
+          "type": "object",
+          "description": "Canonical Measurement Device Type isothermal_calorimeter: Instrument used to quantify heat evolution under nominally constant temperature conditions. No type-specific parameter is approved (MD-04, CIVITA-ADR-EDB-0022).",
+          "properties": {
+            "parameters": false
+          }
+        }
+      }
+    }
+  }
+}
